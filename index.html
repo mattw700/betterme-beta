@@ -41,11 +41,10 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .logo img{height:64px;width:auto;display:block}
 .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
 @keyframes shine{to{background-position:-60% 0}}
-.creed{margin-top:14px;padding:22px 18px 20px;border-radius:24px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(230,55,60,.28),rgba(230,55,60,0) 60%),#120C0D;border:1px solid var(--red);box-shadow:0 0 22px rgba(230,55,60,.3),inset 0 0 24px rgba(230,55,60,.12)}
-.creed h2{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:#FF4D52;text-shadow:0 0 12px rgba(230,55,60,.9),0 0 2px rgba(255,90,90,.9);margin:0 0 14px}
-.creed p{margin:0;font-size:15.5px;line-height:1.45;text-wrap:balance;font-weight:500;color:#fff;text-shadow:0 0 10px rgba(230,55,60,.55)}
-.creed .div{width:7px;height:7px;margin:12px auto;background:var(--red);transform:rotate(45deg);box-shadow:0 0 8px rgba(230,55,60,.9)}
-.creed .last{font-family:'Kaushan Script','Brush Script MT','Snell Roundhand',cursive;font-size:21px;line-height:1.25;font-weight:400;color:#fff;text-shadow:0 0 12px rgba(230,55,60,.85),0 0 2px rgba(230,55,60,.9)}
+.creed{margin-top:12px;padding:14px 16px 14px;border-radius:20px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(230,55,60,.22),rgba(230,55,60,0) 60%),#120C0D;border:1px solid var(--red);box-shadow:0 0 16px rgba(230,55,60,.28),inset 0 0 18px rgba(230,55,60,.1)}
+.creed h2{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#FF4D52;text-shadow:0 0 10px rgba(230,55,60,.9),0 0 2px rgba(255,90,90,.9);margin:0 0 8px}
+.creed p{margin:0;font-size:13px;line-height:1.4;font-weight:500;color:#fff;text-wrap:balance;text-shadow:0 0 10px rgba(230,55,60,.85),0 0 2px rgba(230,55,60,.9)}
+.creed .div{width:5px;height:5px;margin:6px auto;background:var(--red);transform:rotate(45deg);box-shadow:0 0 6px rgba(230,55,60,.9)}
 .chcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:22px;padding:16px;background:linear-gradient(150deg,#3A1214,#151517 65%);border:1px solid #4A1D1F}
 .chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
 .chcard.past{opacity:.7}
@@ -556,9 +555,9 @@ const CREED = [
   'I will always find ways to overcome any obstacles that challenge me. I am in control of myself.',
   'I will not condone fear. It is self created and can remove it.',
   'I will lead and inspire others to live their lives more fully everyday.',
-  'There is always a way, and I will make it so.'
+  'There is always a way, and I will make it so. I will always keep pushing to be a better version of myself.'
 ];
-const creed = () => `<section class="creed" aria-label="Better Me Creed"><h2>Better Me Creed</h2>${CREED.map(l => `<p>${l}</p>`).join('<div class="div" aria-hidden="true"></div>')}<div class="div" aria-hidden="true"></div><p class="last">I will always keep pushing to be a better version of myself</p></section>`;
+const creed = () => `<section class="creed" aria-label="Better Me Creed"><h2>Better Me Creed</h2>${CREED.map(l => `<p>${l}</p>`).join('<div class="div" aria-hidden="true"></div>')}</section>`;
 function kChallenges() {
   const coach = me().role === 'coach', list = (S.challenges || []).slice().sort((a, b) => a.start.localeCompare(b.start));
   let h = creed() + titleBlock(coach ? 'Post and run challenges for members' : 'Compete, push and win with Coach Kwan', 'Challenges');
@@ -1203,7 +1202,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204030422';
+const APP_VERSION = '20261204030716';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
