@@ -190,7 +190,7 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 .empty{text-align:center;padding:22px 14px;color:var(--mut);font-size:14px}
 #sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:5}
 #sheet.on{display:flex}
-#sheet .in{width:100%;max-height:calc(88% - var(--kb,0px));margin-bottom:var(--kb,0px);transition:margin-bottom .15s;overflow-y:auto;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
+#sheet .in{width:100%;max-height:calc(88% - var(--kb,0px));margin-bottom:var(--kb,0px);transition:margin-bottom .15s,max-height .15s;overflow-y:auto;overscroll-behavior:contain;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
 #sheet .grab{width:40px;height:4px;border-radius:2px;background:#3A3A3F;margin:0 auto 12px}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 #toast{transform-origin:top;position:absolute;left:18px;right:18px;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
@@ -795,7 +795,7 @@ function chForm(id) {
   openSheet(`<form id="chform" class="stack" novalidate><input type="hidden" name="cid" value="${esc(d.id)}"><div class="hd" style="font-size:24px">${ch ? 'Edit challenge' : 'Post a challenge'}</div>
     <label class="f" for="ch-title">Name<input id="ch-title" name="title" value="${esc(d.title)}" placeholder="New Year Shred" maxlength="40" required></label>
     <label class="f" for="ch-type">Type<select id="ch-type" name="type">${Object.entries(CTYPES).map(([k, v]) => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
-    <div class="f"><span>Photo (optional)</span><div id="ch-photo-box">${chPhotoBox()}</div><input id="ch-photo" name="photofile" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>
+    <div class="f" style="position:relative"><span>Photo (optional)</span><div id="ch-photo-box">${chPhotoBox()}</div><input id="ch-photo" name="photofile" type="file" accept="image/*" style="position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none"></div>
     <label class="f" for="ch-desc">How it works<textarea id="ch-desc" name="desc" maxlength="400" placeholder="Rules, how to log, anything members should know">${esc(d.desc)}</textarea></label>
     <div class="grid2"><label class="f" for="ch-start">Starts<input id="ch-start" name="start" type="date" value="${esc(d.start)}" required></label><label class="f" for="ch-end">Ends<input id="ch-end" name="end" type="date" value="${esc(d.end)}" required></label></div>
     <div class="grid2"><label class="f" for="ch-goal"><span id="ch-goal-l">${CTYPES[d.type].goalLabel}</span><input id="ch-goal" name="goal" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(d.goal)}" required></label><label class="f" for="ch-unit">Unit<input id="ch-unit" name="unit" value="${esc(d.type === 'custom' ? d.unit : CTYPES[d.type].unit)}" ${d.type === 'custom' ? '' : 'readonly'} placeholder="push-ups"></label></div>
@@ -1657,7 +1657,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204173658';
+const APP_VERSION = '20261204174201';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -1701,13 +1701,22 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('pageshow', () => setTimeout(healApp, 100));
 const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input,textarea,select')); };
 window.addEventListener('scroll', () => { if ((window.scrollY || window.scrollX) && !typing()) window.scrollTo(0, 0); }, {passive:true});
+let lastKb = 0;
 function keyboardLift() {
   const vv = window.visualViewport; if (!vv) return;
-  const kb = Math.max(0, Math.round(appEl.getBoundingClientRect().bottom - (vv.height + vv.offsetTop)));
-  sheet.style.setProperty('--kb', (typing() && kb > 80 ? kb : 0) + 'px');
+  const kb = Math.max(0, Math.round(appEl.getBoundingClientRect().bottom - (vv.height + vv.offsetTop))), want = typing() && kb > 80 ? kb : 0;
+  // ignore small wobbles while the phone scrolls, so the sheet does not jitter between fields
+  if (want !== 0 && lastKb !== 0 && Math.abs(want - lastKb) < 40) return;
+  lastKb = want; sheet.style.setProperty('--kb', want + 'px');
+}
+// bring the focused field into view only if it is hidden or too close to an edge, and never jump to the middle
+function revealField(el) {
+  const box = sheetIn.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 24;
+  if (r.top < box.top + pad) sheetIn.scrollTop -= (box.top + pad) - r.top;
+  else if (r.bottom > box.bottom - pad) sheetIn.scrollTop += r.bottom - (box.bottom - pad);
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', keyboardLift); visualViewport.addEventListener('scroll', keyboardLift); }
-document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(() => { keyboardLift(); if (sheet.contains(e.target)) e.target.scrollIntoView({block:'center'}); }, 300); });
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(() => { keyboardLift(); if (sheet.contains(e.target)) revealField(e.target); }, 350); });
 document.addEventListener('focusout', () => setTimeout(() => { keyboardLift(); if (!typing()) window.scrollTo(0, 0); }, 160));
 fitApp();
 /* ---------- start ---------- */
