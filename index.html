@@ -127,17 +127,24 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .tg[aria-checked=true]{background:var(--red)}
 .tg[aria-checked=true]::after{transform:translateX(20px)}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
-.f input,.f select{min-height:46px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.f input,.f select{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:48px;margin:0;border-radius:12px;border:1px solid #3A3A3F;background-color:var(--bg);padding:0 12px;font-size:16px;line-height:48px;color:var(--ink);text-align:left}
+.f input[type=date],.f input[type=time]{line-height:normal;display:flex;align-items:center}
+.f input::-webkit-date-and-time-value{text-align:left;margin:0}
+.f input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:1}
+.f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
-.chk input{width:22px;height:22px;accent-color:var(--red)}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--red);border-color:var(--red)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.chk input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .empty{text-align:center;padding:22px 14px;color:var(--mut);font-size:14px}
 #sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:5}
 #sheet.on{display:flex}
-#sheet .in{width:100%;max-height:88%;overflow-y:auto;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
+#sheet .in{width:100%;max-height:calc(88% - var(--kb,0px));margin-bottom:var(--kb,0px);transition:margin-bottom .15s;overflow-y:auto;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
 #sheet .grab{width:40px;height:4px;border-radius:2px;background:#3A3A3F;margin:0 auto 12px}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-#toast{position:absolute;left:18px;right:18px;bottom:96px;z-index:6;background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+#toast{transform-origin:top;position:absolute;left:18px;right:18px;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
 .login{padding-top:30px}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -531,7 +538,12 @@ function login() {
 
 /* ---------- sheets ---------- */
 const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
-function openSheet(html) { sheetIn.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
+function openSheet(html) {
+  sheetIn.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); sheetIn.scrollTop = 0;
+  const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+  if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
+  else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
+}
 function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; }
 function checkoutSheet(id) {
   const p = planById(id);
@@ -810,7 +822,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204015811';
+const APP_VERSION = '20261204020138';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -852,7 +864,16 @@ window.addEventListener('orientationchange', () => { maxVH = 0; setTimeout(fitAp
 document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(healApp, 150); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(healApp, 100); });
 window.addEventListener('pageshow', () => setTimeout(healApp, 100));
-window.addEventListener('scroll', () => { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }, {passive:true});
+const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input,textarea,select')); };
+window.addEventListener('scroll', () => { if ((window.scrollY || window.scrollX) && !typing()) window.scrollTo(0, 0); }, {passive:true});
+function keyboardLift() {
+  const vv = window.visualViewport; if (!vv) return;
+  const kb = Math.max(0, Math.round(appEl.getBoundingClientRect().bottom - (vv.height + vv.offsetTop)));
+  sheet.style.setProperty('--kb', (typing() && kb > 80 ? kb : 0) + 'px');
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', keyboardLift); visualViewport.addEventListener('scroll', keyboardLift); }
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(() => { keyboardLift(); if (sheet.contains(e.target)) e.target.scrollIntoView({block:'center'}); }, 300); });
+document.addEventListener('focusout', () => setTimeout(() => { keyboardLift(); if (!typing()) window.scrollTo(0, 0); }, 160));
 fitApp();
 /* ---------- start ---------- */
 S = DB.load();
