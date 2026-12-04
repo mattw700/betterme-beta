@@ -781,7 +781,7 @@ function alertGroups(list) {
   }
   return out;
 }
-function alertRow(g) {
+function alertRow(g, page) {
   const unread = g.items.some(i => !i.read), n = g.items.length, c = g.cls;
   const text = n === 1 ? g.items[0].text : g.kind === 'book' ? n + ' new bookings for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.' : n + ' cancellations for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. ' + n + ' spots opened.';
   const names = n > 1 ? g.items.map(i => i.who).filter(Boolean) : [];
@@ -789,7 +789,7 @@ function alertRow(g) {
   const row = `<div class="li"><span style="color:${unread ? 'var(--red)' : 'var(--mut)'}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="sm" style="${unread ? 'font-weight:600' : 'color:var(--mut)'}">${esc(text)}</div>${nameLine ? `<div class="mut" style="font-size:12.5px">${esc(nameLine)}</div>` : ''}<div class="mut" style="font-size:12px">${ago(g.at)}</div></div></div>`;
   if (!unread) return `<div class="sw"><div class="sw-fg">${row}</div></div>`;
   const ids = g.items.map(i => i.id).join(',');
-  return `<div class="sw" data-ids="${ids}"><div class="sw-bg" aria-hidden="true">${ico('check', 20)}Clear</div><div class="sw-fg">${row}<button class="vh" data-act="readgrp" data-ids="${ids}">Clear this alert</button></div></div>`;
+  return `<div class="sw" data-ids="${ids}"${page ? ' data-stay="1"' : ''}><div class="sw-bg" aria-hidden="true">${ico('check', 20)}${page ? 'Mark read' : 'Clear'}</div><div class="sw-fg">${row}<button class="vh" data-act="readgrp" data-ids="${ids}">${page ? 'Mark this alert read' : 'Clear this alert'}</button></div></div>`;
 }
 function alertsList() {
   const f = ui.afilter || 'all', q = (ui.aq || '').trim().toLowerCase(), t = today(), y = addDays(t, -1);
@@ -799,16 +799,16 @@ function alertsList() {
   if (!groups.length) return `<div class="card empty" style="margin-top:12px">${q ? 'Nothing matches "' + esc(ui.aq) + '".' : 'No alerts here.'}</div>`;
   const days = [];
   for (const g of groups) { const d = ymd(new Date(g.at)); let day = days.find(x => x.d === d); if (!day) days.push(day = {d, gs:[]}); day.gs.push(g); }
-  return days.map(day => `<div class="lbl" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="acard">${day.gs.map(alertRow).join('')}</div>`).join('');
+  return days.map(day => `<div class="lbl" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="acard">${day.gs.map(g => alertRow(g, true)).join('')}</div>`).join('');
 }
 function kAlerts() {
   const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
   let h = `<div class="sechd" style="margin-top:16px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
-  if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to clear it</div>`;
+  if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to mark it read</div>`;
   h += `<div id="alist">${alertsList()}</div>`;
-  return h + '<p class="mut sm" style="margin-top:14px">Cleared alerts delete themselves after 30 days. Full purchase records are in Sales and in Stripe.</p>';
+  return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Full purchase records are in Sales and in Stripe.</p>';
 }
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
@@ -820,7 +820,7 @@ function kToday() {
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
   h += `<div class="sechd"><div class="lbl">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
-  h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(alertRow).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
+  h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
   h += '</div><div><div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
   return h + '</div></div>';
 }
@@ -1491,7 +1491,11 @@ function endSwipe(e) {
   if (!s0.on) return;
   s0.fg.classList.remove('drag');
   const w = s0.fg.offsetWidth;
-  if (s0.dx < -Math.min(110, w * 0.35)) {
+  if (s0.dx < -Math.min(110, w * 0.35) && s0.row.dataset.stay) {
+    /* Alerts page: the alert stays in the list, it just turns read */
+    s0.fg.style.transform = '';
+    setTimeout(() => { const ids = (s0.row.dataset.ids || '').split(','), st = mainEl.scrollTop; S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; }, 230);
+  } else if (s0.dx < -Math.min(110, w * 0.35)) {
     s0.fg.style.transform = 'translateX(-100%)';
     const h = s0.row.offsetHeight; s0.row.style.height = h + 'px';
     setTimeout(() => { s0.row.classList.add('gone'); s0.row.style.height = '0px'; }, 180);
@@ -1532,7 +1536,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204140342';
+const APP_VERSION = '20261204140724';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
