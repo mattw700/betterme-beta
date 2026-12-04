@@ -273,14 +273,13 @@ const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.faceb
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, ahead:14, cap:10, minors:'guardian', biz:'BetterMe Fitness', email:'', phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, ahead:14, cap:10, biz:'BetterMe Fitness', email:'', phone:''};
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
   cutoff:[[0, 'Up to the start of class'], [1, '1 hour before class'], [2, '2 hours before class'], [4, '4 hours before class'], [12, '12 hours before class'], [24, '24 hours before class']],
   credit:[['vagaro', 'Same as Vagaro now'], [30, '30 days after purchase'], [60, '60 days after purchase'], [90, '90 days after purchase'], ['never', 'Never expire']],
-  ahead:[[7, '1 week ahead'], [14, '2 weeks ahead'], [21, '3 weeks ahead'], [28, '4 weeks ahead']],
-  minors:[['guardian', 'Ages 13 to 17 with a parent or guardian'], ['no', '18 and older only']]
+  ahead:[[7, '1 week ahead'], [14, '2 weeks ahead'], [21, '3 weeks ahead'], [28, '4 weeks ahead']]
 };
 const optLabel = (k, v) => (RULE_OPTS[k].find(o => String(o[0]) === String(v)) || [v, String(v)])[1];
 const closedText = () => 'Online cancelling closes ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class. Message Coach Kwan if you can\'t make it.';
@@ -312,7 +311,7 @@ function legalText(kind) {
     P('12. General.', 'Texas law governs this agreement. If any part is found unenforceable, the rest still applies. It applies to every visit and session until I revoke it in writing.');
   if (kind === 'terms') return draft +
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
-    P('1. Your account.', 'Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.' + (R('minors') === 'no' ? ' You must be 18 or older.' : ' You must be 18 or older, or 13 to 17 with a parent or guardian who signs for you.')) +
+    P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
     P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, by phone at ${ph}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
@@ -329,13 +328,13 @@ function legalText(kind) {
     P('15. Texas law and contact.', `Texas law governs these terms. Questions: ${mail} · ${ph}.`);
   return draft +
     `<p>${B} collects only what it needs to run your bookings, memberships and challenges. It never sells your information.</p>` +
-    P('1. What we collect.', 'Your name, email and birth date; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
+    P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
     P('2. Who can see it.', 'Coach Kwan sees everything above. The app\'s webmaster sees names, emails, bookings and the schedule to maintain the app, but never payments or finances. Other members see only your name and results on challenges you join. Stripe, Supabase, Resend and GitHub Pages run parts of the app and use your information only to do that. Workout videos play from YouTube, which may set its own cookies.') +
     P('3. What we never do.', 'Sell your personal information, share it for advertising, or build ad profiles.') +
     P('4. How long we keep it.', 'While your account is open. After you close it, we delete it within 90 days, except payment records and signed waivers kept for legal reasons. Alerts clear automatically after 30 to 90 days.') +
     P('5. Your choices.', `Update your name and email in Profile. Ask for a copy, a correction or deletion by emailing ${mail}.`) +
     P('6. Security.', 'Information is sent over encrypted connections, and each person sees only what their role needs.') +
-    P('7. Children.', 'The app is not meant for children under 13. Members aged 13 to 17 need a parent or guardian\'s consent.') +
+    P('7. Children.', 'Accounts are for adults. A parent or guardian signs up and signs for a child under 18, and we do not collect information from children directly.') +
     P('8. Changes and contact.', `We will tell you in the app before a meaningful change. Questions: ${mail}.`);
 }
 const WEEK = [{t:'06:00',n:'Strength & Conditioning',cap:10},{t:'12:00',n:'HIIT',cap:10},{t:'18:00',n:'Strength & Conditioning',cap:10}];
@@ -945,22 +944,19 @@ function kSales() {
 /* ---------- waiver and terms ---------- */
 const signOf = u => (S.signs && S.signs[u]) || null;
 const signed = u => { const x = signOf(u); return !!(x && x.waiver && x.waiver.v === LEGAL.waiver.v && x.terms && x.terms.v === LEGAL.terms.v); };
-const ageOf = dob => { const b = parse(dob), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
-const isMinor = u => !!(u && u.dob && ageOf(u.dob) < 18);
 function needSign(after) {
   const u = me();
   if (!u || u.role !== 'client' || signed(u.id)) return false;
   ui.afterSign = after || null; signSheet(); return true;
 }
 function signSheet() {
-  const u = me(), minor = isMinor(u), again = !!signOf(u.id), keep = ui.afterSign;
+  const u = me(), again = !!signOf(u.id), keep = ui.afterSign;
   openSheet(`<form id="sign" class="stack" novalidate><div class="hd" style="font-size:24px">${again ? 'Updated agreements' : 'Before your first class'}</div>
     <p class="mut sm" style="margin:0">${again ? 'The waiver or terms have changed. Please review and sign again to keep booking.' : 'Every client signs once before booking or buying. It takes about a minute.'}</p>
     <div class="lbl" style="margin:6px 0 0">${LEGAL.waiver.title}</div>
     <div class="legalbox legal" tabindex="0" role="region" aria-label="Liability waiver text">${legalText('waiver')}</div>
     <label class="chk top" for="sg-w"><input id="sg-w" name="w" type="checkbox"><span>I have read the waiver. I understand it releases ${esc(R('biz'))} from claims, <b>including claims for its own negligence</b>.</span></label>
-    ${minor ? `<label class="chk top" for="sg-g"><input id="sg-g" name="g" type="checkbox"><span>I am the parent or legal guardian of ${esc(u.name)}, who is under 18, and I sign for them.</span></label>` : ''}
-    <label class="f" for="sg-name">${minor ? 'Parent or guardian: type your full name to sign' : 'Type your full name to sign'}<input id="sg-name" name="name" autocomplete="${minor ? 'off' : 'name'}" required></label>
+    <label class="f" for="sg-name">Type your full name to sign<input id="sg-name" name="name" autocomplete="name" required></label>
     <label class="chk top" for="sg-t"><input id="sg-t" name="t" type="checkbox"><span>I agree to the <button type="button" class="lnk" data-act="peek" data-k="terms">Terms and Membership Agreement</button> and have read the <button type="button" class="lnk" data-act="peek" data-k="privacy">Privacy Policy</button>.</span></label>
     <div id="peek"></div>
     <button class="btn" type="submit">Sign and continue</button><button class="btn o" type="button" data-act="close" style="border:0">Not now</button>
@@ -980,7 +976,7 @@ function waiverLine(uid) {
 }
 function rulesCard() {
   const rows = [['Business name', R('biz')], ['Contact', [R('email'), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
-    ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots'], ['Clients under 18', optLabel('minors', R('minors'))]];
+    ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
   return '<div class="sechd"><div class="lbl">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
     rows.map(([k, v]) => `<div class="setrow"><div class="sp mut sm">${k}</div><div class="sm" style="font-weight:600;text-align:right;max-width:60%">${esc(v)}</div></div>`).join('') +
     '</div><p class="mut sm">These rules show in the Shop, on booking screens and in the membership terms clients sign.</p>';
@@ -995,7 +991,6 @@ function rulesSheet() {
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: 8 pack by the end of the month, 12 pack one month after purchase.</span></label>
     <label class="f" for="ru-ahead">Clients can book${sel('ahead')}</label>
     <label class="f" for="ru-cap">Spots in a new class<input id="ru-cap" name="cap" type="number" inputmode="numeric" min="1" max="60" value="${R('cap')}" required></label>
-    <label class="f" for="ru-minors">Who can sign up${sel('minors')}</label>
     <label class="chk" for="ru-trial"><input id="ru-trial" name="trialOnce" type="checkbox" ${R('trialOnce') ? 'checked' : ''}>Intro trial is once per person</label>
     <p class="mut sm" style="margin:0">Changes apply to new bookings and purchases. Plans clients already bought keep their dates.</p>
     <button class="btn" type="submit">Save settings</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
@@ -1009,7 +1004,6 @@ function login() {
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
-      <label class="f" for="su-dob">Date of birth<input id="su-dob" name="dob" type="date" autocomplete="bday" max="${today()}" required></label>
       <button class="btn" type="submit">Create account</button></form>
     <div class="lbl">Or sign in as a sample client</div>
     <div class="grid2">${cl.map(u => `<button class="btn o" data-act="as" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div>
@@ -1351,12 +1345,7 @@ document.addEventListener('submit', e => {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return toast('That email already has an account.');
-    const dob = String(v.dob || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || dob > today() || dob < '1900-01-01') return toast('Enter your date of birth.');
-    const age = ageOf(dob);
-    if (age < 13) return toast('Members must be 13 or older.');
-    if (age < 18 && R('minors') === 'no') return toast('Members must be 18 or older. Talk to Coach Kwan about youth training.');
-    const id = 'c' + newId(); S.users.push({id, name, email, dob, role:'client'}); S.me = id; ui.tab = 'shop'; ui.signAsked = true;
+    const id = 'c' + newId(); S.users.push({id, name, email, role:'client'}); S.me = id; ui.tab = 'shop'; ui.signAsked = true;
     notify('coach', 'account', name + ' created an account.'); DB.save(); render(); needSign(() => pushSheet());
   }
   if (f.id === 'links') {
@@ -1391,14 +1380,13 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'sign') {
     const u = me(); if (!u) return;
-    const minor = isMinor(u), name = String(v.name || '').trim().replace(/\s+/g, ' ');
+    const name = String(v.name || '').trim().replace(/\s+/g, ' ');
     if (!v.w) return toast('Tick the box to agree to the waiver.');
-    if (minor && !v.g) return toast('A parent or guardian must sign for members under 18.');
     if (name.split(' ').length < 2 || name.length < 4) return toast('Type your first and last name to sign.');
     if (!v.t) return toast('Tick the box to agree to the terms.');
     const at = Date.now();
     S.signs = S.signs || {};
-    S.signs[u.id] = {waiver:{v:LEGAL.waiver.v, at, name, guardian:minor}, terms:{v:LEGAL.terms.v, at}, privacy:{v:LEGAL.privacy.v, at}};
+    S.signs[u.id] = {waiver:{v:LEGAL.waiver.v, at, name}, terms:{v:LEGAL.terms.v, at}, privacy:{v:LEGAL.privacy.v, at}};
     DB.save(); closeSheet(); render(); toast('Signed. You\'re all set to book.');
     const next = ui.afterSign; ui.afterSign = null; if (next) next();
   }
@@ -1410,7 +1398,7 @@ document.addEventListener('submit', e => {
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
-    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), minors:num('minors', v.minors), trialOnce:!!v.trialOnce};
+    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce};
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
   if (f.id === 'editprice') {
@@ -1536,7 +1524,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204140724';
+const APP_VERSION = '20261204141501';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

@@ -20,7 +20,6 @@ create table public.profiles (
   name text not null default '',
   email text not null default '',
   phone text not null default '',
-  dob date,
   role text not null default 'client' check (role in ('client', 'coach', 'admin')),
   imported text,
   created_at timestamptz not null default now()
@@ -33,15 +32,13 @@ $$;
 create or replace function public.is_coach() returns boolean language sql stable as $$ select public.my_role() = 'coach' $$;
 create or replace function public.is_staff() returns boolean language sql stable as $$ select public.my_role() in ('coach', 'admin') $$;
 
--- new auth user -> profile row (name and birth date come from sign-up metadata)
+-- new auth user -> profile row (name comes from sign-up metadata). Account holders are adults;
+-- a parent or guardian signs up and signs the waiver for a child under 18.
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, name, email, dob)
-  values (new.id,
-          coalesce(new.raw_user_meta_data ->> 'name', ''),
-          coalesce(new.email, ''),
-          nullif(new.raw_user_meta_data ->> 'dob', '')::date);
+  insert into public.profiles (id, name, email)
+  values (new.id, coalesce(new.raw_user_meta_data ->> 'name', ''), coalesce(new.email, ''));
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users
@@ -51,7 +48,7 @@ create trigger on_auth_user_created after insert on auth.users
 -- Kwan's business rules and prices (coach only).
 create table public.business_settings (
   id int primary key default 1 check (id = 1),
-  rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"ahead":14,"cap":10,"minors":"guardian","biz":"BetterMe Fitness","email":"","phone":""}',
+  rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"ahead":14,"cap":10,"biz":"BetterMe Fitness","email":"","phone":""}',
   prices jsonb not null default '{"founder":14999,"trial":1999,"pack8":9900,"pack12":16500}',
   legal jsonb not null default '{"waiver":"1.0","terms":"1.0","privacy":"1.0"}',
   updated_at timestamptz not null default now()
