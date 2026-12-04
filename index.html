@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>BetterMe Fitness Beta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Kaushan+Script&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday app for a gym's clients and its coach
    IDEA the gym's own wall logo: black room, red plates, one big next action
@@ -41,6 +41,15 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .logo img{height:64px;width:auto;display:block}
 .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
 @keyframes shine{to{background-position:-60% 0}}
+.chcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:22px;padding:16px;background:linear-gradient(150deg,#3A1214,#151517 65%);border:1px solid #4A1D1F}
+.chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
+.chcard.past{opacity:.7}
+.chcard:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chicon{width:44px;height:44px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 0 14px rgba(230,55,60,.5)}
+.rank{width:30px;height:30px;flex:none;border-radius:15px;background:var(--card2);display:grid;place-items:center;font-family:'Russo One',Inter,sans-serif;font-size:14px}
+.rank.r1{background:#E6A23C;color:#000}.rank.r2{background:#C9CDD2;color:#000}.rank.r3{background:#B8743C;color:#000}
+.li.me{background:rgba(230,55,60,.12);border-radius:12px;padding-left:8px;padding-right:8px}
 .acard{background:#1A1416;border:1px solid #4A1D1F;border-radius:20px;overflow:hidden}
 .sw{position:relative;overflow:hidden;border-bottom:1px solid #2A2124}
 .sw:last-child{border-bottom:0}
@@ -51,6 +60,9 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .sw-fg .li{padding:0;border:0}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hint{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin:-4px 0 8px}
+.quote{flex:1;min-width:0;text-align:center;font-family:'Kaushan Script','Brush Script MT','Snell Roundhand',cursive;font-size:16px;line-height:1.15;color:#fff;text-shadow:0 0 10px rgba(230,55,60,.75),0 0 2px rgba(230,55,60,.9);padding:0 8px;transform:rotate(-3deg)}
+.quote.big{font-size:26px;margin:4px 0 14px;transform:rotate(-2deg)}
+@media (max-width:359px){.quote{font-size:14px}}
 .hbtns{display:flex;align-items:center;gap:10px}
 .bellbtn{position:relative;width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3F;background:var(--card2);color:#fff;display:grid;place-items:center;cursor:pointer}
 .bellbtn .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
@@ -214,6 +226,11 @@ const ICON = {
   ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
   fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
   pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a4 4 0 0 1-4 4M7 5H4v2a4 4 0 0 0 4 4"/>',
+  scale:'<rect x="3" y="3" width="18" height="18" rx="5"/><rect x="8" y="6.5" width="8" height="4.5" rx="1.2"/><path d="M12 8.2l1.4-1"/>',
+  run:'<circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 3v4M5 12l4-4 4 1 3 4 3 1"/>',
+  steps:'<path d="M7 15c-2 0-3-2-3-5s1-6 3-6 3 3 3 6-1 5-3 5zM17 20c-2 0-3-2-3-5s1-6 3-6 3 3 3 6-1 5-3 5z"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   check:'<path d="M5 12l5 5L20 7"/>',
   share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
   plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
@@ -402,6 +419,8 @@ function cHome() {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
   }
   h += `<div class="sechd"><div class="lbl">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
+  const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
+  if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl">Challenge</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
   return h + socials();
 }
 const locOf = c => S.locations.find(l => l.id === (c.loc || 'main')) || S.locations[0];
@@ -498,8 +517,104 @@ function coachCls(c, removable) {
   return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
     ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : '') : '') + '</div>' : ''}</div>`;
 }
+/* ---------- challenges ---------- */
+const CTYPES = {
+  weight:{label:'Weight loss', icon:'scale', unit:'% lost', goalLabel:'Goal (% of body weight)', log:'Weigh in (lbs)', goal:5},
+  run:{label:'Running', icon:'run', unit:'miles', goalLabel:'Goal (miles)', log:'Add miles', goal:50},
+  classes:{label:'Class attendance', icon:'cal', unit:'classes', goalLabel:'Goal (classes)', auto:true, goal:12},
+  steps:{label:'Steps', icon:'steps', unit:'steps', goalLabel:'Goal (steps)', log:'Add steps', goal:300000},
+  custom:{label:'Custom', icon:'flag', unit:'', goalLabel:'Goal', log:'Add progress', goal:10}
+};
+const chStatus = ch => today() < ch.start ? 'upcoming' : today() > ch.end ? 'past' : 'active';
+const chUnit = ch => ch.type === 'custom' ? (ch.unit || 'points') : CTYPES[ch.type].unit;
+const chLeft = ch => { const n = daysBetween(today(), ch.end); return n === 0 ? 'Last day' : n + (n === 1 ? ' day left' : ' days left'); };
+const shortDate = s => MN[parse(s).getMonth()] + ' ' + parse(s).getDate();
+function chValue(ch, uid) {
+  const e = ch.entries[uid]; if (!e) return 0;
+  if (ch.type === 'classes') return S.classes.filter(c => c.date >= ch.start && c.date <= ch.end && isPast(c) && c.booked.some(b => b.u === uid)).length + (e.base || 0);
+  if (ch.type === 'weight') { const l = e.logs; return l.length > 1 ? Math.max(0, (l[0].val - l.at(-1).val) / l[0].val * 100) : 0; }
+  return e.logs.reduce((a, x) => a + x.val, 0);
+}
+const fmtVal = (ch, v) => ch.type === 'weight' ? v.toFixed(1) + '% lost' : (Math.round(v * 10) / 10).toLocaleString() + ' ' + chUnit(ch);
+function chBoard(ch) { return Object.keys(ch.entries).map(uid => ({uid, v:chValue(ch, uid)})).sort((a, b) => b.v - a.v); }
+function chCard(ch) {
+  const t = CTYPES[ch.type], st = chStatus(ch), joined = !!ch.entries[S.me], n = Object.keys(ch.entries).length;
+  const when = st === 'active' ? chLeft(ch) : st === 'upcoming' ? 'Starts ' + fmtDate(ch.start) : 'Ended ' + fmtDate(ch.end);
+  let mine = '';
+  if (joined && me().role === 'client') { const v = chValue(ch, S.me), pct = Math.min(100, v / ch.goal * 100); mine = `<div class="row sm" style="margin-top:12px"><span style="font-weight:600">You: ${esc(fmtVal(ch, v))}</span><span class="sp"></span><span class="mut">Goal ${esc(fmtVal(ch, ch.goal))}</span></div><div class="bar" style="margin-top:6px"><div style="width:${pct}%"></div></div>`; }
+  return `<button class="chcard${st === 'active' ? ' live' : st === 'past' ? ' past' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="chtop"><span class="chicon">${ico(t.icon, 22)}</span><span class="pill ${st === 'active' ? '' : 'q'}">${st === 'active' ? 'Live' : st === 'upcoming' ? 'Upcoming' : 'Ended'}</span></div>
+    <div class="hd" style="font-size:22px">${esc(ch.title)}</div><div class="mut sm" style="margin-top:2px">${t.label} · ${shortDate(ch.start)} to ${shortDate(ch.end)}</div>
+    <div class="row sm" style="margin-top:10px"><span>${when}</span><span class="sp"></span><span class="mut">${n} joined${joined && me().role === 'client' ? ' · you\'re in' : ''}</span></div>${mine}</button>`;
+}
+function kChallenges() {
+  const coach = me().role === 'coach', list = (S.challenges || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+  let h = titleBlock(coach ? 'Post and run challenges for members' : 'Compete, push and win with Coach Kwan', 'Challenges');
+  if (coach) h += `<button class="btn full" data-act="chnew">${ico('trophy', 20)}Post a challenge</button>`;
+  for (const [st, label] of [['active', 'Live now'], ['upcoming', 'Coming up'], ['past', 'Past']]) {
+    let l = list.filter(ch => chStatus(ch) === st); if (st === 'past') l = l.reverse().slice(0, 5);
+    if (l.length) h += `<div class="lbl">${label}</div><div class="stack">` + l.map(chCard).join('') + '</div>';
+  }
+  if (!list.length) h += `<div class="card empty" style="margin-top:14px">${coach ? 'No challenges yet. Post one to get members moving.' : 'No challenges right now. Check back soon.'}</div>`;
+  return h;
+}
+function chSheet(id) {
+  const ch = (S.challenges || []).find(x => x.id === id); if (!ch) return;
+  const t = CTYPES[ch.type], st = chStatus(ch), coach = me().role === 'coach', joined = !!ch.entries[S.me], board = chBoard(ch);
+  let h = `<div class="row"><span class="chicon">${ico(t.icon, 22)}</span><div class="sp"><div class="hd" style="font-size:24px">${esc(ch.title)}</div><div class="mut sm">${t.label} · ${fmtDate(ch.start)} to ${fmtDate(ch.end)}</div></div></div>`;
+  h += `<div class="grid3" style="margin-top:14px"><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${st === 'active' ? daysBetween(today(), ch.end) : st === 'upcoming' ? daysBetween(today(), ch.start) : 0}</div><div class="mut" style="font-size:12px">${st === 'upcoming' ? 'days to start' : 'days left'}</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${board.length}</div><div class="mut" style="font-size:12px">joined</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${esc(ch.type === 'weight' ? ch.goal + '%' : (+ch.goal).toLocaleString())}</div><div class="mut" style="font-size:12px">goal${ch.type === 'weight' ? ' lost' : ' ' + esc(chUnit(ch))}</div></div></div>`;
+  if (ch.desc) h += `<div class="lbl">How it works</div><div class="sm" style="white-space:pre-line">${esc(ch.desc)}</div>`;
+  if (ch.prize) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:#E6A23C">${ico('trophy', 22)}</span><div class="sm"><b style="font-weight:600">Prize:</b> ${esc(ch.prize)}</div></div>`;
+  if (!coach) {
+    if (!joined && st !== 'past') h += `<button class="btn full" data-act="chjoin" data-id="${esc(ch.id)}" style="margin-top:14px">Join this challenge</button>`;
+    if (joined) {
+      const v = chValue(ch, S.me), pct = Math.min(100, v / ch.goal * 100), e = ch.entries[S.me];
+      h += `<div class="lbl">Your progress</div><div class="card"><div class="row"><div class="hd sp" style="font-size:22px">${esc(fmtVal(ch, v))}</div><span class="mut sm">of ${esc(fmtVal(ch, ch.goal))}</span></div><div class="bar" style="margin-top:8px"><div style="width:${pct}%"></div></div>`;
+      if (ch.type === 'weight' && e.logs.length) h += `<div class="mut" style="font-size:12.5px;margin-top:8px">Start ${e.logs[0].val} lbs · latest ${e.logs.at(-1).val} lbs. Only you see your weight; the board shows % only.</div>`;
+      if (t.auto) h += '<div class="mut" style="font-size:12.5px;margin-top:8px">Counts automatically each time you attend a class.</div>';
+      h += '</div>';
+      if (st === 'active' && !t.auto) h += `<form id="chlog" data-id="${esc(ch.id)}" class="row" style="margin-top:10px;align-items:flex-end" novalidate><label class="f sp" for="cl-val">${esc(t.log)}${ch.type === 'custom' ? ' (' + esc(chUnit(ch)) + ')' : ''}<input id="cl-val" name="val" type="number" inputmode="decimal" step="0.1" min="0" required></label><button class="btn" type="submit" style="height:48px">Log</button></form>`;
+    }
+  }
+  const showBoard = coach || !ch.priv;
+  h += `<div class="lbl">Leaderboard</div>`;
+  if (!board.length) h += '<div class="card empty">Nobody has joined yet.</div>';
+  else if (!showBoard) { const r = board.findIndex(b => b.uid === S.me); h += `<div class="card sm">${joined ? 'You\'re #' + (r + 1) + ' of ' + board.length + '. ' : ''}Coach Kwan keeps this board private. Only he sees everyone\'s progress.</div>`; }
+  else {
+    const top = board.slice(0, 10), r = board.findIndex(b => b.uid === S.me);
+    h += '<div class="card" style="padding:4px 12px">' + top.map((b, i) => `<div class="li${b.uid === S.me ? ' me' : ''}"><span class="rank${i < 3 ? ' r' + (i + 1) : ''}">${i + 1}</span><div class="sp" style="font-weight:600">${esc(userName(b.uid))}${b.uid === S.me ? ' (you)' : ''}</div><div class="sm">${esc(fmtVal(ch, b.v))}</div></div>`).join('') + (r > 9 ? `<div class="li me"><span class="rank">${r + 1}</span><div class="sp" style="font-weight:600">You</div><div class="sm">${esc(fmtVal(ch, board[r].v))}</div></div>` : '') + '</div>';
+  }
+  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button>${st !== 'past' ? `<button class="btn o s" data-act="chend" data-id="${esc(ch.id)}">End now</button>` : `<button class="btn o s" data-act="chdel" data-id="${esc(ch.id)}">Delete</button>`}</div>`;
+  else if (joined && st !== 'past') h += `<button class="btn o s full" data-act="chleave" data-id="${esc(ch.id)}" style="margin-top:12px;border:0;color:var(--mut)">Leave challenge</button>`;
+  openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
+}
+function chForm(id) {
+  const ch = (S.challenges || []).find(x => x.id === id), t0 = today();
+  const d = ch || {id:'', title:'', type:'weight', desc:'', start:addDays(t0, 3), end:addDays(t0, 31), goal:5, unit:'', prize:'', priv:false};
+  openSheet(`<form id="chform" class="stack" novalidate><input type="hidden" name="cid" value="${esc(d.id)}"><div class="hd" style="font-size:24px">${ch ? 'Edit challenge' : 'Post a challenge'}</div>
+    <label class="f" for="ch-title">Name<input id="ch-title" name="title" value="${esc(d.title)}" placeholder="New Year Shred" maxlength="40" required></label>
+    <label class="f" for="ch-type">Type<select id="ch-type" name="type">${Object.entries(CTYPES).map(([k, v]) => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    <label class="f" for="ch-desc">How it works<textarea id="ch-desc" name="desc" maxlength="400" placeholder="Rules, how to log, anything members should know">${esc(d.desc)}</textarea></label>
+    <div class="grid2"><label class="f" for="ch-start">Starts<input id="ch-start" name="start" type="date" value="${esc(d.start)}" required></label><label class="f" for="ch-end">Ends<input id="ch-end" name="end" type="date" value="${esc(d.end)}" required></label></div>
+    <div class="grid2"><label class="f" for="ch-goal"><span id="ch-goal-l">${CTYPES[d.type].goalLabel}</span><input id="ch-goal" name="goal" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(d.goal)}" required></label><label class="f" for="ch-unit">Unit<input id="ch-unit" name="unit" value="${esc(d.type === 'custom' ? d.unit : CTYPES[d.type].unit)}" ${d.type === 'custom' ? '' : 'readonly'} placeholder="push-ups"></label></div>
+    <label class="f" for="ch-prize">Prize (optional)<input id="ch-prize" name="prize" value="${esc(d.prize)}" placeholder="Free month of membership" maxlength="60"></label>
+    <label class="chk" for="ch-priv"><input id="ch-priv" name="priv" type="checkbox" ${d.priv ? 'checked' : ''}>Keep the leaderboard private (only I see it)</label>
+    ${ch ? '' : '<label class="chk" for="ch-notify"><input id="ch-notify" name="notify" type="checkbox" checked>Notify all members</label>'}
+    <button class="btn" type="submit">${ch ? 'Save changes' : 'Post challenge'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function seedChallenges() {
+  const t = today(), r = (k, a, b) => a + (hash(k) % 1000) / 1000 * (b - a);
+  const mk = (id, title, type, desc, start, end, goal, prize, priv) => ({id, title, type, desc, start, end, goal, unit:'', prize, priv, entries:{}});
+  const c1 = mk('ch1', 'New Year Shred', 'weight', 'Lose the most body weight by percentage.\nWeigh in when you join, then once a week. Your weight stays private; the board only shows % lost.', addDays(t, -10), addDays(t, 18), 5, 'Free month of Founder Membership', false);
+  ['u2', 's0', 's1', 's3', 's5', 's7'].forEach(u => { const w = Math.round(r(u + 'w', 150, 230) * 10) / 10, p = r(u + 'p', 0.005, 0.04); c1.entries[u] = {joined:Date.now() - 10 * 864e5, logs:[{at:Date.now() - 10 * 864e5, val:w}, {at:Date.now() - 3 * 864e5, val:Math.round(w * (1 - p) * 10) / 10}]}; });
+  const c2 = mk('ch2', 'December 50-Mile Run', 'run', 'Run or walk 50 miles this month. Log your miles after each run.', t.slice(0, 8) + '01', monthEnd(t), 50, 'BetterMe shirt', false);
+  c2.entries.u1 = {joined:Date.now() - 2 * 864e5, logs:[{at:Date.now() - 2 * 864e5, val:3.1}, {at:Date.now() - 864e5, val:4}, {at:Date.now() - 36e5, val:5.4}]};
+  ['s2', 's4', 's6', 's8'].forEach(u => { c2.entries[u] = {joined:Date.now() - 3 * 864e5, logs:[{at:Date.now() - 864e5, val:Math.round(r(u + 'm', 6, 24) * 10) / 10}]}; });
+  const c3 = mk('ch3', 'Show Up Challenge', 'classes', 'Attend 12 classes in 4 weeks. Every class you attend counts automatically.', addDays(t, 5), addDays(t, 33), 12, '', false);
+  ['s0', 's9'].forEach(u => { c3.entries[u] = {joined:Date.now(), logs:[]}; });
+  return [c1, c2, c3];
+}
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
-const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user'};
+const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user', chal:'trophy'};
 function alertGroups(list) {
   const out = [], map = {};
   for (const n of list) {
@@ -593,7 +708,7 @@ function kMembers() {
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
-  let h = titleBlock('Plans and purchases', 'Sales');
+  let h = titleBlock('Your account · plans and purchases', 'Sales');
   h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
     <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
@@ -606,7 +721,7 @@ function kSales() {
 /* ---------- sign in ---------- */
 function login() {
   const cl = S.users.filter(u => u.role === 'client');
-  return `<div class="login"><img src="logo.png" alt="BetterMe Fitness and Performance">
+  return `<div class="login"><img src="logo.png" alt="BetterMe Fitness and Performance"><div class="quote big">Become a better version of yourself</div>
     <p class="mut" style="text-align:center;margin:0 0 18px">Book classes, buy packages and train with Coach Kwan Sadler.</p>
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
@@ -828,18 +943,18 @@ function confirmSheet(text, act, id, yes) {
 
 /* ---------- render ---------- */
 const mainEl = document.getElementById('main'), nav = document.getElementById('nav'), hdr = document.getElementById('hdr');
-const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['profile','Profile','user']],
-  coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['sales','Sales','pass']],
+const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['chal','Challenges','trophy'],['profile','Profile','user']],
+  coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['site','Site','gear']]};
-const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts};
+const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
 function render() {
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
-  if (!tabs.some(t => t[0] === ui.tab)) ui.tab = tabs[0][0];
+  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
@@ -889,6 +1004,14 @@ document.addEventListener('click', e => {
     case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l); break;
+    case 'chopen': chSheet(d.id); break;
+    case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
+    case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
+    case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
+    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge and its leaderboard?', 'chdel2', d.id, 'Delete'); break;
+    case 'chdel2': if (S.me !== 'coach') break; S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
+    case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break; ch.entries[S.me] = {joined:Date.now(), logs:[]}; notify('coach', 'chal', userName(S.me) + ' joined ' + ch.title + '.', {who:userName(S.me)}); DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!'); break; }
+    case 'chleave': { const ch = S.challenges.find(x => x.id === d.id); if (ch) { delete ch.entries[S.me]; DB.save(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
     case 'locs': ui.locReturn = 'manage'; locManageSheet(); break;
     case 'editloc': { const l = S.locations.find(x => x.id === d.l); ui.locDraft = l ? {...l} : {id:'', name:'', address:'', lat:null, lng:null}; if (ui.locReturn !== 'addcls') ui.locReturn = 'manage'; locEditSheet(); break; }
     case 'droppin': { const f = document.getElementById('locform'); if (f) { ui.locDraft.name = f.elements.name.value; ui.locDraft.address = f.elements.address.value; } pinSheet(); break; }
@@ -975,6 +1098,27 @@ document.addEventListener('submit', e => {
     if (S.me === 'coach' || S.me === 'admin') memberSheet(u.id);
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
   }
+  if (f.id === 'chform') {
+    if (S.me !== 'coach') return;
+    const title = String(v.title || '').trim(), goal = parseFloat(v.goal), type = CTYPES[v.type] ? v.type : 'custom';
+    if (!title) return toast('Give the challenge a name.');
+    if (!v.start || !v.end || v.end < v.start) return toast('Check the dates. The end must be after the start.');
+    if (!(goal > 0)) return toast('Set a goal above zero.');
+    if (type === 'custom' && !String(v.unit || '').trim()) return toast('Add a unit, like push-ups or minutes.');
+    const data = {title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    let ch = S.challenges.find(x => x.id === v.cid);
+    if (ch) Object.assign(ch, data); else { ch = {id:'ch' + newId(), entries:{}, ...data}; S.challenges.push(ch); }
+    let sent = 0;
+    if (!v.cid && v.notify) S.users.filter(u => u.role === 'client').forEach(u => { notify(u.id, 'msg', 'New challenge: ' + title + ', ' + fmtDate(data.start) + ' to ' + fmtDate(data.end) + '. Open Challenges to join.'); sent++; });
+    DB.save(); render(); chSheet(ch.id); toast(v.cid ? 'Challenge updated.' : 'Challenge posted' + (sent ? ' and ' + sent + ' members notified.' : '.'));
+  }
+  if (f.id === 'chlog') {
+    const ch = S.challenges.find(x => x.id === f.dataset.id), val = parseFloat(v.val); if (!ch || !ch.entries[S.me]) return;
+    if (!(val > 0)) return toast('Enter a number above zero.');
+    if (ch.type === 'weight' && (val < 50 || val > 700)) return toast('Enter your weight in pounds.');
+    const e = ch.entries[S.me]; e.logs.push({at:Date.now(), val:Math.round(val * 10) / 10});
+    DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' && e.logs.length === 1 ? 'Starting weight saved. Only you can see it.' : 'Logged. Keep going!');
+  }
   if (f.id === 'locform') {
     const dft = ui.locDraft || {}, name = String(v.name || '').trim(), address = String(v.address || '').trim();
     if (!name) return toast('Give the location a name.');
@@ -1029,6 +1173,11 @@ document.addEventListener('input', e => {
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'ch-type') {
+    const t = CTYPES[e.target.value], u = document.getElementById('ch-unit'), g = document.getElementById('ch-goal');
+    document.getElementById('ch-goal-l').textContent = t.goalLabel; g.value = t.goal;
+    u.value = e.target.value === 'custom' ? '' : t.unit; u.readOnly = e.target.value !== 'custom';
+  }
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
     ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main'};
@@ -1040,7 +1189,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204024311';
+const APP_VERSION = '20261204025654';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -1108,6 +1257,7 @@ if (!S.alertsV3) {
   S.notices.sort((a, b) => b.at - a.at); S.alertsV3 = true;
 }
 pruneNotices();
+if (!S.challenges) S.challenges = seedChallenges();
 if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
 { const m = S.locations.find(l => l.id === 'main'); if (m && !m.address && m.lat == null) m.address = MAIN_ADDR; }
 if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
