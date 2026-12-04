@@ -201,6 +201,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 .leaflet-control-attribution a{color:#fff!important}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .steps li{display:flex;align-items:center;gap:12px;font-size:15px}
+.nb{width:34px;height:34px;flex:none;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:'Russo One',Inter,sans-serif;font-size:17px;box-shadow:0 0 10px rgba(230,55,60,.5)}
+.steps .n.s{width:24px;height:24px;border-radius:12px;font-size:12px;background:#2A2A2E;box-shadow:none;color:var(--mut)}
 .steps .n{width:30px;height:30px;flex:none;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:400;font-family:'Russo One',Inter,sans-serif;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .ki{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:var(--card2);margin:0 2px}
 .login img{width:100%;max-width:340px;display:block;margin:0 auto 10px}
@@ -1201,6 +1203,25 @@ function pushSheet() {
     <div class="stack" style="margin-top:14px"><button class="btn" data-act="pushon">${ico('bell', 18)}Turn on notifications</button><button class="btn o" data-act="pushskip" style="border:0">Maybe later</button></div>
     <p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>`);
 }
+/* ---------- first-login setup: add to Home Screen + turn on notifications (required once) ---------- */
+const setupOf = u => (S.setup && S.setup[u]) || {};
+const setupDone = u => !!setupOf(u).done;
+function setupSheet() {
+  const u = S.me, st = setupOf(u), ios = isIOS(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u);
+  const badge = (n, ok) => `<span class="nb" style="${ok ? 'background:#1F8F4E;box-shadow:0 0 10px rgba(31,143,78,.5)' : ''}">${ok ? ico('check', 18) : n}</span>`;
+  const how = ios
+    ? `<ol class="steps"><li><span class="n s">a</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n s">b</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n s">c</span><span>Open BetterMe from your Home Screen</span></li></ol>`
+    : `<ol class="steps"><li><span class="n s">a</span><span>Open your browser menu</span></li><li><span class="n s">b</span><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
+  openSheet(`<div class="hd" style="font-size:26px;text-align:center">Set up your app</div>
+    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Two quick steps so you never miss a class.</p>
+    <div class="card stack" style="gap:12px"><div class="row" style="gap:12px">${badge(1, home)}<div class="hd" style="font-size:19px">Add to your Home Screen</div></div>
+      ${home ? '<div class="mut sm">Done. BetterMe is on your Home Screen.</div>' : how + '<button class="btn o" data-act="setuphome">I added it</button>'}</div>
+    <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
+      ${push ? '<div class="mut sm">Done. You\'ll get class reminders and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
+    <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && push ? '' : 'disabled'}>${home && push ? 'Continue' : 'Finish both steps to continue'}</button>
+    <p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>`);
+  ui.sheetKind = 'setup';
+}
 function bookingsSheet() {
   const mine = S.classes.filter(c => c.booked.some(b => b.u === S.me) && !isPast(c)).sort(byWhen);
   let h = '<div class="hd" style="font-size:24px">My bookings</div><p class="mut sm" style="margin:4px 0 12px">' + mine.length + ' upcoming. ' + cutText() + '</p>';
@@ -1262,6 +1283,7 @@ function render() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
   if (u.role === 'client' && !signed(u.id) && !ui.signAsked && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
+  if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 let tt;
@@ -1272,7 +1294,7 @@ function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); cl
 const findCls = id => S.classes.find(c => c.id === id);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!el) { if (e.target === sheet) closeSheet(); return; }
+  if (!el) { if (e.target === sheet && ui.sheetKind !== 'setup') closeSheet(); return; }
   const d = el.dataset;
   if (['comp', 'credit', 'endplan', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
   switch (d.act) {
@@ -1325,6 +1347,13 @@ document.addEventListener('click', e => {
     case 'dormvid': S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
     case 'pushsetup': pushSheet(); break;
+    case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
+    case 'setuppush': {
+      try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
+      S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
+      S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
+    case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
+      S.setup = S.setup || {}; S.setup[S.me] = {...st, home:true, push:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
     case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l, d.c); break;
@@ -1378,7 +1407,7 @@ document.addEventListener('submit', e => {
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return toast('That email already has an account.');
     const id = 'c' + newId(); S.users.push({id, name, email, role:'client'}); S.me = id; ui.tab = 'shop'; ui.signAsked = true;
-    notify('coach', 'account', name + ' created an account.'); DB.save(); render(); needSign(() => pushSheet());
+    notify('coach', 'account', name + ' created an account.'); DB.save(); render(); needSign();
   }
   if (f.id === 'links') {
     const out = {};
@@ -1567,11 +1596,11 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on') && ui.sheetKind !== 'setup') closeSheet(); });
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204163657';
+const APP_VERSION = '20261204165544';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -1642,6 +1671,7 @@ pruneNotices();
 if (!S.challenges) S.challenges = seedChallenges();
 if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
 { const m = S.locations.find(l => l.id === 'main'); if (m && !m.address && m.lat == null) m.address = MAIN_ADDR; }
+if (!S.setup) { S.setup = {}; S.users.filter(u => u.role === 'client').forEach(u => { S.setup[u.id] = {home:true, push:true, done:true, at:Date.now()}; }); }
 if (!S.signs) { S.signs = {}; S.users.filter(u => u.role === 'client').forEach((u, i) => { const at = Date.now() - (20 + i) * 864e5; S.signs[u.id] = {waiver:{v:'1.0', at, name:u.name, guardian:false}, terms:{v:'1.0', at}, privacy:{v:'1.0', at}}; }); }
 if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
 DB.save();
