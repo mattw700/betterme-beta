@@ -207,7 +207,18 @@ create table public.challenges (
   unit text not null default '',
   prize text not null default '',
   private boolean not null default false,
+  entry_fee_cents int not null default 0 check (entry_fee_cents = 0 or entry_fee_cents between 100 and 50000),  -- 0 = free
   created_at timestamptz not null default now()
+);
+-- Entry fees paid. Written only by the Stripe webhook (service role); money stays out of the webmaster's reach.
+create table public.challenge_payments (
+  challenge_id uuid not null references public.challenges (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  amount_cents int not null check (amount_cents > 0),
+  method text,
+  stripe_ref text unique,
+  paid_at timestamptz not null default now(),
+  primary key (challenge_id, user_id)
 );
 create table public.challenge_entries (
   challenge_id uuid not null references public.challenges (id) on delete cascade,
@@ -262,6 +273,7 @@ alter table public.notices enable row level security;
 alter table public.videos enable row level security;
 alter table public.challenges enable row level security;
 alter table public.challenge_entries enable row level security;
+alter table public.challenge_payments enable row level security;
 alter table public.challenge_logs enable row level security;
 
 -- profiles: you see yourself; staff see everyone. Clients may edit only their own name and phone.
@@ -303,7 +315,8 @@ create policy videos_staff on public.videos for all to authenticated using (publ
 create policy ch_read on public.challenges for select to authenticated using (true);
 create policy ch_coach on public.challenges for all to authenticated using (public.is_coach()) with check (public.is_coach());
 create policy che_read on public.challenge_entries for select to authenticated using (true);
-create policy che_join on public.challenge_entries for insert to authenticated with check (user_id = auth.uid());
+-- Joining goes through join_challenge(), which checks the entry fee. There is no direct insert policy.
+create policy chp_read on public.challenge_payments for select to authenticated using (user_id = auth.uid() or public.is_coach());
 create policy che_leave on public.challenge_entries for delete to authenticated using (user_id = auth.uid());
 create policy chl_own on public.challenge_logs for select to authenticated using (user_id = auth.uid());
 create policy chl_add on public.challenge_logs for insert to authenticated with check (user_id = auth.uid());
@@ -430,6 +443,41 @@ begin
   return n;
 end $$;
 
+-- Join a challenge. Free ones enroll right away. If there is an entry fee, the member must have paid
+-- (the Stripe webhook records the payment) before this will enroll them; leaving and rejoining is free.
+create or replace function public.join_challenge(p_challenge uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare c challenges;
+begin
+  if my_role() <> 'client' then perform fail('Only clients join challenges.'); end if;
+  select * into c from challenges where id = p_challenge;
+  if not found then perform fail('That challenge no longer exists.'); end if;
+  if c.ends_on < (now() at time zone 'America/Chicago')::date then perform fail('That challenge has ended.'); end if;
+  if c.entry_fee_cents > 0 and not exists (select 1 from challenge_payments where challenge_id = p_challenge and user_id = auth.uid()) then
+    perform fail('This challenge has an entry fee. Pay it first and you will be enrolled.');
+  end if;
+  insert into challenge_entries (challenge_id, user_id) values (p_challenge, auth.uid()) on conflict do nothing;
+  perform notify(coach_id(), 'chal', (select name from profiles where id = auth.uid()) || ' joined ' || c.title || '.');
+  return json_build_object('ok', true);
+end $$;
+
+-- Called by the Stripe webhook after an entry fee is paid: records the payment and enrolls the member.
+-- Idempotent by stripe_ref, so a repeated webhook does nothing.
+create or replace function public.enroll_paid(p_challenge uuid, p_user uuid, p_cents int, p_method text, p_ref text) returns json
+language plpgsql security definer set search_path = public as $$
+declare c challenges; nm text;
+begin
+  select * into c from challenges where id = p_challenge;
+  if not found then perform fail('That challenge no longer exists.'); end if;
+  if exists (select 1 from challenge_payments where stripe_ref = p_ref) then return json_build_object('ok', true, 'repeat', true); end if;
+  insert into challenge_payments (challenge_id, user_id, amount_cents, method, stripe_ref) values (p_challenge, p_user, p_cents, p_method, p_ref)
+    on conflict (challenge_id, user_id) do nothing;
+  insert into challenge_entries (challenge_id, user_id) values (p_challenge, p_user) on conflict do nothing;
+  select name into nm from profiles where id = p_user;
+  perform notify(coach_id(), 'chal', coalesce(nm, 'A member') || ' paid $' || to_char(p_cents / 100.0, 'FM999990.00') || ' (' || coalesce(p_method, 'Card') || ') and joined ' || c.title || '.');
+  return json_build_object('ok', true);
+end $$;
+
 -- Fill in the regular weekly classes for the booking window (skips ones already made or cancelled).
 create or replace function public.ensure_schedule() returns int
 language plpgsql security definer set search_path = public as $$
@@ -479,6 +527,7 @@ begin
   return json_build_object('ok', true, 'ends_on', e, 'credits', cr);
 end $$;
 revoke execute on function public.grant_plan(uuid, text, text, int, text, date, text) from public, anon, authenticated;
+revoke execute on function public.enroll_paid(uuid, uuid, int, text, text) from public, anon, authenticated;
 
 -- Monthly renewal paid (from the Stripe webhook): extend the membership to the new period end.
 create or replace function public.renew_membership(p_sub text, p_ends_on date, p_ref text, p_amount_cents int)
@@ -536,11 +585,12 @@ end $$;
 
 -- Lock down: the browser may only call the actions meant for it.
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.book_class(uuid), public.cancel_booking(uuid), public.add_class(text, timestamptz, int, uuid, int, text),
+grant execute on function public.join_challenge(uuid), public.book_class(uuid), public.cancel_booking(uuid), public.add_class(text, timestamptz, int, uuid, int, text),
   public.edit_class(uuid, text, timestamptz, int, uuid, text), public.cancel_class(uuid), public.ensure_schedule(), public.coach_give_plan(uuid, text), public.coach_add_credit(uuid),
   public.coach_end_plan(uuid), public.staff_rename(uuid, text), public.coach_message(uuid[], text, text), public.leaderboard(uuid),
   public.has_signed(uuid), public.my_role(), public.is_coach(), public.is_staff(), public.rule(text), public.class_day(public.classes)
   to authenticated;
+grant execute on function public.enroll_paid(uuid, uuid, int, text, text) to service_role;
 grant execute on function public.grant_plan(uuid, text, text, int, text, date, text), public.renew_membership(text, date, text, int), public.prune_notices(), public.ensure_schedule() to service_role;
 
 -- Optional, after setup: Database > Extensions > enable pg_cron, then run:

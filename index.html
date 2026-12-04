@@ -703,12 +703,15 @@ function chValue(ch, uid) {
 }
 const fmtVal = (ch, v) => ch.type === 'weight' ? v.toFixed(1) + '% lost' : (Math.round(v * 10) / 10).toLocaleString() + ' ' + chUnit(ch);
 function chBoard(ch) { return Object.keys(ch.entries).map(uid => ({uid, v:chValue(ch, uid)})).sort((a, b) => b.v - a.v); }
+const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
+const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
+const feeText = ch => money(chFee(ch) / 100);
 function chCard(ch) {
   const t = CTYPES[ch.type], st = chStatus(ch), joined = !!ch.entries[S.me], n = Object.keys(ch.entries).length;
   const when = st === 'active' ? chLeft(ch) : st === 'upcoming' ? 'Starts ' + fmtDate(ch.start) : 'Ended ' + fmtDate(ch.end);
   let mine = '';
   if (joined && me().role === 'client') { const v = chValue(ch, S.me), pct = Math.min(100, v / ch.goal * 100); mine = `<div class="row sm" style="margin-top:12px"><span style="font-weight:600">You: ${esc(fmtVal(ch, v))}</span><span class="sp"></span><span class="mut">Goal ${esc(fmtVal(ch, ch.goal))}</span></div><div class="bar" style="margin-top:6px"><div style="width:${pct}%"></div></div>`; }
-  return `<button class="chcard${st === 'active' ? ' live' : st === 'past' ? ' past' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="chtop"><span class="chicon">${ico(t.icon, 22)}</span><span class="pill ${st === 'active' ? '' : 'q'}">${st === 'active' ? 'Live' : st === 'upcoming' ? 'Upcoming' : 'Ended'}</span></div>
+  return `<button class="chcard${st === 'active' ? ' live' : st === 'past' ? ' past' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="chtop"><span class="chicon">${ico(t.icon, 22)}</span><span class="row" style="gap:6px">${chFee(ch) ? `<span class="pill q">${feeText(ch)} entry</span>` : ''}<span class="pill ${st === 'active' ? '' : 'q'}">${st === 'active' ? 'Live' : st === 'upcoming' ? 'Upcoming' : 'Ended'}</span></span></div>
     <div class="hd" style="font-size:22px">${esc(ch.title)}</div><div class="mut sm" style="margin-top:2px">${t.label} · ${shortDate(ch.start)} to ${shortDate(ch.end)}</div>
     <div class="row sm" style="margin-top:10px"><span>${when}</span><span class="sp"></span><span class="mut">${n} joined${joined && me().role === 'client' ? ' · you\'re in' : ''}</span></div>${mine}</button>`;
 }
@@ -738,8 +741,9 @@ function chSheet(id) {
   h += `<div class="grid3" style="margin-top:14px"><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${st === 'active' ? daysBetween(today(), ch.end) : st === 'upcoming' ? daysBetween(today(), ch.start) : 0}</div><div class="mut" style="font-size:12px">${st === 'upcoming' ? 'days to start' : 'days left'}</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${board.length}</div><div class="mut" style="font-size:12px">joined</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${esc(ch.type === 'weight' ? ch.goal + '%' : (+ch.goal).toLocaleString())}</div><div class="mut" style="font-size:12px">goal${ch.type === 'weight' ? ' lost' : ' ' + esc(chUnit(ch))}</div></div></div>`;
   if (ch.desc) h += `<div class="lbl">How it works</div><div class="sm" style="white-space:pre-line">${esc(ch.desc)}</div>`;
   if (ch.prize) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:#E6A23C">${ico('trophy', 22)}</span><div class="sm"><b style="font-weight:600">Prize:</b> ${esc(ch.prize)}</div></div>`;
+  if (chFee(ch)) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:var(--red)">${ico('pass', 22)}</span><div class="sm sp"><b style="font-weight:600">Entry fee:</b> ${feeText(ch)}${coach ? '. Members pay this before they\'re enrolled. Payments go to your Stripe account.' : joined || chPaid(ch, S.me) ? '. Paid, you\'re in.' : '. Paid when you join.'}</div></div>`;
   if (!coach) {
-    if (!joined && st !== 'past') h += `<button class="btn full" data-act="chjoin" data-id="${esc(ch.id)}" style="margin-top:14px">Join this challenge</button>`;
+    if (!joined && st !== 'past') h += `<button class="btn full" data-act="chjoin" data-id="${esc(ch.id)}" style="margin-top:14px">${chFee(ch) && !chPaid(ch, S.me) ? 'Join for ' + feeText(ch) : 'Join this challenge'}</button>`;
     if (joined) {
       const v = chValue(ch, S.me), pct = Math.min(100, v / ch.goal * 100), e = ch.entries[S.me];
       h += `<div class="lbl">Your progress</div><div class="card"><div class="row"><div class="hd sp" style="font-size:22px">${esc(fmtVal(ch, v))}</div><span class="mut sm">of ${esc(fmtVal(ch, ch.goal))}</span></div><div class="bar" style="margin-top:8px"><div style="width:${pct}%"></div></div>`;
@@ -770,6 +774,8 @@ function chForm(id) {
     <label class="f" for="ch-desc">How it works<textarea id="ch-desc" name="desc" maxlength="400" placeholder="Rules, how to log, anything members should know">${esc(d.desc)}</textarea></label>
     <div class="grid2"><label class="f" for="ch-start">Starts<input id="ch-start" name="start" type="date" value="${esc(d.start)}" required></label><label class="f" for="ch-end">Ends<input id="ch-end" name="end" type="date" value="${esc(d.end)}" required></label></div>
     <div class="grid2"><label class="f" for="ch-goal"><span id="ch-goal-l">${CTYPES[d.type].goalLabel}</span><input id="ch-goal" name="goal" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(d.goal)}" required></label><label class="f" for="ch-unit">Unit<input id="ch-unit" name="unit" value="${esc(d.type === 'custom' ? d.unit : CTYPES[d.type].unit)}" ${d.type === 'custom' ? '' : 'readonly'} placeholder="push-ups"></label></div>
+    <label class="f" for="ch-fee">Entry fee in dollars (optional)<input id="ch-fee" name="fee" type="number" inputmode="decimal" step="0.01" min="0" max="500" value="${d.fee ? esc(String(d.fee / 100)) : ''}" placeholder="Leave blank for free"></label>
+    <p class="mut sm" style="margin:-6px 0 0">If you set a fee, members pay it before they're enrolled. A change only affects people who join after it.</p>
     <label class="f" for="ch-prize">Prize (optional)<input id="ch-prize" name="prize" value="${esc(d.prize)}" placeholder="Free month of membership" maxlength="60"></label>
     <label class="chk" for="ch-priv"><input id="ch-priv" name="priv" type="checkbox" ${d.priv ? 'checked' : ''}>Keep the leaderboard private (only I see it)</label>
     ${ch ? '' : '<label class="chk" for="ch-notify"><input id="ch-notify" name="notify" type="checkbox" checked>Notify all members</label>'}
@@ -1038,6 +1044,16 @@ function openSheet(html) {
   else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
 }
 function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.locReturn = 'manage'; ui.sheetKind = null; }
+function chPaySheet(id) {
+  const ch = S.challenges.find(x => x.id === id); if (!ch) return;
+  openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
+    <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">Entry fee</div><div class="mut sm">You're enrolled as soon as you pay</div></div><div class="hd" style="font-size:24px;color:var(--red)">${feeText(ch)}</div></div>
+    <div class="stack"><button class="btn w" data-act="chpay" data-id="${esc(ch.id)}" data-m="Apple Pay">Pay with Apple Pay</button>
+    <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
+    <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Card">Debit or credit card</button>
+    <button class="btn o" data-act="chopen" data-id="${esc(ch.id)}" style="border:0">Not now</button></div>
+    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
+}
 function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
@@ -1362,8 +1378,17 @@ document.addEventListener('click', e => {
     case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
     case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge and its leaderboard?', 'chdel2', d.id, 'Delete'); break;
     case 'chdel2': if (S.me !== 'coach') break; S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
-    case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break; ch.entries[S.me] = {joined:Date.now(), logs:[]}; notify('coach', 'chal', userName(S.me) + ' joined ' + ch.title + '.', {who:userName(S.me)}); DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!'); break; }
-    case 'chleave': { const ch = S.challenges.find(x => x.id === d.id); if (ch) { delete ch.entries[S.me]; DB.save(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
+    case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break;
+      if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
+      ch.entries[S.me] = {joined:Date.now(), logs:[]}; notify('coach', 'chal', userName(S.me) + ' joined ' + ch.title + '.', {who:userName(S.me)}); DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!'); break; }
+    case 'chpay': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me] || chStatus(ch) === 'past') break;
+      const fee = chFee(ch); if (!fee) break;
+      ch.paid = ch.paid || {}; ch.paid[S.me] = {cents:fee, at:Date.now(), method:d.m};
+      ch.entries[S.me] = {joined:Date.now(), logs:[]};
+      notify('coach', 'chal', userName(S.me) + ' paid ' + money(fee / 100) + ' (' + d.m + ') and joined ' + ch.title + '.', {who:userName(S.me)});
+      DB.save(); render(); chSheet(ch.id); toast('Payment simulated. You\'re in!'); break; }
+    case 'chleave': { const ch = S.challenges.find(x => x.id === d.id); if (ch && chPaid(ch, S.me)) { confirmSheet('Leave ' + esc(ch.title) + '? Your entry fee isn\'t refunded, but you can rejoin any time without paying again.', 'chleave2', ch.id, 'Leave challenge'); break; } if (ch) { delete ch.entries[S.me]; DB.save(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
+    case 'chleave2': { const ch = S.challenges.find(x => x.id === d.id); if (ch) { delete ch.entries[S.me]; DB.save(); closeSheet(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
     case 'locs': ui.locReturn = 'manage'; locManageSheet(); break;
     case 'editloc': { const l = S.locations.find(x => x.id === d.l); ui.locDraft = l ? {...l} : {id:'', name:'', address:'', lat:null, lng:null}; if (ui.locReturn !== 'addcls') ui.locReturn = 'manage'; locEditSheet(); break; }
     case 'droppin': { const f = document.getElementById('locform'); if (f) { ui.locDraft.name = f.elements.name.value; ui.locDraft.address = f.elements.address.value; } pinSheet(); break; }
@@ -1484,7 +1509,9 @@ document.addEventListener('submit', e => {
     if (!v.start || !v.end || v.end < v.start) return toast('Check the dates. The end must be after the start.');
     if (!(goal > 0)) return toast('Set a goal above zero.');
     if (type === 'custom' && !String(v.unit || '').trim()) return toast('Add a unit, like push-ups or minutes.');
-    const data = {title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    const feeIn = String(v.fee || '').trim(), feeN = feeIn === '' ? 0 : parseFloat(feeIn);
+    if (!(feeN >= 0) || (feeN > 0 && feeN < 1) || feeN > 500) return toast('Entry fee must be $1 to $500, or blank for free.');
+    const data = {fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
     let ch = S.challenges.find(x => x.id === v.cid);
     if (ch) Object.assign(ch, data); else { ch = {id:'ch' + newId(), entries:{}, ...data}; S.challenges.push(ch); }
     let sent = 0;
@@ -1599,7 +1626,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204170133';
+const APP_VERSION = '20261204171750';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
