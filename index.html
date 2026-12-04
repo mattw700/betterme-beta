@@ -447,7 +447,7 @@ function roster(c) {
 function coachCls(c, removable) {
   const open = ui.open[c.id];
   return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : `<button class="btn o s full" style="margin-top:10px" data-act="askremove" data-id="${c.id}">Cancel class</button>`) : '') + '</div>' : ''}</div>`;
+    ${open ? '<div style="margin-top:8px">' + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : '') : '') + '</div>' : ''}</div>`;
 }
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
@@ -483,8 +483,8 @@ function kSite() {
     [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
   h += `<div class="lbl">Your access</div><div class="card stack sm">
-    <div><b style="font-weight:600">You can</b> manage the class schedule, workout videos, social links and client names and emails.</div>
-    <div><b style="font-weight:600">Only Coach Kwan can</b> see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
+    <div><b style="font-weight:600">You can</b> add classes, manage workout videos and social links, and fix client names and emails. Coach Kwan is notified of every class you add.</div>
+    <div><b style="font-weight:600">Only Coach Kwan can</b> cancel classes, see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
   return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
 }
 function memberLine(u) {
@@ -652,6 +652,7 @@ const GUIDE = {
   admin: ['You manage the back end of the app and its essential systems: hosting, data, sign-in, security and updates.',
     'Everyone shares one live system, so changes you make show for Coach Kwan and clients right away.',
     'Payments run through Coach Kwan\'s Stripe account. Sales, prices and payouts stay with him.',
+    'You can add classes, and Coach Kwan gets a notification each time. Only he can cancel a class.',
     'Your access is enforced by the server, not just hidden on screen.',
     'You sign in with your own email and a second sign-in step.']
 };
@@ -692,7 +693,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) { if (e.target === sheet) closeSheet(); return; }
   const d = el.dataset;
-  if (['comp', 'credit', 'endplan', 'editprice', 'compose', 'readall'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'credit', 'endplan', 'editprice', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
   switch (d.act) {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
@@ -800,7 +801,8 @@ document.addEventListener('submit', e => {
     if (v.date < today()) return toast('Pick today or a later date.');
     const n = v.rep ? 4 : 1;
     for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.');
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
+    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -808,7 +810,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204015309';
+const APP_VERSION = '20261204015811';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
