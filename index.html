@@ -678,7 +678,7 @@ function render() {
   hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && ui.tab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
-  mainEl.innerHTML = '<div class="betabar"><b>BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
+  mainEl.innerHTML = '<div class="betabar"><b>BETA</b><span>Preview only. Sample data and pretend payments.<br><small style="opacity:.85">' + versionLabel() + '</small></span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 let tt;
@@ -800,8 +800,9 @@ document.addEventListener('submit', e => {
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
+function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204013445';
+const APP_VERSION = '20261204013718';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
