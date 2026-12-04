@@ -150,6 +150,9 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .pbtn:focus-visible,.vrow:focus-visible,.chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .thumb{position:relative;flex:none;width:112px;height:63px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--hue) 45%,#151517),#121214 75%)}
 .thumb.big{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+.thumb.img{background-size:cover;background-position:center}
+.ytwrap{position:relative;aspect-ratio:16/9;background:#000}
+.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .thumb .tc{position:absolute;left:8px;top:6px;font-size:11px;font-weight:600;color:#fff}
 .thumb.big .tc{left:14px;top:12px;font-size:13px}
 .thumb .dur{position:absolute;right:6px;bottom:5px;background:#0B0B0C;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
@@ -606,21 +609,26 @@ const VIDS = [
 ];
 const VCATS = ['All', 'Strength', 'HIIT', 'Mobility', 'Core'];
 const VHUE = {Strength:'#E6373C', HIIT:'#FF7A45', Mobility:'#B9B9C0', Core:'#E6A23C'};
+const ytId = u => { const m = String(u || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
 function thumb(v, big) {
-  return `<div class="thumb${big ? ' big' : ''}" style="--hue:${VHUE[v.c] || '#E6373C'}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
+  const id = ytId(v.url);
+  return `<div class="thumb${big ? ' big' : ''}${id ? ' img' : ''}" style="--hue:${VHUE[v.c] || '#E6373C'}${id ? `;background-image:url('https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg')` : ''}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
 }
 function cVideos() {
   const vids = S.videos, cat = ui.vcat || 'All', list = vids.filter(v => cat === 'All' || v.c === cat);
   const cur = vids.find(v => v.id === ui.vid) || vids[0];
   if (!cur) return titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="card empty">No workouts posted yet.</div>';
   let h = titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="cols"><div>';
+  const vid = ytId(cur.url);
   h += `<div class="player">${ui.playing === cur.id
-    ? `<div class="playing"><div class="hd" style="font-size:20px">Now playing</div><div class="mut sm">In the full version, ${esc(cur.t)} plays right here with YouTube's player.</div><a class="btn o s" href="${esc(cur.url || LINKS.yt)}" target="_blank" rel="noopener">Open on YouTube</a></div>`
+    ? vid ? `<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/${vid}?playsinline=1&rel=0&modestbranding=1&autoplay=1" title="${esc(cur.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+      : `<div class="playing"><div class="hd" style="font-size:20px">Sample workout</div><div class="mut sm">This is a placeholder. When Coach Kwan adds his real YouTube links, his workouts play right here.</div><a class="btn o s" href="${esc(LINKS.yt)}" target="_blank" rel="noopener">Visit his YouTube channel</a></div>`
     : `<button class="pbtn" data-act="play" data-v="${cur.id}" aria-label="Play ${esc(cur.t)}">${thumb(cur, true)}</button>`}
-    <div style="padding:12px 16px 14px"><div class="hd" style="font-size:24px">${esc(cur.t)}</div><div class="mut sm">${esc(cur.c)} · ${cur.m} min</div></div></div>`;
+    <div style="padding:12px 16px 14px"><div class="hd" style="font-size:24px">${esc(cur.t)}</div><div class="mut sm">${esc(cur.c)} · ${cur.m} min${vid ? ` · <a class="lnk" href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">Open in YouTube</a>` : ''}</div></div></div>`;
   h += '</div><div><div class="days" role="group" aria-label="Video categories" style="margin-top:14px">' + VCATS.map(c => `<button class="chip" data-act="vcat" data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join('') + '</div>';
   h += '<div class="stack" style="margin-top:12px">' + list.map(v => `<button class="vrow" data-act="pick" data-v="${v.id}" aria-current="${v.id === cur.id}">${thumb(v)}<div class="sp" style="text-align:left"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min</div></div></button>`).join('') + '</div>';
-  h += '<p class="mut sm" style="margin-top:10px">Sample titles to start. Coach Kwan adds and removes workouts from his side of the app.</p></div></div>';
+  if (vids.some(v => !ytId(v.url))) h += '<p class="mut sm" style="margin-top:10px">Some titles are samples. Coach Kwan adds his real workouts from his side of the app.</p>';
+  h += '</div></div>';
   return h;
 }
 function socials() {
@@ -827,7 +835,7 @@ function kSchedule() {
 function kVideos() {
   let h = titleBlock(S.videos.length + ' posted', 'Workouts');
   h += '<button class="btn full" data-act="addvid">Add a workout video</button>';
-  h += '<div class="lbl">Showing to clients</div><div class="stack">' + (S.videos.length ? S.videos.map(v => `<div class="cls">${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min</div></div><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
+  h += '<div class="lbl">Showing to clients</div><div class="stack">' + (S.videos.length ? S.videos.map(v => `<div class="cls">${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min${ytId(v.url) ? '' : ' · <span class="warn">Sample, needs a link</span>'}</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o s" data-act="editvid" data-id="${esc(v.id)}">Edit</button><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div></div></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
   return h + '<p class="mut sm" style="margin-top:14px">New videos show first. Clients see changes right away.</p>';
 }
 function kSite() {
@@ -1132,13 +1140,14 @@ function priceSheet(id) {
     <button class="btn" type="submit">Save price</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 const VCATS_EDIT = ['Strength', 'HIIT', 'Mobility', 'Core'];
-function vidSheet() {
-  openSheet(`<form id="addvid" class="stack" novalidate><div class="hd" style="font-size:24px">Add a workout</div>
-    <label class="f" for="av-url">YouTube link<input id="av-url" name="url" type="url" inputmode="url" placeholder="https://youtu.be/..." required></label>
-    <label class="f" for="av-t">Title<input id="av-t" name="t" required></label>
-    <div class="grid2"><label class="f" for="av-c">Category<select id="av-c" name="c">${VCATS_EDIT.map(c => `<option>${c}</option>`).join('')}</select></label>
-    <label class="f" for="av-m">Minutes<input id="av-m" name="m" type="number" min="1" max="180" value="20" required></label></div>
-    <button class="btn" type="submit">Post workout</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+function vidSheet(id) {
+  const v = (id && S.videos.find(x => x.id === id)) || {url:'', t:'', c:'Strength', m:20};
+  openSheet(`<form id="addvid" class="stack" novalidate><input type="hidden" name="vid" value="${esc(id || '')}"><div class="hd" style="font-size:24px">${id ? 'Edit workout' : 'Add a workout'}</div>
+    <label class="f" for="av-url">YouTube link<input id="av-url" name="url" type="url" inputmode="url" placeholder="https://youtu.be/..." value="${esc(v.url || '')}" required><span class="sm">In the YouTube app, tap Share, then Copy link, and paste it here.</span></label>
+    <label class="f" for="av-t">Title<input id="av-t" name="t" value="${esc(v.t)}" required></label>
+    <div class="grid2"><label class="f" for="av-c">Category<select id="av-c" name="c">${VCATS_EDIT.map(c => `<option ${c === v.c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+    <label class="f" for="av-m">Minutes<input id="av-m" name="m" type="number" min="1" max="180" value="${v.m}" required></label></div>
+    <button class="btn" type="submit">${id ? 'Save' : 'Post workout'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function composeSheet(pre) {
   const t = today();
@@ -1285,6 +1294,7 @@ document.addEventListener('click', e => {
     case 'sign': signSheet(); break;
     case 'peek': { const pk = document.getElementById('peek'); if (!pk) break; const same = pk.dataset.k === d.k && pk.innerHTML; pk.dataset.k = same ? '' : d.k; pk.innerHTML = same ? '' : `<div class="lbl" style="margin:0 0 8px">${LEGAL[d.k].title}</div><div class="legalbox legal" tabindex="0" role="region" aria-label="${LEGAL[d.k].title}">${legalText(d.k)}</div>`; break; }
     case 'addvid': vidSheet(); break;
+    case 'editvid': vidSheet(d.id); break;
     case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
     case 'dormvid': S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
@@ -1355,10 +1365,14 @@ document.addEventListener('submit', e => {
     S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
   }
   if (f.id === 'addvid') {
+    if (S.me !== 'coach' && S.me !== 'admin') return;
     const url = String(v.url || '').trim(), t = String(v.t || '').trim(), m = Math.max(1, Math.min(180, parseInt(v.m, 10) || 0));
-    if (!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) return toast('Paste a YouTube link, starting with https://');
+    if (!ytId(url)) return toast('Paste a YouTube video link, like https://youtu.be/...');
     if (!t || !m) return toast('Add a title and length.');
-    S.videos.unshift({id:'v' + newId(), t, c:v.c, m, url}); DB.save(); closeSheet(); render(); toast('Workout posted.');
+    if (S.videos.some(x => x.id !== v.vid && ytId(x.url) === ytId(url))) return toast('That video is already in Workouts.');
+    const ex = v.vid && S.videos.find(x => x.id === v.vid);
+    if (ex) Object.assign(ex, {t, c:v.c, m, url}); else S.videos.unshift({id:'v' + newId(), t, c:v.c, m, url});
+    DB.save(); closeSheet(); render(); toast(ex ? 'Workout updated.' : 'Workout posted.');
   }
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
@@ -1518,7 +1532,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204135554';
+const APP_VERSION = '20261204140342';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
