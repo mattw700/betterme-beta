@@ -48,7 +48,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .betabar button{flex:none;min-height:36px;border:0;border-radius:10px;background:#fff;color:#000;font-weight:600;font-size:13px;padding:0 10px;cursor:pointer}
 .guide li{margin-bottom:10px}
 .beta{margin:0 18px 6px;font-size:12.5px;color:var(--mut);border:1px dashed #44444A;border-radius:10px;padding:6px 10px}
-nav{display:flex;justify-content:space-around;margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:28px;background:#141416;border:1px solid #2A2A2E;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+nav{display:flex;justify-content:space-around;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#141416;border:1px solid #2A2A2E;border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.5)}
 nav[hidden]{display:none}
 nav button{flex:1;background:none;border:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--mut);cursor:pointer}
 nav .ic{position:relative;display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,box-shadow .2s}
@@ -679,7 +679,7 @@ function render() {
   hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && ui.tab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
-  mainEl.innerHTML = '<div class="betabar"><b>BETA</b><span>Preview only. Sample data and pretend payments.<br><small style="opacity:.85">' + versionLabel() + '</small></span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
+  mainEl.innerHTML = '<div class="betabar"><b>BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 let tt;
@@ -803,7 +803,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204014145';
+const APP_VERSION = '20261204014421';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
