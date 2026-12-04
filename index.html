@@ -279,14 +279,16 @@ function seed() {
   ];
   S.videos = VIDS.map(v => ({...v}));
   S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
-  S.notices = [{to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
+  S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
 const userName = id => (S.users.find(u => u.id === id) || {name:'A member'}).name;
 const count = c => c.booked.length + (c.extra || 0);
 const isPast = c => { const n = new Date(); const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d < n; };
-const notify = (to, kind, text) => S.notices.unshift({to, kind, text, at:Date.now(), read:false});
+const notify = (to, kind, text, meta) => { S.notices.unshift({id:newId(), to, kind, text, at:Date.now(), read:false, ...(meta || {})}); pruneNotices(); };
+/* Alerts are only notices; the real records live elsewhere. Read alerts are kept 30 days, unread ones at most 90. */
+function pruneNotices() { const now = Date.now(); S.notices = S.notices.filter(n => now - n.at < 90 * 864e5 && !(n.read && now - n.at > 30 * 864e5)); }
 const pref = (u, k) => { const p = S.prefs[u] || {}; return k in p ? p[k] : k !== 'renew'; };
 
 function cover(u, c) {
@@ -307,7 +309,7 @@ function book(c) {
   if (!r.ok) { toast(r.why); ui.tab = 'shop'; return render(); }
   c.booked.push({u, via:r.via});
   if (r.via === 'credit') S.plans[u].credits--;
-  notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.');
+  notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(u)});
   DB.save(); render(); toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.');
 }
 function cancel(c) {
@@ -315,7 +317,7 @@ function cancel(c) {
   if (!b) return;
   c.booked = c.booked.filter(x => x.u !== u);
   if (b.via === 'credit' && S.plans[u]) S.plans[u].credits++;
-  notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.');
+  notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
   DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
 }
 function grant(u, planId, method, amount) {
@@ -474,17 +476,49 @@ function coachCls(c, removable) {
   return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
     ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : '') : '') + '</div>' : ''}</div>`;
 }
+const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
+const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user'};
+function alertGroups(list) {
+  const out = [], map = {};
+  for (const n of list) {
+    const c = n.cls && findCls(n.cls);
+    const key = (n.kind === 'book' || n.kind === 'cancel') && c ? n.kind + '|' + n.cls + '|' + (n.read ? 'r' : 'u') : n.id;
+    if (map[key]) map[key].items.push(n); else { map[key] = {key, kind:n.kind, items:[n], at:n.at, cls:c}; out.push(map[key]); }
+  }
+  return out;
+}
+function alertRow(g) {
+  const unread = g.items.some(i => !i.read), n = g.items.length, c = g.cls;
+  const text = n === 1 ? g.items[0].text : g.kind === 'book' ? n + ' new bookings for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.' : n + ' cancellations for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. ' + n + ' spots opened.';
+  const names = n > 1 ? g.items.map(i => i.who).filter(Boolean) : [];
+  const nameLine = names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(', ');
+  return `<div class="li"><span style="color:${unread ? 'var(--red)' : 'var(--mut)'}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="sm" style="${unread ? 'font-weight:600' : 'color:var(--mut)'}">${esc(text)}</div>${nameLine ? `<div class="mut" style="font-size:12.5px">${esc(nameLine)}</div>` : ''}<div class="mut" style="font-size:12px">${ago(g.at)}</div></div>${unread ? `<button class="btn o s" data-act="readgrp" data-ids="${g.items.map(i => i.id).join(',')}">Clear</button>` : ''}</div>`;
+}
+function alertsSheet() {
+  ui.sheetKind = 'alerts';
+  const f = ui.afilter || 'all', all = S.notices.filter(n => n.to === 'coach');
+  const list = all.filter(n => f === 'all' || (f === 'other' ? !['book', 'cancel', 'sale'].includes(n.kind) : n.kind === f));
+  const unread = all.filter(n => !n.read).length, t = today(), y = addDays(t, -1);
+  const groups = alertGroups(list), sections = [['Today', g => ymd(new Date(g.at)) === t], ['Yesterday', g => ymd(new Date(g.at)) === y], ['Earlier', g => ymd(new Date(g.at)) < y]];
+  let h = `<div class="row"><div class="hd sp" style="font-size:24px">Alerts</div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 4px">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
+  let any = false;
+  for (const [label, test] of sections) { const gs = groups.filter(test); if (!gs.length) continue; any = true; h += `<div class="lbl" style="margin:14px 0 6px">${label}</div><div class="card" style="padding:4px 16px">` + gs.map(alertRow).join('') + '</div>'; }
+  if (!any) h += '<div class="card empty" style="margin-top:12px">No alerts here.</div>';
+  openSheet(h + '<p class="mut sm" style="margin:12px 0 0">Cleared alerts delete themselves after 30 days.</p><button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
+  ui.sheetKind = 'alerts';
+}
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
-  const alerts = S.notices.filter(n => n.to === 'coach').slice(0, 8);
-  const unread = alerts.filter(n => !n.read).length;
-  const cancels = S.notices.filter(n => n.to === 'coach' && n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
+  const all = S.notices.filter(n => n.to === 'coach'), unreadN = all.filter(n => !n.read);
+  const groups = alertGroups(unreadN);
+  const cancels = all.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
   let h = titleBlock(fmtDate(t), 'Today');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
-  h += `<div class="sechd"><div class="lbl">Alerts${unread ? ' · ' + unread + ' new' : ''}</div>${unread ? '<button class="btn o s" data-act="readall">Mark read</button>' : ''}</div>`;
-  h += alerts.length ? '<div class="card" style="padding:4px 16px">' + alerts.map(n => `<div class="li"><span style="color:${n.read ? 'var(--mut)' : 'var(--red)'}">${ico(n.kind === 'cancel' ? 'bell' : n.kind === 'sale' ? 'pass' : 'cal', 20)}</span><div class="sp"><div class="sm" style="${n.read ? 'color:var(--mut)' : 'font-weight:600'}">${esc(n.text)}</div><div class="mut" style="font-size:12px">${ago(n.at)}</div></div></div>`).join('') + '</div>' : '<div class="card empty">No alerts yet.</div>';
+  h += `<div class="sechd"><div class="lbl">Alerts${unreadN.length ? ' · ' + unreadN.length + ' new' : ''}</div>${all.length ? `<button class="btn o s" data-act="alerts">See all${unreadN.length ? ' (' + unreadN.length + ')' : ''}</button>` : ''}</div>`;
+  h += groups.length ? '<div class="card" style="padding:4px 16px">' + groups.slice(0, 3).map(alertRow).join('') + '</div>' + (groups.length > 3 ? `<button class="btn o s full" data-act="alerts" style="margin-top:8px">${groups.length - 3} more new</button>` : '') : '<div class="card empty">You\'re all caught up.</div>';
   h += '<div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
   return h;
 }
@@ -557,12 +591,12 @@ function login() {
 /* ---------- sheets ---------- */
 const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
 function openSheet(html) {
-  sheetIn.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); sheetIn.scrollTop = 0;
+  ui.sheetKind = null; sheetIn.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); sheetIn.scrollTop = 0;
   const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.locReturn = 'manage'; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.locReturn = 'manage'; ui.sheetKind = null; }
 function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
@@ -799,7 +833,10 @@ document.addEventListener('click', e => {
     case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } checkoutSheet(d.p); break;
     case 'pay': { const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
-    case 'readall': S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); break;
+    case 'readall': S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); if (ui.sheetKind === 'alerts') alertsSheet(); break;
+    case 'readgrp': { const ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); if (ui.sheetKind === 'alerts') { const st = sheetIn.scrollTop; alertsSheet(); sheetIn.scrollTop = st; } break; }
+    case 'alerts': ui.afilter = 'all'; alertsSheet(); break;
+    case 'afilter': ui.afilter = d.f; alertsSheet(); break;
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
@@ -861,7 +898,7 @@ document.addEventListener('submit', e => {
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return toast('That email already has an account.');
     const id = 'c' + newId(); S.users.push({id, name, email, role:'client'}); S.me = id; ui.tab = 'shop';
-    notify('coach', 'book', name + ' created an account.'); DB.save(); render(); pushSheet();
+    notify('coach', 'account', name + ' created an account.'); DB.save(); render(); pushSheet();
   }
   if (f.id === 'links') {
     const out = {};
@@ -886,7 +923,7 @@ document.addEventListener('submit', e => {
     else if (to.startsWith('u:')) ids = [to.slice(2)];
     if (!ids.length) return toast('Nobody matches that group right now.');
     ids.forEach(u => notify(u, 'msg', title + ': ' + msg));
-    S.notices.unshift({to:'coach', kind:'msg', text:'You sent "' + title + '" to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'), at:Date.now(), read:true});
+    S.notices.unshift({id:newId(), to:'coach', kind:'msg', text:'You sent "' + title + '" to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'), at:Date.now(), read:true});
     DB.save(); closeSheet(); render(); toast('Sent to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'));
   }
   if (f.id === 'editprice') {
@@ -939,7 +976,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204021410';
+const APP_VERSION = '20261204022531';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -996,6 +1033,13 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
+S.notices.forEach(n => { if (!n.id) n.id = newId(); });
+if (!S.alertsV2) {
+  const t0 = today(), c = S.classes.filter(x => x.date > t0 && x.booked.length >= 3).sort(byWhen)[0];
+  if (c) c.booked.slice(0, 4).forEach((b, i) => S.notices.push({id:newId(), to:'coach', kind:'book', text:userName(b.u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', at:Date.now() - (40 + i * 25) * 6e4, read:false, cls:c.id, who:userName(b.u)}));
+  S.notices.sort((a, b) => b.at - a.at); S.alertsV2 = true;
+}
+pruneNotices();
 if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
 { const m = S.locations.find(l => l.id === 'main'); if (m && !m.address && m.lat == null) m.address = MAIN_ADDR; }
 if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
