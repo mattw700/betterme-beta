@@ -180,6 +180,7 @@ const PLANS = [
 ];
 const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme'};
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
+const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 const WEEK = [{t:'06:00',n:'Strength & Conditioning',cap:10},{t:'12:00',n:'HIIT',cap:10},{t:'18:00',n:'Strength & Conditioning',cap:10}];
 const SAT = [{t:'09:00',n:'Open Gym Strength',cap:12}];
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -277,7 +278,7 @@ function seed() {
     {u:'u1', plan:'founder', amount:149.99, method:'Card', at:now - 11 * 864e5}
   ];
   S.videos = VIDS.map(v => ({...v}));
-  S.locations = [{id:'main', name:'BetterMe Fitness', address:'', lat:null, lng:null}];
+  S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
   S.notices = [{to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
@@ -938,7 +939,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204021153';
+const APP_VERSION = '20261204021410';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -995,7 +996,8 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:'', lat:null, lng:null}];
+if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
+{ const m = S.locations.find(l => l.id === 'main'); if (m && !m.address && m.lat == null) m.address = MAIN_ADDR; }
 if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
 DB.save();
 render();
