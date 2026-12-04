@@ -677,7 +677,7 @@ function roster(c) {
 function coachCls(c, removable) {
   const open = ui.open[c.id];
   return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : `<div style="margin-top:10px"><button class="btn o s" data-act="editcls" data-id="${c.id}" style="width:100%">Edit class</button></div>`) : '') + '</div>' : ''}</div>`;
+    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '') : '') + '</div>' : ''}</div>`;
 }
 /* ---------- challenges ---------- */
 const CTYPES = {
@@ -1285,7 +1285,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
-    case 'editcls': { const c = findCls(d.id); if (!c) break; if (isPast(c)) { toast('This class has already happened.'); break; }
+    case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
     case 'doremove': { const c = findCls(d.id); if (!c) break;
@@ -1479,6 +1479,7 @@ document.addEventListener('submit', e => {
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
+    if (ec && S.me !== 'coach') return toast('Only Coach Kwan can edit classes.');
     if (v.eid && !ec) { closeSheet(); render(); return toast('That class no longer exists.'); }
     if (ec) {
       if (isPast({date:v.date, time:v.time})) return toast('Pick a time that hasn\'t passed.');
@@ -1488,7 +1489,6 @@ document.addEventListener('submit', e => {
       Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note});
       const where = S.locations.find(l => l.id === loc).name, when = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
       if (moved) ec.booked.forEach(b => notify(b.u, 'classmove', name + ' (was ' + was + ') is now ' + when + ' at ' + where + (note ? ', meet at ' + note : '') + '. You\'re still booked.'));
-      if (S.me === 'admin') notify('coach', 'class', 'Your webmaster edited ' + name + ': now ' + when + ' at ' + where + ', ' + cap + ' spots.');
       ui.day = ec.date; DB.save(); closeSheet(); render();
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
@@ -1564,7 +1564,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204160109';
+const APP_VERSION = '20261204160513';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

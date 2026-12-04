@@ -383,13 +383,13 @@ begin
   return p_weeks;
 end $$;
 
--- Edit a class (coach or webmaster). Booked clients are alerted if the day, time or place changes;
--- Kwan is alerted when the webmaster edits. Spots can't go below the number already booked.
+-- Edit a class (coach only; the webmaster can add classes but not change or cancel them). Booked clients
+-- are alerted if the day, time or place changes. Spots can't go below the number already booked.
 create or replace function public.edit_class(p_class uuid, p_name text, p_starts timestamptz, p_cap int, p_location uuid, p_note text default null)
 returns int language plpgsql security definer set search_path = public as $$
 declare c classes; b record; n int := 0; booked int; loc text; moved boolean; was text; nowtxt text;
 begin
-  if not is_staff() then perform fail('Only Coach Kwan or the webmaster can edit classes.'); end if;
+  if not is_coach() then perform fail('Only Coach Kwan can edit classes.'); end if;
   select * into c from classes where id = p_class for update;
   if not found or c.cancelled_at is not null then perform fail('That class was cancelled.'); end if;
   if c.starts_at < now() then perform fail('This class has already happened.'); end if;
@@ -408,9 +408,6 @@ begin
       perform notify(b.user_id, 'classmove', trim(p_name) || ' (was ' || was || ') is now ' || nowtxt || ' at ' || coalesce(loc, 'the studio') || '. You''re still booked.');
       n := n + 1;
     end loop;
-  end if;
-  if my_role() = 'admin' then
-    perform notify(coach_id(), 'class', 'Your webmaster edited ' || trim(p_name) || ': now ' || nowtxt || ' at ' || coalesce(loc, 'the studio') || ', ' || p_cap || ' spots.');
   end if;
   return n;
 end $$;
