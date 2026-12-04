@@ -45,6 +45,9 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .creed h2{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#FF4D52;text-shadow:0 0 10px rgba(230,55,60,.9),0 0 2px rgba(255,90,90,.9);margin:0 0 8px}
 .creed p{margin:0;font-size:13px;line-height:1.4;font-weight:500;color:#fff;text-wrap:balance;text-shadow:0 0 10px rgba(230,55,60,.85),0 0 2px rgba(230,55,60,.9)}
 .creed .div{width:5px;height:5px;margin:6px auto;background:var(--red);transform:rotate(45deg);box-shadow:0 0 6px rgba(230,55,60,.9)}
+.xwrap{position:sticky;top:0;height:0;z-index:3}
+.xbtn{position:absolute;right:-6px;top:-4px;width:40px;height:40px;border-radius:20px;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.6)}
+.xbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:22px;padding:16px;background:linear-gradient(150deg,#3A1214,#151517 65%);border:1px solid #4A1D1F}
 .chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
 .chcard.past{opacity:.7}
@@ -271,6 +274,7 @@ const ICON = {
   run:'<circle cx="15" cy="4.5" r="2"/><path d="M8 21l3-6 3 3v4M5 12l4-4 4 1 3 4 3 1"/>',
   steps:'<path d="M7 15c-2 0-3-2-3-5s1-6 3-6 3 3 3 6-1 5-3 5zM17 20c-2 0-3-2-3-5s1-6 3-6 3 3 3 6-1 5-3 5z"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
   check:'<path d="M5 12l5 5L20 7"/>',
   share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
   plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
@@ -610,7 +614,7 @@ function kChallenges() {
 function chSheet(id) {
   const ch = (S.challenges || []).find(x => x.id === id); if (!ch) return;
   const t = CTYPES[ch.type], st = chStatus(ch), coach = me().role === 'coach', joined = !!ch.entries[S.me], board = chBoard(ch);
-  let h = `<div class="row"><span class="chicon">${ico(t.icon, 22)}</span><div class="sp"><div class="hd" style="font-size:24px">${esc(ch.title)}</div><div class="mut sm">${t.label} · ${fmtDate(ch.start)} to ${fmtDate(ch.end)}</div></div></div>`;
+  let h = `<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="row" style="padding-right:44px"><span class="chicon">${ico(t.icon, 22)}</span><div class="sp"><div class="hd" style="font-size:24px">${esc(ch.title)}</div><div class="mut sm">${t.label} · ${fmtDate(ch.start)} to ${fmtDate(ch.end)}</div></div></div>`;
   h += `<div class="grid3" style="margin-top:14px"><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${st === 'active' ? daysBetween(today(), ch.end) : st === 'upcoming' ? daysBetween(today(), ch.start) : 0}</div><div class="mut" style="font-size:12px">${st === 'upcoming' ? 'days to start' : 'days left'}</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${board.length}</div><div class="mut" style="font-size:12px">joined</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${esc(ch.type === 'weight' ? ch.goal + '%' : (+ch.goal).toLocaleString())}</div><div class="mut" style="font-size:12px">goal${ch.type === 'weight' ? ' lost' : ' ' + esc(chUnit(ch))}</div></div></div>`;
   if (ch.desc) h += `<div class="lbl">How it works</div><div class="sm" style="white-space:pre-line">${esc(ch.desc)}</div>`;
   if (ch.prize) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:#E6A23C">${ico('trophy', 22)}</span><div class="sm"><b style="font-weight:600">Prize:</b> ${esc(ch.prize)}</div></div>`;
@@ -1240,7 +1244,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204033208';
+const APP_VERSION = '20261204033721';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
