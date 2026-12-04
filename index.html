@@ -25,7 +25,7 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0B0B0C;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
-.app{position:fixed;top:0;left:0;right:0;height:100%;height:var(--app-h,100%);max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 28px}
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
@@ -679,7 +679,7 @@ function render() {
   hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && ui.tab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
-  mainEl.innerHTML = '<div class="betabar"><b>BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
+  mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 let tt;
@@ -721,6 +721,11 @@ document.addEventListener('click', e => {
     case 'pushsetup': pushSheet(); break;
     case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
+    case 'diag': { ui.diag = (ui.diag || 0) + 1; clearTimeout(ui.diagT); ui.diagT = setTimeout(() => ui.diag = 0, 1200);
+      if (ui.diag >= 3) { ui.diag = 0; const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden'; document.body.appendChild(pr); const cs = getComputedStyle(pr);
+        const info = ['Home Screen mode: ' + (isStandalone() ? 'yes' : 'no'), 'Window height: ' + innerHeight, 'Screen: ' + screen.width + ' x ' + screen.height, 'Visible height: ' + (window.visualViewport ? Math.round(visualViewport.height) : 'n/a'), 'App height: ' + Math.round(appEl.getBoundingClientRect().height), 'Safe area top/bottom: ' + cs.paddingTop + ' / ' + cs.paddingBottom, 'Version: ' + APP_VERSION]; pr.remove();
+        openSheet('<div class="hd" style="font-size:22px">Screen check</div><p class="mut sm">Screenshot this and send it to your webmaster.</p><div class="card sm">' + info.map(esc).join('<br>') + '</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>'); }
+      break; }
     case 'pushon': {
       try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
@@ -803,7 +808,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204014712';
+const APP_VERSION = '20261204015309';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -814,15 +819,38 @@ async function checkUpdate() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 checkUpdate();
-/* ---------- fit the app to the full screen (fixes the iPhone Home Screen gap) ---------- */
+/* ---------- fit the app to the full screen ----------
+   iPhone Home Screen web apps can report a viewport shorter than the screen (by about the
+   status bar's height), on launch or after the keyboard closes, which leaves a black band at
+   the bottom. In Home Screen mode the app sizes itself to the real screen and forces WebKit
+   to re-measure after typing or when the app comes back to the front. */
 const appEl = document.getElementById('app');
+let maxVH = window.innerHeight;
+function targetH() {
+  maxVH = Math.max(maxVH, window.innerHeight);
+  if (isStandalone() && typeof screen !== 'undefined') {
+    const land = window.innerWidth > window.innerHeight;
+    const sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    return Math.max(maxVH, sh);
+  }
+  return window.innerHeight;
+}
 function fitApp() {
-  let h = window.innerHeight;
-  if (isStandalone() && typeof screen !== 'undefined') h = Math.max(h, window.innerWidth > window.innerHeight ? screen.width : screen.height);
-  appEl.style.setProperty('--app-h', h + 'px');
+  const h = targetH() + 'px';
+  document.documentElement.style.height = h; document.body.style.height = h; appEl.style.height = h;
+}
+function healApp() {
+  if (!isStandalone()) return fitApp();
+  const st = mainEl.scrollTop;
+  appEl.style.display = 'none'; void appEl.offsetHeight; appEl.style.display = '';
+  fitApp(); mainEl.scrollTop = st;
 }
 window.addEventListener('resize', fitApp);
-window.addEventListener('orientationchange', () => setTimeout(fitApp, 300));
+window.addEventListener('orientationchange', () => { maxVH = 0; setTimeout(fitApp, 350); });
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(healApp, 150); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(healApp, 100); });
+window.addEventListener('pageshow', () => setTimeout(healApp, 100));
+window.addEventListener('scroll', () => { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }, {passive:true});
 fitApp();
 /* ---------- start ---------- */
 S = DB.load();
