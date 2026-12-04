@@ -61,6 +61,8 @@ nav button{flex:1;background:none;border:0;min-height:56px;display:flex;flex-dir
 nav .ic{position:relative;display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,box-shadow .2s}
 nav button[aria-current=page]{color:#fff;font-weight:600}
 nav button[aria-current=page] .ic{background:var(--red);color:#fff;box-shadow:0 0 16px 2px rgba(230,55,60,.75),0 0 4px rgba(255,90,90,.9)}
+nav .nbadge{position:absolute;top:-5px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #141416}
+nav button[aria-current=page] .nbadge{background:#fff;color:var(--red)}
 nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:4px;background:var(--red);box-shadow:0 0 0 2px #141416}
 .title{margin:16px 0 14px}
 .title small{display:block;color:var(--mut);font-size:14px;font-family:Inter,sans-serif;font-weight:400;margin-bottom:2px}
@@ -515,8 +517,7 @@ function alertsList() {
 }
 function kAlerts() {
   const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
-  let h = `<button class="back" data-act="tab" data-t="today">${ico('back', 18)}Today</button>`;
-  h += `<div class="sechd" style="margin-top:4px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  let h = `<div class="sechd" style="margin-top:16px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
   h += `<div id="alist">${alertsList()}</div>`;
@@ -526,13 +527,13 @@ function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
   const all = S.notices.filter(n => n.to === 'coach'), unreadN = all.filter(n => !n.read);
-  const groups = alertGroups(unreadN);
+  const groups = alertGroups(all.filter(n => ymd(new Date(n.at)) === t));
   const cancels = all.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
   let h = titleBlock(fmtDate(t), 'Today');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
-  h += `<div class="sechd"><div class="lbl">Alerts${unreadN.length ? ' · ' + unreadN.length + ' new' : ''}</div>${all.length ? `<button class="btn o s" data-act="alerts">See all${unreadN.length ? ' (' + unreadN.length + ')' : ''}</button>` : ''}</div>`;
-  h += groups.length ? '<div class="card" style="padding:4px 16px">' + groups.slice(0, 3).map(alertRow).join('') + '</div>' + (groups.length > 3 ? `<button class="btn o s full" data-act="alerts" style="margin-top:8px">${groups.length - 3} more new</button>` : '') : '<div class="card empty">You\'re all caught up.</div>';
+  h += `<div class="sechd"><div class="lbl">Today's alerts</div><button class="btn o s" data-act="alerts">See all${unreadN.length ? ' (' + unreadN.length + ' new)' : ''}</button></div>`;
+  h += groups.length ? '<div class="card" style="padding:4px 16px">' + groups.slice(0, 3).map(alertRow).join('') + '</div>' : '<div class="card empty">No alerts yet today.</div>';
   h += '<div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
   return h;
 }
@@ -813,20 +814,19 @@ function confirmSheet(text, act, id, yes) {
 /* ---------- render ---------- */
 const mainEl = document.getElementById('main'), nav = document.getElementById('nav'), hdr = document.getElementById('hdr');
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['profile','Profile','user']],
-  coach:[['today','Today','home'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['sales','Sales','pass']],
+  coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['sales','Sales','pass']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['site','Site','gear']]};
 const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts};
 function render() {
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
-  if (!tabs.some(t => t[0] === ui.tab) && !(ui.tab === 'alerts' && u.role === 'coach')) ui.tab = tabs[0][0];
-  const navTab = ui.tab === 'alerts' ? 'today' : ui.tab;
+  if (!tabs.some(t => t[0] === ui.tab)) ui.tab = tabs[0][0];
+  const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
   hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
-  if (u.role === 'coach') hdr.innerHTML = hdr.innerHTML.replace('<button class="av"', `<span class="hbtns"><button class="bellbtn" data-act="alerts" aria-label="Alerts${unreadCoach ? ', ' + unreadCoach + ' new' : ''}">${ico('bell', 20)}${unreadCoach ? `<span class="badge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</button><button class="av"`) + '</span>';
   nav.hidden = false;
-  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && navTab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
+  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
@@ -853,6 +853,7 @@ document.addEventListener('click', e => {
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
     case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
     case 'alerts': closeSheet(); ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
+    case 'tab-reset': break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
@@ -996,7 +997,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204023047';
+const APP_VERSION = '20261204023653';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
