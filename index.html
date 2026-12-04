@@ -55,10 +55,10 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .rank.r1{background:#E6A23C;color:#000}.rank.r2{background:#C9CDD2;color:#000}.rank.r3{background:#B8743C;color:#000}
 .li.me{background:rgba(230,55,60,.12);border-radius:12px;padding-left:8px;padding-right:8px}
 .acard{background:#1A1416;border:1px solid #4A1D1F;border-radius:20px;overflow:hidden}
-.sw{position:relative;overflow:hidden;border-bottom:1px solid #2A2124}
+.sw{position:relative;overflow:hidden;border-bottom:1px solid #2A2124;display:flex;flex-direction:column}
 .sw:last-child{border-bottom:0}
 .sw-bg{position:absolute;inset:0;background:var(--red);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:20px}
-.sw-fg{position:relative;background:#1A1416;padding:12px 16px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .22s ease}
+.sw-fg{flex:1;position:relative;background:#1A1416;padding:12px 16px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .22s ease}
 .sw-fg.drag{transition:none}
 .sw.gone{transition:height .22s ease,opacity .22s;opacity:0}
 .sw-fg .li{padding:0;border:0}
@@ -67,6 +67,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .quote{flex:1;min-width:0;text-align:center;font-family:'Kaushan Script','Brush Script MT','Snell Roundhand',cursive;font-size:16px;line-height:1.15;color:#fff;text-shadow:0 0 10px rgba(230,55,60,.75),0 0 2px rgba(230,55,60,.9);padding:0 8px;transform:rotate(-3deg)}
 .quote.big{font-size:26px;margin:4px 0 14px;transform:rotate(-2deg)}
 @media (max-width:359px){.quote{font-size:14px}}
+.hbeta{display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--red);color:#fff;font-family:'Russo One',Inter,sans-serif;font-size:13px;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 12px rgba(230,55,60,.5);margin-right:10px}
 .hbtns{display:flex;align-items:center;gap:10px}
 .bellbtn{position:relative;width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3F;background:var(--card2);color:#fff;display:grid;place-items:center;cursor:pointer}
 .bellbtn .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
@@ -219,6 +220,16 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
   .mapbox.tall{height:220px}
   .login{padding-top:10px}
   .login img{max-width:260px}
+  main>.betabar{display:none}
+  .hbeta{display:inline-flex}
+  .title{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;margin:10px 0 8px}
+  .title small{order:2;margin:0}
+  .title h1{font-size:22px}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .cols>div>:first-child{margin-top:0}
+  main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  main .card:has(> .li),main .acard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  .cols .stack:not(.card):not(form),.cols .card:has(> .li),.cols .acard{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 <div class="app" id="app">
@@ -438,6 +449,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
+  h += '<div class="cols"><div>';
   h += alerts.map(n => `<div class="card alert row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 20)}</span><div class="sp sm">${n.kind === 'msg' ? '<b style="font-weight:600">From Coach Kwan</b><br>' : ''}${esc(n.text)}</div><button class="btn o s" data-act="seen" data-at="${n.at}">OK</button></div>`).join('');
   if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp"><div style="font-weight:600">Get class updates on your phone</div><div class="mut sm">Reminders and messages from Coach Kwan</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
   if (next) {
@@ -447,10 +459,11 @@ function cHome() {
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
   }
+  h += '</div><div>';
   h += `<div class="sechd"><div class="lbl">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
   const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
   if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl">Challenge</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
-  return h + socials();
+  return h + socials() + '</div></div>';
 }
 const locOf = c => S.locations.find(l => l.id === (c.loc || 'main')) || S.locations[0];
 function dirLinks(l) {
@@ -481,13 +494,13 @@ function cClasses() {
 const onTrial = u => { const p = S.plans[u]; return !!p && p.id === 'trial' && p.end >= today(); };
 function cShop() {
   let h = titleBlock('Memberships and class packages', 'Shop');
-  h += '<div class="lbl" style="margin-top:4px">Membership</div>';
+  h += '<div class="cols"><div><div class="lbl" style="margin-top:4px">Membership</div>';
   const f = PLANS[0];
   h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div><button class="btn" data-act="checkout" data-p="founder">Join</button></div>`;
-  h += '<div class="lbl">Packages</div><div class="stack">';
+  h += '</div><div><div class="lbl">Packages</div><div class="stack">';
   h += PLANS.slice(1).map(p => { const off = p.id === 'trial' && onTrial(S.me);
     return `<div class="cls"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${off ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : p.desc}</div></div><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? '<button class="btn o s" disabled aria-disabled="true">Active</button>' : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div>`; }).join('');
-  return h + '</div><p class="mut sm" style="margin-top:14px">Prices match Coach Kwan\'s current Vagaro page.</p>';
+  return h + '</div><p class="mut sm" style="margin-top:14px">Prices match Coach Kwan\'s current Vagaro page.</p></div></div>';
 }
 const VIDS = [
   {id:'v1', t:'Full Body Strength', c:'Strength', m:32, at:2}, {id:'v2', t:'HIIT Burner', c:'HIIT', m:24, at:5},
@@ -504,14 +517,14 @@ function cVideos() {
   const vids = S.videos, cat = ui.vcat || 'All', list = vids.filter(v => cat === 'All' || v.c === cat);
   const cur = vids.find(v => v.id === ui.vid) || vids[0];
   if (!cur) return titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="card empty">No workouts posted yet.</div>';
-  let h = titleBlock('Mr Better Me on YouTube', 'Workouts');
+  let h = titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="cols"><div>';
   h += `<div class="player">${ui.playing === cur.id
     ? `<div class="playing"><div class="hd" style="font-size:20px">Now playing</div><div class="mut sm">In the full version, ${esc(cur.t)} plays right here with YouTube's player.</div><a class="btn o s" href="${esc(cur.url || LINKS.yt)}" target="_blank" rel="noopener">Open on YouTube</a></div>`
     : `<button class="pbtn" data-act="play" data-v="${cur.id}" aria-label="Play ${esc(cur.t)}">${thumb(cur, true)}</button>`}
     <div style="padding:12px 16px 14px"><div class="hd" style="font-size:24px">${esc(cur.t)}</div><div class="mut sm">${esc(cur.c)} · ${cur.m} min</div></div></div>`;
-  h += '<div class="days" role="group" aria-label="Video categories" style="margin-top:14px">' + VCATS.map(c => `<button class="chip" data-act="vcat" data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join('') + '</div>';
+  h += '</div><div><div class="days" role="group" aria-label="Video categories" style="margin-top:14px">' + VCATS.map(c => `<button class="chip" data-act="vcat" data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join('') + '</div>';
   h += '<div class="stack" style="margin-top:12px">' + list.map(v => `<button class="vrow" data-act="pick" data-v="${v.id}" aria-current="${v.id === cur.id}">${thumb(v)}<div class="sp" style="text-align:left"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min</div></div></button>`).join('') + '</div>';
-  h += '<p class="mut sm" style="margin-top:10px">Sample titles to start. Coach Kwan adds and removes workouts from his side of the app.</p>';
+  h += '<p class="mut sm" style="margin-top:10px">Sample titles to start. Coach Kwan adds and removes workouts from his side of the app.</p></div></div>';
   return h;
 }
 function socials() {
@@ -524,16 +537,16 @@ function toggles(list) {
 function cProfile() {
   const u = me();
   let h = titleBlock('Your account', esc(u.name));
-  h += `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}" style="margin:-4px 0 8px">Edit name or email</button>`;
+  h += `<div class="cols"><div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}" style="margin:-4px 0 8px">Edit name or email</button>`;
   h += '<div class="lbl" style="margin-top:4px">Your plan</div>' + planCard(u.id);
-  h += '<div class="lbl">Reminders</div>' + toggles([
+  h += '</div><div><div class="lbl" style="margin-top:4px">Reminders</div>' + toggles([
     ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
     ['remind', 'Class reminder', '1 hour before your class starts'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
     ['low', 'Low on classes', 'When your package is almost used'],
     ['renew', 'Membership renewal', 'A few days before it renews']]);
   h += '<p class="mut sm">How reminders are delivered (push, email or text) is still to be decided.</p>';
-  return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
+  return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
 /* ---------- coach screens ---------- */
@@ -696,13 +709,13 @@ function kToday() {
   const all = S.notices.filter(n => n.to === 'coach'), unreadN = all.filter(n => !n.read);
   const groups = alertGroups(unreadN);
   const cancels = all.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
-  let h = titleBlock(fmtDate(t), 'Today');
+  let h = titleBlock(fmtDate(t), 'Today') + '<div class="cols"><div>';
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
   h += `<div class="sechd"><div class="lbl">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(alertRow).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
-  h += '<div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
-  return h;
+  h += '</div><div><div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
+  return h + '</div></div>';
 }
 function kSchedule() {
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
@@ -720,13 +733,13 @@ function kVideos() {
 }
 function kSite() {
   let h = titleBlock('Webmaster', 'Site settings');
-  h += '<div class="lbl" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
+  h += '<div class="cols"><div><div class="lbl" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
     [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
-  h += `<div class="lbl">Your access</div><div class="card stack sm">
+  h += `</div><div><div class="lbl" style="margin-top:4px">Your access</div><div class="card stack sm">
     <div><b style="font-weight:600">You can</b> add classes, manage workout videos and social links, and fix client names and emails. Coach Kwan is notified of every class you add.</div>
     <div><b style="font-weight:600">Only Coach Kwan can</b> cancel classes, see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
-  return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
+  return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 function memberLine(u) {
   const p = S.plans[u.id], t = today();
@@ -745,14 +758,14 @@ function kMembers() {
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
-  let h = titleBlock('Your account · plans and purchases', 'Sales');
+  let h = titleBlock('Your account · plans and purchases', 'Sales') + '<div class="cols"><div>';
   h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
     <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
   h += '<div class="lbl">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
-  h += '<div class="lbl">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${p.desc}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
+  h += '</div><div><div class="lbl" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${p.desc}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
   h += '<div class="lbl">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
-  return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
+  return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
 /* ---------- sign in ---------- */
@@ -992,7 +1005,7 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span><button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
@@ -1227,7 +1240,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204032600';
+const APP_VERSION = '20261204033208';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
