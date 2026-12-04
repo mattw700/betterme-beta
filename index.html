@@ -41,6 +41,13 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .logo img{height:64px;width:auto;display:block}
 .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
 @keyframes shine{to{background-position:-60% 0}}
+.hbtns{display:flex;align-items:center;gap:10px}
+.bellbtn{position:relative;width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3F;background:var(--card2);color:#fff;display:grid;place-items:center;cursor:pointer}
+.bellbtn .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.search{display:flex;align-items:center;gap:8px;height:48px;border-radius:14px;border:1px solid #3A3A3F;background:var(--bg);padding:0 12px;color:var(--mut)}
+.search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:16px;outline:none;height:100%}
+.search:focus-within{outline:2px solid var(--red);outline-offset:1px}
+.back{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--mut);font-size:15px;cursor:pointer;margin-top:10px}
 .av{width:40px;height:40px;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;font-size:14px;font-weight:600;cursor:pointer}
 .betabar{display:flex;align-items:center;gap:10px;margin:6px 0 0;padding:10px 12px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 0 16px rgba(230,55,60,.45)}
 .betabar b{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.04em;white-space:nowrap}
@@ -198,6 +205,8 @@ const ICON = {
   share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
   plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
 };
 const ico = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -331,7 +340,7 @@ function grant(u, planId, method, amount) {
   }
   S.plans[u] = p;
   S.sales.unshift({u, plan:planId, amount, method, at:Date.now()});
-  notify('coach', 'sale', userName(u) + ' bought ' + pl.name + (amount ? ' (' + money(amount) + ', ' + method + ').' : ', added by coach.'));
+  notify('coach', 'sale', userName(u) + ' bought ' + pl.name + (amount ? ' (' + money(amount) + ', ' + method + ').' : ', added by coach.'), {who:userName(u)});
 }
 
 /* ---------- shared pieces ---------- */
@@ -494,19 +503,24 @@ function alertRow(g) {
   const nameLine = names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(', ');
   return `<div class="li"><span style="color:${unread ? 'var(--red)' : 'var(--mut)'}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="sm" style="${unread ? 'font-weight:600' : 'color:var(--mut)'}">${esc(text)}</div>${nameLine ? `<div class="mut" style="font-size:12.5px">${esc(nameLine)}</div>` : ''}<div class="mut" style="font-size:12px">${ago(g.at)}</div></div>${unread ? `<button class="btn o s" data-act="readgrp" data-ids="${g.items.map(i => i.id).join(',')}">Clear</button>` : ''}</div>`;
 }
-function alertsSheet() {
-  ui.sheetKind = 'alerts';
-  const f = ui.afilter || 'all', all = S.notices.filter(n => n.to === 'coach');
-  const list = all.filter(n => f === 'all' || (f === 'other' ? !['book', 'cancel', 'sale'].includes(n.kind) : n.kind === f));
-  const unread = all.filter(n => !n.read).length, t = today(), y = addDays(t, -1);
-  const groups = alertGroups(list), sections = [['Today', g => ymd(new Date(g.at)) === t], ['Yesterday', g => ymd(new Date(g.at)) === y], ['Earlier', g => ymd(new Date(g.at)) < y]];
-  let h = `<div class="row"><div class="hd sp" style="font-size:24px">Alerts</div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
-  h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 4px">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
-  let any = false;
-  for (const [label, test] of sections) { const gs = groups.filter(test); if (!gs.length) continue; any = true; h += `<div class="lbl" style="margin:14px 0 6px">${label}</div><div class="card" style="padding:4px 16px">` + gs.map(alertRow).join('') + '</div>'; }
-  if (!any) h += '<div class="card empty" style="margin-top:12px">No alerts here.</div>';
-  openSheet(h + '<p class="mut sm" style="margin:12px 0 0">Cleared alerts delete themselves after 30 days.</p><button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
-  ui.sheetKind = 'alerts';
+function alertsList() {
+  const f = ui.afilter || 'all', q = (ui.aq || '').trim().toLowerCase(), t = today(), y = addDays(t, -1);
+  let list = S.notices.filter(n => n.to === 'coach').filter(n => f === 'all' || (f === 'other' ? !['book', 'cancel', 'sale'].includes(n.kind) : n.kind === f));
+  if (q) list = list.filter(n => n.text.toLowerCase().includes(q) || (n.who || '').toLowerCase().includes(q));
+  const groups = alertGroups(list);
+  if (!groups.length) return `<div class="card empty" style="margin-top:12px">${q ? 'Nothing matches "' + esc(ui.aq) + '".' : 'No alerts here.'}</div>`;
+  const days = [];
+  for (const g of groups) { const d = ymd(new Date(g.at)); let day = days.find(x => x.d === d); if (!day) days.push(day = {d, gs:[]}); day.gs.push(g); }
+  return days.map(day => `<div class="lbl" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="card" style="padding:4px 16px">${day.gs.map(alertRow).join('')}</div>`).join('');
+}
+function kAlerts() {
+  const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
+  let h = `<button class="back" data-act="tab" data-t="today">${ico('back', 18)}Today</button>`;
+  h += `<div class="sechd" style="margin-top:4px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
+  h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
+  h += `<div id="alist">${alertsList()}</div>`;
+  return h + '<p class="mut sm" style="margin-top:14px">Cleared alerts delete themselves after 30 days. Full purchase records are in Sales and in Stripe.</p>';
 }
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
@@ -801,15 +815,18 @@ const mainEl = document.getElementById('main'), nav = document.getElementById('n
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['profile','Profile','user']],
   coach:[['today','Today','home'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['sales','Sales','pass']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['site','Site','gear']]};
-const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite};
+const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts};
 function render() {
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
-  if (!tabs.some(t => t[0] === ui.tab)) ui.tab = tabs[0][0];
+  if (!tabs.some(t => t[0] === ui.tab) && !(ui.tab === 'alerts' && u.role === 'coach')) ui.tab = tabs[0][0];
+  const navTab = ui.tab === 'alerts' ? 'today' : ui.tab;
+  const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
   hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  if (u.role === 'coach') hdr.innerHTML = hdr.innerHTML.replace('<button class="av"', `<span class="hbtns"><button class="bellbtn" data-act="alerts" aria-label="Alerts${unreadCoach ? ', ' + unreadCoach + ' new' : ''}">${ico('bell', 20)}${unreadCoach ? `<span class="badge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</button><button class="av"`) + '</span>';
   nav.hidden = false;
-  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && ui.tab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
+  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && navTab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
@@ -833,10 +850,10 @@ document.addEventListener('click', e => {
     case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } checkoutSheet(d.p); break;
     case 'pay': { const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
-    case 'readall': S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); if (ui.sheetKind === 'alerts') alertsSheet(); break;
-    case 'readgrp': { const ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); if (ui.sheetKind === 'alerts') { const st = sheetIn.scrollTop; alertsSheet(); sheetIn.scrollTop = st; } break; }
-    case 'alerts': ui.afilter = 'all'; alertsSheet(); break;
-    case 'afilter': ui.afilter = d.f; alertsSheet(); break;
+    case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
+    case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
+    case 'alerts': closeSheet(); ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
+    case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
@@ -964,6 +981,9 @@ document.addEventListener('submit', e => {
     ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
+document.addEventListener('input', e => {
+  if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
+});
 document.addEventListener('change', e => {
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
@@ -976,7 +996,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204022531';
+const APP_VERSION = '20261204023047';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -1038,6 +1058,10 @@ if (!S.alertsV2) {
   const t0 = today(), c = S.classes.filter(x => x.date > t0 && x.booked.length >= 3).sort(byWhen)[0];
   if (c) c.booked.slice(0, 4).forEach((b, i) => S.notices.push({id:newId(), to:'coach', kind:'book', text:userName(b.u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', at:Date.now() - (40 + i * 25) * 6e4, read:false, cls:c.id, who:userName(b.u)}));
   S.notices.sort((a, b) => b.at - a.at); S.alertsV2 = true;
+}
+if (!S.alertsV3) {
+  S.sales.forEach(x => { if (!S.notices.some(n => n.kind === 'sale' && n.at === x.at)) S.notices.push({id:newId(), to:'coach', kind:'sale', text:userName(x.u) + ' bought ' + planById(x.plan).name + (x.amount ? ' (' + money(x.amount) + ', ' + x.method + ').' : ', added by coach.'), at:x.at, read:true, who:userName(x.u)}); });
+  S.notices.sort((a, b) => b.at - a.at); S.alertsV3 = true;
 }
 pruneNotices();
 if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
