@@ -129,7 +129,9 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .cls{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
 .cls .t{width:72px;flex:none;font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;white-space:nowrap}
 .cls .t span{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--mut)}
-.cls.past{opacity:.5}
+.cls.past{opacity:.6}
+.cls .t{color:var(--red)}
+.cls.past .t{color:var(--mut)}
 .big{font-size:44px;line-height:1}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar>div{height:100%;background:var(--red);border-radius:4px}
@@ -586,11 +588,11 @@ const locBtn = c => { const l = locOf(c); return `<button class="locbtn" data-ac
 function clsRow(c) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c);
   const left = c.cap - count(c);
-  const btn = past ? '<span class="mut sm">Done</span>'
+  const btn = past ? ''
     : mineB ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked</button>`
     : full ? '<span class="pill q">Full</span>'
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? 'Finished' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
 }
 function cClasses() {
   const u = S.me;
@@ -1565,7 +1567,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204161708';
+const APP_VERSION = '20261204162133';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
