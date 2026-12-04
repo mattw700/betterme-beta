@@ -643,13 +643,14 @@ const GUIDE = {
     'Notifications you send reach clients\' phones once they turn them on.',
     'Price changes you make here also update in Stripe.',
     'Your current Vagaro members and their remaining classes move over before launch, then Vagaro can be cancelled.',
-    'Your webmaster manages the schedule, workout videos and links, but cannot see your Stripe finances.',
+    'Your webmaster only manages the back end of the app and its essential systems: hosting, data, sign-in, security and updates. Your business and your Stripe finances stay with you.',
     'You sign in with your own email. The sample sign-in buttons go away.'],
   client: ['You sign in with your own email, and your bookings follow you to any device.',
     'Payments are real and go through Stripe with Apple Pay, Cash App Pay or card.',
     'Class reminders and messages from Coach Kwan arrive as phone notifications.',
     'Workout videos play right inside the app.'],
-  admin: ['Everyone shares one live system, so changes you make show for Coach Kwan and clients right away.',
+  admin: ['You manage the back end of the app and its essential systems: hosting, data, sign-in, security and updates.',
+    'Everyone shares one live system, so changes you make show for Coach Kwan and clients right away.',
     'Payments run through Coach Kwan\'s Stripe account. Sales, prices and payouts stay with him.',
     'Your access is enforced by the server, not just hidden on screen.',
     'You sign in with your own email and a second sign-in step.']
@@ -802,7 +803,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204013718';
+const APP_VERSION = '20261204014145';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
