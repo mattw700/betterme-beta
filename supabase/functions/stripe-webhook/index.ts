@@ -1,0 +1,67 @@
+// Receives Stripe's payment events and gives the client their plan.
+// Deploy with --no-verify-jwt (Stripe doesn't send a Supabase token; the Stripe signature is checked instead).
+// Secrets: STRIPE_KEY, STRIPE_WEBHOOK_SECRET (from the webhook endpoint Kwan creates in Stripe).
+import Stripe from 'npm:stripe@17';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { dayInChicago, decide, methodName, periodEnd } from '../_shared/logic.ts';
+
+const stripe = new Stripe(Deno.env.get('STRIPE_KEY')!, { httpClient: Stripe.createFetchHttpClient() });
+const crypto = Stripe.createSubtleCryptoProvider();
+
+Deno.serve(async (req) => {
+  const sig = req.headers.get('Stripe-Signature');
+  const raw = await req.text();
+  let event: Stripe.Event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(raw, sig!, Deno.env.get('STRIPE_WEBHOOK_SECRET')!, undefined, crypto);
+  } catch (_e) {
+    return new Response('Bad signature', { status: 400 });
+  }
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const act = decide(event as unknown as { type: string; data: { object: unknown } });
+  try {
+    if (act.kind === 'grant') {
+      let uid = act.userId;
+      if (!uid && act.guest?.email) {
+        // Guest checkout: use their existing account if the email has one, otherwise invite them to set a password.
+        const { data: found } = await admin.from('profiles').select('id').eq('email', act.guest.email).maybeSingle();
+        uid = found?.id ?? null;
+        if (!uid) {
+          const { data: inv, error } = await admin.auth.admin.inviteUserByEmail(act.guest.email, { data: { name: act.guest.name }, redirectTo: Deno.env.get('SITE_URL') });
+          if (error || !inv?.user) throw error || new Error('invite failed');
+          uid = inv.user.id;
+        }
+        if (act.guest.sign_name) {
+          await admin.from('signatures').insert([
+            { user_id: uid, doc: 'waiver', version: act.guest.waiver_v, signed_name: act.guest.sign_name, guardian: act.guest.guardian === '1', user_agent: 'guest checkout' },
+            { user_id: uid, doc: 'terms', version: act.guest.terms_v, user_agent: 'guest checkout' },
+          ]);
+        }
+      }
+      if (!uid) throw new Error('no user for session ' + act.sessionId);
+      let method = 'Card', ends: string | null = null;
+      if (act.paymentIntent) {
+        const pi = await stripe.paymentIntents.retrieve(act.paymentIntent, { expand: ['latest_charge'] });
+        method = methodName((pi.latest_charge as Stripe.Charge | null)?.payment_method_details as never);
+      }
+      if (act.subscription) {
+        const sub = await stripe.subscriptions.retrieve(act.subscription);
+        const pe = periodEnd(sub as never);
+        if (pe) ends = dayInChicago(pe);
+      }
+      const { error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
+      if (error) throw error;
+    } else if (act.kind === 'renew') {
+      const ends = act.periodEnd ? dayInChicago(act.periodEnd) : null;
+      if (ends) {
+        const { error } = await admin.rpc('renew_membership', { p_sub: act.subscription, p_ends_on: ends, p_ref: act.invoiceId, p_amount_cents: act.amount });
+        if (error) throw error;
+      }
+    }
+    return new Response(JSON.stringify({ received: true, action: act.kind }), { headers: { 'Content-Type': 'application/json' } });
+  } catch (e) {
+    console.error('stripe-webhook', event.type, e);
+    // A 500 makes Stripe retry later; grant_plan ignores repeats, so retries are safe.
+    return new Response('Error', { status: 500 });
+  }
+});
