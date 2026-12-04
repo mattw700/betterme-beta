@@ -800,6 +800,18 @@ document.addEventListener('submit', e => {
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
+/* ---------- auto-update: reload when a newer version is published ---------- */
+const APP_VERSION = '202612040131';
+async function checkUpdate() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j.v && j.v !== APP_VERSION) location.replace(location.pathname + '?v=' + encodeURIComponent(j.v));
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+checkUpdate();
 /* ---------- start ---------- */
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
