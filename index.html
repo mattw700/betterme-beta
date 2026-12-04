@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BetterMe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>BetterMe Fitness Beta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday app for a gym's clients and its coach
+   IDEA the gym's own wall logo: black room, red plates, one big next action
+   PICTURE the next-class card and progress rings on Home; the live roster for the coach
+   COLOUR near-black ground, logo red #E6373C accent, warm greys
+   TYPE Russo One (matches the logo lettering) for times and headings + Inter for text
+   LAYOUT one phone column, max 480px, bottom tab bar; same column centred on a laptop */
+:root{color-scheme:dark;--bg:#0B0B0C;--card:#151517;--card2:#1D1D20;--line:#2A2A2E;--ink:#FFFFFF;--mut:#ABABB0;--red:#E6373C;--btn:#C92A30;--good:#4CC38A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#050505;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.app{height:100%;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+main{flex:1;overflow-y:auto;padding:0 18px 28px}
+h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
+.hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
+header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
+.logo{position:relative;display:block;height:64px;isolation:isolate}
+
+.logo img{height:64px;width:auto;display:block}
+.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
+@keyframes shine{to{background-position:-60% 0}}
+.av{width:40px;height:40px;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;font-size:14px;font-weight:600;cursor:pointer}
+.beta{margin:0 18px 6px;font-size:12.5px;color:var(--mut);border:1px dashed #44444A;border-radius:10px;padding:6px 10px}
+nav{display:flex;justify-content:space-around;margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:28px;background:#141416;border:1px solid #2A2A2E;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+nav button{flex:1;background:none;border:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--mut);cursor:pointer}
+nav .ic{position:relative;display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,box-shadow .2s}
+nav button[aria-current=page]{color:#fff;font-weight:600}
+nav button[aria-current=page] .ic{background:var(--red);color:#fff;box-shadow:0 0 16px 2px rgba(230,55,60,.75),0 0 4px rgba(255,90,90,.9)}
+nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:4px;background:var(--red);box-shadow:0 0 0 2px #141416}
+.title{margin:16px 0 14px}
+.title small{display:block;color:var(--mut);font-size:14px;font-family:Inter,sans-serif;font-weight:400;margin-bottom:2px}
+.title h1{font-size:28px;text-wrap:balance}
+.card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+.lbl{font-size:12.5px;color:var(--mut);font-weight:600;margin:20px 0 8px}
+.sechd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px;min-height:38px}
+.sechd .lbl{margin:0}
+textarea{font:inherit;min-height:96px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--red);color:#0B0B0C;white-space:nowrap}
+.pill.q{background:var(--card2);color:var(--mut)}
+.pill.g{background:transparent;border:1px solid #5A5A60;color:var(--ink)}
+.btn{min-height:46px;border-radius:14px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:15px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.o{background:transparent;border:1px solid #4A4A50}
+.btn.w{background:#fff;color:#000}
+.btn.s{min-height:38px;font-size:14px;padding:0 14px;border-radius:12px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,nav button:focus-visible,.av:focus-visible,.day:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.day{flex:none;width:48px;height:68px;border-radius:16px;background:linear-gradient(160deg,#2A0E10,#151517 70%);border:1px solid #4A1D1F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);cursor:pointer}
+.day b{font-size:18px;color:var(--ink);font-weight:600}
+.day i{width:6px;height:6px;border-radius:3px;background:transparent}
+.day i.on{background:var(--red)}
+.day[aria-pressed=true]{background:var(--red);color:#0B0B0C;font-weight:600}
+.day[aria-pressed=true] b{color:#0B0B0C}
+.day[aria-pressed=true] i.on{background:#0B0B0C}
+.cls{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
+.cls .t{width:72px;flex:none;font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;white-space:nowrap}
+.cls .t span{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--mut)}
+.cls.past{opacity:.5}
+.big{font-size:44px;line-height:1}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;background:var(--red);border-radius:4px}
+.alert{border-color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat .big{font-size:36px}
+.stat.hot{background:var(--red);color:#0B0B0C;border-color:var(--red)}
+.stat.hot .mut{color:#0B0B0C}
+.follow{margin-top:16px;border-radius:22px;padding:16px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
+.soc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:10px 4px;border-radius:16px;background:#0F0F10;border:1px solid var(--line);text-decoration:none;font-size:13.5px;text-align:center}
+.soc:active{transform:scale(.97)}
+.sic{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--red);color:#fff;box-shadow:0 0 14px rgba(230,55,60,.55);margin-bottom:2px}
+.yt{display:block;text-decoration:none;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.yt .vid{height:170px;background:radial-gradient(circle at 50% 45%,#3A1517,#141416 70%);display:grid;place-items:center}
+.player{border-radius:22px;overflow:hidden;border:1px solid #4A1D1F;background:linear-gradient(160deg,#2A0E10,#151517 60%)}
+.pbtn{all:unset;display:block;width:100%;cursor:pointer}
+.pbtn:focus-visible,.vrow:focus-visible,.chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.thumb{position:relative;flex:none;width:112px;height:63px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--hue) 45%,#151517),#121214 75%)}
+.thumb.big{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+.thumb .tc{position:absolute;left:8px;top:6px;font-size:11px;font-weight:600;color:#fff}
+.thumb.big .tc{left:14px;top:12px;font-size:13px}
+.thumb .dur{position:absolute;right:6px;bottom:5px;background:#0B0B0C;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
+.playing{aspect-ratio:16/9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.chip{flex:none;min-height:38px;padding:0 16px;border-radius:19px;border:1px solid #3A3A3F;background:none;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.vrow{all:unset;display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;cursor:pointer}
+.vrow[aria-current=true]{background:linear-gradient(160deg,#2A0E10,#151517 60%);box-shadow:inset 0 0 0 1px var(--red)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023}
+.li:last-child{border-bottom:0}
+.ini{width:38px;height:38px;flex:none;border-radius:19px;background:var(--card2);display:grid;place-items:center;font-size:13px;font-weight:600}
+.tg{width:50px;height:30px;flex:none;border-radius:15px;border:0;background:#3A3A3F;padding:3px;display:flex;cursor:pointer}
+.tg::after{content:"";width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}
+.tg[aria-checked=true]{background:var(--red)}
+.tg[aria-checked=true]::after{transform:translateX(20px)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.f input,.f select{min-height:46px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.empty{text-align:center;padding:22px 14px;color:var(--mut);font-size:14px}
+#sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:5}
+#sheet.on{display:flex}
+#sheet .in{width:100%;max-height:88%;overflow-y:auto;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
+#sheet .grab{width:40px;height:4px;border-radius:2px;background:#3A3A3F;margin:0 auto 12px}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+#toast{position:absolute;left:18px;right:18px;bottom:96px;z-index:6;background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+.login{padding-top:30px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:15px}
+.steps .n{width:30px;height:30px;flex:none;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:400;font-family:'Russo One',Inter,sans-serif;box-shadow:0 0 10px rgba(230,55,60,.5)}
+.ki{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:var(--card2);margin:0 2px}
+.login img{width:100%;max-width:340px;display:block;margin:0 auto 10px}
+</style>
+<div class="app" id="app">
+  <header id="hdr"></header>
+  <main id="main"><p class="empty">Loading BetterMe…</p></main>
+  <nav id="nav" hidden></nav>
+  <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+{
+/* ---------- constants ---------- */
+const KEY = 'betterme-beta-v1';
+const PLANS = [
+  {id:'founder', name:'Founder Membership', price:149.99, per:'/month', desc:'Unlimited classes, Monday to Friday'},
+  {id:'trial', name:'5 Day Intro Trial', price:19.99, desc:'5 consecutive days of workouts'},
+  {id:'pack8', name:'8 Class Package', price:99, desc:'8 classes, used within the month of purchase', credits:8},
+  {id:'pack12', name:'12 Class Package', price:165, desc:'12 classes, valid for one month from purchase', credits:12}
+];
+const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme'};
+const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
+const WEEK = [{t:'06:00',n:'Strength & Conditioning',cap:10},{t:'12:00',n:'HIIT',cap:10},{t:'18:00',n:'Strength & Conditioning',cap:10}];
+const SAT = [{t:'09:00',n:'Open Gym Strength',cap:12}];
+const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ICON = {
+  home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pass:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  play:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',
+  ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+  fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
+  plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
+};
+const ico = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const dow = s => parse(s).getDay();
+const fmtDate = s => DN[dow(s)] + ', ' + MN[parse(s).getMonth()] + ' ' + parse(s).getDate();
+const fullDate = s => ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dow(s)] + ', ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][parse(s).getMonth()] + ' ' + parse(s).getDate();
+const fmtTime = t => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
+const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
+const newId = () => Math.random().toString(36).slice(2, 9);
+const initials = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const monthEnd = s => { const d = parse(s); return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); };
+const plusMonth = s => { const d = parse(s); d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1); return ymd(d); };
+const planById = id => PLANS.find(p => p.id === id);
+const priceOf = id => (S && S.prices && S.prices[id] != null) ? S.prices[id] : planById(id).price;
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
+const ago = at => { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+
+/* ---------- data layer (swap for Supabase in the full version) ---------- */
+let S = null;
+const DB = {
+  load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
+  save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+};
+const ui = {tab: 'home', day: today(), open: {}};
+
+function ensureSchedule() {
+  const t = today();
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(t, i), w = dow(d);
+    const list = w === 0 ? [] : w === 6 ? SAT : WEEK;
+    for (const x of list) {
+      const key = d + ' ' + x.t;
+      if (S.removed.includes(key) || S.classes.some(c => c.key === key)) continue;
+      const pool = S.users.filter(u => u.sample), k = Math.min(pool.length, 2 + hash(key) % 6), off = hash(key + 'o');
+      const booked = []; for (let j = 0; j < k; j++) booked.push({u: pool.at((off + j * 3) % pool.length).id, via: 'member'});
+      S.classes.push({id: newId(), key, date: d, time: x.t, name: x.n, cap: x.cap, booked: booked.filter((b, i, a) => a.findIndex(y => y.u === b.u) === i), extra: 0});
+    }
+  }
+  S.classes = S.classes.filter(c => c.date >= addDays(t, -7));
+}
+function seed() {
+  const t = today();
+  S = {v: 2, me: null, removed: [], classes: [], notices: [], sales: [], plans: {}, prefs: {},
+    users: [
+      {id:'coach', name:'Kwan Sadler', email:'coach@sample.test', role:'coach'},
+      {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'},
+      {id:'u1', name:'Jordan M.', email:'jordan@sample.test', role:'client'},
+      {id:'u2', name:'Taylor K.', email:'taylor@sample.test', role:'client'},
+      {id:'u3', name:'Sam R.', email:'sam@sample.test', role:'client'},
+      {id:'u4', name:'Casey P.', email:'casey@sample.test', role:'client'},
+      ...['Morgan B.','Alex L.','Riley T.','Jamie C.','Drew H.','Avery S.','Chris N.','Dana W.','Elliot F.','Kendall J.','Logan P.','Quinn R.'].map((n, i) => ({id:'s' + i, name:n, email:n.split(' ')[0].toLowerCase() + '@sample.test', role:'client', sample:true}))
+    ]};
+  S.users.filter(u => u.sample).forEach((u, i) => { S.plans[u.id] = i % 3 === 2 ? {id:'pack12', start:addDays(today(), -8), end:addDays(today(), 22), credits:4 + i % 5} : {id:'founder', start:addDays(today(), -i), end:addDays(today(), 30 - i)}; });
+  ensureSchedule();
+  S.plans.u1 = {id:'founder', start:addDays(t, -11), end:addDays(t, 19)};
+  S.plans.u2 = {id:'pack12', start:addDays(t, -10), end:addDays(t, 20), credits:7};
+  S.plans.u3 = {id:'pack8', start:addDays(t, -20) < t.slice(0, 8) + '01' ? t.slice(0, 8) + '01' : addDays(t, -20), end:monthEnd(t), credits:1};
+  S.plans.u4 = {id:'trial', start:addDays(t, -1), end:addDays(t, 3)};
+  const cl = S.classes.filter(c => c.date >= t).sort(byWhen);
+  const put = (u, c, via) => { if (c && !c.booked.some(b => b.u === u)) c.booked.push({u, via}); };
+  put('u1', cl.find(c => c.date === addDays(t, 1) && c.time === '06:00'), 'member');
+  put('u1', cl.find(c => c.date === addDays(t, 3) && c.time === '06:00'), 'member');
+  put('u2', cl.find(c => c.date === t && c.time === '18:00'), 'credit');
+  put('u4', cl.find(c => c.date === addDays(t, 1) && c.time === '12:00'), 'member');
+  const now = Date.now();
+  S.sales = [
+    {u:'u2', plan:'pack12', amount:165, method:'Apple Pay', at:now - 10 * 864e5},
+    {u:'u4', plan:'trial', amount:19.99, method:'Cash App Pay', at:now - 864e5},
+    {u:'u1', plan:'founder', amount:149.99, method:'Card', at:now - 11 * 864e5}
+  ];
+  S.videos = VIDS.map(v => ({...v}));
+  S.notices = [{to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
+}
+const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+const me = () => S.users.find(u => u.id === S.me);
+const userName = id => (S.users.find(u => u.id === id) || {name:'A member'}).name;
+const count = c => c.booked.length + (c.extra || 0);
+const isPast = c => { const n = new Date(); const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d < n; };
+const notify = (to, kind, text) => S.notices.unshift({to, kind, text, at:Date.now(), read:false});
+const pref = (u, k) => { const p = S.prefs[u] || {}; return k in p ? p[k] : k !== 'renew'; };
+
+function cover(u, c) {
+  const p = S.plans[u];
+  if (!p) return {ok:false, why:'Get a membership or class package to book.'};
+  const pl = planById(p.id);
+  if (c.date < p.start) return {ok:false, why:'Your ' + pl.name + ' starts ' + fmtDate(p.start) + '.'};
+  if (c.date > p.end) return {ok:false, why:'Your ' + pl.name + ' ends ' + fmtDate(p.end) + '.'};
+  if (p.id === 'founder') { const w = dow(c.date); return w === 0 || w === 6 ? {ok:false, why:'Founder Membership covers Monday to Friday classes. Use a package for weekends.'} : {ok:true, via:'member'}; }
+  if (p.id === 'trial') return {ok:true, via:'member'};
+  return p.credits > 0 ? {ok:true, via:'credit'} : {ok:false, why:'No classes left on your package.'};
+}
+function book(c) {
+  const u = S.me;
+  if (isPast(c)) return toast('That class has already started.');
+  if (count(c) >= c.cap) return toast('That class is full.');
+  const r = cover(u, c);
+  if (!r.ok) { toast(r.why); ui.tab = 'shop'; return render(); }
+  c.booked.push({u, via:r.via});
+  if (r.via === 'credit') S.plans[u].credits--;
+  notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.');
+  DB.save(); render(); toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.');
+}
+function cancel(c) {
+  const u = S.me, b = c.booked.find(x => x.u === u);
+  if (!b) return;
+  c.booked = c.booked.filter(x => x.u !== u);
+  if (b.via === 'credit' && S.plans[u]) S.plans[u].credits++;
+  notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.');
+  DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
+}
+function grant(u, planId, method, amount) {
+  const t = today(), pl = planById(planId), cur = S.plans[u];
+  let p;
+  if (planId === 'founder') p = {id:planId, start:t, end:addDays(t, 30)};
+  else if (planId === 'trial') p = {id:planId, start:t, end:addDays(t, 4)};
+  else {
+    p = {id:planId, start:t, end:planId === 'pack8' ? monthEnd(t) : plusMonth(t), credits:pl.credits};
+    if (cur && cur.credits && cur.end >= t) { p.credits += cur.credits; if (cur.end > p.end) p.end = cur.end; }
+  }
+  S.plans[u] = p;
+  S.sales.unshift({u, plan:planId, amount, method, at:Date.now()});
+  notify('coach', 'sale', userName(u) + ' bought ' + pl.name + (amount ? ' (' + money(amount) + ', ' + method + ').' : ', added by coach.'));
+}
+
+/* ---------- shared pieces ---------- */
+function dayStrip(n, marks) {
+  const t = today();
+  let h = '<div class="days" role="group" aria-label="Choose a day">';
+  for (let i = 0; i < n; i++) {
+    const d = addDays(t, i);
+    h += `<button class="day" data-act="day" data-d="${d}" aria-pressed="${d === ui.day}" aria-label="${fmtDate(d)}">${i === 0 ? 'Today' : DN[dow(d)]}<b>${parse(d).getDate()}</b><i class="${marks(d) ? 'on' : ''}"></i></button>`;
+  }
+  return h + '</div>';
+}
+const titleBlock = (small, big) => `<div class="title"><small>${small}</small><h1>${big}</h1></div>`;
+const CROWN = '<g transform="translate(22 25)"><path d="M3 30 L0 6 L11 15 L20 0 L29 15 L40 6 L37 30 Z" fill="#E6373C" stroke="#E6373C" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 0 L29 15 L40 6 L37 30 L20 30 Z" fill="#000" fill-opacity=".18"/><rect x="2" y="33" width="36" height="5" rx="2" fill="#E6373C"/><circle cx="0" cy="6" r="2.6" fill="#E6373C"/><circle cx="20" cy="0" r="2.6" fill="#E6373C"/><circle cx="40" cy="6" r="2.6" fill="#E6373C"/><circle cx="20" cy="20" r="3" fill="#0B0B0C"/></g>';
+function ring(v, max, label, crown) {
+  const C = 213.6, f = max ? Math.max(0, Math.min(1, v / max)) : 0;
+  return `<svg width="88" height="88" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}"><circle cx="42" cy="42" r="34" fill="none" stroke="#2A2A2E" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#E6373C" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C}" transform="rotate(-90 42 42)"/>${crown ? CROWN : `<text x="42" y="50" text-anchor="middle" font-family="'Russo One',Inter,sans-serif" font-size="24" font-weight="400" fill="#fff">${v}</text>`}</svg>`;
+}
+function planCard(u) {
+  const p = S.plans[u], t = today();
+  if (!p || p.end < t) return `<div class="card stack"><div class="hd" style="font-size:22px">${p ? 'Your plan has ended' : 'No active plan'}</div><div class="mut sm">Pick a membership or class package to start booking.</div><button class="btn" data-act="tab" data-t="shop">See plans</button></div>`;
+  const pl = planById(p.id);
+  if (p.credits !== undefined) {
+    return `<div class="grid2"><div class="card stack"><div class="mut sm">${esc(pl.name)}</div><div class="hd big">${p.credits}<span class="mut" style="font-size:18px"> / ${pl.credits}</span></div><div class="bar"><div style="width:${Math.min(100, p.credits / pl.credits * 100)}%"></div></div><div class="mut sm">classes left</div></div><div class="card stack" style="align-items:center;justify-content:center;text-align:center">${ring(daysBetween(t, p.end) + 1, daysBetween(p.start, p.end) + 1, 'days left')}<div class="mut sm">days to use them</div></div></div>`;
+  }
+  const left = daysBetween(t, p.end) + 1, total = daysBetween(p.start, p.end) + 1;
+  return `<div class="card row">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday. Renews ' + fmtDate(addDays(p.end, 1)) + '.' : 'Unlimited classes until ' + fmtDate(p.end) + '.'}</div></div></div>`;
+}
+
+/* ---------- client screens ---------- */
+function cHome() {
+  const u = me(), t = today();
+  const mine = S.classes.filter(c => c.booked.some(b => b.u === u.id) && !isPast(c)).sort(byWhen);
+  const next = mine[0];
+  const alerts = S.notices.filter(n => n.to === u.id && !n.read);
+  const hr = new Date().getHours();
+  let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
+    next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
+  h += alerts.map(n => `<div class="card alert row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 20)}</span><div class="sp sm">${n.kind === 'msg' ? '<b style="font-weight:600">From Coach Kwan</b><br>' : ''}${esc(n.text)}</div><button class="btn o s" data-act="seen" data-at="${n.at}">OK</button></div>`).join('');
+  if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp"><div style="font-weight:600">Get class updates on your phone</div><div class="mut sm">Reminders and messages from Coach Kwan</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
+  if (next) {
+    h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
+      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div></div>
+      <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button><button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button></div></div>`;
+  } else {
+    h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
+  }
+  h += `<div class="sechd"><div class="lbl">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
+  return h + socials();
+}
+function clsRow(c) {
+  const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c);
+  const left = c.cap - count(c);
+  const btn = past ? '<span class="mut sm">Done</span>'
+    : mineB ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked</button>`
+    : full ? '<span class="pill q">Full</span>'
+    : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? 'Finished' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div></div>${btn}</div>`;
+}
+function cClasses() {
+  const u = S.me;
+  const day = S.classes.filter(c => c.date === ui.day).sort(byWhen);
+  let h = titleBlock('With Coach Kwan Sadler', 'Book a class');
+  h += dayStrip(14, d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
+  h += `<div class="lbl">${fmtDate(ui.day)}</div><div class="stack">` + (day.length ? day.map(clsRow).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
+  const p = S.plans[u];
+  h += `<p class="mut sm" style="margin-top:14px">${p && p.end >= today() ? (p.credits !== undefined ? 'Each booking uses 1 class from your package. Cancel any time and it comes back.' : 'Your plan covers these classes. No late fees for cancelling.') : 'You need a membership or class package to book.'}</p>`;
+  return h;
+}
+const onTrial = u => { const p = S.plans[u]; return !!p && p.id === 'trial' && p.end >= today(); };
+function cShop() {
+  let h = titleBlock('Memberships and class packages', 'Shop');
+  h += '<div class="lbl" style="margin-top:4px">Membership</div>';
+  const f = PLANS[0];
+  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div><button class="btn" data-act="checkout" data-p="founder">Join</button></div>`;
+  h += '<div class="lbl">Packages</div><div class="stack">';
+  h += PLANS.slice(1).map(p => { const off = p.id === 'trial' && onTrial(S.me);
+    return `<div class="cls"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${off ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : p.desc}</div></div><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? '<button class="btn o s" disabled aria-disabled="true">Active</button>' : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div>`; }).join('');
+  return h + '</div><p class="mut sm" style="margin-top:14px">Prices match Coach Kwan\'s current Vagaro page.</p>';
+}
+const VIDS = [
+  {id:'v1', t:'Full Body Strength', c:'Strength', m:32, at:2}, {id:'v2', t:'HIIT Burner', c:'HIIT', m:24, at:5},
+  {id:'v3', t:'Mobility Reset', c:'Mobility', m:18, at:8}, {id:'v4', t:'Core Finisher', c:'Core', m:12, at:11},
+  {id:'v5', t:'Lower Body Power', c:'Strength', m:28, at:15}, {id:'v6', t:'20 Minute Sweat', c:'HIIT', m:20, at:19},
+  {id:'v7', t:'Hips and Hamstrings', c:'Mobility', m:15, at:23}, {id:'v8', t:'Upper Body Push', c:'Strength', m:26, at:27}
+];
+const VCATS = ['All', 'Strength', 'HIIT', 'Mobility', 'Core'];
+const VHUE = {Strength:'#E6373C', HIIT:'#FF7A45', Mobility:'#B9B9C0', Core:'#E6A23C'};
+function thumb(v, big) {
+  return `<div class="thumb${big ? ' big' : ''}" style="--hue:${VHUE[v.c] || '#E6373C'}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
+}
+function cVideos() {
+  const vids = S.videos, cat = ui.vcat || 'All', list = vids.filter(v => cat === 'All' || v.c === cat);
+  const cur = vids.find(v => v.id === ui.vid) || vids[0];
+  if (!cur) return titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="card empty">No workouts posted yet.</div>';
+  let h = titleBlock('Mr Better Me on YouTube', 'Workouts');
+  h += `<div class="player">${ui.playing === cur.id
+    ? `<div class="playing"><div class="hd" style="font-size:20px">Now playing</div><div class="mut sm">In the full version, ${esc(cur.t)} plays right here with YouTube's player.</div><a class="btn o s" href="${esc(cur.url || LINKS.yt)}" target="_blank" rel="noopener">Open on YouTube</a></div>`
+    : `<button class="pbtn" data-act="play" data-v="${cur.id}" aria-label="Play ${esc(cur.t)}">${thumb(cur, true)}</button>`}
+    <div style="padding:12px 16px 14px"><div class="hd" style="font-size:24px">${esc(cur.t)}</div><div class="mut sm">${esc(cur.c)} · ${cur.m} min</div></div></div>`;
+  h += '<div class="days" role="group" aria-label="Video categories" style="margin-top:14px">' + VCATS.map(c => `<button class="chip" data-act="vcat" data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join('') + '</div>';
+  h += '<div class="stack" style="margin-top:12px">' + list.map(v => `<button class="vrow" data-act="pick" data-v="${v.id}" aria-current="${v.id === cur.id}">${thumb(v)}<div class="sp" style="text-align:left"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min</div></div></button>`).join('') + '</div>';
+  h += '<p class="mut sm" style="margin-top:10px">Sample titles to start. Coach Kwan adds and removes workouts from his side of the app.</p>';
+  return h;
+}
+function socials() {
+  return `<div class="follow"><div class="row" style="align-items:flex-end"><div class="sp"><div class="hd" style="font-size:21px">Follow Coach Kwan</div><div class="mut sm">New workouts, tips and class news every week</div></div></div><div class="grid3" style="margin-top:12px">` +
+    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', 'BetterMe page', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
+}
+function toggles(list) {
+  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
+}
+function cProfile() {
+  const u = me();
+  let h = titleBlock('Your account', esc(u.name));
+  h += `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}" style="margin:-4px 0 8px">Edit name or email</button>`;
+  h += '<div class="lbl" style="margin-top:4px">Your plan</div>' + planCard(u.id);
+  h += '<div class="lbl">Reminders</div>' + toggles([
+    ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
+    ['remind', 'Class reminder', '1 hour before your class starts'],
+    ['confirm', 'Booking confirmation', 'When you book or cancel'],
+    ['low', 'Low on classes', 'When your package is almost used'],
+    ['renew', 'Membership renewal', 'A few days before it renews']]);
+  h += '<p class="mut sm">How reminders are delivered (push, email or text) is still to be decided.</p>';
+  return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
+}
+
+/* ---------- coach screens ---------- */
+function roster(c) {
+  const names = c.booked.map(b => `<div class="li"><div class="ini">${esc(initials(userName(b.u)))}</div><div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>`).join('');
+  return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
+}
+function coachCls(c, removable) {
+  const open = ui.open[c.id];
+  return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:78px;font-size:20px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
+    ${open ? '<div style="margin-top:8px">' + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : `<button class="btn o s full" style="margin-top:10px" data-act="askremove" data-id="${c.id}">Cancel class</button>`) : '') + '</div>' : ''}</div>`;
+}
+function kToday() {
+  const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
+  const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
+  const alerts = S.notices.filter(n => n.to === 'coach').slice(0, 8);
+  const unread = alerts.filter(n => !n.read).length;
+  const cancels = S.notices.filter(n => n.to === 'coach' && n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
+  let h = titleBlock(fmtDate(t), 'Today');
+  h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
+  h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
+  h += `<div class="sechd"><div class="lbl">Alerts${unread ? ' · ' + unread + ' new' : ''}</div>${unread ? '<button class="btn o s" data-act="readall">Mark read</button>' : ''}</div>`;
+  h += alerts.length ? '<div class="card" style="padding:4px 16px">' + alerts.map(n => `<div class="li"><span style="color:${n.read ? 'var(--mut)' : 'var(--red)'}">${ico(n.kind === 'cancel' ? 'bell' : n.kind === 'sale' ? 'pass' : 'cal', 20)}</span><div class="sp"><div class="sm" style="${n.read ? 'color:var(--mut)' : 'font-weight:600'}">${esc(n.text)}</div><div class="mut" style="font-size:12px">${ago(n.at)}</div></div></div>`).join('') + '</div>' : '<div class="card empty">No alerts yet.</div>';
+  h += '<div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
+  return h;
+}
+function kSchedule() {
+  const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
+  let h = titleBlock('Fixed weekly classes plus extras', 'Schedule');
+  h += dayStrip(14, d => S.classes.some(c => c.date === d && !c.key));
+  h += `<div class="sechd"><div class="lbl">${fmtDate(ui.day)}</div><button class="btn s" data-act="addform">Add class</button></div>`;
+  h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
+  return h + '<p class="mut sm" style="margin-top:14px">A red dot marks a day with an extra class you added.</p>';
+}
+function kVideos() {
+  let h = titleBlock(S.videos.length + ' posted', 'Workouts');
+  h += '<button class="btn full" data-act="addvid">Add a workout video</button>';
+  h += '<div class="lbl">Showing to clients</div><div class="stack">' + (S.videos.length ? S.videos.map(v => `<div class="cls">${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min</div></div><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
+  return h + '<p class="mut sm" style="margin-top:14px">New videos show first. Clients see changes right away.</p>';
+}
+function kSite() {
+  let h = titleBlock('Webmaster', 'Site settings');
+  h += '<div class="lbl" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
+    [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
+    '<button class="btn" type="submit">Save links</button></form>';
+  h += `<div class="lbl">Your access</div><div class="card stack sm">
+    <div><b style="font-weight:600">You can</b> manage the class schedule, workout videos, social links and client names and emails.</div>
+    <div><b style="font-weight:600">Only Coach Kwan can</b> see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
+  return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
+}
+function memberLine(u) {
+  const p = S.plans[u.id], t = today();
+  if (!p) return ['No plan', 'q'];
+  const pl = planById(p.id);
+  if (p.end < t) return [pl.name + ' · ended ' + fmtDate(p.end), 'q'];
+  if (p.credits !== undefined) return [pl.name + ' · ' + p.credits + ' left', p.credits <= 1 ? '' : 'g'];
+  return [pl.name + ' · until ' + fmtDate(p.end), 'g'];
+}
+function kMembers() {
+  const cl = S.users.filter(u => u.role === 'client');
+  let h = titleBlock(cl.length + ' clients', 'Members');
+  h += '<div class="card" style="padding:4px 16px">' + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div></div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>';
+  return h + '<p class="mut sm" style="margin-top:14px">Tap a client to change their plan or add classes.</p>';
+}
+function kSales() {
+  const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
+  let h = titleBlock('Plans and purchases', 'Sales');
+  h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div></div>`;
+  h += '<div class="lbl">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
+  h += '<div class="lbl">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${p.desc}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
+  h += '<div class="lbl">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
+  return h + '<div class="stack" style="margin-top:16px"><button class="btn o" data-act="signout">Sign out</button></div>';
+}
+
+/* ---------- sign in ---------- */
+function login() {
+  const cl = S.users.filter(u => u.role === 'client');
+  return `<div class="login"><img src="logo.png" alt="BetterMe Fitness and Performance">
+    <p class="mut" style="text-align:center;margin:0 0 18px">Book classes, buy packages and train with Coach Kwan Sadler.</p>
+    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
+      <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
+      <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
+      <button class="btn" type="submit">Create account</button></form>
+    <div class="lbl">Or sign in as a sample client</div>
+    <div class="grid2">${cl.map(u => `<button class="btn o" data-act="as" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div>
+    <div class="lbl">Staff</div><div class="grid2"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button></div>
+    <p class="mut sm" style="margin-top:16px">Beta: accounts and data stay on this device, and payments are simulated. The full version uses secure email sign-in.</p></div>`;
+}
+
+/* ---------- sheets ---------- */
+const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
+function openSheet(html) { sheetIn.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; }
+function checkoutSheet(id) {
+  const p = planById(id);
+  openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
+    <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${p.desc}</div></div><div class="hd" style="font-size:24px;color:var(--red)">${money(priceOf(id))}</div></div>
+    <div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
+    <button class="btn o" data-act="pay" data-p="${id}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
+    <button class="btn o" data-act="pay" data-p="${id}" data-m="Card">Debit or credit card</button>
+    <button class="btn o" data-act="close" style="border:0">Not now</button></div>
+    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
+}
+function addSheet() {
+  openSheet(`<form id="addcls" class="stack" novalidate><div class="hd" style="font-size:24px">Add a class</div>
+    <label class="f" for="ac-name">Class name<input id="ac-name" name="name" value="Open Gym Strength" required></label>
+    <div class="grid2"><label class="f" for="ac-date">Date<input id="ac-date" name="date" type="date" value="${ui.day}" min="${today()}" required></label>
+    <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="09:00" required></label></div>
+    <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="1" max="60" value="10" required></label>
+    <label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox">Repeat weekly for 4 weeks</label>
+    <button class="btn" type="submit">Publish class</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function memberSheet(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return;
+  const [line] = memberLine(u), p = S.plans[uid];
+  const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
+  openSheet(`<div class="row"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div></div></div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div></div>
+    <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
+    <button class="btn o s full" style="margin-bottom:4px" data-act="editacct" data-u="${esc(uid)}">Edit name or email</button>
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Change plan</div><div class="stack">${PLANS.map(pl => `<button class="btn o s" data-act="comp" data-u="${esc(uid)}" data-p="${pl.id}">Give ${pl.name} (no charge)</button>`).join('')}
+    ${p && p.credits !== undefined ? `<button class="btn o s" data-act="credit" data-u="${esc(uid)}">Add 1 class to package</button>` : ''}
+    ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
+    <button class="btn s" data-act="close">Done</button></div>`}`);
+}
+function editSheet(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return;
+  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit account</div>
+    <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
+    <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
+    <p class="mut sm" style="margin:0">A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.</p>
+    <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function priceSheet(id) {
+  const p = planById(id);
+  openSheet(`<form id="editprice" class="stack" novalidate><input type="hidden" name="pid" value="${id}"><div class="hd" style="font-size:24px">Edit price</div>
+    <div style="font-weight:600">${p.name}</div><div class="mut sm" style="margin-top:-6px">${p.desc}</div>
+    <label class="f" for="ep-price">Price in dollars${p.per ? ' per month' : ''}<input id="ep-price" name="price" type="number" inputmode="decimal" min="1" max="5000" step="0.01" value="${priceOf(id)}" required></label>
+    <p class="mut sm" style="margin:0">${p.per ? 'Current members keep their price until their next renewal.' : 'Clients who already bought this keep what they paid for.'}</p>
+    <button class="btn" type="submit">Save price</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+const VCATS_EDIT = ['Strength', 'HIIT', 'Mobility', 'Core'];
+function vidSheet() {
+  openSheet(`<form id="addvid" class="stack" novalidate><div class="hd" style="font-size:24px">Add a workout</div>
+    <label class="f" for="av-url">YouTube link<input id="av-url" name="url" type="url" inputmode="url" placeholder="https://youtu.be/..." required></label>
+    <label class="f" for="av-t">Title<input id="av-t" name="t" required></label>
+    <div class="grid2"><label class="f" for="av-c">Category<select id="av-c" name="c">${VCATS_EDIT.map(c => `<option>${c}</option>`).join('')}</select></label>
+    <label class="f" for="av-m">Minutes<input id="av-m" name="m" type="number" min="1" max="180" value="20" required></label></div>
+    <button class="btn" type="submit">Post workout</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function composeSheet(pre) {
+  const t = today();
+  const up = S.classes.filter(c => !isPast(c) && c.date <= addDays(t, 2) && c.booked.length).sort(byWhen);
+  const cl = S.users.filter(u => u.role === 'client');
+  openSheet(`<form id="compose" class="stack" novalidate><div class="hd" style="font-size:24px">Send a notification</div>
+    <label class="f" for="cm-to">Send to<select id="cm-to" name="to">
+      <option value="all">All clients (${cl.length})</option>
+      <option value="active">Clients with an active plan</option>
+      <option value="low">Clients low on classes or ending soon</option>
+      ${up.map(c => `<option value="cls:${c.id}" ${pre === c.id ? 'selected' : ''}>Booked: ${esc(c.name)}, ${DN[dow(c.date)]} ${fmtTime(c.time)}</option>`).join('')}
+      ${cl.map(u => `<option value="u:${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select></label>
+    <label class="f" for="cm-title">Title<input id="cm-title" name="title" maxlength="50" placeholder="Class moved to 6:30" required></label>
+    <label class="f" for="cm-msg">Message<textarea id="cm-msg" name="msg" maxlength="200" required></textarea></label>
+    <button class="btn" type="submit">Send</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button>
+    <p class="mut sm" style="margin:0">Beta: messages appear on clients' Home screen. The full version also sends them as phone notifications.</p></form>`);
+}
+const isIOS = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const isStandalone = () => { try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } };
+const pushOn = u => !!(S.pushOk && S.pushOk[u]);
+function pushSheet() {
+  const ios = isIOS(), home = isStandalone();
+  const steps = ios && !home
+    ? `<ol class="steps"><li><span class="n">1</span><span>Open this app in Safari and tap Share <span class="ki">${ico('share', 16)}</span></span></li>
+       <li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li>
+       <li><span class="n">3</span><span>Open BetterMe from your Home Screen</span></li>
+       <li><span class="n">4</span><span>Tap <b>Turn on notifications</b>, then <b>Allow</b></span></li></ol>`
+    : `<ol class="steps"><li><span class="n">1</span><span>Tap <b>Turn on notifications</b> below</span></li><li><span class="n">2</span><span>Tap <b>Allow</b> when your phone asks</span></li></ol>
+       <p class="mut sm" style="margin:12px 0 0">On iPhone, add BetterMe to your Home Screen first: tap Share, then Add to Home Screen.</p>`;
+  openSheet(`<div style="text-align:center;color:var(--red);margin-bottom:6px">${ico('bell', 40)}</div>
+    <div class="hd" style="font-size:24px;text-align:center">Never miss a class</div>
+    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Get class reminders and messages from Coach Kwan on your phone.</p>
+    <div class="card">${steps}</div>
+    <div class="stack" style="margin-top:14px"><button class="btn" data-act="pushon">${ico('bell', 18)}Turn on notifications</button><button class="btn o" data-act="pushskip" style="border:0">Maybe later</button></div>
+    <p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>`);
+}
+function bookingsSheet() {
+  const mine = S.classes.filter(c => c.booked.some(b => b.u === S.me) && !isPast(c)).sort(byWhen);
+  let h = '<div class="hd" style="font-size:24px">My bookings</div><p class="mut sm" style="margin:4px 0 12px">' + mine.length + ' upcoming. Cancel any time, no late fee.</p>';
+  if (!mine.length) h += '<div class="card empty">No upcoming classes. Book one from Classes.</div>';
+  let last = '';
+  mine.forEach(c => {
+    if (c.date !== last) { h += `<div class="lbl" style="margin:14px 0 8px">${fullDate(c.date)}</div>`; last = c.date; }
+    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
+  });
+  openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
+}
+function confirmSheet(text, act, id, yes) {
+  openSheet(`<div class="hd" style="font-size:24px">${text}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="${act}" data-id="${id}">${yes}</button><button class="btn o" data-act="close">Keep it</button></div>`);
+}
+
+/* ---------- render ---------- */
+const mainEl = document.getElementById('main'), nav = document.getElementById('nav'), hdr = document.getElementById('hdr');
+const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['profile','Profile','user']],
+  coach:[['today','Today','home'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['sales','Sales','pass']],
+  admin:[['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['site','Site','gear']]};
+const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite};
+function render() {
+  const u = me();
+  if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
+  const tabs = TABS[u.role];
+  if (!tabs.some(t => t[0] === ui.tab)) ui.tab = tabs[0][0];
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  nav.hidden = false;
+  nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && ui.tab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
+  mainEl.innerHTML = '<div class="beta" style="margin:4px 0 0">Beta demo: sample data, simulated payments.</div>' + VIEWS[ui.tab]();
+}
+let tt;
+const toastEl = document.getElementById('toast');
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600); }
+
+/* ---------- events ---------- */
+const findCls = id => S.classes.find(c => c.id === id);
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (e.target === sheet) closeSheet(); return; }
+  const d = el.dataset;
+  if (['comp', 'credit', 'endplan', 'editprice', 'compose', 'readall'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  switch (d.act) {
+    case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
+    case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
+    case 'book': { const c = findCls(d.id); if (c) book(c); break; }
+    case 'askcancel': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
+    case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
+    case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } checkoutSheet(d.p); break;
+    case 'pay': { const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
+    case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
+    case 'readall': S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); break;
+    case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
+    case 'addform': addSheet(); break;
+    case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
+    case 'doremove': { const c = findCls(d.id); if (!c) break;
+      c.booked.forEach(b => { if (b.via === 'credit' && S.plans[b.u]) S.plans[b.u].credits++; notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
+      if (c.key) S.removed.push(c.key);
+      S.classes = S.classes.filter(x => x !== c); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); break; }
+    case 'member': memberSheet(d.u); break;
+    case 'editacct': editSheet(d.u); break;
+    case 'editprice': priceSheet(d.p); break;
+    case 'addvid': vidSheet(); break;
+    case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
+    case 'dormvid': S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
+    case 'compose': composeSheet(d.id); break;
+    case 'pushsetup': pushSheet(); break;
+    case 'mybook': bookingsSheet(); break;
+    case 'pushon': {
+      try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
+      S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
+      DB.save(); closeSheet(); render(); toast('Notifications are on.'); break; }
+    case 'pushskip': S.pushSkip = S.pushSkip || {}; S.pushSkip[S.me] = true; DB.save(); closeSheet(); render(); toast('You can turn them on any time in Profile.'); break;
+    case 'comp': grant(d.u, d.p, 'Coach', 0); DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
+    case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
+    case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
+    case 'as': S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
+    case 'signout': S.me = null; DB.save(); render(); break;
+    case 'vcat': ui.vcat = d.c; render(); break;
+    case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
+    case 'play': ui.playing = d.v; render(); break;
+    case 'close': closeSheet(); break;
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, v = Object.fromEntries(new FormData(f));
+  if (f.id === 'signup') {
+    const name = String(v.name || '').trim(), email = String(v.email || '').trim();
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
+    if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return toast('That email already has an account.');
+    const id = 'c' + newId(); S.users.push({id, name, email, role:'client'}); S.me = id; ui.tab = 'shop';
+    notify('coach', 'book', name + ' created an account.'); DB.save(); render(); pushSheet();
+  }
+  if (f.id === 'links') {
+    const out = {};
+    for (const k of ['ig', 'fb', 'yt']) { const u = String(v[k] || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('Links must start with https://'); if (u) out[k] = u; }
+    S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
+  }
+  if (f.id === 'addvid') {
+    const url = String(v.url || '').trim(), t = String(v.t || '').trim(), m = Math.max(1, Math.min(180, parseInt(v.m, 10) || 0));
+    if (!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) return toast('Paste a YouTube link, starting with https://');
+    if (!t || !m) return toast('Add a title and length.');
+    S.videos.unshift({id:'v' + newId(), t, c:v.c, m, url}); DB.save(); closeSheet(); render(); toast('Workout posted.');
+  }
+  if (f.id === 'compose') {
+    const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
+    if (!title || !msg) return toast('Add a title and a message.');
+    const cl = S.users.filter(u => u.role === 'client');
+    let ids = [];
+    if (to === 'all') ids = cl.map(u => u.id);
+    else if (to === 'active') ids = cl.filter(u => S.plans[u.id] && S.plans[u.id].end >= t).map(u => u.id);
+    else if (to === 'low') ids = cl.filter(u => { const p = S.plans[u.id]; return p && p.end >= t && ((p.credits !== undefined && p.credits <= 1) || daysBetween(t, p.end) <= 3); }).map(u => u.id);
+    else if (to.startsWith('cls:')) { const c = findCls(to.slice(4)); ids = c ? c.booked.map(b => b.u) : []; }
+    else if (to.startsWith('u:')) ids = [to.slice(2)];
+    if (!ids.length) return toast('Nobody matches that group right now.');
+    ids.forEach(u => notify(u, 'msg', title + ': ' + msg));
+    S.notices.unshift({to:'coach', kind:'msg', text:'You sent "' + title + '" to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'), at:Date.now(), read:true});
+    DB.save(); closeSheet(); render(); toast('Sent to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'));
+  }
+  if (f.id === 'editprice') {
+    const pr = Math.round(parseFloat(v.price) * 100) / 100;
+    if (!(pr >= 1 && pr <= 5000)) return toast('Enter a price between $1 and $5,000.');
+    S.prices = S.prices || {}; S.prices[v.pid] = pr; DB.save(); closeSheet(); render();
+    toast(planById(v.pid).name + ' is now ' + money(pr) + '.');
+  }
+  if (f.id === 'editacct') {
+    const u = S.users.find(x => x.id === v.uid); if (!u) return;
+    const name = String(v.name || '').trim(), email = String(v.email || '').trim();
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a name and a valid email.');
+    if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
+    const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
+    u.name = name; u.email = email; DB.save(); closeSheet(); render();
+    if (S.me === 'coach' || S.me === 'admin') memberSheet(u.id);
+    toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
+  }
+  if (f.id === 'addcls') {
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
+    if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
+    if (v.date < today()) return toast('Pick today or a later date.');
+    const n = v.rep ? 4 : 1;
+    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
+    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.');
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
+
+/* ---------- start ---------- */
+S = DB.load();
+if (!S || S.v !== 2) seed(); else ensureSchedule();
+if (!S.videos) S.videos = VIDS.map(v => ({...v}));
+if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
+DB.save();
+render();
+}
+</script>
+</body>
+</html>
