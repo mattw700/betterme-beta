@@ -567,7 +567,7 @@ function cHome() {
   if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp"><div style="font-weight:600">Get class updates on your phone</div><div class="mut sm">Reminders and messages from Coach Kwan</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
+      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
       <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button><button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button></div></div>`;
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
@@ -584,7 +584,7 @@ function dirLinks(l) {
   if (l.address) return {apple:'https://maps.apple.com/?daddr=' + encodeURIComponent(l.address), google:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(l.address)};
   return null;
 }
-const locBtn = c => { const l = locOf(c); return `<button class="locbtn" data-act="loc" data-l="${esc(l.id)}">${ico('pin', 15)}${esc(l.name)}</button>`; };
+const locBtn = c => { const l = locOf(c); return `<button class="locbtn" data-act="loc" data-l="${esc(l.id)}" data-c="${esc(c.id)}">${ico('pin', 15)}${esc(l.name)}</button>`; };
 function clsRow(c) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c);
   const left = c.cap - count(c);
@@ -1086,9 +1086,10 @@ function drawMap(elId, l, interactive) {
     return {L, map};
   });
 }
-function locSheet(id) {
-  const l = S.locations.find(x => x.id === id) || S.locations[0], d = dirLinks(l);
+function locSheet(id, cid) {
+  const l = S.locations.find(x => x.id === id) || S.locations[0], d = dirLinks(l), cl = cid ? findCls(cid) : null, note = cl && cl.note ? cl.note : '';
   openSheet(`<div class="row"><span style="color:var(--red)">${ico('pin', 26)}</span><div class="sp"><div class="hd" style="font-size:22px">${esc(l.name)}</div><div class="mut sm">${l.address ? esc(l.address) : l.lat != null ? 'Dropped pin' : 'Address coming soon'}</div></div></div>
+    ${note ? `<div class="card" style="margin-top:12px;padding:12px 14px;border-color:var(--red)"><div class="mut sm" style="margin-bottom:2px">Where to meet</div><div style="font-weight:600;font-size:17px">${esc(note)}</div></div>` : ''}
     <div class="mapbox" id="locmap">${mapArt()}</div>
     ${d ? `<div class="grid2" style="margin-top:12px"><a class="btn" href="${esc(d.apple)}" target="_blank" rel="noopener">Apple Maps</a><a class="btn o" href="${esc(d.google)}" target="_blank" rel="noopener">Google Maps</a></div>` : '<p class="mut sm" style="margin:12px 0 0">Directions appear here once the address is added.</p>'}
     <button class="btn o full" data-act="close" style="margin-top:8px;border:0">Close</button>`);
@@ -1323,7 +1324,7 @@ document.addEventListener('click', e => {
     case 'pushsetup': pushSheet(); break;
     case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
-    case 'loc': locSheet(d.l); break;
+    case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
@@ -1567,7 +1568,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204162133';
+const APP_VERSION = '20261204162523';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
