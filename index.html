@@ -25,7 +25,7 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0B0B0C;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
-.app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 28px}
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
@@ -801,7 +801,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '202612040131';
+const APP_VERSION = '20261204013445';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
