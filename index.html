@@ -147,6 +147,14 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 #toast{transform-origin:top;position:absolute;left:18px;right:18px;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
 .login{padding-top:30px}
+.mapbox{position:relative;height:210px;border-radius:16px;overflow:hidden;border:1px solid #4A1D1F;background:#141416;margin-top:10px}
+.mapbox.tall{height:300px}
+.mapbox svg.art{position:absolute;inset:0;width:100%;height:100%}
+.locbtn{all:unset;display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;color:#FF8A8D;cursor:pointer;min-height:28px}
+.locbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+.leaflet-container{background:#1B1B1D;font:12px Inter,system-ui,sans-serif}
+.leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#ccc!important}
+.leaflet-control-attribution a{color:#fff!important}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .steps li{display:flex;align-items:center;gap:12px;font-size:15px}
 .steps .n{width:30px;height:30px;flex:none;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:400;font-family:'Russo One',Inter,sans-serif;box-shadow:0 0 10px rgba(230,55,60,.5)}
@@ -185,6 +193,7 @@ const ICON = {
   users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',
   ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
   fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
   plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -232,7 +241,7 @@ function ensureSchedule() {
       if (S.removed.includes(key) || S.classes.some(c => c.key === key)) continue;
       const pool = S.users.filter(u => u.sample), k = Math.min(pool.length, 2 + hash(key) % 6), off = hash(key + 'o');
       const booked = []; for (let j = 0; j < k; j++) booked.push({u: pool.at((off + j * 3) % pool.length).id, via: 'member'});
-      S.classes.push({id: newId(), key, date: d, time: x.t, name: x.n, cap: x.cap, booked: booked.filter((b, i, a) => a.findIndex(y => y.u === b.u) === i), extra: 0});
+      S.classes.push({id: newId(), key, loc: 'main', date: d, time: x.t, name: x.n, cap: x.cap, booked: booked.filter((b, i, a) => a.findIndex(y => y.u === b.u) === i), extra: 0});
     }
   }
   S.classes = S.classes.filter(c => c.date >= addDays(t, -7));
@@ -268,6 +277,7 @@ function seed() {
     {u:'u1', plan:'founder', amount:149.99, method:'Card', at:now - 11 * 864e5}
   ];
   S.videos = VIDS.map(v => ({...v}));
+  S.locations = [{id:'main', name:'BetterMe Fitness', address:'', lat:null, lng:null}];
   S.notices = [{to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
@@ -361,7 +371,7 @@ function cHome() {
   if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp"><div style="font-weight:600">Get class updates on your phone</div><div class="mut sm">Reminders and messages from Coach Kwan</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div></div>
+      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button></div>
       <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button><button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button></div></div>`;
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
@@ -369,6 +379,13 @@ function cHome() {
   h += `<div class="sechd"><div class="lbl">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
   return h + socials();
 }
+const locOf = c => S.locations.find(l => l.id === (c.loc || 'main')) || S.locations[0];
+function dirLinks(l) {
+  if (l.lat != null) return {apple:'https://maps.apple.com/?daddr=' + l.lat + ',' + l.lng + '&q=' + encodeURIComponent(l.name), google:'https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lng};
+  if (l.address) return {apple:'https://maps.apple.com/?daddr=' + encodeURIComponent(l.address), google:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(l.address)};
+  return null;
+}
+const locBtn = c => { const l = locOf(c); return `<button class="locbtn" data-act="loc" data-l="${esc(l.id)}">${ico('pin', 15)}${esc(l.name)}</button>`; };
 function clsRow(c) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c);
   const left = c.cap - count(c);
@@ -376,7 +393,7 @@ function clsRow(c) {
     : mineB ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked</button>`
     : full ? '<span class="pill q">Full</span>'
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? 'Finished' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div></div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? 'Finished' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}</div>${btn}</div>`;
 }
 function cClasses() {
   const u = S.me;
@@ -453,8 +470,8 @@ function roster(c) {
 }
 function coachCls(c, removable) {
   const open = ui.open[c.id];
-  return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : '') : '') + '</div>' : ''}</div>`;
+  return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
+    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : '') : '') + '</div>' : ''}</div>`;
 }
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
@@ -474,7 +491,7 @@ function kSchedule() {
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = titleBlock('Fixed weekly classes plus extras', 'Schedule');
   h += dayStrip(14, d => S.classes.some(c => c.date === d && !c.key));
-  h += `<div class="sechd"><div class="lbl">${fmtDate(ui.day)}</div><button class="btn s" data-act="addform">Add class</button></div>`;
+  h += `<div class="sechd"><div class="lbl">${fmtDate(ui.day)}</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>`;
   h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   return h + '<p class="mut sm" style="margin-top:14px">A red dot marks a day with an extra class you added.</p>';
 }
@@ -544,7 +561,7 @@ function openSheet(html) {
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.locReturn = 'manage'; }
 function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
@@ -556,13 +573,78 @@ function checkoutSheet(id) {
     <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
 }
 function addSheet() {
+  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:'10', rep:false, loc:'main'};
+  ui.clsDraft = null;
   openSheet(`<form id="addcls" class="stack" novalidate><div class="hd" style="font-size:24px">Add a class</div>
-    <label class="f" for="ac-name">Class name<input id="ac-name" name="name" value="Open Gym Strength" required></label>
-    <div class="grid2"><label class="f" for="ac-date">Date<input id="ac-date" name="date" type="date" value="${ui.day}" min="${today()}" required></label>
-    <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="09:00" required></label></div>
-    <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="1" max="60" value="10" required></label>
-    <label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox">Repeat weekly for 4 weeks</label>
+    <label class="f" for="ac-name">Class name<input id="ac-name" name="name" value="${esc(d.name)}" required></label>
+    <div class="grid2"><label class="f" for="ac-date">Date<input id="ac-date" name="date" type="date" value="${esc(d.date)}" min="${today()}" required></label>
+    <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="${esc(d.time)}" required></label></div>
+    <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
+    <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="1" max="60" value="${esc(d.cap)}" required></label>
+    <label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>
     <button class="btn" type="submit">Publish class</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+let leafletP = null;
+function loadLeaflet() {
+  if (window.L && window.L.map) return Promise.resolve(window.L);
+  if (leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    sc.onload = () => window.L ? res(window.L) : rej(); sc.onerror = () => { leafletP = null; rej(); };
+    document.head.appendChild(sc); setTimeout(() => { if (!window.L) { leafletP = null; rej(); } }, 9000);
+  });
+  return leafletP;
+}
+const pinIcon = L => L.divIcon({className:'', iconSize:[34, 44], iconAnchor:[17, 43], html:'<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43s-15-13-15-25a15 15 0 0 1 30 0c0 12-15 25-15 25z" fill="#E6373C" stroke="#fff" stroke-width="2"/><circle cx="17" cy="18" r="5.5" fill="#fff"/></svg>'});
+const mapArt = () => `<svg class="art" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="210" fill="#141416"/><g stroke="#26262A" stroke-width="12"><path d="M-10 62H330M-10 150H330M78-10V220M232-10V220"/></g><g stroke="#1E1E21" stroke-width="5"><path d="M-10 106H330M156-10V220M20 0L124 210M300 0L250 210"/></g><circle cx="160" cy="98" r="30" fill="#E6373C" opacity=".18"/><path d="M160 124s-17-15-17-28a17 17 0 0 1 34 0c0 13-17 28-17 28z" fill="#E6373C" stroke="#fff" stroke-width="2"/><circle cx="160" cy="95" r="6" fill="#fff"/></svg>`;
+function drawMap(elId, l, interactive) {
+  return loadLeaflet().then(L => {
+    const el = document.getElementById(elId); if (!el) return null;
+    el.innerHTML = '';
+    const start = l.lat != null ? [l.lat, l.lng] : [33.1507, -96.8236];
+    const map = L.map(el, {zoomControl:interactive, dragging:interactive, scrollWheelZoom:interactive, doubleClickZoom:interactive, touchZoom:interactive, tap:interactive, keyboard:interactive}).setView(start, l.lat != null ? 16 : 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(map);
+    setTimeout(() => map.invalidateSize(), 250);
+    return {L, map};
+  });
+}
+function locSheet(id) {
+  const l = S.locations.find(x => x.id === id) || S.locations[0], d = dirLinks(l);
+  openSheet(`<div class="row"><span style="color:var(--red)">${ico('pin', 26)}</span><div class="sp"><div class="hd" style="font-size:22px">${esc(l.name)}</div><div class="mut sm">${l.address ? esc(l.address) : l.lat != null ? 'Dropped pin' : 'Address coming soon'}</div></div></div>
+    <div class="mapbox" id="locmap">${mapArt()}</div>
+    ${d ? `<div class="grid2" style="margin-top:12px"><a class="btn" href="${esc(d.apple)}" target="_blank" rel="noopener">Apple Maps</a><a class="btn o" href="${esc(d.google)}" target="_blank" rel="noopener">Google Maps</a></div>` : '<p class="mut sm" style="margin:12px 0 0">Directions appear here once the address is added.</p>'}
+    <button class="btn o full" data-act="close" style="margin-top:8px;border:0">Close</button>`);
+  if (l.lat != null) drawMap('locmap', l, false).then(r => { if (r) r.L.marker([l.lat, l.lng], {icon:pinIcon(r.L)}).addTo(r.map); }).catch(() => {});
+}
+function locManageSheet() {
+  openSheet(`<div class="hd" style="font-size:24px">Locations</div><p class="mut sm" style="margin:4px 0 10px">Clients see the location on each class, with one-tap directions.</p>
+    <div class="card" style="padding:4px 16px">${S.locations.map(l => `<div class="li"><span style="color:var(--red)">${ico('pin', 20)}</span><div class="sp"><div style="font-weight:600">${esc(l.name)}${l.id === 'main' ? ' <span class="pill g" style="font-size:11px;padding:2px 8px">Main</span>' : ''}</div><div class="mut sm">${l.address ? esc(l.address) : l.lat != null ? 'Dropped pin' : 'No address yet'}</div></div><button class="btn o s" data-act="editloc" data-l="${esc(l.id)}">Edit</button></div>`).join('')}</div>
+    <div class="stack" style="margin-top:12px"><button class="btn" data-act="editloc" data-l="">+ Add a location</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+}
+function locEditSheet() {
+  const d = ui.locDraft;
+  openSheet(`<form id="locform" class="stack" novalidate><div class="hd" style="font-size:24px">${d.id ? 'Edit location' : 'New location'}</div>
+    <label class="f" for="lf-name">Name<input id="lf-name" name="name" value="${esc(d.name)}" placeholder="Frisco Commons Park" required></label>
+    <label class="f" for="lf-addr">Address<input id="lf-addr" name="address" value="${esc(d.address)}" placeholder="Street, city" autocomplete="street-address"></label>
+    <div class="card row" style="padding:12px 14px"><span style="color:${d.lat != null ? 'var(--red)' : 'var(--mut)'}">${ico('pin', 22)}</span><div class="sp sm">${d.lat != null ? 'Pin dropped' : 'Or drop a pin for spots without an address, like a park or trail'}</div><button class="btn o s" type="button" data-act="droppin">${d.lat != null ? 'Move pin' : 'Drop pin'}</button></div>
+    ${d.lat != null ? '<button class="btn o s" type="button" data-act="clearpin" style="border:0;color:var(--mut)">Remove pin</button>' : ''}
+    <button class="btn" type="submit">Save location</button><button class="btn o" type="button" data-act="locback" style="border:0">Cancel</button></form>`);
+}
+function pinSheet() {
+  const d = ui.locDraft; ui.pin = d.lat != null ? {lat:d.lat, lng:d.lng} : null;
+  openSheet(`<div class="hd" style="font-size:24px">Drop a pin</div><p class="mut sm" id="pinmsg" style="margin:4px 0 0">Tap the map where the class meets. Drag the pin to adjust.</p>
+    <div class="mapbox tall" id="pinmap">${mapArt()}</div>
+    <div class="grid2" style="margin-top:12px"><button class="btn o s" data-act="pinme">Use my location</button><button class="btn s" data-act="pinsave">Save pin</button></div>
+    <button class="btn o full" data-act="pinback" style="border:0;margin-top:4px">Back</button>`);
+  drawMap('pinmap', d, true).then(r => {
+    if (!r) return;
+    let mk = null;
+    const put = ll => { ui.pin = {lat:+(+ll.lat).toFixed(6), lng:+(+ll.lng).toFixed(6)}; if (mk) mk.setLatLng(ll); else mk = r.L.marker(ll, {icon:pinIcon(r.L), draggable:true}).addTo(r.map).on('dragend', e => put(e.target.getLatLng())); const m = document.getElementById('pinmsg'); if (m) m.textContent = 'Pin placed. Tap Save pin, or tap elsewhere to move it.'; };
+    if (ui.pin) put(ui.pin);
+    r.map.on('click', e => put(e.latlng));
+    ui.putPin = (ll) => { put(ll); r.map.setView([ll.lat, ll.lng], 17); };
+  }).catch(() => { const m = document.getElementById('pinmsg'); if (m) m.textContent = 'The map can\'t load here. Use your location, or go back and type the address.'; });
 }
 function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
@@ -660,7 +742,8 @@ const GUIDE = {
   client: ['You sign in with your own email, and your bookings follow you to any device.',
     'Payments are real and go through Stripe with Apple Pay, Cash App Pay or card.',
     'Class reminders and messages from Coach Kwan arrive as phone notifications.',
-    'Workout videos play right inside the app.'],
+    'Workout videos play right inside the app.',
+    'Every class shows where it meets, with one-tap directions in Apple Maps or Google Maps.'],
   admin: ['You manage the back end of the app and its essential systems: hosting, data, sign-in, security and updates.',
     'Everyone shares one live system, so changes you make show for Coach Kwan and clients right away.',
     'Payments run through Coach Kwan\'s Stripe account. Sales, prices and payouts stay with him.',
@@ -734,6 +817,20 @@ document.addEventListener('click', e => {
     case 'pushsetup': pushSheet(); break;
     case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
+    case 'loc': locSheet(d.l); break;
+    case 'locs': ui.locReturn = 'manage'; locManageSheet(); break;
+    case 'editloc': { const l = S.locations.find(x => x.id === d.l); ui.locDraft = l ? {...l} : {id:'', name:'', address:'', lat:null, lng:null}; if (ui.locReturn !== 'addcls') ui.locReturn = 'manage'; locEditSheet(); break; }
+    case 'droppin': { const f = document.getElementById('locform'); if (f) { ui.locDraft.name = f.elements.name.value; ui.locDraft.address = f.elements.address.value; } pinSheet(); break; }
+    case 'clearpin': { const f = document.getElementById('locform'); if (f) { ui.locDraft.name = f.elements.name.value; ui.locDraft.address = f.elements.address.value; } ui.locDraft.lat = null; ui.locDraft.lng = null; locEditSheet(); break; }
+    case 'pinme': {
+      if (!navigator.geolocation) { toast('Location isn\'t available on this device.'); break; }
+      const m = document.getElementById('pinmsg'); if (m) m.textContent = 'Finding your location…';
+      navigator.geolocation.getCurrentPosition(pos => { const ll = {lat:pos.coords.latitude, lng:pos.coords.longitude}; if (ui.putPin) ui.putPin(ll); else { ui.pin = {lat:+ll.lat.toFixed(6), lng:+ll.lng.toFixed(6)}; const mm = document.getElementById('pinmsg'); if (mm) mm.textContent = 'Pin set to your current location. Tap Save pin.'; } },
+        () => { const mm = document.getElementById('pinmsg'); if (mm) mm.textContent = 'Location access was blocked. Allow it in your phone settings, or tap the map.'; }, {enableHighAccuracy:true, timeout:10000});
+      break; }
+    case 'pinsave': if (!ui.pin) { toast('Tap the map to drop the pin first.'); break; } ui.locDraft.lat = ui.pin.lat; ui.locDraft.lng = ui.pin.lng; ui.putPin = null; locEditSheet(); break;
+    case 'pinback': ui.putPin = null; locEditSheet(); break;
+    case 'locback': if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; addSheet(); } else locManageSheet(); break;
     case 'diag': { ui.diag = (ui.diag || 0) + 1; clearTimeout(ui.diagT); ui.diagT = setTimeout(() => ui.diag = 0, 1200);
       if (ui.diag >= 3) { ui.diag = 0; const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden'; document.body.appendChild(pr); const cs = getComputedStyle(pr);
         const info = ['Home Screen mode: ' + (isStandalone() ? 'yes' : 'no'), 'Window height: ' + innerHeight, 'Screen: ' + screen.width + ' x ' + screen.height, 'Visible height: ' + (window.visualViewport ? Math.round(visualViewport.height) : 'n/a'), 'App height: ' + Math.round(appEl.getBoundingClientRect().height), 'Safe area top/bottom: ' + cs.paddingTop + ' / ' + cs.paddingBottom, 'Version: ' + APP_VERSION]; pr.remove();
@@ -807,14 +904,33 @@ document.addEventListener('submit', e => {
     if (S.me === 'coach' || S.me === 'admin') memberSheet(u.id);
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
   }
+  if (f.id === 'locform') {
+    const dft = ui.locDraft || {}, name = String(v.name || '').trim(), address = String(v.address || '').trim();
+    if (!name) return toast('Give the location a name.');
+    if (!address && dft.lat == null) return toast('Add an address or drop a pin.');
+    let id = dft.id;
+    if (id) Object.assign(S.locations.find(x => x.id === id), {name, address, lat:dft.lat, lng:dft.lng});
+    else { id = 'l' + newId(); S.locations.push({id, name, address, lat:dft.lat, lng:dft.lng}); }
+    DB.save(); render(); toast('Location saved.');
+    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:'10', rep:false}), loc:id}; ui.locDraft = null; addSheet(); }
+    else { ui.locDraft = null; locManageSheet(); }
+  }
   if (f.id === 'addcls') {
     const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const n = v.rep ? 4 : 1;
-    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
+    const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
+    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
     ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'ac-loc' && e.target.value === '__new') {
+    const f = e.target.form, v = Object.fromEntries(new FormData(f));
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main'};
+    ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -822,7 +938,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204020138';
+const APP_VERSION = '20261204021153';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -879,6 +995,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
+if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:'', lat:null, lng:null}];
 if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
 DB.save();
 render();
