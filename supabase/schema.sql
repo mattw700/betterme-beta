@@ -207,9 +207,20 @@ create table public.challenges (
   unit text not null default '',
   prize text not null default '',
   private boolean not null default false,
+  photo_url text,                    -- public link to the picture in the challenge-photos bucket
   entry_fee_cents int not null default 0 check (entry_fee_cents = 0 or entry_fee_cents between 100 and 50000),  -- 0 = free
   created_at timestamptz not null default now()
 );
+-- Challenge pictures live in a public Storage bucket: anyone signed in can see them, only Kwan can upload or remove.
+do $$ begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public) values ('challenge-photos', 'challenge-photos', true) on conflict (id) do nothing;
+    drop policy if exists chphoto_write on storage.objects;
+    create policy chphoto_write on storage.objects for all to authenticated
+      using (bucket_id = 'challenge-photos' and public.is_coach()) with check (bucket_id = 'challenge-photos' and public.is_coach());
+  end if;
+end $$;
+
 -- Entry fees paid. Written only by the Stripe webhook (service role); money stays out of the webmaster's reach.
 create table public.challenge_payments (
   challenge_id uuid not null references public.challenges (id) on delete cascade,

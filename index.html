@@ -52,6 +52,11 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
 .chcard.past{opacity:.7}
 .chcard:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chphoto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#1b1b1e}
+.chcard .chphoto{margin-bottom:12px}
+.phrow{display:flex;gap:10px;align-items:center}
+.phbtn{all:unset;box-sizing:border-box;flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3A3A3F;border-radius:12px;font-weight:600;cursor:pointer}
+.phbtn:focus-within,.phbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .chicon{width:44px;height:44px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 0 14px rgba(230,55,60,.5)}
 .rank{width:30px;height:30px;flex:none;border-radius:15px;background:var(--card2);display:grid;place-items:center;font-family:'Russo One',Inter,sans-serif;font-size:14px}
@@ -170,7 +175,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .tg::after{content:"";width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}
 .tg[aria-checked=true]{background:var(--red)}
 .tg[aria-checked=true]::after{transform:translateX(20px)}
-label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
 .f input,.f select{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:48px;margin:0;border-radius:12px;border:1px solid #3A3A3F;background-color:var(--bg);padding:0 12px;font-size:16px;line-height:48px;color:var(--ink);text-align:left}
 .f input[type=date],.f input[type=time]{line-height:normal;display:flex;align-items:center}
 .f input::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -576,7 +581,7 @@ function cHome() {
   h += '</div><div>';
   h += `<div class="sechd"><div class="lbl">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
   const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
-  if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl">Challenge</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
+  if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl">Challenge</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}">${ch.photo ? `<img class="chphoto" src="${esc(ch.photo)}" alt="" loading="lazy">` : ''}<div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
   return h + socials() + '</div></div>';
 }
 const locOf = c => S.locations.find(l => l.id === (c.loc || 'main')) || S.locations[0];
@@ -703,6 +708,23 @@ function chValue(ch, uid) {
 }
 const fmtVal = (ch, v) => ch.type === 'weight' ? v.toFixed(1) + '% lost' : (Math.round(v * 10) / 10).toLocaleString() + ' ' + chUnit(ch);
 function chBoard(ch) { return Object.keys(ch.entries).map(uid => ({uid, v:chValue(ch, uid)})).sort((a, b) => b.v - a.v); }
+/* shrink a picked photo to a small JPEG so it saves fast and fits on the phone */
+function shrinkPhoto(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)) return rej(new Error('Pick a photo.'));
+    if (file.size > 25e6) return rej(new Error('That photo is too big. Pick one under 25 MB.'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const m = 1000, k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That photo could not be opened. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
 const feeText = ch => money(chFee(ch) / 100);
@@ -711,7 +733,7 @@ function chCard(ch) {
   const when = st === 'active' ? chLeft(ch) : st === 'upcoming' ? 'Starts ' + fmtDate(ch.start) : 'Ended ' + fmtDate(ch.end);
   let mine = '';
   if (joined && me().role === 'client') { const v = chValue(ch, S.me), pct = Math.min(100, v / ch.goal * 100); mine = `<div class="row sm" style="margin-top:12px"><span style="font-weight:600">You: ${esc(fmtVal(ch, v))}</span><span class="sp"></span><span class="mut">Goal ${esc(fmtVal(ch, ch.goal))}</span></div><div class="bar" style="margin-top:6px"><div style="width:${pct}%"></div></div>`; }
-  return `<button class="chcard${st === 'active' ? ' live' : st === 'past' ? ' past' : ''}" data-act="chopen" data-id="${esc(ch.id)}"><div class="chtop"><span class="chicon">${ico(t.icon, 22)}</span><span class="row" style="gap:6px">${chFee(ch) ? `<span class="pill q">${feeText(ch)} entry</span>` : ''}<span class="pill ${st === 'active' ? '' : 'q'}">${st === 'active' ? 'Live' : st === 'upcoming' ? 'Upcoming' : 'Ended'}</span></span></div>
+  return `<button class="chcard${st === 'active' ? ' live' : st === 'past' ? ' past' : ''}" data-act="chopen" data-id="${esc(ch.id)}">${ch.photo ? `<img class="chphoto" src="${esc(ch.photo)}" alt="" loading="lazy">` : ''}<div class="chtop"><span class="chicon">${ico(t.icon, 22)}</span><span class="row" style="gap:6px">${chFee(ch) ? `<span class="pill q">${feeText(ch)} entry</span>` : ''}<span class="pill ${st === 'active' ? '' : 'q'}">${st === 'active' ? 'Live' : st === 'upcoming' ? 'Upcoming' : 'Ended'}</span></span></div>
     <div class="hd" style="font-size:22px">${esc(ch.title)}</div><div class="mut sm" style="margin-top:2px">${t.label} · ${shortDate(ch.start)} to ${shortDate(ch.end)}</div>
     <div class="row sm" style="margin-top:10px"><span>${when}</span><span class="sp"></span><span class="mut">${n} joined${joined && me().role === 'client' ? ' · you\'re in' : ''}</span></div>${mine}</button>`;
 }
@@ -738,6 +760,7 @@ function chSheet(id) {
   const ch = (S.challenges || []).find(x => x.id === id); if (!ch) return;
   const t = CTYPES[ch.type], st = chStatus(ch), coach = me().role === 'coach', joined = !!ch.entries[S.me], board = chBoard(ch);
   let h = `<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="row" style="padding-right:44px"><span class="chicon">${ico(t.icon, 22)}</span><div class="sp"><div class="hd" style="font-size:24px">${esc(ch.title)}</div><div class="mut sm">${t.label} · ${fmtDate(ch.start)} to ${fmtDate(ch.end)}</div></div></div>`;
+  if (ch.photo) h += `<img class="chphoto" src="${esc(ch.photo)}" alt="${esc(ch.title)}" style="margin-top:14px">`;
   h += `<div class="grid3" style="margin-top:14px"><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${st === 'active' ? daysBetween(today(), ch.end) : st === 'upcoming' ? daysBetween(today(), ch.start) : 0}</div><div class="mut" style="font-size:12px">${st === 'upcoming' ? 'days to start' : 'days left'}</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${board.length}</div><div class="mut" style="font-size:12px">joined</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${esc(ch.type === 'weight' ? ch.goal + '%' : (+ch.goal).toLocaleString())}</div><div class="mut" style="font-size:12px">goal${ch.type === 'weight' ? ' lost' : ' ' + esc(chUnit(ch))}</div></div></div>`;
   if (ch.desc) h += `<div class="lbl">How it works</div><div class="sm" style="white-space:pre-line">${esc(ch.desc)}</div>`;
   if (ch.prize) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:#E6A23C">${ico('trophy', 22)}</span><div class="sm"><b style="font-weight:600">Prize:</b> ${esc(ch.prize)}</div></div>`;
@@ -767,10 +790,12 @@ function chSheet(id) {
 }
 function chForm(id) {
   const ch = (S.challenges || []).find(x => x.id === id), t0 = today();
+  ui.chPhoto = ch && ch.photo ? ch.photo : '';
   const d = ch || {id:'', title:'', type:'weight', desc:'', start:addDays(t0, 3), end:addDays(t0, 31), goal:5, unit:'', prize:'', priv:false};
   openSheet(`<form id="chform" class="stack" novalidate><input type="hidden" name="cid" value="${esc(d.id)}"><div class="hd" style="font-size:24px">${ch ? 'Edit challenge' : 'Post a challenge'}</div>
     <label class="f" for="ch-title">Name<input id="ch-title" name="title" value="${esc(d.title)}" placeholder="New Year Shred" maxlength="40" required></label>
     <label class="f" for="ch-type">Type<select id="ch-type" name="type">${Object.entries(CTYPES).map(([k, v]) => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    <div class="f"><span>Photo (optional)</span><div id="ch-photo-box">${chPhotoBox()}</div><input id="ch-photo" name="photofile" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>
     <label class="f" for="ch-desc">How it works<textarea id="ch-desc" name="desc" maxlength="400" placeholder="Rules, how to log, anything members should know">${esc(d.desc)}</textarea></label>
     <div class="grid2"><label class="f" for="ch-start">Starts<input id="ch-start" name="start" type="date" value="${esc(d.start)}" required></label><label class="f" for="ch-end">Ends<input id="ch-end" name="end" type="date" value="${esc(d.end)}" required></label></div>
     <div class="grid2"><label class="f" for="ch-goal"><span id="ch-goal-l">${CTYPES[d.type].goalLabel}</span><input id="ch-goal" name="goal" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(d.goal)}" required></label><label class="f" for="ch-unit">Unit<input id="ch-unit" name="unit" value="${esc(d.type === 'custom' ? d.unit : CTYPES[d.type].unit)}" ${d.type === 'custom' ? '' : 'readonly'} placeholder="push-ups"></label></div>
@@ -1043,7 +1068,7 @@ function openSheet(html) {
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.locReturn = 'manage'; ui.sheetKind = null; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.locReturn = 'manage'; ui.sheetKind = null; }
 function chPaySheet(id) {
   const ch = S.challenges.find(x => x.id === id); if (!ch) return;
   openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
@@ -1373,6 +1398,7 @@ document.addEventListener('click', e => {
     case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
+    case 'chphotorm': ui.chPhoto = ''; { const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); } break;
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
     case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
@@ -1511,7 +1537,7 @@ document.addEventListener('submit', e => {
     if (type === 'custom' && !String(v.unit || '').trim()) return toast('Add a unit, like push-ups or minutes.');
     const feeIn = String(v.fee || '').trim(), feeN = feeIn === '' ? 0 : parseFloat(feeIn);
     if (!(feeN >= 0) || (feeN > 0 && feeN < 1) || feeN > 500) return toast('Entry fee must be $1 to $500, or blank for free.');
-    const data = {fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
     let ch = S.challenges.find(x => x.id === v.cid);
     if (ch) Object.assign(ch, data); else { ch = {id:'ch' + newId(), entries:{}, ...data}; S.challenges.push(ch); }
     let sent = 0;
@@ -1610,6 +1636,11 @@ document.addEventListener('change', async e => {
     } catch (err) { if (msg) msg.textContent = 'Couldn\'t read that file. In Vagaro, try Export as CSV, then choose it here.'; }
     return;
   }
+  if (e.target.id === 'ch-photo') {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    shrinkPhoto(f).then(u => { ui.chPhoto = u; const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); }).catch(err => toast(err.message));
+    e.target.value = '';
+  }
   if (e.target.id === 'ch-type') {
     const t = CTYPES[e.target.value], u = document.getElementById('ch-unit'), g = document.getElementById('ch-goal');
     document.getElementById('ch-goal-l').textContent = t.goalLabel; g.value = t.goal;
@@ -1626,7 +1657,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204171750';
+const APP_VERSION = '20261204173658';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
