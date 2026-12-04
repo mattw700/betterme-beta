@@ -25,7 +25,7 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0B0B0C;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
-.app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.app{position:fixed;top:0;left:0;right:0;height:100%;height:var(--app-h,100%);max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 28px}
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
@@ -446,7 +446,7 @@ function roster(c) {
 }
 function coachCls(c, removable) {
   const open = ui.open[c.id];
-  return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:78px;font-size:20px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
+  return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
     ${open ? '<div style="margin-top:8px">' + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : `<button class="btn o s full" style="margin-top:10px" data-act="askremove" data-id="${c.id}">Cancel class</button>`) : '') + '</div>' : ''}</div>`;
 }
 function kToday() {
@@ -803,7 +803,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204014421';
+const APP_VERSION = '20261204014712';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -814,6 +814,16 @@ async function checkUpdate() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 checkUpdate();
+/* ---------- fit the app to the full screen (fixes the iPhone Home Screen gap) ---------- */
+const appEl = document.getElementById('app');
+function fitApp() {
+  let h = window.innerHeight;
+  if (isStandalone() && typeof screen !== 'undefined') h = Math.max(h, window.innerWidth > window.innerHeight ? screen.width : screen.height);
+  appEl.style.setProperty('--app-h', h + 'px');
+}
+window.addEventListener('resize', fitApp);
+window.addEventListener('orientationchange', () => setTimeout(fitApp, 300));
+fitApp();
 /* ---------- start ---------- */
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
