@@ -1184,13 +1184,16 @@ const isStandalone = () => { try { return !!(navigator.standalone || matchMedia(
 const pushOn = u => !!(S.pushOk && S.pushOk[u]);
 function pushSheet() {
   const ios = isIOS(), home = isStandalone();
+  const on = `<ol class="steps"><li><span class="n">1</span><span>Tap <b>Turn on notifications</b> below</span></li><li><span class="n">2</span><span>Tap <b>Allow</b> when your phone asks</span></li></ol>`;
   const steps = ios && !home
-    ? `<ol class="steps"><li><span class="n">1</span><span>Open this app in Safari and tap Share <span class="ki">${ico('share', 16)}</span></span></li>
+    ? `<ol class="steps"><li><span class="n">1</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li>
        <li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li>
        <li><span class="n">3</span><span>Open BetterMe from your Home Screen</span></li>
        <li><span class="n">4</span><span>Tap <b>Turn on notifications</b>, then <b>Allow</b></span></li></ol>`
-    : `<ol class="steps"><li><span class="n">1</span><span>Tap <b>Turn on notifications</b> below</span></li><li><span class="n">2</span><span>Tap <b>Allow</b> when your phone asks</span></li></ol>
-       <p class="mut sm" style="margin:12px 0 0">On iPhone, add BetterMe to your Home Screen first: tap Share, then Add to Home Screen.</p>`;
+    : ios ? on
+    : `<div style="font-weight:600;margin-bottom:8px">On Android or a computer</div>${on}
+       <div style="font-weight:600;margin:16px 0 8px">On iPhone, first add it to your Home Screen</div>
+       <ol class="steps"><li><span class="n">1</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span>, then open BetterMe from there</span></li></ol>`;
   openSheet(`<div style="text-align:center;color:var(--red);margin-bottom:6px">${ico('bell', 40)}</div>
     <div class="hd" style="font-size:24px;text-align:center">Never miss a class</div>
     <p class="mut sm" style="text-align:center;margin:6px 0 16px">Get class reminders and messages from Coach Kwan on your phone.</p>
@@ -1568,7 +1571,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204162523';
+const APP_VERSION = '20261204163058';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
