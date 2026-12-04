@@ -196,6 +196,31 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 .ki{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:var(--card2);margin:0 2px}
 .login img{width:100%;max-width:340px;display:block;margin:0 auto 10px}
 </style>
+<style>
+/* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:2;grid-row:1;padding:calc(6px + env(safe-area-inset-top,0px)) max(18px, env(safe-area-inset-right,0px)) 6px 18px}
+  .logo,.logo img{height:42px}
+  .quote{font-size:14px}
+  .av{width:36px;height:36px;font-size:13px}
+  main{grid-column:2;grid-row:2;padding:0 max(18px, env(safe-area-inset-right,0px)) 24px 18px}
+  main>*{max-width:760px;margin-left:auto;margin-right:auto}
+  main>.betabar{margin-top:2px;padding:6px 10px}
+  .betabar span{font-size:12px}
+  .betabar button{min-height:30px}
+  nav{grid-column:1;grid-row:1 / span 2;flex-direction:column;justify-content:center;gap:2px;overflow-y:auto;border-radius:0 22px 22px 0;border:1px solid #2A2A2E;border-left:0;padding:6px 6px 6px max(6px, env(safe-area-inset-left,0px));box-shadow:8px 0 24px rgba(0,0,0,.45)}
+  nav button{flex:none;min-height:46px;width:74px;gap:2px;font-size:10.5px}
+  nav .ic{width:40px;height:26px}
+  #sheet{align-items:flex-end;justify-content:center}
+  #sheet .in{max-width:620px;max-height:calc(94% - var(--kb,0px))}
+  .title{margin:8px 0 10px}
+  .title h1{font-size:24px}
+  .mapbox.tall{height:220px}
+  .login{padding-top:10px}
+  .login img{max-width:260px}
+}
+</style>
 <div class="app" id="app">
   <header id="hdr"></header>
   <main id="main"><p class="empty">Loading BetterMe…</p></main>
@@ -1202,7 +1227,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204030716';
+const APP_VERSION = '20261204032600';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
