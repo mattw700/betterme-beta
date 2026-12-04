@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B0B0C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BetterMe Fitness">
@@ -22,11 +22,11 @@
    LAYOUT one phone column, max 480px, bottom tab bar; same column centred on a laptop */
 :root{color-scheme:dark;--bg:#0B0B0C;--card:#151517;--card2:#1D1D20;--line:#2A2A2E;--ink:#FFFFFF;--mut:#ABABB0;--red:#E6373C;--btn:#C92A30;--good:#4CC38A}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:#050505;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0B0B0C;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
-.app{height:100%;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
-main{flex:1;overflow-y:auto;padding:0 18px 28px}
+.app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 28px}
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -42,6 +42,11 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
 @keyframes shine{to{background-position:-60% 0}}
 .av{width:40px;height:40px;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;font-size:14px;font-weight:600;cursor:pointer}
+.betabar{display:flex;align-items:center;gap:10px;margin:6px 0 0;padding:10px 12px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 0 16px rgba(230,55,60,.45)}
+.betabar b{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.04em;white-space:nowrap}
+.betabar span{flex:1;font-size:12.5px;line-height:1.3}
+.betabar button{flex:none;min-height:36px;border:0;border-radius:10px;background:#fff;color:#000;font-weight:600;font-size:13px;padding:0 10px;cursor:pointer}
+.guide li{margin-bottom:10px}
 .beta{margin:0 18px 6px;font-size:12.5px;color:var(--mut);border:1px dashed #44444A;border-radius:10px;padding:6px 10px}
 nav{display:flex;justify-content:space-around;margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:28px;background:#141416;border:1px solid #2A2A2E;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 nav[hidden]{display:none}
@@ -500,7 +505,9 @@ function kMembers() {
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
   let h = titleBlock('Plans and purchases', 'Sales');
-  h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div></div>`;
+  h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
+    <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
+    <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
   h += '<div class="lbl">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
   h += '<div class="lbl">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${p.desc}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
   h += '<div class="lbl">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
@@ -519,7 +526,7 @@ function login() {
     <div class="lbl">Or sign in as a sample client</div>
     <div class="grid2">${cl.map(u => `<button class="btn o" data-act="as" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div>
     <div class="lbl">Staff</div><div class="grid2"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button></div>
-    <p class="mut sm" style="margin-top:16px">Beta: accounts and data stay on this device, and payments are simulated. The full version uses secure email sign-in.</p></div>`;
+    <div class="betabar" style="margin-top:16px"><b>BETA</b><span>Preview only. Anything you do stays on this phone, and payments are pretend. The live app uses email sign-in.</span></div></div>`;
 }
 
 /* ---------- sheets ---------- */
@@ -629,6 +636,30 @@ function bookingsSheet() {
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
+const GUIDE = {
+  coach: ['Everyone shares one live system. When a client books on their phone, it shows on yours right away. In this preview, data stays on this phone only.',
+    'Clients pay through Stripe with Apple Pay, Cash App Pay or card. The money goes to your Stripe account, and your sales totals, payouts and refunds live in Stripe.',
+    'You get a phone notification when a client books, cancels or buys a plan.',
+    'Notifications you send reach clients\' phones once they turn them on.',
+    'Price changes you make here also update in Stripe.',
+    'Your current Vagaro members and their remaining classes move over before launch, then Vagaro can be cancelled.',
+    'Your webmaster manages the schedule, workout videos and links, but cannot see your Stripe finances.',
+    'You sign in with your own email. The sample sign-in buttons go away.'],
+  client: ['You sign in with your own email, and your bookings follow you to any device.',
+    'Payments are real and go through Stripe with Apple Pay, Cash App Pay or card.',
+    'Class reminders and messages from Coach Kwan arrive as phone notifications.',
+    'Workout videos play right inside the app.'],
+  admin: ['Everyone shares one live system, so changes you make show for Coach Kwan and clients right away.',
+    'Payments run through Coach Kwan\'s Stripe account. Sales, prices and payouts stay with him.',
+    'Your access is enforced by the server, not just hidden on screen.',
+    'You sign in with your own email and a second sign-in step.']
+};
+function guideSheet() {
+  const r = me() ? me().role : 'client';
+  openSheet(`<div class="hd" style="font-size:24px">How it works when live</div><p class="mut sm" style="margin:4px 0 14px">This preview shows the screens and rules. Here is what changes at launch.</p>
+    <ul class="guide sm" style="padding-left:18px;margin:0">${GUIDE[r].map(t => `<li>${t}</li>`).join('')}</ul>
+    <button class="btn full" data-act="close" style="margin-top:8px">Got it</button>`);
+}
 function confirmSheet(text, act, id, yes) {
   openSheet(`<div class="hd" style="font-size:24px">${text}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="${act}" data-id="${id}">${yes}</button><button class="btn o" data-act="close">Keep it</button></div>`);
 }
@@ -647,7 +678,8 @@ function render() {
   hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'today' && ui.tab !== 'today' && S.notices.some(n => n.to === 'coach' && !n.read) ? '<span class="dot"></span>' : ''}</span>${l}</button>`).join('');
-  mainEl.innerHTML = '<div class="beta" style="margin:4px 0 0">Beta demo: sample data, simulated payments.</div>' + VIEWS[ui.tab]();
+  mainEl.innerHTML = '<div class="betabar"><b>BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
+  if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 let tt;
 const toastEl = document.getElementById('toast');
@@ -687,6 +719,7 @@ document.addEventListener('click', e => {
     case 'compose': composeSheet(d.id); break;
     case 'pushsetup': pushSheet(); break;
     case 'mybook': bookingsSheet(); break;
+    case 'guide': guideSheet(); break;
     case 'pushon': {
       try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
@@ -764,6 +797,7 @@ document.addEventListener('submit', e => {
     ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.');
   }
 });
+document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
 /* ---------- start ---------- */
