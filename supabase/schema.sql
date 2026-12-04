@@ -97,10 +97,12 @@ create table public.classes (
   cap int not null check (cap between 1 and 60),
   location_id uuid references public.locations (id),
   template_id uuid references public.class_templates (id),
+  slot timestamptz,                  -- the weekly slot a regular class was made for; stays put if the class is moved
+  note text check (char_length(note) <= 120),  -- meeting point, e.g. "North pavilion"
   created_by uuid references public.profiles (id),
   cancelled_at timestamptz,
   created_at timestamptz not null default now(),
-  unique (template_id, starts_at)
+  unique (template_id, slot)
 );
 create index classes_starts_idx on public.classes (starts_at);
 create or replace function public.class_day(c public.classes) returns date
@@ -280,7 +282,7 @@ create policy loc_staff_upd on public.locations for update to authenticated usin
 create policy tpl_read on public.class_templates for select to authenticated using (true);
 create policy tpl_coach on public.class_templates for all to authenticated using (public.is_coach()) with check (public.is_coach());
 
--- classes: everyone signed in can see them; adding and cancelling go through add_class() and cancel_class().
+-- classes: everyone signed in can see them; adding, editing and cancelling go through add_class(), edit_class() and cancel_class().
 create policy classes_read on public.classes for select to authenticated using (true);
 
 create policy plans_read on public.plans for select to authenticated using (user_id = auth.uid() or public.is_staff());
@@ -361,7 +363,7 @@ begin
 end $$;
 
 -- Add a class (coach or webmaster). Kwan is alerted when the webmaster adds one.
-create or replace function public.add_class(p_name text, p_starts timestamptz, p_cap int, p_location uuid default null, p_weeks int default 1)
+create or replace function public.add_class(p_name text, p_starts timestamptz, p_cap int, p_location uuid default null, p_weeks int default 1, p_note text default null)
 returns int language plpgsql security definer set search_path = public as $$
 declare i int; loc text;
 begin
@@ -370,8 +372,8 @@ begin
   if p_starts < now() then perform fail('Pick a time in the future.'); end if;
   if p_weeks not between 1 and 12 then perform fail('Repeat for 1 to 12 weeks.'); end if;
   for i in 0 .. p_weeks - 1 loop
-    insert into classes (starts_at, name, cap, location_id, created_by)
-    values (p_starts + make_interval(weeks => i), trim(p_name), p_cap, coalesce(p_location, (select id from locations where is_main limit 1)), auth.uid());
+    insert into classes (starts_at, name, cap, location_id, note, created_by)
+    values (p_starts + make_interval(weeks => i), trim(p_name), p_cap, coalesce(p_location, (select id from locations where is_main limit 1)), nullif(left(trim(p_note), 120), ''), auth.uid());
   end loop;
   if my_role() = 'admin' then
     select name into loc from locations where id = coalesce(p_location, (select id from locations where is_main limit 1));
@@ -379,6 +381,38 @@ begin
       to_char(p_starts at time zone 'America/Chicago', 'Dy, Mon FMDD at FMHH12:MI AM') || case when p_weeks > 1 then ', weekly for ' || p_weeks || ' weeks.' else '.' end || ' Only you can cancel it.');
   end if;
   return p_weeks;
+end $$;
+
+-- Edit a class (coach or webmaster). Booked clients are alerted if the day, time or place changes;
+-- Kwan is alerted when the webmaster edits. Spots can't go below the number already booked.
+create or replace function public.edit_class(p_class uuid, p_name text, p_starts timestamptz, p_cap int, p_location uuid, p_note text default null)
+returns int language plpgsql security definer set search_path = public as $$
+declare c classes; b record; n int := 0; booked int; loc text; moved boolean; was text; nowtxt text;
+begin
+  if not is_staff() then perform fail('Only Coach Kwan or the webmaster can edit classes.'); end if;
+  select * into c from classes where id = p_class for update;
+  if not found or c.cancelled_at is not null then perform fail('That class was cancelled.'); end if;
+  if c.starts_at < now() then perform fail('This class has already happened.'); end if;
+  if coalesce(trim(p_name), '') = '' then perform fail('Give the class a name.'); end if;
+  if p_starts < now() then perform fail('Pick a time in the future.'); end if;
+  select count(*) into booked from bookings where class_id = p_class;
+  if p_cap < greatest(booked, 1) or p_cap > 60 then perform fail(booked || ' clients are booked. Spots can''t go below that.'); end if;
+  p_location := coalesce(p_location, c.location_id, (select id from locations where is_main limit 1));
+  moved := c.starts_at <> p_starts or c.location_id is distinct from p_location;
+  was := to_char(c.starts_at at time zone 'America/Chicago', 'Dy, Mon FMDD at FMHH12:MI AM');
+  update classes set name = trim(p_name), starts_at = p_starts, cap = p_cap, location_id = p_location, note = nullif(left(trim(p_note), 120), '') where id = p_class;
+  select name into loc from locations where id = p_location;
+  nowtxt := to_char(p_starts at time zone 'America/Chicago', 'Dy, Mon FMDD at FMHH12:MI AM');
+  if moved then
+    for b in select user_id from bookings where class_id = p_class loop
+      perform notify(b.user_id, 'classmove', trim(p_name) || ' (was ' || was || ') is now ' || nowtxt || ' at ' || coalesce(loc, 'the studio') || '. You''re still booked.');
+      n := n + 1;
+    end loop;
+  end if;
+  if my_role() = 'admin' then
+    perform notify(coach_id(), 'class', 'Your webmaster edited ' || trim(p_name) || ': now ' || nowtxt || ' at ' || coalesce(loc, 'the studio') || ', ' || p_cap || ' spots.');
+  end if;
+  return n;
 end $$;
 
 -- Cancel a class (coach only). Booked clients are told and package classes go back.
@@ -407,9 +441,9 @@ begin
   for i in 0 .. days - 1 loop
     d := today + i;
     for t in select * from class_templates where active and dow = extract(dow from d) loop
-      insert into classes (starts_at, duration_min, name, cap, location_id, template_id)
-      values ((d + t.start_time) at time zone 'America/Chicago', t.duration_min, t.name, t.cap, (select id from locations where is_main limit 1), t.id)
-      on conflict (template_id, starts_at) do nothing;
+      insert into classes (starts_at, slot, duration_min, name, cap, location_id, template_id)
+      values ((d + t.start_time) at time zone 'America/Chicago', (d + t.start_time) at time zone 'America/Chicago', t.duration_min, t.name, t.cap, (select id from locations where is_main limit 1), t.id)
+      on conflict (template_id, slot) do nothing;
       if found then n := n + 1; end if;
     end loop;
   end loop;
@@ -505,8 +539,8 @@ end $$;
 
 -- Lock down: the browser may only call the actions meant for it.
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.book_class(uuid), public.cancel_booking(uuid), public.add_class(text, timestamptz, int, uuid, int),
-  public.cancel_class(uuid), public.ensure_schedule(), public.coach_give_plan(uuid, text), public.coach_add_credit(uuid),
+grant execute on function public.book_class(uuid), public.cancel_booking(uuid), public.add_class(text, timestamptz, int, uuid, int, text),
+  public.edit_class(uuid, text, timestamptz, int, uuid, text), public.cancel_class(uuid), public.ensure_schedule(), public.coach_give_plan(uuid, text), public.coach_add_credit(uuid),
   public.coach_end_plan(uuid), public.staff_rename(uuid, text), public.coach_message(uuid[], text, text), public.leaderboard(uuid),
   public.has_signed(uuid), public.my_role(), public.is_coach(), public.is_staff(), public.rule(text), public.class_day(public.classes)
   to authenticated;

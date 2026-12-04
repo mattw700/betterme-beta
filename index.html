@@ -677,7 +677,7 @@ function roster(c) {
 function coachCls(c, removable) {
   const open = ui.open[c.id];
   return `<div class="card" style="padding:12px 14px"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid2" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message class</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel class</button></div>` : '') : '') + '</div>' : ''}</div>`;
+    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : `<div style="margin-top:10px"><button class="btn o s" data-act="editcls" data-id="${c.id}" style="width:100%">Edit class</button></div>`) : '') + '</div>' : ''}</div>`;
 }
 /* ---------- challenges ---------- */
 const CTYPES = {
@@ -1047,15 +1047,16 @@ function checkoutSheet(id) {
 function addSheet() {
   const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, loc:'main'};
   ui.clsDraft = null;
-  openSheet(`<form id="addcls" class="stack" novalidate><div class="hd" style="font-size:24px">Add a class</div>
+  const ec = d.eid ? findCls(d.eid) : null, n = ec ? count(ec) : 0;
+  openSheet(`<form id="addcls" class="stack" novalidate><input type="hidden" name="eid" value="${esc(ec ? ec.id : '')}"><div class="hd" style="font-size:24px">${ec ? 'Edit class' : 'Add a class'}</div>${ec && n ? `<p class="mut sm" style="margin:0">${n} ${n === 1 ? 'client is' : 'clients are'} booked. If you change the day, time or location, they get an alert.</p>` : ''}
     <label class="f" for="ac-name">Class name<input id="ac-name" name="name" value="${esc(d.name)}" required></label>
     <div class="grid2"><label class="f" for="ac-date">Date<input id="ac-date" name="date" type="date" value="${esc(d.date)}" min="${today()}" required></label>
     <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="${esc(d.time)}" required></label></div>
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
-    <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="1" max="60" value="${esc(d.cap)}" required></label>
+    <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
-    <label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>
-    <button class="btn" type="submit">Publish class</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>`}
+    <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 let leafletP = null;
 function loadLeaflet() {
@@ -1284,6 +1285,8 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
+    case 'editcls': { const c = findCls(d.id); if (!c) break; if (isPast(c)) { toast('This class has already happened.'); break; }
+      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
     case 'doremove': { const c = findCls(d.id); if (!c) break;
       c.booked.forEach(b => { if (b.via === 'credit' && S.plans[b.u]) S.plans[b.u].credits++; notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
@@ -1475,6 +1478,20 @@ document.addEventListener('submit', e => {
     const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
+    const ec = v.eid ? findCls(v.eid) : null;
+    if (v.eid && !ec) { closeSheet(); render(); return toast('That class no longer exists.'); }
+    if (ec) {
+      if (isPast({date:v.date, time:v.time})) return toast('Pick a time that hasn\'t passed.');
+      if (cap < count(ec)) return toast(count(ec) + ' clients are booked. Spots can\'t go below that.');
+      const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', note = String(v.note || '').trim().slice(0, 120);
+      const moved = ec.date !== v.date || ec.time !== v.time || (ec.loc || 'main') !== loc, was = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
+      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note});
+      const where = S.locations.find(l => l.id === loc).name, when = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
+      if (moved) ec.booked.forEach(b => notify(b.u, 'classmove', name + ' (was ' + was + ') is now ' + when + ' at ' + where + (note ? ', meet at ' + note : '') + '. You\'re still booked.'));
+      if (S.me === 'admin') notify('coach', 'class', 'Your webmaster edited ' + name + ': now ' + when + ' at ' + where + ', ' + cap + ' spots.');
+      ui.day = ec.date; DB.save(); closeSheet(); render();
+      return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+    }
     const n = v.rep ? 4 : 1;
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
@@ -1538,7 +1555,7 @@ document.addEventListener('change', async e => {
   }
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || ''};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || '', eid:v.eid || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
@@ -1547,7 +1564,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204155251';
+const APP_VERSION = '20261204160109';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
