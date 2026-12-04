@@ -677,8 +677,8 @@ function roster(c) {
 function coachCls(c, removable) {
   const open = ui.open[c.id];
   const done = isPast(c);
-  return `<div class="card" style="padding:12px 14px${done ? ';opacity:.6' : ''}"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap${isPast(c) ? ';color:var(--mut)' : ''}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked${done ? ' · <b style="color:var(--ink);font-weight:600">Finished</b>' : ''}</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (done ? '<div class="mut sm" style="margin-top:10px">This class has finished, so it can\'t be edited or cancelled.</div>' : '') + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '') : '') + '</div>' : ''}</div>`;
+  return `<div class="card" style="padding:12px 14px${done ? ';opacity:.6' : ''}"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap;color:${done ? 'var(--mut)' : 'var(--red)'}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
+    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '') : '') + '</div>' : ''}</div>`;
 }
 /* ---------- challenges ---------- */
 const CTYPES = {
@@ -1565,7 +1565,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204161248';
+const APP_VERSION = '20261204161708';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
