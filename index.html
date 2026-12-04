@@ -202,6 +202,10 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 .steps .n{width:30px;height:30px;flex:none;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:400;font-family:'Russo One',Inter,sans-serif;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .ki{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:var(--card2);margin:0 2px}
 .login img{width:100%;max-width:340px;display:block;margin:0 auto 10px}
+.hero{text-align:center;margin:8px 0 26px}
+.hero .quote.big{display:block;font-size:25px;line-height:1.3;margin:20px 0 0;padding:0}
+.hdiv{display:block;width:44px;height:3px;border-radius:2px;background:var(--red);box-shadow:0 0 10px rgba(230,55,60,.8);margin:18px auto 14px}
+.tag{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
 .legal{font-size:13.5px;line-height:1.5;color:#E8E8EA}
 .legal p{margin:0 0 10px}
 .legal .caps{text-transform:uppercase;font-weight:600;letter-spacing:.01em;color:#fff;border-left:3px solid var(--red);padding-left:10px}
@@ -240,6 +244,9 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
   .mapbox.tall{height:220px}
   .login{padding-top:10px}
   .login img{max-width:260px}
+  .hero{margin:4px 0 18px}
+  .hero .quote.big{font-size:21px;margin-top:12px}
+  .hdiv{margin:12px auto 10px}
   main>.betabar{display:none}
   .hbeta{display:inline-flex}
   .title{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;margin:10px 0 8px}
@@ -999,8 +1006,7 @@ function rulesSheet() {
 /* ---------- sign in ---------- */
 function login() {
   const cl = S.users.filter(u => u.role === 'client');
-  return `<div class="login"><img src="logo.png" alt="BetterMe Fitness and Performance"><div class="quote big">Become a better version of yourself</div>
-    <p class="mut" style="text-align:center;margin:0 0 18px">Book classes, buy packages and train with Coach Kwan Sadler.</p>
+  return `<div class="login"><img src="logo.png" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages<br>and train with Coach Kwan Sadler.</p></div>
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
@@ -1524,7 +1530,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204141501';
+const APP_VERSION = '20261204144010';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
