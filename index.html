@@ -539,8 +539,8 @@ function dayStrip(n, marks) {
 const titleBlock = (small, big) => `<div class="title"><small>${small}</small><h1>${big}</h1></div>`;
 const CROWN = '<g transform="translate(22 25)"><path d="M3 30 L0 6 L11 15 L20 0 L29 15 L40 6 L37 30 Z" fill="#E6373C" stroke="#E6373C" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 0 L29 15 L40 6 L37 30 L20 30 Z" fill="#000" fill-opacity=".18"/><rect x="2" y="33" width="36" height="5" rx="2" fill="#E6373C"/><circle cx="0" cy="6" r="2.6" fill="#E6373C"/><circle cx="20" cy="0" r="2.6" fill="#E6373C"/><circle cx="40" cy="6" r="2.6" fill="#E6373C"/><circle cx="20" cy="20" r="3" fill="#0B0B0C"/></g>';
 function ring(v, max, label, crown) {
-  const C = 213.6, f = max ? Math.max(0, Math.min(1, v / max)) : 0;
-  return `<svg width="88" height="88" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}"><circle cx="42" cy="42" r="34" fill="none" stroke="#2A2A2E" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#E6373C" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C}" transform="rotate(-90 42 42)"/>${crown ? CROWN : `<text x="42" y="50" text-anchor="middle" font-family="'Russo One',Inter,sans-serif" font-size="24" font-weight="400" fill="#fff">${v}</text>`}</svg>`;
+  const C = 213.6, f = crown ? 1 : max ? Math.max(0, Math.min(1, v / max)) : 0;
+  return `<svg width="88" height="88" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}"><circle cx="42" cy="42" r="34" fill="none" stroke="#2A2A2E" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#E6373C" stroke-width="9" stroke-linecap="${crown ? 'butt' : 'round'}" stroke-dasharray="${(C * f).toFixed(1)} ${C}" transform="rotate(-90 42 42)"/>${crown ? CROWN : `<text x="42" y="50" text-anchor="middle" font-family="'Russo One',Inter,sans-serif" font-size="24" font-weight="400" fill="#fff">${v}</text>`}</svg>`;
 }
 function planCard(u) {
   const p = S.plans[u], t = today();
@@ -564,7 +564,7 @@ function cHome() {
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
   h += '<div class="cols"><div>';
   h += alerts.map(n => `<div class="card alert row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 20)}</span><div class="sp sm">${n.kind === 'msg' ? '<b style="font-weight:600">From Coach Kwan</b><br>' : ''}${esc(n.text)}</div><button class="btn o s" data-act="seen" data-at="${n.at}">OK</button></div>`).join('');
-  if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp"><div style="font-weight:600">Get class updates on your phone</div><div class="mut sm">Reminders and messages from Coach Kwan</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
+  if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp" style="min-width:0"><div style="font-weight:600;white-space:nowrap">Class notifications</div><div class="mut sm" style="white-space:nowrap">Reminders and messages</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -1571,7 +1571,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204163058';
+const APP_VERSION = '20261204163657';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
