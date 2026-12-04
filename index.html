@@ -565,7 +565,7 @@ function cHome() {
   if (!pushOn(u.id) && !(S.pushSkip && S.pushSkip[u.id])) h += `<div class="card row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 22)}</span><div class="sp"><div style="font-weight:600">Get class updates on your phone</div><div class="mut sm">Reminders and messages from Coach Kwan</div></div><button class="btn s" data-act="pushsetup">Set up</button></div>`;
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button></div>
+      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
       <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button><button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button></div></div>`;
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
@@ -590,7 +590,7 @@ function clsRow(c) {
     : mineB ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked</button>`
     : full ? '<span class="pill q">Full</span>'
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? 'Finished' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? 'Finished' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
 }
 function cClasses() {
   const u = S.me;
@@ -1053,6 +1053,7 @@ function addSheet() {
     <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="${esc(d.time)}" required></label></div>
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="1" max="60" value="${esc(d.cap)}" required></label>
+    <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
     <label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>
     <button class="btn" type="submit">Publish class</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1467,7 +1468,7 @@ document.addEventListener('submit', e => {
     if (id) Object.assign(S.locations.find(x => x.id === id), {name, address, lat:dft.lat, lng:dft.lng});
     else { id = 'l' + newId(); S.locations.push({id, name, address, lat:dft.lat, lng:dft.lng}); }
     DB.save(); render(); toast('Location saved.');
-    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false}), loc:id}; ui.locDraft = null; addSheet(); }
+    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, note:''}), loc:id}; ui.locDraft = null; addSheet(); }
     else { ui.locDraft = null; locManageSheet(); }
   }
   if (f.id === 'addcls') {
@@ -1476,7 +1477,8 @@ document.addEventListener('submit', e => {
     if (v.date < today()) return toast('Pick today or a later date.');
     const n = v.rep ? 4 : 1;
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
-    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
+    const note = String(v.note || '').trim().slice(0, 120);
+    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
     if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
     ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
@@ -1536,7 +1538,7 @@ document.addEventListener('change', async e => {
   }
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main'};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
@@ -1545,7 +1547,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204151146';
+const APP_VERSION = '20261204155251';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
