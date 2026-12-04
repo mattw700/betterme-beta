@@ -41,6 +41,16 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .logo img{height:64px;width:auto;display:block}
 .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
 @keyframes shine{to{background-position:-60% 0}}
+.acard{background:#1A1416;border:1px solid #4A1D1F;border-radius:20px;overflow:hidden}
+.sw{position:relative;overflow:hidden;border-bottom:1px solid #2A2124}
+.sw:last-child{border-bottom:0}
+.sw-bg{position:absolute;inset:0;background:var(--red);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:20px}
+.sw-fg{position:relative;background:#1A1416;padding:12px 16px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .22s ease}
+.sw-fg.drag{transition:none}
+.sw.gone{transition:height .22s ease,opacity .22s;opacity:0}
+.sw-fg .li{padding:0;border:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hint{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin:-4px 0 8px}
 .hbtns{display:flex;align-items:center;gap:10px}
 .bellbtn{position:relative;width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3F;background:var(--card2);color:#fff;display:grid;place-items:center;cursor:pointer}
 .bellbtn .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
@@ -204,6 +214,7 @@ const ICON = {
   ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
   fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
   pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
   share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
   plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -503,7 +514,10 @@ function alertRow(g) {
   const text = n === 1 ? g.items[0].text : g.kind === 'book' ? n + ' new bookings for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.' : n + ' cancellations for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. ' + n + ' spots opened.';
   const names = n > 1 ? g.items.map(i => i.who).filter(Boolean) : [];
   const nameLine = names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(', ');
-  return `<div class="li"><span style="color:${unread ? 'var(--red)' : 'var(--mut)'}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="sm" style="${unread ? 'font-weight:600' : 'color:var(--mut)'}">${esc(text)}</div>${nameLine ? `<div class="mut" style="font-size:12.5px">${esc(nameLine)}</div>` : ''}<div class="mut" style="font-size:12px">${ago(g.at)}</div></div>${unread ? `<button class="btn o s" data-act="readgrp" data-ids="${g.items.map(i => i.id).join(',')}">Clear</button>` : ''}</div>`;
+  const row = `<div class="li"><span style="color:${unread ? 'var(--red)' : 'var(--mut)'}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="sm" style="${unread ? 'font-weight:600' : 'color:var(--mut)'}">${esc(text)}</div>${nameLine ? `<div class="mut" style="font-size:12.5px">${esc(nameLine)}</div>` : ''}<div class="mut" style="font-size:12px">${ago(g.at)}</div></div></div>`;
+  if (!unread) return `<div class="sw"><div class="sw-fg">${row}</div></div>`;
+  const ids = g.items.map(i => i.id).join(',');
+  return `<div class="sw" data-ids="${ids}"><div class="sw-bg" aria-hidden="true">${ico('check', 20)}Clear</div><div class="sw-fg">${row}<button class="vh" data-act="readgrp" data-ids="${ids}">Clear this alert</button></div></div>`;
 }
 function alertsList() {
   const f = ui.afilter || 'all', q = (ui.aq || '').trim().toLowerCase(), t = today(), y = addDays(t, -1);
@@ -513,13 +527,14 @@ function alertsList() {
   if (!groups.length) return `<div class="card empty" style="margin-top:12px">${q ? 'Nothing matches "' + esc(ui.aq) + '".' : 'No alerts here.'}</div>`;
   const days = [];
   for (const g of groups) { const d = ymd(new Date(g.at)); let day = days.find(x => x.d === d); if (!day) days.push(day = {d, gs:[]}); day.gs.push(g); }
-  return days.map(day => `<div class="lbl" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="card" style="padding:4px 16px">${day.gs.map(alertRow).join('')}</div>`).join('');
+  return days.map(day => `<div class="lbl" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="acard">${day.gs.map(alertRow).join('')}</div>`).join('');
 }
 function kAlerts() {
   const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
   let h = `<div class="sechd" style="margin-top:16px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
+  if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to clear it</div>`;
   h += `<div id="alist">${alertsList()}</div>`;
   return h + '<p class="mut sm" style="margin-top:14px">Cleared alerts delete themselves after 30 days. Full purchase records are in Sales and in Stripe.</p>';
 }
@@ -527,13 +542,13 @@ function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
   const all = S.notices.filter(n => n.to === 'coach'), unreadN = all.filter(n => !n.read);
-  const groups = alertGroups(all.filter(n => ymd(new Date(n.at)) === t));
+  const groups = alertGroups(unreadN);
   const cancels = all.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
   let h = titleBlock(fmtDate(t), 'Today');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
-  h += `<div class="sechd"><div class="lbl">Today's alerts</div><button class="btn o s" data-act="alerts">See all${unreadN.length ? ' (' + unreadN.length + ' new)' : ''}</button></div>`;
-  h += groups.length ? '<div class="card" style="padding:4px 16px">' + groups.slice(0, 3).map(alertRow).join('') + '</div>' : '<div class="card empty">No alerts yet today.</div>';
+  h += `<div class="sechd"><div class="lbl">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
+  h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(alertRow).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
   h += '<div class="lbl">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
   return h;
 }
@@ -982,6 +997,34 @@ document.addEventListener('submit', e => {
     ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
+/* ---------- swipe left to clear an alert ---------- */
+let swp = null;
+document.addEventListener('pointerdown', e => {
+  const fg = e.target.closest && e.target.closest('.sw[data-ids] .sw-fg');
+  if (!fg || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  swp = {fg, row:fg.parentElement, x:e.clientX, y:e.clientY, dx:0, on:false, id:e.pointerId};
+});
+document.addEventListener('pointermove', e => {
+  if (!swp || e.pointerId !== swp.id) return;
+  const dx = e.clientX - swp.x, dy = e.clientY - swp.y;
+  if (!swp.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swp = null; return; } if (dx < -8 && Math.abs(dx) > Math.abs(dy)) { swp.on = true; swp.fg.classList.add('drag'); try { swp.fg.setPointerCapture(e.pointerId); } catch (err) {} } else return; }
+  swp.dx = Math.min(0, dx); swp.fg.style.transform = 'translateX(' + swp.dx + 'px)';
+});
+function endSwipe(e) {
+  if (!swp || (e && e.pointerId !== swp.id)) return;
+  const s0 = swp; swp = null;
+  if (!s0.on) return;
+  s0.fg.classList.remove('drag');
+  const w = s0.fg.offsetWidth;
+  if (s0.dx < -Math.min(110, w * 0.35)) {
+    s0.fg.style.transform = 'translateX(-100%)';
+    const h = s0.row.offsetHeight; s0.row.style.height = h + 'px';
+    setTimeout(() => { s0.row.classList.add('gone'); s0.row.style.height = '0px'; }, 180);
+    setTimeout(() => { const ids = (s0.row.dataset.ids || '').split(','), st = mainEl.scrollTop; S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; }, 420);
+  } else s0.fg.style.transform = '';
+}
+document.addEventListener('pointerup', endSwipe);
+document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
@@ -997,7 +1040,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204023653';
+const APP_VERSION = '20261204024311';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
