@@ -44,6 +44,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .av{width:40px;height:40px;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;font-size:14px;font-weight:600;cursor:pointer}
 .beta{margin:0 18px 6px;font-size:12.5px;color:var(--mut);border:1px dashed #44444A;border-radius:10px;padding:6px 10px}
 nav{display:flex;justify-content:space-around;margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:28px;background:#141416;border:1px solid #2A2A2E;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+nav[hidden]{display:none}
 nav button{flex:1;background:none;border:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--mut);cursor:pointer}
 nav .ic{position:relative;display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,box-shadow .2s}
 nav button[aria-current=page]{color:#fff;font-weight:600}
