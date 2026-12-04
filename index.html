@@ -206,6 +206,11 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 .hero .quote.big{display:block;font-size:25px;line-height:1.3;margin:20px 0 0;padding:0}
 .hdiv{display:block;width:44px;height:3px;border-radius:2px;background:var(--red);box-shadow:0 0 10px rgba(230,55,60,.8);margin:18px auto 14px}
 .tag{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
+.mv{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;margin:-4px 0 -4px -6px}
+.mvb{width:34px;height:34px;border-radius:10px;border:1px solid #3A3A3F;background:var(--bg);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.mvb:disabled{opacity:.25;cursor:default}
+.mvb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mvn{font-size:11px;color:var(--mut);line-height:1}
 .legal{font-size:13.5px;line-height:1.5;color:#E8E8EA}
 .legal p{margin:0 0 10px}
 .legal .caps{text-transform:uppercase;font-weight:600;letter-spacing:.01em;color:#fff;border-left:3px solid var(--red);padding-left:10px}
@@ -371,6 +376,8 @@ const ICON = {
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
+  up:'<path d="M6 15l6-6 6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
   doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
@@ -841,8 +848,9 @@ function kSchedule() {
 function kVideos() {
   let h = titleBlock(S.videos.length + ' posted', 'Workouts');
   h += '<button class="btn full" data-act="addvid">Add a workout video</button>';
-  h += '<div class="lbl">Showing to clients</div><div class="stack">' + (S.videos.length ? S.videos.map(v => `<div class="cls">${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min${ytId(v.url) ? '' : ' · <span class="warn">Sample, needs a link</span>'}</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o s" data-act="editvid" data-id="${esc(v.id)}">Edit</button><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div></div></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
-  return h + '<p class="mut sm" style="margin-top:14px">New videos show first. Clients see changes right away.</p>';
+  const last = S.videos.length - 1;
+  h += '<div class="lbl">Showing to clients, in this order</div><div class="stack">' + (S.videos.length ? S.videos.map((v, i) => `<div class="cls" data-vrow="${esc(v.id)}"><div class="mv"><button class="mvb" data-act="vmove" data-id="${esc(v.id)}" data-dir="-1" aria-label="Move ${esc(v.t)} up"${i === 0 ? ' disabled' : ''}>${ico('up', 18)}</button><span class="mvn" aria-hidden="true">${i + 1}</span><button class="mvb" data-act="vmove" data-id="${esc(v.id)}" data-dir="1" aria-label="Move ${esc(v.t)} down"${i === last ? ' disabled' : ''}>${ico('down', 18)}</button></div>${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min${ytId(v.url) ? '' : ' · <span class="warn">Sample, needs a link</span>'}</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o s" data-act="editvid" data-id="${esc(v.id)}">Edit</button><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div></div></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
+  return h + '<p class="mut sm" style="margin-top:14px">Use the arrows to change the order. New videos go to the top. Clients see changes right away.</p>';
 }
 function kSite() {
   let h = titleBlock('Webmaster', 'Site settings');
@@ -1295,6 +1303,13 @@ document.addEventListener('click', e => {
     case 'peek': { const pk = document.getElementById('peek'); if (!pk) break; const same = pk.dataset.k === d.k && pk.innerHTML; pk.dataset.k = same ? '' : d.k; pk.innerHTML = same ? '' : `<div class="lbl" style="margin:0 0 8px">${LEGAL[d.k].title}</div><div class="legalbox legal" tabindex="0" role="region" aria-label="${LEGAL[d.k].title}">${legalText(d.k)}</div>`; break; }
     case 'addvid': vidSheet(); break;
     case 'editvid': vidSheet(d.id); break;
+    case 'vmove': { if (S.me !== 'coach' && S.me !== 'admin') break; const i = S.videos.findIndex(x => x.id === d.id), j = i + (+d.dir);
+      if (i < 0 || j < 0 || j >= S.videos.length) break;
+      const row = el.closest('.cls'), y0 = row ? row.getBoundingClientRect().top : 0, st = mainEl.scrollTop;
+      [S.videos[i], S.videos[j]] = [S.videos[j], S.videos[i]]; DB.save(); render(); mainEl.scrollTop = st;
+      const nr = mainEl.querySelector(`[data-vrow="${CSS.escape(d.id)}"]`);
+      if (nr) { mainEl.scrollTop += nr.getBoundingClientRect().top - y0; const b = nr.querySelector(`[data-dir="${d.dir}"]:not([disabled])`) || nr.querySelector('.mvb:not([disabled])'); if (b) b.focus({preventScroll:true}); }
+      break; }
     case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
     case 'dormvid': S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
@@ -1530,7 +1545,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204144010';
+const APP_VERSION = '20261204151146';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

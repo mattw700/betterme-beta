@@ -190,6 +190,7 @@ create table public.videos (
   category text not null default 'Strength',
   minutes int not null check (minutes between 1 and 180),
   url text not null check (url ~ '^https://(www\.|m\.)?(youtube\.com|youtu\.be)/'),
+  sort_order int not null default 0,  -- Kwan's order in Workouts: lowest first
   created_at timestamptz not null default now()
 );
 
