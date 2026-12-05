@@ -915,7 +915,7 @@ const founderOff = () => Math.min(100, Math.max(0, Math.round(Number(R('founderO
 const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founderOff()) / 100) : chFee(ch);
 /* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
    Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
-let DISC_LIVE = false;   // live mode needs the member_discounts table first
+let DISC_LIVE = true;   // member_discounts table applied Dec 5 2026
 const discOn = () => !isLive() || DISC_LIVE;
 const addMonths = (s, n) => { const d = parse(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); };
 const discOf = u => { const x = discOn() && S.discounts && S.discounts[u]; return x && x.until >= today() ? x : null; };
@@ -1945,7 +1945,7 @@ async function hydrate(force) {
         const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
       S.plans = best;
     }
-    if (dsc) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
+    if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
@@ -2087,6 +2087,7 @@ document.addEventListener('submit', e => {
     if (isLive()) {
       if (!DISC_LIVE || !u.uid) return toast('Discounts are not switched on yet.');
       sb.rest('/member_discounts', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify({user_id: u.uid, kind, pct: kind === 'pct' ? val : null, amount_cents: kind === 'amt' ? Math.round(val * 100) : null, ends_on: until === NEVER ? null : until, months: n || null, note: x.note || null})})
+        .then(() => rpc('coach_message', {p_users: [u.uid], p_title: 'Membership discount', p_body: 'You now get ' + discLabel(x) + ' your Founder Membership: ' + money(discPrice(x, b)) + '/month' + (until === NEVER ? '.' : ', ' + discUntil(x) + '.')}).catch(() => {}))
         .catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); });
     } else notify(uid, 'msg', 'Coach Kwan gave you ' + discLabel(x) + ' your Founder Membership: ' + money(discPrice(x, b)) + '/month' + (until === NEVER ? '.' : ', ' + discUntil(x) + '.'));
     S.discounts = S.discounts || {}; S.discounts[uid] = x;
@@ -2276,7 +2277,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205160935';
+const APP_VERSION = '20261205162753';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

@@ -78,9 +78,9 @@ async def main():
         await pg.evaluate("S.me='u2'; checkoutSheet('founder')"); await pg.wait_for_timeout(200)
         check('non-member pays $49.50 joining', '$49.50' in await pg.inner_text('#sheetIn'))
         # live mode without the table: hidden, no calls to member_discounts
-        await pg.evaluate("S.me='coach'; me().live=true; memberSheet('u1')"); await pg.wait_for_timeout(200)
-        check('live mode hides it until DB is ready', 'Membership discount' not in await pg.inner_text('#sheetIn'))
-        await pg.evaluate("me().live=false")
+        await pg.evaluate("S.me='coach'; DISC_LIVE=false; me().live=true; memberSheet('u1')"); await pg.wait_for_timeout(200)
+        check('live mode hides it when the switch is off', 'Membership discount' not in await pg.inner_text('#sheetIn'))
+        await pg.evaluate("me().live=false; DISC_LIVE=true")
         check('no server calls', not any('member_discounts' in u for u in net), net)
         check('no page errors', not errs, errs)
         await b.close()
