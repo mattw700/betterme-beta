@@ -593,8 +593,7 @@ begin
     cr := case p_plan when 'dropin' then 1 when 'pack8' then 8 else 12 end;
     ce := rule('credit');
     e := case when ce #>> '{}' = 'never' then date '9999-12-31'
-              when ce #>> '{}' = 'vagaro' then case p_plan when 'pack8' then (date_trunc('month', today) + interval '1 month - 1 day')::date
-                                                               else (today + interval '1 month - 1 day')::date end
+              when ce #>> '{}' = 'vagaro' then (today + interval '1 month - 1 day')::date
               else today + (ce #>> '{}')::int - 1 end;
     select * into carry from plans where user_id = p_user and credits > 0 and ends_on >= today order by created_at desc limit 1;
     if found then

@@ -354,7 +354,7 @@ const PLANS = [
   {id:'founder', name:'Founder Membership', price:99, per:'/month', desc:'Unlimited classes, Monday to Friday'},
   {id:'trial', name:'5 Day Intro Trial', price:19.99, desc:'5 consecutive days of workouts'},
   {id:'dropin', name:'Drop-in Class', price:10, desc:'1 class, no commitment', credits:1},
-  {id:'pack8', name:'8 Class Package', price:70, desc:'8 classes, used within the month of purchase', credits:8},
+  {id:'pack8', name:'8 Class Package', price:70, desc:'8 classes, valid for one month from purchase', credits:8},
   {id:'pack12', name:'12 Class Package', price:95, desc:'12 classes, valid for one month from purchase', credits:12}
 ];
 const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme'};
@@ -375,7 +375,7 @@ const cutText = () => R('cutoff') ? 'Cancel up to ' + R('cutoff') + (R('cutoff')
 function planDesc(p) {
   if (!p.credits) return p.desc;
   const c = R('credit');
-  return p.credits + (p.credits === 1 ? ' class, ' : ' classes, ') + (c === 'never' ? 'no expiry' : c === 'vagaro' ? (p.id === 'pack8' ? 'used within the month of purchase' : 'valid for one month from purchase') : 'valid for ' + c + ' days from purchase');
+  return p.credits + (p.credits === 1 ? ' class, ' : ' classes, ') + (c === 'never' ? 'no expiry' : c === 'vagaro' ? 'valid for one month from purchase' : 'valid for ' + c + ' days from purchase');
 }
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
@@ -524,7 +524,7 @@ function seed() {
   ensureSchedule();
   S.plans.u1 = {id:'founder', start:addDays(t, -11), end:addDays(t, 19)};
   S.plans.u2 = {id:'pack12', start:addDays(t, -10), end:addDays(t, 20), credits:7};
-  S.plans.u3 = {id:'pack8', start:addDays(t, -20) < t.slice(0, 8) + '01' ? t.slice(0, 8) + '01' : addDays(t, -20), end:monthEnd(t), credits:1};
+  S.plans.u3 = {id:'pack8', start:addDays(t, -10), end:plusMonth(addDays(t, -10)), credits:1};
   S.plans.u4 = {id:'trial', start:addDays(t, -1), end:addDays(t, 3)};
   const cl = S.classes.filter(c => c.date >= t).sort(byWhen);
   const put = (u, c, via) => { if (c && !c.booked.some(b => b.u === u)) c.booked.push({u, via}); };
@@ -620,7 +620,7 @@ function grant(u, planId, method, amount, note) {
   if (planId === 'founder') p = {id:planId, start:t, end:addDays(t, 30)};
   else if (planId === 'trial') p = {id:planId, start:t, end:addDays(t, 4)};
   else {
-    const ce = R('credit'), pend = ce === 'never' ? NEVER : ce === 'vagaro' ? (planId === 'pack8' ? monthEnd(t) : plusMonth(t)) : addDays(t, +ce - 1);
+    const ce = R('credit'), pend = ce === 'never' ? NEVER : ce === 'vagaro' ? plusMonth(t) : addDays(t, +ce - 1);
     if (cur && cur.id === 'founder' && cur.end >= t) {
       /* An active Founder Membership stays as it is. Classes bought or gifted go in a separate bonus balance. */
       const ex = cur.extra && cur.extra.n > 0 && cur.extra.end >= t ? cur.extra : null;
@@ -1177,7 +1177,7 @@ function rulesSheet() {
     <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(R('email'))}"></label>
     <label class="f" for="ru-phone">Contact phone for clients<input id="ru-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R('phone'))}"></label>
     <label class="f" for="ru-cutoff">Clients can cancel in the app${sel('cutoff')}</label>
-    <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: 8 pack by the end of the month, 12 pack one month after purchase.</span></label>
+    <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: both packs last one month after purchase.</span></label>
     <label class="f" for="ru-ahead">Clients can book${sel('ahead')}</label>
     <label class="f" for="ru-cap">Spots in a new class<input id="ru-cap" name="cap" type="number" inputmode="numeric" min="1" max="60" value="${R('cap')}" required></label>
     <label class="f" for="ru-off">Founder discount on challenge entry fees, in percent<input id="ru-off" name="founderOff" type="number" inputmode="numeric" min="0" max="100" step="1" value="${founderOff()}"><span class="sm">Applies only while the membership is active. Use 0 for no discount.</span></label>
@@ -1852,7 +1852,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205004205';
+const APP_VERSION = '20261205004902';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
