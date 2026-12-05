@@ -566,7 +566,7 @@ end $$;
 -- p_ref makes it safe to run twice for the same payment: the second call does nothing.
 create or replace function public.grant_plan(p_user uuid, p_plan text, p_method text, p_amount_cents int, p_ref text default null, p_ends_on date default null, p_sub text default null)
 returns json language plpgsql security definer set search_path = public as $$
-declare today date := (now() at time zone 'America/Chicago')::date; e date; cr int; carry plans; ce jsonb; pname text; who text;
+declare today date := (now() at time zone 'America/Chicago')::date; e date; cr int; carry plans; ce jsonb; pname text; who text; row_plan text := p_plan;
 begin
   if p_plan not in ('founder', 'trial', 'dropin', 'pack8', 'pack12') then perform fail('Unknown plan.'); end if;
   if p_ref is not null then
@@ -584,10 +584,13 @@ begin
                                                                else (today + interval '1 month - 1 day')::date end
               else today + (ce #>> '{}')::int - 1 end;
     select * into carry from plans where user_id = p_user and credits > 0 and ends_on >= today order by created_at desc limit 1;
-    if found then cr := cr + carry.credits; e := greatest(e, carry.ends_on); update plans set credits = 0 where id = carry.id; end if;
+    if found then
+      cr := cr + carry.credits; e := greatest(e, carry.ends_on); update plans set credits = 0 where id = carry.id;
+      if p_plan = 'dropin' then row_plan := carry.plan_id; end if;   -- a single class tops up the plan they have, so its name doesn't change
+    end if;
   end if;
   insert into plans (user_id, plan_id, starts_on, ends_on, credits, stripe_subscription_id, granted_by)
-  values (p_user, p_plan, today, e, cr, p_sub, case when p_ref is null then 'coach' else 'purchase' end);
+  values (p_user, row_plan, today, e, cr, p_sub, case when p_ref is null then 'coach' else 'purchase' end);
   pname := case p_plan when 'founder' then 'Founder Membership' when 'trial' then '5 Day Intro Trial' when 'dropin' then 'Drop-in Class' when 'pack8' then '8 Class Package' else '12 Class Package' end;
   select name into who from profiles where id = p_user;
   perform notify(coach_id(), 'sale', who || ' bought ' || pname || case when p_ref is null then ', added by coach.' else ' (' || to_char(p_amount_cents / 100.0, 'FM$999,990.00') || ', ' || p_method || ').' end);

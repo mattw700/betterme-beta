@@ -581,6 +581,7 @@ function grant(u, planId, method, amount) {
       p = cur;
     } else {
       p = {id:planId, start:t, end:pend, credits:pl.credits};
+      if (planId === 'dropin' && cur && cur.credits !== undefined && cur.end >= t && cur.id !== 'dropin') { p.id = cur.id; p.start = cur.start; }   // a single class tops up the plan they have, so its name doesn't change
       if (cur && cur.credits && cur.end >= t) { p.credits += cur.credits; if (cur.end > p.end) p.end = cur.end; }
       if (cur && cur.extra && cur.extra.n > 0 && cur.extra.end >= t) { p.credits += cur.extra.n; if (cur.extra.end > p.end) p.end = cur.extra.end; }
     }
@@ -1752,7 +1753,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204202332';
+const APP_VERSION = '20261204202727';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
