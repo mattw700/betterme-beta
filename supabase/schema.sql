@@ -352,7 +352,10 @@ begin
   if exists (select 1 from bookings where class_id = p_class and user_id = auth.uid()) then perform fail('You''re already booked.'); end if;
   select count(*) + count(guest_name) into n from bookings where class_id = p_class;
   if n >= c.cap then perform fail('That class is full.'); end if;
-  select * into pl from plans where user_id = auth.uid() and starts_on <= d and ends_on >= d order by created_at desc limit 1;
+  select * into pl from plans where user_id = auth.uid() and starts_on <= d and ends_on >= d
+    -- an active Founder Membership covers weekdays; gifted or bought classes are a separate row and are used on weekends
+    order by case when plan_id = 'founder' and extract(dow from d) between 1 and 5 then 0
+                  when plan_id <> 'founder' and (plan_id = 'trial' or coalesce(credits, 0) > 0) then 1 else 2 end, created_at desc limit 1;
   if not found then perform fail('Get a membership or class package to book.'); end if;
   if pl.plan_id = 'founder' then
     if extract(dow from d) in (0, 6) then perform fail('Founder Membership covers Monday to Friday classes. Use a package for weekends.'); end if;

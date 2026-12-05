@@ -532,13 +532,16 @@ const notify = (to, kind, text, meta) => { S.notices.unshift({id:newId(), to, ki
 function pruneNotices() { const now = Date.now(); S.notices = S.notices.filter(n => now - n.at < 90 * 864e5 && !(n.read && now - n.at > 30 * 864e5)); }
 const pref = (u, k) => { const p = S.prefs[u] || {}; return k in p ? p[k] : k !== 'renew'; };
 
+const extraLeft = (p, d) => p && p.extra && p.extra.n > 0 && p.extra.end >= (d || today()) ? p.extra.n : 0;
+function useCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits--; else if (p.extra) p.extra.n--; }
+function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits++; else if (p.extra) p.extra.n++; }
 function cover(u, c) {
   const p = S.plans[u];
   if (!p) return {ok:false, why:'Get a membership or class package to book.'};
   const pl = planById(p.id);
   if (c.date < p.start) return {ok:false, why:'Your ' + pl.name + ' starts ' + fmtDate(p.start) + '.'};
   if (c.date > p.end) return {ok:false, why:'Your ' + pl.name + ' ends ' + fmtDate(p.end) + '.'};
-  if (p.id === 'founder') { const w = dow(c.date); return w === 0 || w === 6 ? {ok:false, why:'Founder Membership covers Monday to Friday classes. Use a package for weekends.'} : {ok:true, via:'member'}; }
+  if (p.id === 'founder') { const w = dow(c.date); return w === 0 || w === 6 ? (extraLeft(p, c.date) ? {ok:true, via:'credit'} : {ok:false, why:'Founder Membership covers Monday to Friday classes. Use a package for weekends.'}) : {ok:true, via:'member'}; }
   if (p.id === 'trial') return {ok:true, via:'member'};
   return p.credits > 0 ? {ok:true, via:'credit'} : {ok:false, why:'No classes left on your package.'};
 }
@@ -551,7 +554,7 @@ function book(c) {
   const r = cover(u, c);
   if (!r.ok) { toast(r.why); ui.tab = 'shop'; return render(); }
   c.booked.push({u, via:r.via});
-  if (r.via === 'credit') S.plans[u].credits--;
+  if (r.via === 'credit') useCredit(u);
   notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(u)});
   DB.save(); render(); toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.');
 }
@@ -560,7 +563,7 @@ function cancel(c) {
   if (!b) return;
   if (!cancelOpen(c)) { closeSheet(); return toast(closedText()); }
   c.booked = c.booked.filter(x => x.u !== u);
-  if (b.via === 'credit' && S.plans[u]) S.plans[u].credits++;
+  if (b.via === 'credit') refundCredit(u);
   notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
   DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
 }
@@ -570,9 +573,17 @@ function grant(u, planId, method, amount) {
   if (planId === 'founder') p = {id:planId, start:t, end:addDays(t, 30)};
   else if (planId === 'trial') p = {id:planId, start:t, end:addDays(t, 4)};
   else {
-    const ce = R('credit');
-    p = {id:planId, start:t, end:ce === 'never' ? NEVER : ce === 'vagaro' ? (planId === 'pack8' ? monthEnd(t) : plusMonth(t)) : addDays(t, +ce - 1), credits:pl.credits};
-    if (cur && cur.credits && cur.end >= t) { p.credits += cur.credits; if (cur.end > p.end) p.end = cur.end; }
+    const ce = R('credit'), pend = ce === 'never' ? NEVER : ce === 'vagaro' ? (planId === 'pack8' ? monthEnd(t) : plusMonth(t)) : addDays(t, +ce - 1);
+    if (cur && cur.id === 'founder' && cur.end >= t) {
+      /* An active Founder Membership stays as it is. Classes bought or gifted go in a separate bonus balance. */
+      const ex = cur.extra && cur.extra.n > 0 && cur.extra.end >= t ? cur.extra : null;
+      cur.extra = {n:(ex ? ex.n : 0) + pl.credits, end:ex && ex.end > pend ? ex.end : pend};
+      p = cur;
+    } else {
+      p = {id:planId, start:t, end:pend, credits:pl.credits};
+      if (cur && cur.credits && cur.end >= t) { p.credits += cur.credits; if (cur.end > p.end) p.end = cur.end; }
+      if (cur && cur.extra && cur.extra.n > 0 && cur.extra.end >= t) { p.credits += cur.extra.n; if (cur.extra.end > p.end) p.end = cur.extra.end; }
+    }
   }
   S.plans[u] = p;
   S.sales.unshift({u, plan:planId, amount, method, at:Date.now()});
@@ -603,7 +614,7 @@ function planCard(u) {
     return `<div class="grid2"><div class="card stack"><div class="mut sm">${esc(pl.name)}</div><div class="hd big">${p.credits}<span class="mut" style="font-size:18px"> / ${pl.credits}</span></div><div class="bar"><div style="width:${Math.min(100, p.credits / pl.credits * 100)}%"></div></div><div class="mut sm">classes left</div></div><div class="card stack" style="align-items:center;justify-content:center;text-align:center">${p.end === NEVER ? '<div class="hd" style="font-size:22px">No expiry</div><div class="mut sm">use them any time</div>' : ring(daysBetween(t, p.end) + 1, daysBetween(p.start, p.end) + 1, 'days left') + '<div class="mut sm">days to use them</div>'}</div></div>`;
   }
   const left = daysBetween(t, p.end) + 1, total = daysBetween(p.start, p.end) + 1;
-  return `<div class="card row">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday. Renews ' + fmtDate(addDays(p.end, 1)) + '.' : 'Unlimited classes until ' + fmtDate(p.end) + '.'}</div>${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div class="mut sm" style="margin-top:4px">Guest pass: ${used ? 'used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : '1 free this month'}</div>`; })() : ''}</div></div>`;
+  return `<div class="card row">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday. Renews ' + fmtDate(addDays(p.end, 1)) + '.' : 'Unlimited classes until ' + fmtDate(p.end) + '.'}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div class="mut sm" style="margin-top:4px">Guest pass: ${used ? 'used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : '1 free this month'}</div>`; })() : ''}</div></div>`;
 }
 
 /* ---------- client screens ---------- */
@@ -954,7 +965,8 @@ function memberLine(u) {
   const pl = planById(p.id);
   if (p.end < t) return [pl.name + ' · ended ' + fmtDate(p.end), 'q'];
   if (p.credits !== undefined) return [pl.name + ' · ' + p.credits + ' left', p.credits <= 1 ? '' : 'g'];
-  return [pl.name + ' · until ' + fmtDate(p.end), 'g'];
+  const xl = extraLeft(p);
+  return [pl.name + ' · until ' + fmtDate(p.end) + (xl ? ' · +' + xl + (xl === 1 ? ' bonus class' : ' bonus classes') : ''), 'g'];
 }
 function kMembers() {
   const cl = S.users.filter(u => u.role === 'client');
@@ -1226,8 +1238,7 @@ function memberSheet(uid) {
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro' + (u.phone ? ' · ' + esc(u.phone) : '') + '</div>' : ''}</div>
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
     <button class="btn o s full" style="margin-bottom:4px" data-act="editacct" data-u="${esc(uid)}">Edit name or email</button>
-    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Change plan</div><div class="stack">${PLANS.map(pl => `<button class="btn o s" data-act="comp" data-u="${esc(uid)}" data-p="${pl.id}">Give ${pl.name} (no charge)</button>`).join('')}
-    ${p && p.credits !== undefined ? `<button class="btn o s" data-act="credit" data-u="${esc(uid)}">Add 1 class to package</button>` : ''}
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
@@ -1404,7 +1415,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) { if (e.target === sheet && ui.sheetKind !== 'setup') closeSheet(); return; }
   const d = el.dataset;
-  if (['comp', 'credit', 'endplan', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
   switch (d.act) {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
@@ -1429,7 +1440,7 @@ document.addEventListener('click', e => {
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
     case 'doremove': { const c = findCls(d.id); if (!c) break;
-      c.booked.forEach(b => { if (b.via === 'credit' && S.plans[b.u]) S.plans[b.u].credits++; notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
+      c.booked.forEach(b => { if (b.via === 'credit') refundCredit(b.u); notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
       if (c.key) S.removed.push(c.key);
       S.classes = S.classes.filter(x => x !== c); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); break; }
     case 'member': memberSheet(d.u); break;
@@ -1509,6 +1520,8 @@ document.addEventListener('click', e => {
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       DB.save(); closeSheet(); render(); toast('Notifications are on.'); break; }
     case 'pushskip': S.pushSkip = S.pushSkip || {}; S.pushSkip[S.me] = true; DB.save(); closeSheet(); render(); toast('You can turn them on any time in Profile.'); break;
+    case 'give': { const el = document.getElementById('gv-plan'); if (!el) break; d.p = el.value; }
+    // falls through
     case 'comp': grant(d.u, d.p, 'Coach', 0); DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
     case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
@@ -1739,7 +1752,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204192952';
+const APP_VERSION = '20261204202332';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
