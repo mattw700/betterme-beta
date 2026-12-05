@@ -543,10 +543,13 @@ function seed() {
     {u:'u4', plan:'trial', amount:19.99, method:'Cash App Pay', at:now - 864e5},
     {u:'u1', plan:'founder', amount:149.99, method:'Card', at:now - 11 * 864e5}
   ];
-  S.videos = VIDS.map(v => ({...v}));
+  S.videos = SETUP0.videos.map(v => ({...v})); S.prices = {...SETUP0.prices}; S.rules = {...SETUP0.rules};
   S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
+/* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+  videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
 const userName = id => (S.users.find(u => u.id === id) || {name:'A member'}).name;
@@ -1876,7 +1879,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205011557';
+const APP_VERSION = '20261205012447';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
