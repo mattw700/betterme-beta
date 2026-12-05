@@ -295,6 +295,9 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .detcard{padding:16px}.detcard .setrow:first-child{border-top:1px solid #2A2A2E}
 .avrm{display:block;margin-top:4px;font-size:13px}
 .ttl{display:inline-block;margin:2px 0 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:#FF8A8D}
+.lbl.sec{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:19px;letter-spacing:.03em;color:#fff;display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.lbl.sec::before{content:'';flex:none;width:4px;height:20px;border-radius:2px;background:var(--red);box-shadow:0 0 8px rgba(230,55,60,.7)}
+.sechd .lbl.sec{margin:0}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -1114,16 +1117,16 @@ function importSheet() {
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
-  let h = titleBlock('', 'Account') + photoCard(me()) + '<div class="cols"><div><div class="lbl" style="margin-top:4px">Sales</div>';
+  let h = titleBlock('', 'Account') + photoCard(me()) + '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Sales</div>';
   h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
     <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
-  h += '<div class="lbl">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
+  h += '<div class="lbl sec">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
   const gl = S.gifts || [];
-  h += `<div class="sechd"><div class="lbl">Gifts given</div><span class="mut sm">${gl.length} in all</span></div><div class="card" style="padding:4px 16px">` + (gl.length ? gl.slice(0, 25).map(g => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(g.u))}</div><div class="mut sm">${esc(planById(g.plan).name)} · given by ${esc(g.by)}</div>${g.note ? `<div class="sm" style="margin-top:2px">Note: ${esc(g.note)}</div>` : ''}</div><div class="mut sm" style="text-align:right;white-space:nowrap">${fmtDate(ymd(new Date(g.at)))}<br>${fmtTime(new Date(g.at).toTimeString().slice(0, 5))}</div></div>`).join('') + (gl.length > 25 ? `<div class="mut sm" style="padding:10px 0">Showing the 25 most recent.</div>` : '') : '<div class="empty">No gifts yet. Classes or plans you give a member at no charge are listed here.</div>') + '</div><p class="mut sm" style="margin-top:6px">A record of everything given at no charge. Gifts are not counted in sales.</p>';
-  h += '</div><div><div class="lbl" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
+  h += `<div class="sechd"><div class="lbl sec">Gifts given</div><span class="mut sm">${gl.length} in all</span></div><div class="card" style="padding:4px 16px">` + (gl.length ? gl.slice(0, 25).map(g => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(g.u))}</div><div class="mut sm">${esc(planById(g.plan).name)} · given by ${esc(g.by)}</div>${g.note ? `<div class="sm" style="margin-top:2px">Note: ${esc(g.note)}</div>` : ''}</div><div class="mut sm" style="text-align:right;white-space:nowrap">${fmtDate(ymd(new Date(g.at)))}<br>${fmtTime(new Date(g.at).toTimeString().slice(0, 5))}</div></div>`).join('') + (gl.length > 25 ? `<div class="mut sm" style="padding:10px 0">Showing the 25 most recent.</div>` : '') : '<div class="empty">No gifts yet. Classes or plans you give a member at no charge are listed here.</div>') + '</div><p class="mut sm" style="margin-top:6px">A record of everything given at no charge. Gifts are not counted in sales.</p>';
+  h += '</div><div><div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
   h += rulesCard();
-  h += '<div class="lbl">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
+  h += '<div class="lbl sec">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
@@ -1849,7 +1852,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205001719';
+const APP_VERSION = '20261205002107';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
