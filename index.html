@@ -124,7 +124,9 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .sechd .lbl{margin:0}
 textarea{font:inherit;min-height:96px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);resize:vertical}
 textarea:focus{outline:2px solid var(--red);outline-offset:1px}
-.offred{color:var(--red);font-weight:700}
+.offred{color:var(--red);font-weight:700;font-size:14px;white-space:nowrap}
+.pkname{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pkbuy{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .founderoff{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.45)}
 .founderoff b{color:var(--red);font-size:20px;font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--red);color:#0B0B0C;white-space:nowrap}
@@ -655,8 +657,8 @@ function cShop() {
   const f = PLANS[0];
   h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}<button class="btn" data-act="checkout" data-p="founder">Join</button></div>`;
   h += '</div><div><div class="lbl">Packages</div><div class="stack">';
-  h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used;
-    return `<div class="cls"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(planDesc(p))}</div>${p.credits > 1 && packOff(p) ? `<div class="sm offred" style="margin-top:2px">${packOff(p)}% off</div>` : ''}</div><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div>`; }).join('');
+  h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used, pc = p.credits > 1 ? packOff(p) : 0;
+    return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(planDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
   return h + '</div><p class="mut sm" style="margin-top:14px">Class credits are used one per class booked.</p></div></div>';
 }
 const VIDS = [
@@ -1732,7 +1734,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204191352';
+const APP_VERSION = '20261204191631';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
