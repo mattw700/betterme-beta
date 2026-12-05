@@ -499,6 +499,7 @@ const DB = {
 const ui = {tab: 'home', day: today(), open: {}};
 
 function ensureSchedule() {
+  if (typeof isLive === 'function' && isLive()) return;
   const t = today();
   for (let i = 0, n = Math.max(14, R('ahead')); i < n; i++) {
     const d = addDays(t, i), w = dow(d);
@@ -606,6 +607,10 @@ function book(c) {
   if (count(c) >= c.cap) return toast('That class is full.');
   if (tooFar(c)) return toast('Classes open for booking ' + R('ahead') + ' days ahead.');
   if (needSign(() => book(c))) return;
+  if (isLive()) {
+    rpc('book_class', {p_class: c.id}).then(() => hydrate(true)).then(() => toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.')).catch(e => { toast(e.message); if (/membership|package|classes left/i.test(e.message)) { ui.tab = 'shop'; render(); } });
+    return;
+  }
   const r = cover(u, c);
   if (!r.ok) { toast(r.why); ui.tab = 'shop'; return render(); }
   c.booked.push({u, via:r.via});
@@ -617,6 +622,7 @@ function cancel(c) {
   const u = S.me, b = c.booked.find(x => x.u === u);
   if (!b) return;
   if (!cancelOpen(c)) { closeSheet(); return toast(closedText()); }
+  if (isLive()) { rpc('cancel_booking', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Cancelled. Coach Kwan has been notified.'); }).catch(e => toast(e.message)); return; }
   c.booked = c.booked.filter(x => x.u !== u);
   if (b.via === 'credit') refundCredit(u);
   notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
@@ -1446,7 +1452,7 @@ function bellSheet() {
     <p class="mut sm" style="margin:4px 0 8px">${fresh.size ? fresh.size + ' new' : 'You\'re all caught up'}</p>
     ${list.length ? `<div class="acard" style="padding:0 14px">${rows}</div>` : '<div class="card empty">Nothing yet. Class changes and messages from Coach Kwan show up here.</div>'}
     <button class="btn full" data-act="close" style="margin-top:12px">Done</button>`);
-  if (fresh.size) { S.notices.forEach(n => { if (n.to === u) n.read = true; }); DB.save(); hdr.querySelector('.bell') && (hdr.querySelector('.bell').outerHTML = bellBtn(u)); }
+  if (fresh.size) { S.notices.forEach(n => { if (n.to === u) n.read = true; }); if (isLive()) sb.rest('/notices?read=eq.false', {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: '{"read":true}'}).catch(() => {}); DB.save(); hdr.querySelector('.bell') && (hdr.querySelector('.bell').outerHTML = bellBtn(u)); }
 }
 function bookingsSheet() {
   const mine = S.classes.filter(c => c.booked.some(b => b.u === S.me) && !isPast(c)).sort(byWhen);
@@ -1537,7 +1543,7 @@ document.addEventListener('click', e => {
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
-    case 'pay': { const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
+    case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
@@ -1552,6 +1558,7 @@ document.addEventListener('click', e => {
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
     case 'doremove': { const c = findCls(d.id); if (!c) break;
+      if (isLive()) { rpc('cancel_class', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Class cancelled. Booked clients were notified.'); }).catch(e => toast(e.message)); break; }
       c.booked.forEach(b => { if (b.via === 'credit') refundCredit(b.u); notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
       if (c.key) S.removed.push(c.key);
       S.classes = S.classes.filter(x => x !== c); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); break; }
@@ -1602,7 +1609,7 @@ document.addEventListener('click', e => {
     case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break;
       if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
       ch.entries[S.me] = {joined:Date.now(), logs:[]}; notify('coach', 'chal', userName(S.me) + ' joined ' + ch.title + '.', {who:userName(S.me)}); DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!'); break; }
-    case 'chpay': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me] || chStatus(ch) === 'past') break;
+    case 'chpay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet.'); break; } const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me] || chStatus(ch) === 'past') break;
       const fee = chFeeFor(ch, S.me); if (!chFee(ch)) break;
       ch.paid = ch.paid || {}; ch.paid[S.me] = {cents:fee, at:Date.now(), method:d.m};
       ch.entries[S.me] = {joined:Date.now(), logs:[]};
@@ -1641,7 +1648,7 @@ document.addEventListener('click', e => {
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a sign-in link or code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
-    case 'signout': sb.out(); S.me = null; DB.save(); render(); break;
+    case 'signout': if (isLive()) { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; } else sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
@@ -1684,18 +1691,77 @@ function codeSheet(email, note) {
 }
 async function finishLogin(email) {
   const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
-  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role'); p = r && r[0]; } catch (e) {}
+  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar'); p = r && r[0]; } catch (e) {}
   const pend = ui.pendingSignup && ui.pendingSignup.email.toLowerCase() === email.toLowerCase() ? ui.pendingSignup : null;
-  if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); } catch (e) {} }
+  if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); p.phone = pend.phone; } catch (e) {} }
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
-  let u = S.users.find(a => a.id === x.uid), isNew = false;
-  if (!u) { isNew = true; u = {id: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role}; if (pend && pend.phone) u.phone = pend.phone; S.users.push(u); }
-  u.role = role; if (p && p.name) u.name = p.name; u.email = x.email || email; u.live = true;
-  ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = isNew; ui.day = today();
-  ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : (isNew ? 'shop' : 'home');
-  if (isNew && role === 'client') notify('coach', 'account', u.name + ' created an account.');
-  DB.save(); render(); if (isNew && role === 'client') needSign();
+  const u = {id: liveId(x.uid, role), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true};
+  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar;
+  /* a real account starts clean: nothing from the demo carries over */
+  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
+  ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
+  ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
+  DB.save(); render(); await hydrate(true);
 }
+/* ---------- live data (Supabase) ---------- */
+const TZ = 'America/Chicago';
+const isLive = () => { const u = S && S.me && S.users.find(x => x.id === S.me); return !!(u && u.live); };
+const liveId = (uid, role) => role === 'coach' ? 'coach' : role === 'admin' ? 'admin' : uid;
+const chi = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute}; };
+function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q = chi(g.toISOString()); return new Date(g.getTime() - (Date.parse(q.date + 'T' + q.time + ':00Z') - g.getTime())).toISOString(); }
+const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
+const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
+let hyBusy = false, hyAt = 0;
+async function hydrate(force) {
+  const x = sb.sess(), self = S.users.find(a => a.id === S.me);
+  if (!x || !self || !self.live) return;
+  if (!force && Date.now() - hyAt < 15000) return;
+  for (let i = 0; hyBusy && i < 50; i++) await new Promise(r => setTimeout(r, 100));
+  hyBusy = true;
+  try {
+    const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, sg, bs] = await Promise.all([
+      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
+      q('/locations?select=id,name,address,lat,lng,is_main'),
+      q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
+      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits&order=created_at.desc&limit=2000'),
+      rpc('class_counts').catch(() => null),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar' : '/profiles?select=id,name,email,phone,role,avatar&id=eq.' + x.uid),
+      q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
+      q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
+      q('/signatures?select=doc,version,signed_at,signed_name&user_id=eq.' + x.uid + '&order=signed_at.asc'),
+      q('/business_settings?select=rules,prices&id=eq.1')
+    ]);
+    const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
+    if (prof) {
+      S.users = prof.map(p => { const id = liveId(p.id, p.role); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
+      if (!S.users.some(u => u.id === S.me)) S.users.push(self);
+    } else idMap[x.uid] = self.id;
+    if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
+    const locOf = id => { const l = (locs || []).find(z => z.id === id); return !l || l.is_main ? 'main' : l.id; };
+    if (cls) {
+      const byC = {}; (bks || []).forEach(b => { (byC[b.class_id] = byC[b.class_id] || []).push(b); });
+      const cm = {}; (Array.isArray(cnt) ? cnt : []).forEach(r => { cm[r.class_id] = +r.booked || 0; });
+      S.classes = cls.map(c => {
+        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}));
+        const seen = vis.length + vis.filter(b => b.guest).length;
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, extra: Math.max(0, (cm[c.id] || 0) - seen)};
+      });
+    }
+    if (pls) {
+      const t = today(), best = {};
+      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
+        const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
+      S.plans = best;
+    }
+    if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
+    if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
+    if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
+    S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
+    hyAt = Date.now(); DB.save(); render();
+  } finally { hyBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && isLive()) hydrate().catch(() => {}); });
 /* Sign-in link fallback: until our own email sending is set up, Supabase emails a link that returns here with the session in the address. */
 async function hashLogin() {
   const h = location.hash || ''; if (!/access_token=/.test(h)) return;
@@ -1767,11 +1833,23 @@ document.addEventListener('submit', e => {
     if (!v.w) return toast('Tick the box to agree to the waiver.');
     if (name.split(' ').length < 2 || name.length < 4) return toast('Type your first and last name to sign.');
     if (!v.t) return toast('Tick the box to agree to the terms.');
-    const at = Date.now();
-    S.signs = S.signs || {};
-    S.signs[u.id] = {waiver:{v:LEGAL.waiver.v, at, name}, terms:{v:LEGAL.terms.v, at}, privacy:{v:LEGAL.privacy.v, at}};
-    DB.save(); closeSheet(); render(); toast('Signed. You\'re all set to book.');
-    const next = ui.afterSign; ui.afterSign = null; if (next) next();
+    const doneSign = () => {
+      const at = Date.now();
+      S.signs = S.signs || {};
+      S.signs[u.id] = {waiver:{v:LEGAL.waiver.v, at, name}, terms:{v:LEGAL.terms.v, at}, privacy:{v:LEGAL.privacy.v, at}};
+      DB.save(); closeSheet(); render(); toast('Signed. You\'re all set to book.');
+      const next = ui.afterSign; ui.afterSign = null; if (next) next();
+    };
+    if (isLive()) {
+      const ua = String(navigator.userAgent || '').slice(0, 200), uid = u.uid;
+      sb.rest('/signatures', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify([
+        {user_id: uid, doc: 'waiver', version: LEGAL.waiver.v, signed_name: name, user_agent: ua},
+        {user_id: uid, doc: 'terms', version: LEGAL.terms.v, signed_name: name, user_agent: ua},
+        {user_id: uid, doc: 'privacy', version: LEGAL.privacy.v, signed_name: name, user_agent: ua}])})
+        .then(doneSign, e => toast('Could not save your signature. ' + e.message));
+      return;
+    }
+    doneSign();
   }
   if (f.id === 'rules') {
     if (S.me !== 'coach') return;
@@ -1858,6 +1936,12 @@ document.addEventListener('submit', e => {
     if (ec) {
       if (isPast({date:v.date, time:v.time})) return toast('Pick a time that hasn\'t passed.');
       if (cap < count(ec)) return toast(count(ec) + ' clients are booked. Spots can\'t go below that.');
+      if (isLive()) {
+        const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
+        rpc('edit_class', {p_class: ec.id, p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+          .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast('Class updated.'); }).catch(e => toast(e.message));
+        return;
+      }
       const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', note = String(v.note || '').trim().slice(0, 120);
       const moved = ec.date !== v.date || ec.time !== v.time || (ec.loc || 'main') !== loc, was = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
       Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note});
@@ -1867,6 +1951,12 @@ document.addEventListener('submit', e => {
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
     const n = v.rep ? 4 : 1;
+    if (isLive()) {
+      const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
+      rpc('add_class', {p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: n, p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => toast(e.message));
+      return;
+    }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
     for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
@@ -1948,7 +2038,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205015834';
+const APP_VERSION = '20261205032822';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -2040,6 +2130,7 @@ if (!S.signs) { S.signs = {}; S.users.filter(u => u.role === 'client').forEach((
 if (!S.users.some(u => u.id === 'admin')) S.users.splice(1, 0, {id:'admin', name:'Webmaster', email:'webmaster@sample.test', role:'admin'});
 DB.save();
 render();
+if (isLive()) hydrate(true).catch(() => {});
 }
 </script>
 </body>
