@@ -1043,7 +1043,7 @@ function kSite() {
     [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
   h += `</div><div><div class="lbl sec" style="margin-top:4px">Your access</div><div class="card stack sm">
-    <div><b style="font-weight:600">You can</b> add classes, manage workout videos and social links, and fix client names and emails. Coach Kwan is notified of every class you add.</div>
+    <div><b style="font-weight:600">You can</b> add classes and manage workout videos and social links. Coach Kwan is notified of every class you add.</div>
     <div><b style="font-weight:600">Only Coach Kwan can</b> cancel classes, see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
@@ -1176,8 +1176,10 @@ function signSheet() {
     <label class="f" for="sg-name">Type your full name to sign<input id="sg-name" name="name" autocomplete="name" required></label>
     <label class="chk top" for="sg-t"><input id="sg-t" name="t" type="checkbox"><span>I agree to the <button type="button" class="lnk" data-act="peek" data-k="terms">Terms and Membership Agreement</button> and have read the <button type="button" class="lnk" data-act="peek" data-k="privacy">Privacy Policy</button>.</span></label>
     <div id="peek"></div>
-    <button class="btn" type="submit">Sign and continue</button><button class="btn o" type="button" data-act="close" style="border:0">Not now</button>
-    <p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it.</p></form>`);
+    <button class="btn" type="submit">Sign and continue</button>
+    <p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it.</p>
+    <button class="btn o" type="button" data-act="signout" style="border:0">Not you? Sign out</button></form>`, {noX:true});
+  ui.sheetKind = 'sign';
   ui.afterSign = keep;
 }
 function legalSheet(kind) {
@@ -1232,6 +1234,7 @@ function login() {
 
 /* ---------- sheets ---------- */
 const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
+const sheetLocked = () => ui.sheetKind === 'setup' || ui.sheetKind === 'sign';
 function openSheet(html, opts) {
   /* Every pop up gets the red X, unless it brings its own or can't be dismissed (the first-login setup). */
   const auto = !(opts && opts.noX) && !/class="xbtn"/.test(html);
@@ -1347,7 +1350,6 @@ function memberSheet(uid) {
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
-    <button class="btn o s full" style="margin-bottom:4px" data-act="editacct" data-u="${esc(uid)}">Edit name or email</button>
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note, for your records (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
@@ -1514,7 +1516,7 @@ function render() {
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
-  if (u.role === 'client' && !signed(u.id) && !ui.signAsked && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
+  if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
@@ -1526,7 +1528,7 @@ function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); cl
 const findCls = id => S.classes.find(c => c.id === id);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!el) { if (e.target === sheet && ui.sheetKind !== 'setup') closeSheet(); return; }
+  if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['comp', 'give', 'credit', 'endplan', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
   switch (d.act) {
@@ -1702,7 +1704,8 @@ async function finishLogin(email) {
   S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
-  DB.save(); render(); await hydrate(true);
+  DB.save();
+  try { await hydrate(true); } finally { render(); }
 }
 /* ---------- live data (Supabase) ---------- */
 const TZ = 'America/Chicago';
@@ -1759,6 +1762,7 @@ async function hydrate(force) {
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
+    if (ui.sheetKind === 'sign' && signed(self.id)) { ui.afterSign = null; closeSheet(); }
     hyAt = Date.now(); DB.save(); render();
   } finally { hyBusy = false; }
 }
@@ -1885,12 +1889,11 @@ document.addEventListener('submit', e => {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a name and a valid email.');
     if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
-    if (S.me !== u.id && S.me !== 'coach' && S.me !== 'admin') return;
+    if (S.me !== u.id) return toast('Only the client can change their own details.');
     const rawPhone = String(v.phone || '').trim();
     if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
     if (isLive()) {
-      if (u.id !== S.me) { closeSheet(); return toast('Changing another person\'s details is not switched on yet.'); }
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
       sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph || null})})
         .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}) : null)
@@ -1899,7 +1902,6 @@ document.addEventListener('submit', e => {
       return;
     }
     u.name = name; u.email = email; u.phone = rawPhone ? fmtPhone(rawPhone) : ''; DB.save(); closeSheet(); render();
-    if (S.me === 'coach' || S.me === 'admin') memberSheet(u.id);
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
   }
   if (f.id === 'chform') {
@@ -2044,11 +2046,11 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on') && ui.sheetKind !== 'setup') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on') && !sheetLocked()) closeSheet(); });
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205102816';
+const APP_VERSION = '20261205103851';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
