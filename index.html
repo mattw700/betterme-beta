@@ -1638,29 +1638,86 @@ document.addEventListener('click', e => {
     case 'comp': { const nf = document.getElementById('gv-note'); grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
     case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
-    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Sign in</button><p class="mut sm" style="margin:0">The live app emails you a sign-in link. Here, enter the email of an account made on this phone.</p></form>`); break;
+    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
-    case 'signout': S.me = null; DB.save(); render(); break;
+    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
+    case 'signout': sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
     case 'close': closeSheet(); break;
   }
 });
+/* ---------- real sign-in (Supabase email code) ---------- */
+const SB = {url:'https://bxgukawnchpgbauiofmc.supabase.co', key:'sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf'};
+const AUTHK = 'betterme-auth-v1';
+const sb = {
+  sess() { try { return JSON.parse(localStorage.getItem(AUTHK)); } catch (e) { return null; } },
+  keep(x) { try { x ? localStorage.setItem(AUTHK, JSON.stringify(x)) : localStorage.removeItem(AUTHK); } catch (e) {} },
+  async call(path, opt) {
+    let r; try { r = await fetch(SB.url + path, Object.assign({}, opt, {headers: Object.assign({apikey: SB.key, 'Content-Type': 'application/json'}, opt && opt.headers)})); } catch (e) { throw new Error("Can't reach sign-in. Check your connection and try again."); }
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'));
+    return j;
+  },
+  sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
+  async verify(email, token) {
+    const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
+    this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
+    return j;
+  },
+  async token() {
+    const x = this.sess(); if (!x) return null;
+    if (Date.now() < x.exp - 60000) return x.at;
+    const j = await this.call('/auth/v1/token?grant_type=refresh_token', {method: 'POST', body: JSON.stringify({refresh_token: x.rt})});
+    this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: x.uid, email: x.email});
+    return j.access_token;
+  },
+  async rest(path, opt) { const t = await this.token(); return this.call('/rest/v1' + path, Object.assign({}, opt, {headers: Object.assign({Authorization: 'Bearer ' + t}, opt && opt.headers)})); },
+  out() { this.keep(null); }
+};
+function codeSheet(email, note) {
+  openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
+    <p class="mut sm" style="margin:0">${note || 'We emailed a code to'} <b style="color:var(--ink)">${esc(email)}</b>. It can take a minute. Check spam if you don't see it.</p>
+    <input type="hidden" name="email" value="${esc(email)}"><label class="f" for="si-code">Code<input id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
+    <button class="btn" type="submit">Verify</button><button class="btn o" type="button" data-act="resendcode" data-email="${esc(email)}">Send a new code</button></form>`);
+}
+async function finishLogin(email) {
+  const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
+  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role'); p = r && r[0]; } catch (e) {}
+  const pend = ui.pendingSignup && ui.pendingSignup.email.toLowerCase() === email.toLowerCase() ? ui.pendingSignup : null;
+  if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); } catch (e) {} }
+  const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
+  let u = S.users.find(a => a.id === x.uid), isNew = false;
+  if (!u) { isNew = true; u = {id: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role}; if (pend && pend.phone) u.phone = pend.phone; S.users.push(u); }
+  u.role = role; if (p && p.name) u.name = p.name; u.email = x.email || email; u.live = true;
+  ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = isNew; ui.day = today();
+  ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : (isNew ? 'shop' : 'home');
+  if (isNew && role === 'client') notify('coach', 'account', u.name + ' created an account.');
+  DB.save(); render(); if (isNew && role === 'client') needSign();
+}
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (f.id === 'signin') {
-    const em = String(v.email || '').trim().toLowerCase(), u = S.users.find(x => x.role === 'client' && x.email.toLowerCase() === em);
-    if (!u) return toast('No account with that email. Create one on the sign-in page.');
-    closeSheet(); S.me = u.id; ui.signAsked = false; ui.tab = 'home'; ui.day = today(); DB.save(); render(); return;
+    const em = String(v.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
+    ui.pendingSignup = null; toast('Sending your code…');
+    sb.sendCode(em).then(() => codeSheet(em), err => toast(err.message));
+    return;
+  }
+  if (f.id === 'sicode') {
+    const em = String(v.email || ''), code = String(v.code || '').replace(/\D/g, '');
+    if (code.length < 6) return toast('Enter the code from your email.');
+    sb.verify(em, code).then(() => finishLogin(em)).catch(err => toast(/expired|invalid/i.test(err.message) ? 'That code did not work. Check it or send a new one.' : err.message));
+    return;
   }
   if (f.id === 'signup') {
-    const name = String(v.name || '').trim(), email = String(v.email || '').trim();
+    const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
-    if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return toast('That email already has an account.');
-    const ph = String(v.phone || '').trim().slice(0, 30); const id = 'c' + newId(); S.users.push(Object.assign({id, name, email, role:'client'}, ph ? {phone:ph} : {})); S.me = id; ui.tab = 'shop'; ui.signAsked = true;
-    notify('coach', 'account', name + ' created an account.'); DB.save(); render(); needSign();
+    const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
+    sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a code to'), err => toast(err.message));
+    return;
   }
   if (f.id === 'links') {
     const out = {};
@@ -1879,7 +1936,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205012447';
+const APP_VERSION = '20261205015121';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
