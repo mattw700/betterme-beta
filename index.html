@@ -289,6 +289,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
+.avi{color:#6D6D75}.avi svg{width:70%;height:70%;display:block;margin-top:14%}.av{color:#8A8A92}.av svg{width:22px;height:22px;display:block;margin-top:5px}
+#sheet .in.noanim{animation:none}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -465,8 +467,8 @@ const fullDate = s => ['Sunday','Monday','Tuesday','Wednesday','Thursday','Frida
 const fmtTime = t => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
 const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
 const newId = () => Math.random().toString(36).slice(2, 9);
-const AV_JORDAN = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="b" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#4a505c"/><stop offset="1" stop-color="#1b1e24"/></radialGradient><linearGradient id="s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0ac82"/><stop offset="1" stop-color="#c88f66"/></linearGradient></defs><rect width="120" height="120" fill="url(#b)"/><path d="M14 124c0-26 20-38 46-38s46 12 46 38z" fill="#2f343d"/><path d="M44 88c4 7 12 10 16 10s12-3 16-10l-4-6H48z" fill="#c88f66"/><rect x="50" y="68" width="20" height="22" rx="8" fill="#c88f66"/><ellipse cx="38" cy="54" rx="4.5" ry="7" fill="#d29c72"/><ellipse cx="82" cy="54" rx="4.5" ry="7" fill="#d29c72"/><ellipse cx="60" cy="50" rx="23" ry="28" fill="url(#s)"/><path d="M36 48c-3-20 10-31 25-31 16 0 28 9 24 31-3-9-9-14-14-15-9 4-22 4-35 0-3 3-5 8-7 15z" fill="#2a2019"/><path d="M42 66c4 12 13 16 18 16s14-4 18-16c-2 6-8 9-18 9s-16-3-18-9z" fill="#3a2a20" opacity=".55"/><ellipse cx="51" cy="52" rx="2.2" ry="2.6" fill="#2a2019"/><ellipse cx="69" cy="52" rx="2.2" ry="2.6" fill="#2a2019"/><path d="M54 66q6 4 12 0" fill="none" stroke="#8a5a40" stroke-width="2" stroke-linecap="round"/></svg>');
-const avi = (u, px = 40, cls = '') => `<span class="avi ${cls}" style="--s:${px}px">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initials(u ? u.name : '?'))}</span>`;
+const SIL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 22c0-5 3.8-8 8.4-8s8.4 3 8.4 8z"/></svg>';
+const avi = (u, px = 40, cls = '') => `<span class="avi ${cls}" style="--s:${px}px">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : SIL}</span>`;
 const initials = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
 const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 const monthEnd = s => { const d = parse(s); return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); };
@@ -1203,7 +1205,7 @@ function openSheet(html, opts) {
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.locReturn = 'manage'; ui.sheetKind = null; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.locReturn = 'manage'; ui.sheetKind = null; }
 function chPaySheet(id) {
   const ch = S.challenges.find(x => x.id === id); if (!ch) return;
   openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
@@ -1472,7 +1474,7 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : SIL}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
@@ -1842,7 +1844,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204234346';
+const APP_VERSION = '20261204235108';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -1881,10 +1883,11 @@ function healApp() {
 }
 window.addEventListener('resize', fitApp);
 window.addEventListener('orientationchange', () => { maxVH = 0; setTimeout(fitApp, 350); });
-document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(healApp, 150); });
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea')) setTimeout(healApp, 150); });   /* a drop-down brings no keyboard, so it needs no layout repair */
+sheetIn.addEventListener('animationend', () => sheetIn.classList.add('noanim'));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(healApp, 100); });
 window.addEventListener('pageshow', () => setTimeout(healApp, 100));
-const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input,textarea,select')); };
+const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input,textarea')); };
 window.addEventListener('scroll', () => { if ((window.scrollY || window.scrollX) && !typing()) window.scrollTo(0, 0); }, {passive:true});
 let lastKb = 0;
 function keyboardLift() {
@@ -1901,14 +1904,14 @@ function revealField(el) {
   else if (r.bottom > box.bottom - pad) sheetIn.scrollTop += r.bottom - (box.bottom - pad);
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', keyboardLift); visualViewport.addEventListener('scroll', keyboardLift); }
-document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input,textarea,select')) setTimeout(() => { keyboardLift(); if (sheet.contains(e.target)) revealField(e.target); }, 350); });
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input,textarea')) setTimeout(() => { keyboardLift(); if (sheet.contains(e.target)) revealField(e.target); }, 350); });
 document.addEventListener('focusout', () => setTimeout(() => { keyboardLift(); if (!typing()) window.scrollTo(0, 0); }, 160));
 fitApp();
 /* ---------- start ---------- */
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-if (!S.avSeed) { const j = S.users.find(x => x.id === 'u1'); if (j && !j.photo && !j.avatarOff) j.photo = AV_JORDAN; S.avSeed = true; }
+S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
   const t0 = today(), c = S.classes.filter(x => x.date > t0 && x.booked.length >= 3).sort(byWhen)[0];
