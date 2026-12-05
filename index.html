@@ -297,10 +297,11 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
 /* ---------- constants ---------- */
 const KEY = 'betterme-beta-v1';
 const PLANS = [
-  {id:'founder', name:'Founder Membership', price:149.99, per:'/month', desc:'Unlimited classes, Monday to Friday'},
+  {id:'founder', name:'Founder Membership', price:99, per:'/month', desc:'Unlimited classes, Monday to Friday'},
   {id:'trial', name:'5 Day Intro Trial', price:19.99, desc:'5 consecutive days of workouts'},
-  {id:'pack8', name:'8 Class Package', price:99, desc:'8 classes, used within the month of purchase', credits:8},
-  {id:'pack12', name:'12 Class Package', price:165, desc:'12 classes, valid for one month from purchase', credits:12}
+  {id:'dropin', name:'Drop-in Class', price:10, desc:'1 class, no commitment', credits:1},
+  {id:'pack8', name:'8 Class Package', price:70, desc:'8 classes, used within the month of purchase', credits:8},
+  {id:'pack12', name:'12 Class Package', price:95, desc:'12 classes, valid for one month from purchase', credits:12}
 ];
 const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme'};
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
@@ -320,7 +321,7 @@ const cutText = () => R('cutoff') ? 'Cancel up to ' + R('cutoff') + (R('cutoff')
 function planDesc(p) {
   if (!p.credits) return p.desc;
   const c = R('credit');
-  return p.credits + ' classes, ' + (c === 'never' ? 'no expiry' : c === 'vagaro' ? (p.id === 'pack8' ? 'used within the month of purchase' : 'valid for one month from purchase') : 'valid for ' + c + ' days from purchase');
+  return p.credits + (p.credits === 1 ? ' class, ' : ' classes, ') + (c === 'never' ? 'no expiry' : c === 'vagaro' ? (p.id === 'pack8' ? 'used within the month of purchase' : 'valid for one month from purchase') : 'valid for ' + c + ' days from purchase');
 }
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
@@ -630,7 +631,7 @@ function cShop() {
   h += '</div><div><div class="lbl">Packages</div><div class="stack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used;
     return `<div class="cls"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(planDesc(p))}</div></div><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div>`; }).join('');
-  return h + '</div><p class="mut sm" style="margin-top:14px">Prices match Coach Kwan\'s current Vagaro page.</p></div></div>';
+  return h + '</div><p class="mut sm" style="margin-top:14px">Class credits are used one per class booked.</p></div></div>';
 }
 const VIDS = [
   {id:'v1', t:'Full Body Strength', c:'Strength', m:32, at:2}, {id:'v2', t:'HIIT Burner', c:'HIIT', m:24, at:5},
@@ -1687,7 +1688,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204183017';
+const APP_VERSION = '20261204185009';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

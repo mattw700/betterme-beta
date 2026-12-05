@@ -49,7 +49,7 @@ create trigger on_auth_user_created after insert on auth.users
 create table public.business_settings (
   id int primary key default 1 check (id = 1),
   rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"ahead":14,"cap":10,"biz":"BetterMe Fitness","email":"","phone":""}',
-  prices jsonb not null default '{"founder":14999,"trial":1999,"pack8":9900,"pack12":16500}',
+  prices jsonb not null default '{"founder":9900,"trial":1999,"dropin":1000,"pack8":7000,"pack12":9500}',
   legal jsonb not null default '{"waiver":"1.0","terms":"1.0","privacy":"1.0"}',
   updated_at timestamptz not null default now()
 );
@@ -112,7 +112,7 @@ language sql stable as $$ select (c.starts_at at time zone 'America/Chicago')::d
 create table public.plans (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
-  plan_id text not null check (plan_id in ('founder', 'trial', 'pack8', 'pack12')),
+  plan_id text not null check (plan_id in ('founder', 'trial', 'dropin', 'pack8', 'pack12')),
   starts_on date not null,
   ends_on date not null,
   credits int check (credits is null or credits >= 0),
@@ -512,7 +512,7 @@ create or replace function public.grant_plan(p_user uuid, p_plan text, p_method 
 returns json language plpgsql security definer set search_path = public as $$
 declare today date := (now() at time zone 'America/Chicago')::date; e date; cr int; carry plans; ce jsonb; pname text; who text;
 begin
-  if p_plan not in ('founder', 'trial', 'pack8', 'pack12') then perform fail('Unknown plan.'); end if;
+  if p_plan not in ('founder', 'trial', 'dropin', 'pack8', 'pack12') then perform fail('Unknown plan.'); end if;
   if p_ref is not null then
     insert into purchases (user_id, plan_id, amount_cents, method, stripe_ref) values (p_user, p_plan, p_amount_cents, p_method, p_ref)
     on conflict (stripe_ref) do nothing;
@@ -521,7 +521,7 @@ begin
   if p_plan = 'founder' then e := coalesce(p_ends_on, today + 30);
   elsif p_plan = 'trial' then e := today + 4;
   else
-    cr := case p_plan when 'pack8' then 8 else 12 end;
+    cr := case p_plan when 'dropin' then 1 when 'pack8' then 8 else 12 end;
     ce := rule('credit');
     e := case when ce #>> '{}' = 'never' then date '9999-12-31'
               when ce #>> '{}' = 'vagaro' then case p_plan when 'pack8' then (date_trunc('month', today) + interval '1 month - 1 day')::date
@@ -532,7 +532,7 @@ begin
   end if;
   insert into plans (user_id, plan_id, starts_on, ends_on, credits, stripe_subscription_id, granted_by)
   values (p_user, p_plan, today, e, cr, p_sub, case when p_ref is null then 'coach' else 'purchase' end);
-  pname := case p_plan when 'founder' then 'Founder Membership' when 'trial' then '5 Day Intro Trial' when 'pack8' then '8 Class Package' else '12 Class Package' end;
+  pname := case p_plan when 'founder' then 'Founder Membership' when 'trial' then '5 Day Intro Trial' when 'dropin' then 'Drop-in Class' when 'pack8' then '8 Class Package' else '12 Class Package' end;
   select name into who from profiles where id = p_user;
   perform notify(coach_id(), 'sale', who || ' bought ' || pname || case when p_ref is null then ', added by coach.' else ' (' || to_char(p_amount_cents / 100.0, 'FM$999,990.00') || ', ' || p_method || ').' end);
   return json_build_object('ok', true, 'ends_on', e, 'credits', cr);
