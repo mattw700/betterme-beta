@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0B0B0C}#boot{position:fixed;inset:0;z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s ease}#boot img{width:min(78vw,420px,90vh);max-width:none;height:auto;display:block}#boot.off{opacity:0}@media (prefers-reduced-motion:reduce){#boot{transition:none}}</style>
+<style>html,body{background:#0B0B0C}#boot{position:fixed;inset:0;z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s ease}#boot img{width:min(78vw,420px,90vh);max-width:none;height:auto;display:block}#boot img{transition:opacity .25s ease}#boot.dim img{opacity:0}#boot.off{opacity:0}@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none}}</style>
 <meta name="theme-color" content="#0B0B0C">
 <link rel="preload" as="image" href="logo.png" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2078,7 +2078,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205122808';
+const APP_VERSION = '20261205123049';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -2173,6 +2173,6 @@ render();
 if (isLive()) hydrate(true).catch(() => {});
 }
 </script>
-<script>(function(){var b=document.getElementById("boot");if(!b)return;var done=false;function go(){if(done)return;done=true;setTimeout(function(){b.className="off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},800)}var im=b.querySelector("img");function paint(){if(window.requestAnimationFrame){requestAnimationFrame(function(){requestAnimationFrame(go)})}else{go()}}if(im&&!im.complete){im.addEventListener("load",paint);im.addEventListener("error",paint)}else{paint()}setTimeout(go,4000)})();</script>
+<script>(function(){var b=document.getElementById("boot");if(!b)return;var done=false;function go(){if(done)return;done=true;setTimeout(function(){b.className="dim";setTimeout(function(){b.className="dim off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},280)},800)}var im=b.querySelector("img");function paint(){if(window.requestAnimationFrame){requestAnimationFrame(function(){requestAnimationFrame(go)})}else{go()}}if(im&&!im.complete){im.addEventListener("load",paint);im.addEventListener("error",paint)}else{paint()}setTimeout(go,4000)})();</script>
 </body>
 </html>
