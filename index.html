@@ -769,15 +769,15 @@ function cProfile() {
   h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
-  h += '<div class="lbl" style="margin-top:18px">Your plan</div>' + planCard(u.id);
-  h += '</div><div><div class="lbl" style="margin-top:4px">Reminders</div>' + toggles([
+  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
+  h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
     ['remind', 'Class reminder', '1 hour before your class starts'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
     ['low', 'Low on classes', 'When your package is almost used'],
     ['renew', 'Membership renewal', 'A few days before it renews']]);
   h += '<p class="mut sm">How reminders are delivered (push, email or text) is still to be decided.</p>';
-  h += '<div class="lbl">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
+  h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
@@ -1025,10 +1025,10 @@ function kVideos() {
 }
 function kSite() {
   let h = titleBlock('Webmaster', 'Site settings') + photoCard(me());
-  h += '<div class="cols"><div><div class="lbl" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
+  h += '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
     [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
-  h += `</div><div><div class="lbl" style="margin-top:4px">Your access</div><div class="card stack sm">
+  h += `</div><div><div class="lbl sec" style="margin-top:4px">Your access</div><div class="card stack sm">
     <div><b style="font-weight:600">You can</b> add classes, manage workout videos and social links, and fix client names and emails. Coach Kwan is notified of every class you add.</div>
     <div><b style="font-weight:600">Only Coach Kwan can</b> cancel classes, see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
@@ -1166,7 +1166,7 @@ function waiverLine(uid) {
 function rulesCard() {
   const rows = [['Business name', R('biz')], ['Contact', [R('email'), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
     ['Founder challenge discount', founderOff() ? founderOff() + '% off' : 'None'], ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
-  return '<div class="sechd"><div class="lbl">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
+  return '<div class="sechd"><div class="lbl sec">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
     rows.map(([k, v]) => `<div class="setrow"><div class="sp mut sm">${k}</div><div class="sm" style="font-weight:600;text-align:right;max-width:60%">${esc(v)}</div></div>`).join('') +
     '</div><p class="mut sm">These rules show in the Shop, on booking screens and in the membership terms clients sign.</p>';
 }
@@ -1852,7 +1852,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205002107';
+const APP_VERSION = '20261205002527';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
