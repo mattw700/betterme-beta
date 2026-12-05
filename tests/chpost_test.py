@@ -132,4 +132,21 @@ async def main():
     check('live coach end/delete: no errors', not errs, errs); await pg.context.close()
     await b.close()
   print('RESULT','PASS' if all(res) else 'FAIL',f'{sum(res)}/{len(res)}')
-asyncio.run(main())
+
+async def codetest():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(); pg,errs=await page(b,390,844,SRC_S); db,me,h=server('admin')
+    await pg.route('**/*.supabase.co/**',h)
+    await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.evaluate("window.__t=[]; window.__n=0; const o=toast; toast=m=>{__t.push(m);o(m)}; sb.verify=async()=>{ __n++; if(__n>1) throw new Error('Token has expired or is invalid'); await new Promise(r=>setTimeout(r,150)); sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'x@x.com'}); }; codeSheet('x@x.com')"%me); await pg.wait_for_timeout(200)
+    await pg.fill('input[name=code]','123456')
+    await pg.evaluate("const f=document.getElementById('sicode'); f.requestSubmit(); f.requestSubmit(); setTimeout(()=>{const g=document.getElementById('sicode'); g&&g.requestSubmit()},60)"); await pg.wait_for_timeout(1500)
+    check('sign-in: double submit uses the code once, no error toast', await pg.evaluate("__n")==1 and not [m for m in await pg.evaluate("__t") if 'code' in m.lower()], await pg.evaluate("__t"))
+    check('sign-in: still signed in', await pg.evaluate("isLive()"))
+    await b.close()
+
+async def both():
+  await main()
+  await codetest()
+  print('RESULT','PASS' if all(res) else 'FAIL',f'{sum(res)}/{len(res)}')
+asyncio.run(both())

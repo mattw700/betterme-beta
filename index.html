@@ -2012,7 +2012,13 @@ document.addEventListener('submit', e => {
   if (f.id === 'sicode') {
     const em = String(v.email || ''), code = String(v.code || '').replace(/\D/g, '');
     if (code.length < 6) return toast('Enter the code from your email.');
-    sb.verify(em, code).then(() => finishLogin(em)).catch(err => toast(/expired|invalid/i.test(err.message) ? 'That code did not work. Check it or send a new one.' : err.message));
+    if (ui.verifying) return;   // a second tap or iPhone autofill submit must not reuse the one-time code
+    ui.verifying = true; const vb = f.querySelector('button[type=submit]'); if (vb) { vb.disabled = true; vb.textContent = 'Checking…'; }
+    sb.verify(em, code).then(() => finishLogin(em)).catch(err => {
+      if (isLive() && sb.sess()) return;   // already signed in, so an error here is not about the code
+      toast(/expired|invalid/i.test(err.message) ? 'That code did not work. Check it or send a new one.' : err.message);
+      const b2 = document.querySelector('#sicode button[type=submit]'); if (b2) { b2.disabled = false; b2.textContent = 'Verify'; }
+    }).finally(() => { ui.verifying = false; });
     return;
   }
   if (f.id === 'signup') {
@@ -2320,7 +2326,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205163239';
+const APP_VERSION = '20261205170817';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
