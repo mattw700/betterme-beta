@@ -1644,7 +1644,7 @@ function confirmSheet(text, act, id, yes) {
 const mainEl = document.getElementById('main'), nav = document.getElementById('nav'), hdr = document.getElementById('hdr');
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['chal','Challenges','trophy'],['profile','Profile','user']],
   coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
-  admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['chal','Challenges','trophy'],['kvideos','Workouts','play'],['site','Site','gear']]};
+  admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['kvideos','Workouts','play'],['chal','Challenges','trophy'],['site','Site','gear']]};
 const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
 function render() {
   const u = me();
@@ -2326,7 +2326,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205170817';
+const APP_VERSION = '20261205182438';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

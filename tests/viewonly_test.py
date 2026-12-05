@@ -16,7 +16,7 @@ async def main():
     await pg.evaluate("document.querySelector('#sheet [data-act=close]')?.click()")
     await pg.evaluate("document.querySelector('[data-act=as][data-u=\"admin\"]').click()"); await pg.wait_for_timeout(400); await pg.evaluate("closeSheet()")
     tabs=await pg.evaluate("[...document.querySelectorAll('#nav button')].map(b=>b.dataset.t)")
-    check('admin nav has shop and challenges', tabs==['schedule','members','shop','chal','kvideos','site'], tabs)
+    check('admin nav has shop and challenges', tabs==['schedule','members','shop','kvideos','chal','site'], tabs)
     check('admin has no sales tab', 'sales' not in tabs)
     # shop
     await pg.evaluate("document.querySelector('#nav [data-t=shop]').click()"); await pg.wait_for_timeout(200)
