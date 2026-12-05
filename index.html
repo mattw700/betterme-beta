@@ -91,6 +91,9 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:16px;outline:none;height:100%}
 .search:focus-within{outline:2px solid var(--red);outline-offset:1px}
 .back{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--mut);font-size:15px;cursor:pointer;margin-top:10px}
+.bell{position:relative;width:40px;height:40px;flex:none;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;color:#fff;cursor:pointer;margin-right:10px;padding:0}
+.bell:focus-visible,.av:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bell .nbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .av{width:40px;height:40px;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;font-size:14px;font-weight:600;cursor:pointer}
 .betabar{display:flex;align-items:center;gap:10px;margin:6px 0 0;padding:10px 12px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 0 16px rgba(230,55,60,.45)}
 .betabar b{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.04em;white-space:nowrap}
@@ -251,6 +254,7 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
   .logo,.logo img{height:42px}
   .quote{font-size:14px}
   .av{width:36px;height:36px;font-size:13px}
+  .bell{width:36px;height:36px}
   main{grid-column:2;grid-row:2;padding:0 max(18px, env(safe-area-inset-right,0px)) 24px 18px}
   main>*{max-width:760px;margin-left:auto;margin-right:auto}
   main>.betabar{margin-top:2px;padding:6px 10px}
@@ -573,12 +577,10 @@ function cHome() {
   const u = me(), t = today();
   const mine = S.classes.filter(c => c.booked.some(b => b.u === u.id) && !isPast(c)).sort(byWhen);
   const next = mine[0];
-  const alerts = S.notices.filter(n => n.to === u.id && !n.read);
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
   h += '<div class="cols"><div>';
-  h += alerts.map(n => `<div class="card alert row" style="margin-bottom:10px"><span style="color:var(--red)">${ico('bell', 20)}</span><div class="sp sm">${n.kind === 'msg' ? '<b style="font-weight:600">From Coach Kwan</b><br>' : ''}${esc(n.text)}</div><button class="btn o s" data-act="seen" data-at="${n.at}">OK</button></div>`).join('');
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -1273,6 +1275,22 @@ function setupSheet() {
     <p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>`);
   ui.sheetKind = 'setup';
 }
+/* ---------- client bell: notifications live in a pop up, not on Home ---------- */
+const myNotices = u => S.notices.filter(n => n.to === u).sort((a, b) => b.at - a.at);
+const unreadCount = u => S.notices.filter(n => n.to === u && !n.read).length;
+const bellBtn = u => { const n = unreadCount(u); return `<button class="bell" data-act="bell" aria-label="Notifications${n ? ', ' + n + ' new' : ''}">${ico('bell', 20)}${n ? `<span class="nbadge" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`; };
+const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed'};
+function bellSheet() {
+  const u = S.me, list = myNotices(u), fresh = new Set(list.filter(n => !n.read).map(n => n.id));
+  const rows = list.map(n => { const f = fresh.has(n.id), u2 = f ? ' u' : '';
+    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : n.kind === 'classmove' ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>
+    <div class="hd" style="font-size:24px;padding-right:44px">Notifications</div>
+    <p class="mut sm" style="margin:4px 0 8px">${fresh.size ? fresh.size + ' new' : 'You\'re all caught up'}</p>
+    ${list.length ? `<div class="acard" style="padding:0 14px">${rows}</div>` : '<div class="card empty">Nothing yet. Class changes and messages from Coach Kwan show up here.</div>'}
+    <button class="btn full" data-act="close" style="margin-top:12px">Done</button>`);
+  if (fresh.size) { S.notices.forEach(n => { if (n.to === u) n.read = true; }); DB.save(); hdr.querySelector('.bell') && (hdr.querySelector('.bell').outerHTML = bellBtn(u)); }
+}
 function bookingsSheet() {
   const mine = S.classes.filter(c => c.booked.some(b => b.u === S.me) && !isPast(c)).sort(byWhen);
   let h = '<div class="hd" style="font-size:24px">My bookings</div><p class="mut sm" style="margin:4px 0 12px">' + mine.length + ' upcoming. ' + cutText() + '</p>';
@@ -1329,7 +1347,7 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span><button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button><button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span><button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
@@ -1356,6 +1374,7 @@ document.addEventListener('click', e => {
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
+    case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
     case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
@@ -1668,7 +1687,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204180235';
+const APP_VERSION = '20261204183017';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
