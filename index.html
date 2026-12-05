@@ -862,7 +862,7 @@ const avPick = u => `<div class="avwrap">${avi(u, 88, 'ring')}<label class="cam"
 const titleOf = u => u && u.role === 'coach' ? 'Owner/Trainer' : '';
 const avRemove = u => u.photo ? '<button type="button" class="lnk avrm" data-act="avrm">Remove photo</button>' : '';
 /* staff tabs: photo on its own small card */
-const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm" style="word-break:break-all">${esc(u.email)}</div>${avRemove(u)}</div></div>`;
+const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm" style="word-break:break-all">${esc(u.email)}</div>${avRemove(u)}</div>${u.role === 'client' ? '' : `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button>`}</div>`;
 const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
@@ -1645,7 +1645,7 @@ document.addEventListener('click', e => {
     case 'comp': { const nf = document.getElementById('gv-note'); grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
     case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
-    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a sign-in link or code. No password needed.</p></form>`); break;
+    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': if (isLive()) { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; } else sb.out(); S.me = null; DB.save(); render(); break;
@@ -1681,11 +1681,12 @@ const sb = {
     return j.access_token;
   },
   async rest(path, opt) { const t = await this.token(); return this.call('/rest/v1' + path, Object.assign({}, opt, {headers: Object.assign({Authorization: 'Bearer ' + t}, opt && opt.headers)})); },
+  async authed(path, opt) { const t = await this.token(); return this.call(path, Object.assign({}, opt, {headers: Object.assign({Authorization: 'Bearer ' + t}, opt && opt.headers)})); },
   out() { this.keep(null); }
 };
 function codeSheet(email, note) {
-  openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Check your email</div>
-    <p class="mut sm" style="margin:0">${note || 'We emailed you at'} <b style="color:var(--ink)">${esc(email)}</b>. Tap the sign-in link in that email, or type the 6-digit code if it shows one. It can take a minute. Check spam if you don't see it.</p>
+  openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
+    <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'} <b style="color:var(--ink)">${esc(email)}</b>. Type it below. It can take a minute, and it may land in spam.</p>
     <input type="hidden" name="email" value="${esc(email)}"><label class="f" for="si-code">Code<input id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
     <button class="btn" type="submit">Verify</button><button class="btn o" type="button" data-act="resendcode" data-email="${esc(email)}">Send a new code</button></form>`);
 }
@@ -1794,7 +1795,7 @@ document.addEventListener('submit', e => {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
-    sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed you at'), err => toast(err.message));
+    sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
   }
   if (f.id === 'links') {
@@ -1888,6 +1889,15 @@ document.addEventListener('submit', e => {
     const rawPhone = String(v.phone || '').trim();
     if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
+    if (isLive()) {
+      if (u.id !== S.me) { closeSheet(); return toast('Changing another person\'s details is not switched on yet.'); }
+      const ph = rawPhone ? fmtPhone(rawPhone) : '';
+      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph || null})})
+        .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}) : null)
+        .then(() => { u.name = name; u.phone = ph; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. We emailed the new address to confirm it. Your email changes once you confirm.' : 'Saved.'); })
+        .catch(e => toast(e.message));
+      return;
+    }
     u.name = name; u.email = email; u.phone = rawPhone ? fmtPhone(rawPhone) : ''; DB.save(); closeSheet(); render();
     if (S.me === 'coach' || S.me === 'admin') memberSheet(u.id);
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
@@ -2038,7 +2048,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205032822';
+const APP_VERSION = '20261205102816';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
