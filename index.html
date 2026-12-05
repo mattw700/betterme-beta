@@ -212,6 +212,20 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023}
 .li:last-child{border-bottom:0}
 .ini{width:38px;height:38px;flex:none;border-radius:19px;background:var(--card2);display:grid;place-items:center;font-size:13px;font-weight:600}
+.cmform textarea{width:100%;min-height:64px;box-sizing:border-box;resize:none}
+.cmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.cm{padding:12px 0;border-bottom:1px solid #202023}.cm:last-child{border-bottom:0}
+.cmhd{display:flex;align-items:center;gap:10px;min-width:0}
+.cmwho{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:14px;line-height:1.3}
+.cmwho b{font-weight:600;overflow-wrap:anywhere}
+.cmtag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;align-self:center}
+.cmtx{margin:6px 0 0 44px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.cmact{display:flex;align-items:center;gap:6px;margin:2px 0 0 34px}
+.likebtn,.cmdel{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;border-radius:10px}
+.likebtn.on{color:var(--red)}.likebtn.on svg{fill:currentColor}
+.cmdel.sure{color:var(--red);font-weight:600}
+.cmmore{margin-top:10px}
+@media (max-width:359px){.cmtx{margin-left:0}.cmact{margin-left:-10px}}
 .tg{width:50px;height:30px;flex:none;border-radius:15px;border:0;background:#3A3A3F;padding:3px;display:flex;cursor:pointer}
 .tg::after{content:"";width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}
 .tg[aria-checked=true]{background:var(--red)}
@@ -451,6 +465,7 @@ const SAT = [{t:'09:00',n:'Open Gym Strength',cap:12}];
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ICON = {
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   pass:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
@@ -916,6 +931,32 @@ function kChallenges() {
   if (!list.length) h += `<div class="card empty" style="margin-top:14px">${coach ? 'No challenges yet. Post one to get members moving.' : 'No challenges right now. Check back soon.'}</div>`;
   return h;
 }
+const CM_MAX = 300, CM_PAGE = 8, CM_STEP = 10;
+const cmLikes = c => Object.keys(c.likes || {}).length;
+function cmItem(ch, c) {
+  const u = S.users.find(x => x.id === c.by) || {name:'A member'}, mine = !!(c.likes && c.likes[S.me]), n = cmLikes(c), canDel = c.by === S.me || me().role === 'coach', sure = ui.cmDel === c.id;
+  return `<div class="cm" data-cm="${esc(c.id)}"><div class="cmhd">${avi(u, 34)}<div class="cmwho"><b>${esc(u.name)}</b>${c.by === 'coach' ? '<span class="cmtag">Coach</span>' : ''}<span class="mut">${esc(ago(c.at))}</span></div></div>
+    <div class="cmtx">${esc(c.text)}</div>
+    <div class="cmact"><button class="likebtn${mine ? ' on' : ''}" type="button" data-act="cmlike" data-id="${esc(ch.id)}" data-c="${esc(c.id)}" aria-pressed="${mine}" aria-label="${mine ? 'Unlike' : 'Like'} this comment, ${n} ${n === 1 ? 'like' : 'likes'}">${ico('heart', 18)}${n ? '<span>' + n + '</span>' : ''}</button>${canDel ? `<button class="cmdel${sure ? ' sure' : ''}" type="button" data-act="cmdel" data-id="${esc(ch.id)}" data-c="${esc(c.id)}">${sure ? 'Tap again to delete' : 'Delete'}</button>` : ''}</div></div>`;
+}
+function cmListHtml(ch) {
+  const all = (ch.comments || []).slice().sort((a, b) => b.at - a.at), shown = Math.min(all.length, (ui.cmShow && ui.cmShow[ch.id]) || CM_PAGE);
+  if (!all.length) return '<div class="card empty">No comments yet. Be the first.</div>';
+  const left = all.length - shown;
+  return '<div class="card" style="padding:4px 14px">' + all.slice(0, shown).map(c => cmItem(ch, c)).join('') + '</div>' +
+    (left > 0 ? `<button class="btn o s full cmmore" type="button" data-act="cmmore" data-id="${esc(ch.id)}">Show ${Math.min(left, CM_STEP)} more ${Math.min(left, CM_STEP) === 1 ? 'comment' : 'comments'}${left > CM_STEP ? ' (' + left + ' left)' : ''}</button>` : '');
+}
+function cmHtml(ch) {
+  const n = (ch.comments || []).length;
+  return `<div class="lbl sec" id="cmhead">Comments${n ? ' (' + n + ')' : ''}</div>
+    <form id="cmform" class="cmform" data-id="${esc(ch.id)}" novalidate><textarea id="cm-text" name="text" maxlength="${CM_MAX}" rows="2" placeholder="Add a comment" aria-label="Add a comment"></textarea>
+    <div class="cmrow"><span class="mut sm" id="cm-count">0/${CM_MAX}</span><button class="btn s" type="submit">Post</button></div></form>
+    <div id="cmlist" style="margin-top:12px">${cmListHtml(ch)}</div>`;
+}
+function cmRefresh(ch) {
+  const l = document.getElementById('cmlist'), hd = document.getElementById('cmhead'), n = (ch.comments || []).length;
+  if (l) l.innerHTML = cmListHtml(ch); if (hd) hd.textContent = 'Comments' + (n ? ' (' + n + ')' : '');
+}
 function chSheet(id) {
   const ch = (S.challenges || []).find(x => x.id === id); if (!ch) return;
   const t = CTYPES[ch.type], st = chStatus(ch), coach = me().role === 'coach', joined = !!ch.entries[S.me], board = chBoard(ch);
@@ -950,7 +991,8 @@ function chSheet(id) {
   }
   if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button>${st !== 'past' ? `<button class="btn o s" data-act="chend" data-id="${esc(ch.id)}">End now</button>` : `<button class="btn o s" data-act="chdel" data-id="${esc(ch.id)}">Delete</button>`}</div>`;
   else if (joined && st !== 'past') h += `<button class="btn o s full" data-act="chleave" data-id="${esc(ch.id)}" style="margin-top:12px;border:0;color:var(--mut)">Leave challenge</button>`;
-  openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
+  h += cmHtml(ch);
+  openSheet(h + '<button class="btn full" data-act="close" style="margin-top:14px">Done</button>');
 }
 function chForm(id) {
   const ch = (S.challenges || []).find(x => x.id === id), t0 = today();
@@ -980,6 +1022,12 @@ function seedChallenges() {
   ['s2', 's4', 's6', 's8'].forEach(u => { c2.entries[u] = {joined:Date.now() - 3 * 864e5, logs:[{at:Date.now() - 864e5, val:Math.round(r(u + 'm', 6, 24) * 10) / 10}]}; });
   const c3 = mk('ch3', 'Show Up Challenge', 'classes', 'Attend 12 classes in 4 weeks. Every class you attend counts automatically.', addDays(t, 5), addDays(t, 33), 12, '', false);
   ['s0', 's9'].forEach(u => { c3.entries[u] = {joined:Date.now(), logs:[]}; });
+  const hrs = h => Date.now() - h * 36e5;
+  c1.comments = [
+    {id:'cm1', by:'s1', at:hrs(30), text:'Weighed in this morning. Let\'s go!', likes:{s0:1, s3:1, u2:1}},
+    {id:'cm2', by:'coach', at:hrs(26), text:'Great start, everyone. Log your weight once a week and the board does the rest.', likes:{s0:1, s1:1, s3:1, s5:1, s7:1}},
+    {id:'cm3', by:'s5', at:hrs(5), text:'Meal prep Sunday is saving me.', likes:{s1:1}}];
+  c2.comments = [{id:'cm4', by:'s2', at:hrs(20), text:'Did my first 5 miles today!', likes:{s4:1, s6:1}}];
   return [c1, c2, c3];
 }
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
@@ -1436,7 +1484,7 @@ function pushSheet() {
     <p class="mut sm" style="text-align:center;margin:6px 0 16px">Get class reminders and messages from Coach Kwan on your phone.</p>
     <div class="card">${steps}</div>
     <div class="stack" style="margin-top:14px"><button class="btn" data-act="pushon">${ico('bell', 18)}Turn on notifications</button><button class="btn o" data-act="pushskip" style="border:0">Maybe later</button></div>
-    ${isLive() ? '' : '<p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>'}`);
+    ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>'}`);
 }
 /* ---------- first-login setup: add to Home Screen + turn on notifications (required once) ---------- */
 const setupOf = u => (S.setup && S.setup[u]) || {};
@@ -1454,8 +1502,8 @@ function setupSheet() {
     <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
       ${push ? '<div class="mut sm">Done. You\'ll get class reminders and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
     <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && pushDone ? '' : 'disabled'}>${home && pushDone ? 'Continue' : 'Finish both steps to continue'}</button>
-    ${isLive() && !push && !st.pushSkip ? '<button class="btn o" data-act="setupskip" style="border:0;margin-top:6px">Skip notifications for now</button>' : ''}
-    ${isLive() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
+    ${livePush() && !push && !st.pushSkip ? '<button class="btn o" data-act="setupskip" style="border:0;margin-top:6px">Skip notifications for now</button>' : ''}
+    ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
   ui.sheetKind = 'setup';
 }
 /* ---------- client bell: notifications live in a pop up, not on Home ---------- */
@@ -1614,7 +1662,7 @@ document.addEventListener('click', e => {
     case 'pushsetup': pushSheet(); break;
     case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
     case 'setuppush': {
-      if (isLive()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
+      if (livePush()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
       try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
@@ -1625,6 +1673,11 @@ document.addEventListener('click', e => {
     case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
+    case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {}; if (c.likes[S.me]) delete c.likes[S.me]; else c.likes[S.me] = 1; DB.save(); cmRefresh(ch); break; }
+    case 'cmmore': { const ch = S.challenges.find(x => x.id === d.id); if (!ch) break; ui.cmShow = ui.cmShow || {}; ui.cmShow[ch.id] = Math.min((ch.comments || []).length, ((ui.cmShow[ch.id]) || CM_PAGE) + CM_STEP); cmRefresh(ch); break; }
+    case 'cmdel': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c || !(c.by === S.me || S.me === 'coach')) break;
+      if (ui.cmDel !== c.id) { ui.cmDel = c.id; cmRefresh(ch); clearTimeout(ui.cmDelT); ui.cmDelT = setTimeout(() => { ui.cmDel = null; cmRefresh(ch); }, 4000); break; }
+      ui.cmDel = null; ch.comments = ch.comments.filter(x => x.id !== c.id); DB.save(); cmRefresh(ch); toast('Comment deleted.'); break; }
     case 'chphotorm': ui.chPhoto = ''; { const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); } break;
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
@@ -1661,7 +1714,7 @@ document.addEventListener('click', e => {
         openSheet('<div class="hd" style="font-size:22px">Screen check</div><p class="mut sm">Screenshot this and send it to your webmaster.</p><div class="card sm">' + info.map(esc).join('<br>') + '</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>'); }
       break; }
     case 'pushon': {
-      if (isLive()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; DB.save(); closeSheet(); render(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
+      if (livePush()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; DB.save(); closeSheet(); render(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
       try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       DB.save(); closeSheet(); render(); toast('Notifications are on.'); break; }
@@ -1741,6 +1794,9 @@ const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
 /* ---------- real phone notifications (Web Push) ---------- */
+/* Real phone notifications stay off (the beta keeps simulating them) until the server side is switched on. */
+let PUSH_LIVE = false;
+const livePush = () => PUSH_LIVE && isLive();
 const VAPID_PUB = 'BD9LOF_zn64BHHs52yfZ5vO752hQvuxGKavUhczPv7nabXuwzoUy5m0-5XVb5MYkMLARfjsQh3u0W3zYFiXeP5o';
 const pushSupported = () => { try { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; } catch (e) { return false; } };
 const b64u = str => { const pad = '='.repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
@@ -1759,10 +1815,10 @@ async function enablePush() {
 }
 /* Re-saves this phone's address after sign-in (it is removed on sign-out so the next person on the phone is not notified). */
 async function syncPush() {
-  try { if (!pushSupported() || Notification.permission !== 'granted') return; const reg = await pushReg(), sub = await reg.pushManager.getSubscription(); if (sub) await saveSub(sub); } catch (e) {}
+  try { if (!PUSH_LIVE || !pushSupported() || Notification.permission !== 'granted') return; const reg = await pushReg(), sub = await reg.pushManager.getSubscription(); if (sub) await saveSub(sub); } catch (e) {}
 }
 async function dropPush() {
-  try { if (!pushSupported()) return; const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await rpc('drop_push_sub', {p_endpoint: sub.endpoint}); } catch (e) {}
+  try { if (!PUSH_LIVE || !pushSupported()) return; const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await rpc('drop_push_sub', {p_endpoint: sub.endpoint}); } catch (e) {}
 }
 const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on in your phone Settings, then try again.' : r === 'unsupported' ? (isIOS() && !isStandalone() ? 'Add the app to your Home Screen first, then open it from there.' : 'This browser cannot receive notifications.') : 'Could not turn on notifications. Please try again.';
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
@@ -1978,6 +2034,13 @@ document.addEventListener('submit', e => {
     if (!v.cid && v.notify) S.users.filter(u => u.role === 'client').forEach(u => { notify(u.id, 'msg', 'New challenge: ' + title + ', ' + fmtDate(data.start) + ' to ' + fmtDate(data.end) + '. Open Challenges to join.'); sent++; });
     DB.save(); render(); chSheet(ch.id); toast(v.cid ? 'Challenge updated.' : 'Challenge posted' + (sent ? ' and ' + sent + ' members notified.' : '.'));
   }
+  if (f.id === 'cmform') {
+    const ch = S.challenges.find(x => x.id === f.dataset.id), text = String(v.text || '').trim().slice(0, CM_MAX); if (!ch) return;
+    if (!text) return toast('Write a comment first.');
+    ch.comments = ch.comments || []; ch.comments.push({id:'cm' + newId(), by:S.me, at:Date.now(), text, likes:{}});
+    ui.cmShow = ui.cmShow || {}; ui.cmShow[ch.id] = Math.max(ui.cmShow[ch.id] || CM_PAGE, CM_PAGE);
+    DB.save(); const ta = document.getElementById('cm-text'); if (ta) ta.value = ''; const ct = document.getElementById('cm-count'); if (ct) ct.textContent = '0/' + CM_MAX; cmRefresh(ch); return;
+  }
   if (f.id === 'chlog') {
     const ch = S.challenges.find(x => x.id === f.dataset.id), val = parseFloat(v.val); if (!ch || !ch.entries[S.me]) return;
     if (!(val > 0)) return toast('Enter a number above zero.');
@@ -2067,6 +2130,7 @@ function endSwipe(e) {
 document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
+  if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', async e => {
@@ -2108,7 +2172,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205140406';
+const APP_VERSION = '20261205142329';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
