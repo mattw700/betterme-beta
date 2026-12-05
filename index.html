@@ -2078,7 +2078,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205122418';
+const APP_VERSION = '20261205122808';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -2173,6 +2173,6 @@ render();
 if (isLive()) hydrate(true).catch(() => {});
 }
 </script>
-<script>(function(){var b=document.getElementById("boot");if(!b)return;var w=800;setTimeout(function(){b.className="off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},w)})();</script>
+<script>(function(){var b=document.getElementById("boot");if(!b)return;var done=false;function go(){if(done)return;done=true;setTimeout(function(){b.className="off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},800)}var im=b.querySelector("img");function paint(){if(window.requestAnimationFrame){requestAnimationFrame(function(){requestAnimationFrame(go)})}else{go()}}if(im&&!im.complete){im.addEventListener("load",paint);im.addEventListener("error",paint)}else{paint()}setTimeout(go,4000)})();</script>
 </body>
 </html>
