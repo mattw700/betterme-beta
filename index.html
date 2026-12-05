@@ -757,7 +757,7 @@ function cVideos() {
   return h;
 }
 function socials() {
-  return `<div class="follow"><div class="row" style="align-items:flex-end"><div class="sp"><div class="hd" style="font-size:21px">Follow Coach Kwan</div></div></div><div class="grid3" style="margin-top:12px">` +
+  return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid3" style="margin-top:12px">` +
     [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 function toggles(list) {
@@ -1852,7 +1852,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205002828';
+const APP_VERSION = '20261205003045';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
