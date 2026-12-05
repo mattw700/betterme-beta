@@ -590,7 +590,7 @@ const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
-const userName = id => (S.users.find(u => u.id === id) || {name:'A member'}).name;
+const userName = id => (S.users.find(u => u.id === id) || {name:(S.chNames && S.chNames[id]) || 'A member'}).name;
 const count = c => c.booked.length + c.booked.filter(b => b.guest).length + (c.extra || 0);
 /* Founder guest pass: 1 free guest per calendar month. Worked out from the classes themselves, so a cancelled class gives the pass back. */
 const gKey = c => c.date.slice(0, 7);
@@ -865,6 +865,7 @@ const chLeft = ch => { const n = daysBetween(today(), ch.end); return n === 0 ? 
 const shortDate = s => MN[parse(s).getMonth()] + ' ' + parse(s).getDate();
 function chValue(ch, uid) {
   const e = ch.entries[uid]; if (!e) return 0;
+  if (typeof e.score === 'number' && (uid !== S.me || ch.type === 'classes' || !e.logs.length)) return e.score;   // live: the server's leaderboard
   if (ch.type === 'classes') return S.classes.filter(c => c.date >= ch.start && c.date <= ch.end && isPast(c) && c.booked.some(b => b.u === uid)).length + (e.base || 0);
   if (ch.type === 'weight') { const l = e.logs; return l.length > 1 ? Math.max(0, (l[0].val - l.at(-1).val) / l[0].val * 100) : 0; }
   return e.logs.reduce((a, x) => a + x.val, 0);
@@ -1760,11 +1761,12 @@ document.addEventListener('click', e => {
     case 'chphotorm': ui.chPhoto = ''; { const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); } break;
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
-    case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
+    case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch && isLive()) { const end = addDays(today(), -1); toast('Ending…'); chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({ends_on: end, starts_on: ch.start > end ? end : ch.start})}), 'Challenge ended. The final board is saved.', ch.id); break; } if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
     case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge and its leaderboard?', 'chdel2', d.id, 'Delete'); break;
-    case 'chdel2': if (S.me !== 'coach') break; S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
+    case 'chdel2': if (S.me !== 'coach') break; if (isLive()) { const cid = d.id; closeSheet(); chLive(() => sb.rest('/challenges?id=eq.' + cid, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}), 'Challenge deleted.', null); break; } S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
     case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break;
       if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
+      if (isLive()) { const cid = ch.id, wt = ch.type === 'weight'; toast('Joining…'); chLive(() => rpc('join_challenge', {p_challenge: cid}), wt ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!', cid); break; }
       ch.entries[S.me] = {joined:Date.now(), logs:[]}; notify('coach', 'chal', userName(S.me) + ' joined ' + ch.title + '.', {who:userName(S.me)}); DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!'); break; }
     case 'chpay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet.'); break; } const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me] || chStatus(ch) === 'past') break;
       const fee = chFeeFor(ch, S.me); if (!chFee(ch)) break;
@@ -1772,8 +1774,8 @@ document.addEventListener('click', e => {
       ch.entries[S.me] = {joined:Date.now(), logs:[]};
       notify('coach', 'chal', userName(S.me) + ' paid ' + money(fee / 100) + ' (' + d.m + ') and joined ' + ch.title + '.', {who:userName(S.me)});
       DB.save(); render(); chSheet(ch.id); toast('Payment simulated. You\'re in!'); break; }
-    case 'chleave': { const ch = S.challenges.find(x => x.id === d.id); if (ch && chPaid(ch, S.me)) { confirmSheet('Leave ' + esc(ch.title) + '? Your entry fee isn\'t refunded, but you can rejoin any time without paying again.', 'chleave2', ch.id, 'Leave challenge'); break; } if (ch) { delete ch.entries[S.me]; DB.save(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
-    case 'chleave2': { const ch = S.challenges.find(x => x.id === d.id); if (ch) { delete ch.entries[S.me]; DB.save(); closeSheet(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
+    case 'chleave': { const ch = S.challenges.find(x => x.id === d.id); if (ch && chPaid(ch, S.me)) { confirmSheet('Leave ' + esc(ch.title) + '? Your entry fee isn\'t refunded, but you can rejoin any time without paying again.', 'chleave2', ch.id, 'Leave challenge'); break; } if (ch && isLive()) { if (isLive()) { const cid = ch.id; closeSheet(); chLive(() => sb.rest('/challenge_entries?challenge_id=eq.' + cid + '&user_id=eq.' + me().uid, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}), 'You left the challenge.', cid); break; } } if (ch) { delete ch.entries[S.me]; DB.save(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
+    case 'chleave2': { const ch = S.challenges.find(x => x.id === d.id); if (ch && isLive()) { if (isLive()) { const cid = ch.id; closeSheet(); chLive(() => sb.rest('/challenge_entries?challenge_id=eq.' + cid + '&user_id=eq.' + me().uid, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}), 'You left the challenge.', cid); break; } } if (ch) { delete ch.entries[S.me]; DB.save(); closeSheet(); render(); chSheet(ch.id); toast('You left the challenge.'); } break; }
     case 'locs': ui.locReturn = 'manage'; locManageSheet(); break;
     case 'editloc': { const l = S.locations.find(x => x.id === d.l); ui.locDraft = l ? {...l} : {id:'', name:'', address:'', lat:null, lng:null}; if (ui.locReturn !== 'addcls') ui.locReturn = 'manage'; locEditSheet(); break; }
     case 'droppin': { const f = document.getElementById('locform'); if (f) { ui.locDraft.name = f.elements.name.value; ui.locDraft.address = f.elements.address.value; } pinSheet(); break; }
@@ -1872,6 +1874,34 @@ function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q 
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
+/* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments (comments stay on the phone for now) ---------- */
+const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch)});
+async function chLoad(self, idMap) {
+  const q = p => sb.rest(p).catch(() => null);
+  const [rows, ents, logs, pays] = await Promise.all([
+    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents&order=starts_on.asc&limit=200'),
+    q('/challenge_entries?select=challenge_id,user_id,joined_at&limit=5000'),
+    q('/challenge_logs?select=challenge_id,value,logged_at&user_id=eq.' + self.uid + '&order=logged_at.asc&limit=5000'),
+    q('/challenge_payments?select=challenge_id,user_id&limit=5000')]);
+  if (!Array.isArray(rows)) return;   // server not reachable: keep what the phone has
+  const arr = x => Array.isArray(x) ? x : [];
+  const boards = await Promise.all(rows.map(r => rpc('leaderboard', {p_challenge: r.id}).catch(() => null)));
+  const old = Object.fromEntries((S.challenges || []).map(c => [c.id, c])), names = {}, idOf = u => idMap[u] || (u === self.uid ? self.id : u);
+  S.challenges = rows.map((r, i) => {
+    const entries = {}, paid = {}, prev = old[r.id] || {};
+    arr(ents).forEach(e => { if (e.challenge_id === r.id) entries[idOf(e.user_id)] = {joined: Date.parse(e.joined_at) || 0, logs: []}; });
+    arr(boards[i]).forEach(b => { const id = idOf(b.user_id); if (!entries[id]) entries[id] = {joined: 0, logs: []}; entries[id].score = Number(b.value) || 0; if (b.name) names[id] = b.name; });
+    if (entries[self.id]) entries[self.id].logs = arr(logs).filter(l => l.challenge_id === r.id).map(l => ({at: Date.parse(l.logged_at), val: Number(l.value)}));
+    arr(pays).forEach(p => { if (p.challenge_id === r.id) paid[idOf(p.user_id)] = 1; });
+    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, entries, paid, comments: prev.comments || []};
+  });
+  S.chNames = names;
+}
+/* run a live challenge change, then reload from the server and reopen the challenge */
+async function chLive(work, okMsg, reopen) {
+  try { const r = await work(); await hydrate(true); const id = typeof reopen === 'function' ? reopen(r) : reopen; if (id && S.challenges.some(x => x.id === id)) chSheet(id); else closeSheet(); if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; }
+  catch (e) { toast(e.message || 'Could not save to the server. Try again.'); return null; }
+}
 /* ---------- real phone notifications (Web Push) ---------- */
 /* Real phone notifications stay off (the beta keeps simulating them) until the server side is switched on. */
 let PUSH_LIVE = false;
@@ -1949,6 +1979,7 @@ async function hydrate(force) {
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
+    try { await chLoad(self, idMap); } catch (e) {}
     S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, so: v.sort_order, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
     if (ui.sheetKind === 'sign' && signed(self.id)) { ui.afterSign = null; closeSheet(); }
     hyAt = Date.now(); DB.save(); render(); if (pushOn(S.me)) syncPush();
@@ -2130,11 +2161,22 @@ document.addEventListener('submit', e => {
     const feeIn = String(v.fee || '').trim(), feeN = feeIn === '' ? 0 : parseFloat(feeIn);
     if (!(feeN >= 0) || (feeN > 0 && feeN < 1) || feeN > 500) return toast('Entry fee must be $1 to $500, or blank for free.');
     const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    if (isLive()) {
+      const edit = isUuid(v.cid), btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = edit ? 'Saving…' : 'Posting…'; }
+      const ids = !edit && v.notify ? S.users.filter(u => u.role === 'client' && u.uid).map(u => u.uid) : [];
+      chLive(async () => {
+        const r = await sb.rest(edit ? '/challenges?id=eq.' + v.cid : '/challenges', {method: edit ? 'PATCH' : 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(chRow(data))});
+        const id = r && r[0] && r[0].id; if (!id) throw new Error('Could not save the challenge. Try again.');
+        let sent = 0; if (ids.length) sent = Number(await rpc('coach_message', {p_users: ids, p_title: 'New challenge', p_body: title + ', ' + fmtDate(data.start) + ' to ' + fmtDate(data.end) + '. Open Challenges to join.'}).catch(() => 0)) || 0;
+        return {id, sent};
+      }, r => edit ? 'Challenge updated.' : 'Challenge posted' + (r.sent ? ' and ' + r.sent + (r.sent === 1 ? ' member' : ' members') + ' notified.' : '.'), r => r && r.id).then(r => { if (!r && btn && btn.isConnected) { btn.disabled = false; btn.textContent = edit ? 'Save changes' : 'Post challenge'; } });
+      return;
+    }
     let ch = S.challenges.find(x => x.id === v.cid);
     if (ch) Object.assign(ch, data); else { ch = {id:'ch' + newId(), entries:{}, ...data}; S.challenges.push(ch); }
     let sent = 0;
     if (!v.cid && v.notify) S.users.filter(u => u.role === 'client').forEach(u => { notify(u.id, 'msg', 'New challenge: ' + title + ', ' + fmtDate(data.start) + ' to ' + fmtDate(data.end) + '. Open Challenges to join.'); sent++; });
-    DB.save(); render(); chSheet(ch.id); toast(v.cid ? 'Challenge updated.' : 'Challenge posted' + (sent ? ' and ' + sent + ' members notified.' : '.'));
+    DB.save(); render(); chSheet(ch.id); toast(v.cid ? 'Challenge updated.' : 'Challenge posted' + (sent ? ' and ' + sent + (sent === 1 ? ' member' : ' members') + ' notified.' : '.'));
   }
   if (f.id === 'cmform') {
     const ch = S.challenges.find(x => x.id === f.dataset.id), text = String(v.text || '').trim().slice(0, CM_MAX); if (!ch) return;
@@ -2147,6 +2189,7 @@ document.addEventListener('submit', e => {
     const ch = S.challenges.find(x => x.id === f.dataset.id), val = parseFloat(v.val); if (!ch || !ch.entries[S.me]) return;
     if (!(val > 0)) return toast('Enter a number above zero.');
     if (ch.type === 'weight' && (val < 50 || val > 700)) return toast('Enter your weight in pounds.');
+    if (isLive()) { const cid = ch.id, first = ch.type === 'weight' && !ch.entries[S.me].logs.length; chLive(() => sb.rest('/challenge_logs', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({challenge_id: cid, user_id: me().uid, value: Math.round(val * 10) / 10})}), first ? 'Starting weight saved. Only you can see it.' : 'Logged. Keep going!', cid); return; }
     const e = ch.entries[S.me]; e.logs.push({at:Date.now(), val:Math.round(val * 10) / 10});
     DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' && e.logs.length === 1 ? 'Starting weight saved. Only you can see it.' : 'Logged. Keep going!');
   }
@@ -2276,7 +2319,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205160935';
+const APP_VERSION = '20261205162848';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
