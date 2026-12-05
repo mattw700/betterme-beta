@@ -757,7 +757,7 @@ function cVideos() {
   return h;
 }
 function socials() {
-  return `<div class="follow"><div class="row" style="align-items:flex-end"><div class="sp"><div class="hd" style="font-size:21px">Follow Coach Kwan</div><div class="mut sm">New workouts, tips and class news every week</div></div></div><div class="grid3" style="margin-top:12px">` +
+  return `<div class="follow"><div class="row" style="align-items:flex-end"><div class="sp"><div class="hd" style="font-size:21px">Follow Coach Kwan</div></div></div><div class="grid3" style="margin-top:12px">` +
     [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 function toggles(list) {
@@ -765,7 +765,7 @@ function toggles(list) {
 }
 function cProfile() {
   const u = me();
-  let h = titleBlock('', 'Account');
+  let h = titleBlock('', 'Profile');
   h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
@@ -1117,7 +1117,7 @@ function importSheet() {
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
-  let h = titleBlock('', 'Account') + photoCard(me()) + '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Sales</div>';
+  let h = titleBlock('', 'Profile') + photoCard(me()) + '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Sales</div>';
   h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
     <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
@@ -1852,7 +1852,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205002527';
+const APP_VERSION = '20261205002828';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
