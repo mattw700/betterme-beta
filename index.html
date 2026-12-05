@@ -258,6 +258,28 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 .setrow:last-child{border-bottom:0}
 input[type=file]{font-size:14px;color:var(--mut)}
 input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-weight:600;padding:0 14px;margin-right:10px;cursor:pointer}
+
+/* sign-in screen: one screen, no scrolling above the testing box */
+.orrow{display:flex;align-items:center;gap:14px;margin:10px 4px}.orrow span{flex:1;height:1px;background:#3A3A3F}.orrow b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:14px;letter-spacing:.12em;color:var(--mut)}
+main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:6px}.login.lg img{width:100%;max-width:350px;height:auto;margin:0 auto}
+.login.lg .hero{margin:0 0 10px}.login.lg .hero .quote.big{font-size:20px;line-height:1.2;margin-top:4px}.login.lg .hdiv{margin:6px auto}
+.login.lg .tag{white-space:nowrap;font-size:clamp(8.5px,2.8vw,12px);letter-spacing:0;line-height:1.35}
+.login.lg .btn{min-height:46px;padding-top:11px;padding-bottom:11px}
+.login.lg .card.stack{padding:14px 16px;gap:8px}.login.lg .card.stack .hd{font-size:20px!important;margin:0}
+.login.lg .card.stack label.f{gap:4px;font-size:14px}.login.lg .card.stack input{padding:9px 12px;min-height:42px}.login.lg .card.stack .btn{margin-top:2px}
+.followrow{margin-top:10px}.followhd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.followhd span{flex:1;height:1px;background:#3A3A3F}.followhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:14px;letter-spacing:.06em;color:#fff;text-shadow:0 0 10px rgba(230,55,60,.6)}
+.followrow .soc{flex-direction:row;min-height:42px;gap:6px;padding:6px;border-radius:25px;font-size:12.5px}.followrow .sic{width:28px;height:28px;border-radius:14px;margin:0;flex:none}.followrow .sic svg{width:15px;height:15px}
+.login.lg .legalfoot{margin:6px 0 0}
+.testbox{margin-top:14px;padding:10px 10px 12px;border-radius:16px;border:1px solid #4A1D1F;background:linear-gradient(160deg,rgba(230,55,60,.14),rgba(230,55,60,.04))}
+.testhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}.testhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:12px;letter-spacing:.1em;color:#FF8A8D}.testhd span{font-size:11.5px;color:var(--mut)}
+.testbox .btn{min-height:40px;padding:6px 4px;font-size:13px}
+@media (max-width:369px){.followrow .soc b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-height:835px){.login.lg img{max-width:285px}}
+@media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
+@media (max-height:765px){.login.lg img{max-width:215px}}
+@media (max-height:745px){.login.lg .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg .card.stack .hd{display:none}.followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+@media (max-height:660px){.login.lg img{max-width:150px}}
+@media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -308,6 +330,7 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
 <script>
 {
 /* ---------- constants ---------- */
+const SHOW_BETA = false; /* true brings back the red BETA bars (for showing Kwan) */
 const KEY = 'betterme-beta-v1';
 const PLANS = [
   {id:'founder', name:'Founder Membership', price:99, per:'/month', desc:'Unlimited classes, Monday to Friday'},
@@ -1121,16 +1144,18 @@ function rulesSheet() {
 
 /* ---------- sign in ---------- */
 function login() {
-  const cl = S.users.filter(u => u.role === 'client');
-  return `<div class="login"><img src="logo.png" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages<br>and train with Coach Kwan Sadler.</p></div>
+  const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
+  return `<div class="login lg"><img src="logo.png" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
+    <button class="btn full" type="button" data-act="signin">Sign in</button>
+    <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
+      <label class="f" for="su-phone"><span>Phone number <span class="optional">Optional</span></span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30"></label>
       <button class="btn" type="submit">Create account</button></form>
-    <div class="lbl">Or sign in as a sample client</div>
-    <div class="grid2">${cl.map(u => `<button class="btn o" data-act="as" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div>
-    <div class="lbl">Staff</div><div class="grid2"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button></div>
-    <div class="betabar" style="margin-top:16px"><b>BETA</b><span>Preview only. Anything you do stays on this phone, and payments are pretend. The live app uses email sign-in.</span></div>${legalLinks()}</div>`;
+    <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid3">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
+    ${legalLinks()}
+    <div class="testbox"><div class="testhd"><b>TESTING ONLY</b><span>Remove before launch</span></div><div class="grid3"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button><button class="btn o" data-act="as" data-u="u1">Test client</button></div></div></div>`;
 }
 
 /* ---------- sheets ---------- */
@@ -1413,10 +1438,10 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span><button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
-  mainEl.innerHTML = '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' + VIEWS[ui.tab]();
+  mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
   if (u.role === 'client' && !signed(u.id) && !ui.signAsked && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
@@ -1541,6 +1566,7 @@ document.addEventListener('click', e => {
     case 'comp': { const nf = document.getElementById('gv-note'); grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
     case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
+    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Sign in</button><p class="mut sm" style="margin:0">The live app emails you a sign-in link. Here, enter the email of an account made on this phone.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'signout': S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
@@ -1552,11 +1578,16 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
+  if (f.id === 'signin') {
+    const em = String(v.email || '').trim().toLowerCase(), u = S.users.find(x => x.role === 'client' && x.email.toLowerCase() === em);
+    if (!u) return toast('No account with that email. Create one on the sign-in page.');
+    closeSheet(); S.me = u.id; ui.signAsked = false; ui.tab = 'home'; ui.day = today(); DB.save(); render(); return;
+  }
   if (f.id === 'signup') {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return toast('That email already has an account.');
-    const id = 'c' + newId(); S.users.push({id, name, email, role:'client'}); S.me = id; ui.tab = 'shop'; ui.signAsked = true;
+    const ph = String(v.phone || '').trim().slice(0, 30); const id = 'c' + newId(); S.users.push(Object.assign({id, name, email, role:'client'}, ph ? {phone:ph} : {})); S.me = id; ui.tab = 'shop'; ui.signAsked = true;
     notify('coach', 'account', name + ' created an account.'); DB.save(); render(); needSign();
   }
   if (f.id === 'links') {
@@ -1771,7 +1802,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204221331';
+const APP_VERSION = '20261204230152';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
