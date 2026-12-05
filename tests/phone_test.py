@@ -1,0 +1,42 @@
+import asyncio, subprocess, time
+from playwright.async_api import async_playwright
+srv=subprocess.Popen(['python3','-m','http.server','8819'],cwd='/home/claude/betterme-beta',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+res=[]
+def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
+async def run(b,w,h,tag):
+    pg=await (await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=2)).new_page(); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.route('**/version.json*',lambda r:r.abort())
+    src=open('/home/claude/betterme-beta/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+    await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
+    await pg.goto('http://localhost:8819/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='u1'; delete S.users.find(u=>u.id==='u1').phone; ui.tab='profile'; render()"); await pg.wait_for_timeout(300)
+    t=await pg.inner_text('#main')
+    check(tag+'details card shows email and an optional phone prompt', 'Jordan M.' in t and 'jordan@sample.test' in t and 'Add a number' in t and 'OPTIONAL' in t.upper(), t[:300])
+    await pg.screenshot(path=f'/tmp/ph_empty_{w}.png')
+    await pg.click('#main .addphone'); await pg.wait_for_timeout(250)
+    check(tag+'edit sheet has an optional phone field', await pg.locator('#ea-phone').count()==1 and 'OPTIONAL' in (await pg.inner_text('#sheetIn')).upper())
+    await pg.fill('#ea-phone','555-12'); await pg.click('#editacct button[type=submit]'); await pg.wait_for_timeout(200)
+    check(tag+'short number is refused', 'Enter a 10 digit phone number' in await pg.inner_text('#toast') and await pg.evaluate("!S.users.find(u=>u.id==='u1').phone"))
+    await pg.fill('#ea-phone','1 972 555 0142'); await pg.click('#editacct button[type=submit]'); await pg.wait_for_timeout(300)
+    check(tag+'saved and formatted', await pg.evaluate("S.users.find(u=>u.id==='u1').phone")=='(972) 555-0142')
+    t=await pg.inner_text('#main'); check(tag+'profile shows the number', '(972) 555-0142' in t and 'Add a number' not in t, t[:300])
+    await pg.screenshot(path=f'/tmp/ph_full_{w}.png')
+    check(tag+'no horizontal overflow', await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
+    await pg.evaluate("S.me='coach'; ui.tab='members'; render(); memberSheet('u1')"); await pg.wait_for_timeout(250)
+    check(tag+'Kwan sees a tap to call link', await pg.locator('#sheetIn a[href="tel:9725550142"]').count()==1)
+    await pg.evaluate("closeSheet(); S.me='admin'; ui.tab='members'; render(); memberSheet('u1')"); await pg.wait_for_timeout(250)
+    check(tag+'webmaster does not see the number', '(972) 555-0142' not in await pg.inner_text('#sheetIn'))
+    await pg.evaluate("closeSheet(); S.me='u1'; ui.tab='profile'; render(); editSheet('u1')"); await pg.wait_for_timeout(200)
+    await pg.fill('#ea-phone',''); await pg.click('#editacct button[type=submit]'); await pg.wait_for_timeout(250)
+    check(tag+'number can be removed', await pg.evaluate("S.users.find(u=>u.id==='u1').phone")=='' and 'Add a number' in await pg.inner_text('#main'))
+    await pg.evaluate("S.me='u2'; render(); editSheet('u1')"); await pg.fill('#ea-phone','9725550000'); await pg.click('#editacct button[type=submit]'); await pg.wait_for_timeout(200)
+    check(tag+'one client cannot edit another', await pg.evaluate("S.users.find(u=>u.id==='u1').phone")=='')
+    check(tag+'no errors', not errs, errs); await pg.close()
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        for w,h,t in [(390,844,'portrait: '),(320,640,'small: '),(844,390,'landscape: ')]: await run(b,w,h,t)
+        await b.close()
+    print('RESULT','PASS' if all(res) else 'FAIL',f'{sum(res)}/{len(res)}')
+asyncio.run(main()); srv.terminate()
