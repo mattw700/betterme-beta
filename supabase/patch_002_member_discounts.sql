@@ -1,4 +1,4 @@
--- Coach discount on a member's monthly (Founder) membership. NOT APPLIED YET: needs Matt's approval.
+-- Coach discount on a member's monthly (Founder) membership. APPLIED to Supabase Dec 5 2026 with Matt's approval.
 -- One row per member. Coach reads and writes; the member reads their own; the webmaster (admin) sees nothing.
 create table public.member_discounts (
   user_id uuid primary key references public.profiles (id) on delete cascade,
