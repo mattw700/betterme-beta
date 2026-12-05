@@ -62,6 +62,14 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .rank{width:30px;height:30px;flex:none;border-radius:15px;background:var(--card2);display:grid;place-items:center;font-family:'Russo One',Inter,sans-serif;font-size:14px}
 .rank.r1{background:#E6A23C;color:#000}.rank.r2{background:#C9CDD2;color:#000}.rank.r3{background:#B8743C;color:#000}
 .li.me{background:rgba(230,55,60,.12);border-radius:12px;padding-left:8px;padding-right:8px}
+.aic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#2A2A2E;color:var(--mut);align-self:flex-start}
+.aic.u{background:rgba(230,55,60,.16);color:var(--red)}
+.ahead{display:flex;align-items:baseline;gap:8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;font-weight:600;color:var(--mut)}
+.ahead.u{color:var(--red)}
+.ahead .when{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;color:var(--mut);white-space:nowrap}
+.atext{font-size:15px;line-height:1.35;margin-top:3px;color:var(--mut)}
+.atext.u{color:var(--ink)}
+.anames{font-size:13px;color:var(--mut);margin-top:3px}
 .acard{background:#1A1416;border:1px solid #4A1D1F;border-radius:20px;overflow:hidden}
 .sw{position:relative;overflow:hidden;border-bottom:1px solid #2A2124;display:flex;flex-direction:column}
 .sw:last-child{border-bottom:0}
@@ -819,6 +827,7 @@ function seedChallenges() {
   return [c1, c2, c3];
 }
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
+const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge'};
 const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user', chal:'trophy'};
 function alertGroups(list) {
   const out = [], map = {};
@@ -831,10 +840,12 @@ function alertGroups(list) {
 }
 function alertRow(g, page) {
   const unread = g.items.some(i => !i.read), n = g.items.length, c = g.cls;
-  const text = n === 1 ? g.items[0].text : g.kind === 'book' ? n + ' new bookings for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.' : n + ' cancellations for ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. ' + n + ' spots opened.';
+  const text = n === 1 ? g.items[0].text : c.name;
+  const sub = n > 1 ? fmtDate(c.date) + ' · ' + fmtTime(c.time) + (g.kind === 'book' ? '' : ' · ' + n + ' spots opened') : '';
   const names = n > 1 ? g.items.map(i => i.who).filter(Boolean) : [];
   const nameLine = names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(', ');
-  const row = `<div class="li"><span style="color:${unread ? 'var(--red)' : 'var(--mut)'}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="sm" style="${unread ? 'font-weight:600' : 'color:var(--mut)'}">${esc(text)}</div>${nameLine ? `<div class="mut" style="font-size:12.5px">${esc(nameLine)}</div>` : ''}<div class="mut" style="font-size:12px">${ago(g.at)}</div></div></div>`;
+  const label = (n > 1 ? n + ' ' + ((ALABEL[g.kind] || 'Alert').toLowerCase().replace('booking', 'bookings').replace('cancellation', 'cancellations')) : ALABEL[g.kind] || 'Alert'), u = unread ? ' u' : '';
+  const row = `<div class="li" style="align-items:flex-start"><span class="aic${u}">${ico(AICON[g.kind] || 'bell', 20)}</span><div class="sp"><div class="ahead${u}"><span>${esc(label)}</span><span class="when">${ago(g.at)}</span></div><div class="atext${u}">${esc(text)}</div>${sub ? `<div class="anames">${esc(sub)}</div>` : ''}${nameLine ? `<div class="anames">${esc(nameLine)}</div>` : ''}</div></div>`;
   if (!unread) return `<div class="sw"><div class="sw-fg">${row}</div></div>`;
   const ids = g.items.map(i => i.id).join(',');
   return `<div class="sw" data-ids="${ids}"${page ? ' data-stay="1"' : ''}><div class="sw-bg" aria-hidden="true">${ico('check', 20)}${page ? 'Mark read' : 'Clear'}</div><div class="sw-fg">${row}<button class="vh" data-act="readgrp" data-ids="${ids}">${page ? 'Mark this alert read' : 'Clear this alert'}</button></div></div>`;
@@ -1657,7 +1668,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204174201';
+const APP_VERSION = '20261204180235';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
