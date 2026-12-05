@@ -801,7 +801,7 @@ function chCard(ch) {
 const CREED = [
   'I am on a never-ending journey to becoming better today than I was yesterday. Everyday!',
   'I will always find ways to overcome any obstacles that challenge me. I am in control of myself.',
-  'I will not condone fear. It is self created and can remove it.',
+  'I will not condone fear. It is self created and I can remove it.',
   'I will lead and inspire others to live their lives more fully everyday.',
   'There is always a way, and I will make it so. I will always keep pushing to be a better version of myself.'
 ];
@@ -1130,8 +1130,11 @@ function login() {
 
 /* ---------- sheets ---------- */
 const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
-function openSheet(html) {
-  ui.sheetKind = null; sheetIn.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('on'); sheetIn.scrollTop = 0;
+function openSheet(html, opts) {
+  /* Every pop up gets the red X, unless it brings its own or can't be dismissed (the first-login setup). */
+  const auto = !(opts && opts.noX) && !/class="xbtn"/.test(html);
+  ui.sheetKind = null; sheetIn.innerHTML = '<div class="grab"></div>' + (auto ? `<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>` : '') + html;
+  if (auto) { const hd = sheetIn.querySelector('.hd'); if (hd) hd.style.paddingRight = '46px'; } sheet.classList.add('on'); sheetIn.scrollTop = 0;
   const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
@@ -1327,7 +1330,7 @@ function setupSheet() {
     <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
       ${push ? '<div class="mut sm">Done. You\'ll get class reminders and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
     <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && push ? '' : 'disabled'}>${home && push ? 'Continue' : 'Finish both steps to continue'}</button>
-    <p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>`);
+    <p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>`, {noX:true});
   ui.sheetKind = 'setup';
 }
 /* ---------- client bell: notifications live in a pop up, not on Home ---------- */
@@ -1757,7 +1760,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204205442';
+const APP_VERSION = '20261204213226';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
