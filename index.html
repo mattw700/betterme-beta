@@ -121,6 +121,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .beta{margin:0 18px 6px;font-size:12.5px;color:var(--mut);border:1px dashed #44444A;border-radius:10px;padding:6px 10px}
 nav{display:flex;justify-content:space-around;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#141416;border:1px solid #2A2A2E;border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.5)}
 nav[hidden]{display:none}
+#dc-dwrap[hidden]{display:none}
 nav button{flex:1;background:none;border:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--mut);cursor:pointer}
 nav .ic{position:relative;display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,box-shadow .2s}
 nav button[aria-current=page]{color:#fff;font-weight:600}
@@ -155,6 +156,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .pkname{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 .pkbuy{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .founderoff{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.45)}
+.discln{margin-top:4px;color:var(--red)}.discln b{font-weight:600}.discln .mut{font-weight:400}
 .founderoff b{color:var(--red);font-size:20px;font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--red);color:#0B0B0C;white-space:nowrap}
 .pill.q{background:var(--card2);color:var(--mut)}
@@ -715,7 +717,7 @@ function planCard(u) {
     return `<div class="grid2"><div class="card stack"><div class="mut sm">${esc(pl.name)}</div><div class="hd big">${p.credits}<span class="mut" style="font-size:18px"> / ${pl.credits}</span></div><div class="bar"><div style="width:${Math.min(100, p.credits / pl.credits * 100)}%"></div></div><div class="mut sm">classes left</div></div><div class="card stack" style="align-items:center;justify-content:center;text-align:center">${p.end === NEVER ? '<div class="hd" style="font-size:22px">No expiry</div><div class="mut sm">use them any time</div>' : ring(daysBetween(t, p.end) + 1, daysBetween(p.start, p.end) + 1, 'days left') + '<div class="mut sm">days to use them</div>'}</div></div>`;
   }
   const left = daysBetween(t, p.end) + 1, total = daysBetween(p.start, p.end) + 1;
-  return `<div class="card row">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday</div><div class="mut sm" style="margin-top:2px">Renews <span style="white-space:nowrap;color:var(--tx,#fff);font-weight:600">' + fmtDate(addDays(p.end, 1)) + '</span>' : 'Unlimited classes until ' + fmtDate(p.end)}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div style="margin-top:10px"><span class="sm" style="display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:#d8d8dc;line-height:1.3">${used ? 'Guest pass used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : 'Guest pass: <span style="white-space:nowrap">1 <b style="color:#fff">FREE</b> / month</span>'}</span></div>`; })() : ''}</div></div>`;
+  return `<div class="card row">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday</div><div class="mut sm" style="margin-top:2px">Renews <span style="white-space:nowrap;color:var(--tx,#fff);font-weight:600">' + fmtDate(addDays(p.end, 1)) + '</span>' + (founderPriceFor(u, addDays(p.end, 1)) < priceOf('founder') ? (x => '</div><div class="sm discln">Your price: <b>' + money(founderPriceFor(u, addDays(p.end, 1))) + '/month</b> <span class="mut">(' + discLabel(x) + (x.until === NEVER ? '' : ', ' + discUntil(x)) + ')</span>')(discOf(u)) : '') : 'Unlimited classes until ' + fmtDate(p.end)}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div style="margin-top:10px"><span class="sm" style="display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:#d8d8dc;line-height:1.3">${used ? 'Guest pass used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : 'Guest pass: <span style="white-space:nowrap">1 <b style="color:#fff">FREE</b> / month</span>'}</span></div>`; })() : ''}</div></div>`;
 }
 
 /* ---------- client screens ---------- */
@@ -774,7 +776,7 @@ function cShop() {
   let h = titleBlock('Memberships and class packages', 'Shop') + voNote('Buying is');
   h += '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Membership</div>';
   const f = PLANS[0];
-  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
+  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
   h += '</div><div><div class="lbl sec">Packages</div><div class="stack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used, pc = p.credits > 1 ? packOff(p) : 0;
     return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(shopDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : viewOnly() ? voBtn('Buy', 'o s') : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
@@ -911,6 +913,60 @@ const feeText = ch => money(chFee(ch) / 100);
 const isFounder = u => { const p = S.plans[u]; return !!(p && p.id === 'founder' && p.end >= today()); };
 const founderOff = () => Math.min(100, Math.max(0, Math.round(Number(R('founderOff')) || 0)));
 const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founderOff()) / 100) : chFee(ch);
+/* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
+   Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
+let DISC_LIVE = false;   // live mode needs the member_discounts table first
+const discOn = () => !isLive() || DISC_LIVE;
+const addMonths = (s, n) => { const d = parse(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); };
+const discOf = u => { const x = discOn() && S.discounts && S.discounts[u]; return x && x.until >= today() ? x : null; };
+const nextPay = u => { const p = S.plans[u]; return p && p.id === 'founder' && p.end >= today() ? addDays(p.end, 1) : today(); };
+const discPrice = (x, base) => Math.max(0, Math.round((base - (x.kind === 'pct' ? Math.round(base * x.val) / 100 : x.val)) * 100) / 100);
+const founderPriceFor = (u, on) => { const b = priceOf('founder'), x = discOf(u); return x && (on || today()) <= x.until ? discPrice(x, b) : b; };
+const discLabel = x => x.kind === 'pct' ? x.val + '% off' : money(x.val) + ' off';
+const discUntil = x => x.until === NEVER ? 'no end date' : 'through ' + fmtDate(x.until);
+function discPreview(f) {
+  const b = priceOf('founder'), val = parseFloat(f.val.value), kind = f.kind.value, len = f.len.value, uid = f.uid.value, first = nextPay(uid);
+  if (!(val > 0)) return 'Enter an amount to see their new price.';
+  if (kind === 'pct' ? val > 100 : val > b) return kind === 'pct' ? 'Use a percent from 1 to 100.' : 'That is more than the ' + money(b) + ' price.';
+  const np = discPrice({kind, val:kind === 'pct' ? Math.round(val) : Math.round(val * 100) / 100}, b);
+  let tail;
+  if (len === 'none') tail = 'every month until you remove it.';
+  else if (len === 'date') { const d = f.until.value; if (!d) return 'Pick the last day the discount applies.'; if (d < first) return 'Pick ' + fmtDate(first) + ' or later. That is their next monthly payment.'; tail = 'for monthly payments through ' + fmtDate(d) + ', then ' + money(b) + '.'; }
+  else { const n = +len; tail = 'for ' + (n === 1 ? 'their next monthly payment' : 'their next ' + n + ' monthly payments') + ' (through ' + fmtDate(addDays(addMonths(first, n), -1)) + '), then ' + money(b) + '.'; }
+  return `They pay <b style="color:var(--tx,#fff)">${money(np)}/month</b> instead of ${money(b)} ${tail}`;
+}
+function discSheet(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return;
+  const x = discOf(uid), b = priceOf('founder'), first = nextPay(uid), p = S.plans[uid], act = p && p.id === 'founder' && p.end >= today();
+  const lens = [['1', '1 month'], ['2', '2 months'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months'], ['date', 'Until a date'], ['none', 'No end date']];
+  const cur = x ? (x.n ? String(x.n) : x.until === NEVER ? 'none' : 'date') : '3';
+  openSheet(`<form id="discform" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">${x ? 'Change discount' : 'Discount membership'}</div>
+    <div class="mut sm" style="margin-top:-6px">${esc(u.name)} · Founder Membership, ${money(b)}/month. ${act ? 'Their next payment is ' + fmtDate(first) + '.' : 'Not a member right now: the discount applies when they join.'}</div>
+    <div class="grid2"><label class="f" for="dc-kind">Type<select id="dc-kind" name="kind"><option value="pct"${!x || x.kind === 'pct' ? ' selected' : ''}>Percent off</option><option value="amt"${x && x.kind === 'amt' ? ' selected' : ''}>Dollars off</option></select></label>
+    <label class="f" for="dc-val"><span id="dc-vlab">${x && x.kind === 'amt' ? 'Dollars off' : 'Percent off'}</span><input id="dc-val" name="val" type="number" inputmode="decimal" min="1" step="${x && x.kind === 'amt' ? '0.01' : '1'}" max="${x && x.kind === 'amt' ? b : 100}" value="${x ? x.val : ''}" placeholder="${x && x.kind === 'amt' ? '20' : '25'}" required></label></div>
+    <label class="f" for="dc-len">How long<select id="dc-len" name="len">${lens.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f" for="dc-until" id="dc-dwrap"${cur === 'date' ? '' : ' hidden'}>Last day it applies<input id="dc-until" name="until" type="date" min="${first}" value="${x && cur === 'date' ? x.until : ''}"></label>
+    <div class="card sm mut" id="dc-prev" role="status" aria-live="polite" style="margin:0;padding:12px 14px"></div>
+    <label class="f" for="dc-note">Note, for your records (optional)<input id="dc-note" name="note" maxlength="300" autocomplete="off" placeholder="Why you're giving it" value="${esc(x ? x.note || '' : '')}"></label>
+    <p class="mut sm" style="margin:0">${esc(u.name.split(' ')[0])} sees the new price on their plan and in the Shop. Only you can see or change it.</p>
+    <button class="btn" type="submit">${x ? 'Save discount' : 'Give discount'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+  discSync();
+}
+function discSync() {
+  const f = document.getElementById('discform'); if (!f) return;
+  const amt = f.kind.value === 'amt', w = document.getElementById('dc-dwrap'), lab = document.getElementById('dc-vlab');
+  if (lab) lab.textContent = amt ? 'Dollars off' : 'Percent off';
+  f.val.step = amt ? '0.01' : '1'; f.val.max = amt ? priceOf('founder') : 100; f.val.placeholder = amt ? '20' : '25';
+  if (w) w.hidden = f.len.value !== 'date';
+  const pv = document.getElementById('dc-prev'); if (pv) pv.innerHTML = discPreview(f);
+}
+function discCard(uid) {
+  if (!discOn()) return '';
+  const x = discOf(uid), b = priceOf('founder');
+  if (!x) return `<div class="lbl">Membership discount</div><div class="card row" style="margin:0 0 12px"><div class="sp mut sm">Money off their monthly Founder Membership, for as long as you choose.</div><button class="btn o s" data-act="discsheet" data-u="${esc(uid)}">Add</button></div>`;
+  const first = nextPay(uid), left = first > x.until ? 'No payments left at this price.' : x.until === NEVER ? 'Until you remove it.' : 'Monthly payments ' + discUntil(x) + ', then ' + money(b) + '.';
+  return `<div class="lbl">Membership discount</div><div class="card stack" style="margin:0 0 12px;gap:10px;border-color:rgba(230,55,60,.45)"><div class="row" style="align-items:flex-start"><div class="sp"><div style="font-weight:600">${discLabel(x)}: ${money(discPrice(x, b))}/month</div><div class="mut sm">${left}</div>${x.note ? `<div class="sm" style="margin-top:2px">Note: ${esc(x.note)}</div>` : ''}</div></div><div class="row"><button class="btn o s sp" data-act="discsheet" data-u="${esc(uid)}">Change</button><button class="btn o s sp" data-act="rmdisc" data-u="${esc(uid)}" style="color:var(--red)">Remove</button></div></div>`;
+}
 const founderFeeText = ch => money(Math.round(chFee(ch) * (100 - founderOff()) / 100) / 100);
 function chCard(ch) {
   const t = CTYPES[ch.type], st = chStatus(ch), joined = !!ch.entries[S.me], n = Object.keys(ch.entries).length;
@@ -1142,7 +1198,7 @@ function kMembers() {
   const cl = S.users.filter(u => u.role === 'client');
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members');
   h += cl.length ? '<div class="card" style="padding:4px 16px">' + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
+    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !signed(u.id)).length;
   return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
 }
@@ -1340,7 +1396,7 @@ function chPaySheet(id) {
 function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
-    <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:24px;color:var(--red)">${money(priceOf(id))}</div></div>
+    <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div style="text-align:right">${id === 'founder' && founderPriceFor(S.me) < priceOf(id) ? `<div class="mut sm"><s>${money(priceOf(id))}</s> · ${discLabel(discOf(S.me))}</div>` : ''}<div class="hd" style="font-size:24px;color:var(--red)">${money(id === 'founder' ? founderPriceFor(S.me) : priceOf(id))}</div></div></div>
     <div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Card">Debit or credit card</button>
@@ -1432,7 +1488,7 @@ function memberSheet(uid) {
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
-    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note, for your records (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note, for your records (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
@@ -1615,7 +1671,7 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
   switch (d.act) {
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
@@ -1631,7 +1687,7 @@ document.addEventListener('click', e => {
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
-    case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
+    case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
@@ -1654,6 +1710,10 @@ document.addEventListener('click', e => {
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
     case 'editprice': priceSheet(d.p); break;
+    case 'discsheet': discSheet(d.u); break;
+    case 'rmdisc': { if (!S.discounts || !S.discounts[d.u]) break; const uu = S.users.find(x => x.id === d.u);
+      if (isLive()) { if (!uu || !uu.uid) break; liveW('/member_discounts?user_id=eq.' + uu.uid, 'DELETE'); }
+      delete S.discounts[d.u]; DB.save(); render(); memberSheet(d.u); toast('Discount removed. ' + userName(d.u) + ' pays ' + money(priceOf('founder')) + ' from their next payment.'); break; }
     case 'rules': rulesSheet(); break;
     case 'import': ui.imp = null; importSheet(); break;
     case 'reimport': ui.imp = null; importSheet(); break;
@@ -1797,7 +1857,7 @@ async function finishLogin(email) {
   const u = {id: liveId(x.uid, role), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true};
   if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar;
   /* a real account starts clean: nothing from the demo carries over */
-  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
+  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
   DB.save();
@@ -1850,7 +1910,7 @@ async function hydrate(force) {
   hyBusy = true;
   try {
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, sg, bs] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, sg, bs, dsc] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
@@ -1860,7 +1920,8 @@ async function hydrate(force) {
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/signatures?select=doc,version,signed_at,signed_name&user_id=eq.' + x.uid + '&order=signed_at.asc'),
-      q('/business_settings?select=rules,prices&id=eq.1')
+      q('/business_settings?select=rules,prices&id=eq.1'),
+      DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null
     ]);
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
@@ -1884,6 +1945,7 @@ async function hydrate(force) {
         const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
       S.plans = best;
     }
+    if (dsc) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
@@ -2009,6 +2071,26 @@ document.addEventListener('submit', e => {
     b.guest = nm.slice(0, 40);
     notify('coach', 'book', userName(S.me) + ' is bringing a guest, ' + b.guest + ', to ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(S.me)});
     DB.save(); render(); bookSheet(c.id); return toast('Guest added: ' + b.guest + '.');
+  }
+  if (f.id === 'discform') {
+    if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
+    const uid = v.uid, b = priceOf('founder'), first = nextPay(uid), kind = v.kind === 'amt' ? 'amt' : 'pct', raw = parseFloat(v.val);
+    const val = kind === 'pct' ? Math.round(raw) : Math.round(raw * 100) / 100;
+    if (kind === 'pct' && !(val >= 1 && val <= 100)) return toast('Enter a percent from 1 to 100.');
+    if (kind === 'amt' && !(val >= 1 && val <= b)) return toast('Enter an amount from $1 to ' + money(b) + '.');
+    let until, n = 0;
+    if (v.len === 'none') until = NEVER;
+    else if (v.len === 'date') { until = v.until; if (!/^\d{4}-\d{2}-\d{2}$/.test(until || '')) return toast('Pick the last day the discount applies.'); if (until < first) return toast('Pick ' + fmtDate(first) + ' or later.'); }
+    else { n = Math.min(24, Math.max(1, parseInt(v.len, 10) || 1)); until = addDays(addMonths(first, n), -1); }
+    const x = {kind, val, n, until, note:String(v.note || '').trim().replace(/\s+/g, ' ').slice(0, 300), at:Date.now()};
+    const u = S.users.find(y => y.id === uid); if (!u) return;
+    if (isLive()) {
+      if (!DISC_LIVE || !u.uid) return toast('Discounts are not switched on yet.');
+      sb.rest('/member_discounts', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify({user_id: u.uid, kind, pct: kind === 'pct' ? val : null, amount_cents: kind === 'amt' ? Math.round(val * 100) : null, ends_on: until === NEVER ? null : until, months: n || null, note: x.note || null})})
+        .catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); });
+    } else notify(uid, 'msg', 'Coach Kwan gave you ' + discLabel(x) + ' your Founder Membership: ' + money(discPrice(x, b)) + '/month' + (until === NEVER ? '.' : ', ' + discUntil(x) + '.'));
+    S.discounts = S.discounts || {}; S.discounts[uid] = x;
+    DB.save(); render(); memberSheet(uid); toast(discLabel(x) + ' for ' + u.name + ': ' + money(discPrice(x, b)) + '/month.');
   }
   if (f.id === 'editprice') {
     const pr = Math.round(parseFloat(v.price) * 100) / 100;
@@ -2151,9 +2233,11 @@ document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
   if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
+  if (e.target.closest && e.target.closest('#discform')) discSync();
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.closest && e.target.closest('#discform')) { discSync(); return; }
   if (e.target.id === 'vgfile') {
     const f = e.target.files && e.target.files[0], msg = document.getElementById('vgmsg'); if (!f) return;
     if (f.size > 10e6) { if (msg) msg.textContent = 'That file is too big. Export just the customer list.'; return; }
@@ -2192,7 +2276,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205154805';
+const APP_VERSION = '20261205160935';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
