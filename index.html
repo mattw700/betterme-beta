@@ -1606,7 +1606,7 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
-    case 'mybook': bookSheet(d.id); break;
+    case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } delete b.guest; DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
@@ -1669,7 +1669,6 @@ document.addEventListener('click', e => {
     case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
     case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || st.pushSkip || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
       S.setup = S.setup || {}; S.setup[S.me] = {...st, home:true, push:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
-    case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
@@ -2172,7 +2171,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205150704';
+const APP_VERSION = '20261205150824';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
