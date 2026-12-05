@@ -49,7 +49,7 @@ h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-
 </head>
 <body>
 <div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
-<script>if(/[?&]v=/.test(location.search)){var b=document.getElementById("boot");b.parentNode.removeChild(b)}</script>
+<script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
 header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -2078,7 +2078,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205123049';
+const APP_VERSION = '20261205124127';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
