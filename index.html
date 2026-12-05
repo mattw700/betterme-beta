@@ -1582,12 +1582,15 @@ document.addEventListener('click', e => {
     case 'vmove': { if (S.me !== 'coach' && S.me !== 'admin') break; const i = S.videos.findIndex(x => x.id === d.id), j = i + (+d.dir);
       if (i < 0 || j < 0 || j >= S.videos.length) break;
       const row = el.closest('.cls'), y0 = row ? row.getBoundingClientRect().top : 0, st = mainEl.scrollTop;
-      [S.videos[i], S.videos[j]] = [S.videos[j], S.videos[i]]; DB.save(); render(); mainEl.scrollTop = st;
+      [S.videos[i], S.videos[j]] = [S.videos[j], S.videos[i]];
+      if (isLive()) { const a = S.videos[i], b = S.videos[j]; if (a.so != null && b.so != null && a.so !== b.so) { const t = a.so; a.so = b.so; b.so = t; } else { a.so = i; b.so = j; }
+        [a, b].forEach(x => { if (isUuid(x.id)) liveW('/videos?id=eq.' + x.id, 'PATCH', {sort_order: x.so}); }); }
+      DB.save(); render(); mainEl.scrollTop = st;
       const nr = mainEl.querySelector(`[data-vrow="${CSS.escape(d.id)}"]`);
       if (nr) { mainEl.scrollTop += nr.getBoundingClientRect().top - y0; const b = nr.querySelector(`[data-dir="${d.dir}"]:not([disabled])`) || nr.querySelector('.mvb:not([disabled])'); if (b) b.focus({preventScroll:true}); }
       break; }
     case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
-    case 'dormvid': S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
+    case 'dormvid': if (isLive() && isUuid(d.id)) liveW('/videos?id=eq.' + d.id, 'DELETE'); S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
     case 'pushsetup': pushSheet(); break;
     case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
@@ -1712,6 +1715,8 @@ const isLive = () => { const u = S && S.me && S.users.find(x => x.id === S.me); 
 const liveId = (uid, role) => role === 'coach' ? 'coach' : role === 'admin' ? 'admin' : uid;
 const chi = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute}; };
 function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q = chi(g.toISOString()); return new Date(g.getTime() - (Date.parse(q.date + 'T' + q.time + ':00Z') - g.getTime())).toISOString(); }
+const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
+const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
 let hyBusy = false, hyAt = 0;
@@ -1760,7 +1765,7 @@ async function hydrate(force) {
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
-    S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
+    S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, so: v.sort_order, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
     if (ui.sheetKind === 'sign' && signed(self.id)) { ui.afterSign = null; closeSheet(); }
     hyAt = Date.now(); DB.save(); render();
   } finally { hyBusy = false; }
@@ -1814,6 +1819,10 @@ document.addEventListener('submit', e => {
     if (S.videos.some(x => x.id !== v.vid && ytId(x.url) === ytId(url))) return toast('That video is already in Workouts.');
     const ex = v.vid && S.videos.find(x => x.id === v.vid);
     if (ex) Object.assign(ex, {t, c:v.c, m, url}); else S.videos.unshift({id:'v' + newId(), t, c:v.c, m, url});
+    if (isLive()) {
+      if (ex && isUuid(ex.id)) liveW('/videos?id=eq.' + ex.id, 'PATCH', {title:t, category:v.c, minutes:m, url});
+      else if (!ex) { const nv = S.videos[0], so = -Math.floor(Date.now() / 1000); nv.so = so; liveW('/videos', 'POST', {title:t, category:v.c, minutes:m, url, sort_order:so}).then(r => { if (r && r[0]) { nv.id = r[0].id; DB.save(); } }); }
+    }
     DB.save(); closeSheet(); render(); toast(ex ? 'Workout updated.' : 'Workout posted.');
   }
   if (f.id === 'compose') {
@@ -1864,6 +1873,7 @@ document.addEventListener('submit', e => {
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
     S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0)))};
+    if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
   if (f.id === 'addguest') {
@@ -1880,7 +1890,9 @@ document.addEventListener('submit', e => {
   if (f.id === 'editprice') {
     const pr = Math.round(parseFloat(v.price) * 100) / 100;
     if (!(pr >= 1 && pr <= 5000)) return toast('Enter a price between $1 and $5,000.');
-    S.prices = S.prices || {}; S.prices[v.pid] = pr; DB.save(); closeSheet(); render();
+    S.prices = S.prices || {}; S.prices[v.pid] = pr;
+    if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {prices: Object.fromEntries(Object.entries(S.prices).map(([k, x]) => [k, Math.round(x * 100)])), updated_at: new Date().toISOString()});
+    DB.save(); closeSheet(); render();
     toast(planById(v.pid).name + ' is now ' + money(pr) + '.');
   }
   if (f.id === 'editacct') {
@@ -2049,7 +2061,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205105114';
+const APP_VERSION = '20261205105602';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
