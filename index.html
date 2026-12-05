@@ -125,6 +125,9 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .sechd .lbl{margin:0}
 textarea{font:inherit;min-height:96px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);resize:vertical}
 textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+.optional{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;border:1px solid #4A4A50;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
+.addphone{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--red);font-size:14px;font-weight:600;cursor:pointer}
+.addphone:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
 .offred{color:var(--red);font-weight:700;font-size:15px;white-space:nowrap}
 .pk{padding:16px 14px;gap:10px}
 .pk .pkname>span:first-child{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:20px;letter-spacing:0}
@@ -719,8 +722,10 @@ function toggles(list) {
 function cProfile() {
   const u = me();
   let h = titleBlock('Your account', esc(u.name));
-  h += `<div class="cols"><div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}" style="margin:-4px 0 8px">Edit name or email</button>`;
-  h += '<div class="lbl" style="margin-top:4px">Your plan</div>' + planCard(u.id);
+  h += `<div class="cols"><div><div class="sechd" style="margin-top:0"><div class="lbl">Your details</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
+    <div class="card" style="padding:4px 16px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
+    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div>`;
+  h += '<div class="lbl" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '</div><div><div class="lbl" style="margin-top:4px">Reminders</div>' + toggles([
     ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
     ['remind', 'Class reminder', '1 hour before your class starts'],
@@ -1241,8 +1246,8 @@ function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  openSheet(`<div class="row"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div></div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro' + (u.phone ? ' · ' + esc(u.phone) : '') + '</div>' : ''}</div>
+  openSheet(`<div class="row"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
     <button class="btn o s full" style="margin-bottom:4px" data-act="editacct" data-u="${esc(uid)}">Edit name or email</button>
@@ -1250,11 +1255,14 @@ function memberSheet(uid) {
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
+const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
+const fmtPhone = v => { const d = phoneDigits(v); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(v || '').trim(); };
 function editSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
-  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit account</div>
+  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit your details</div>
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
+    <label class="f" for="ea-phone">Phone number <span class="optional">Optional</span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
     <p class="mut sm" style="margin:0">A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1626,8 +1634,11 @@ document.addEventListener('submit', e => {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a name and a valid email.');
     if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
+    if (S.me !== u.id && S.me !== 'coach' && S.me !== 'admin') return;
+    const rawPhone = String(v.phone || '').trim();
+    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
-    u.name = name; u.email = email; DB.save(); closeSheet(); render();
+    u.name = name; u.email = email; u.phone = rawPhone ? fmtPhone(rawPhone) : ''; DB.save(); closeSheet(); render();
     if (S.me === 'coach' || S.me === 'admin') memberSheet(u.id);
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
   }
@@ -1760,7 +1771,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204213226';
+const APP_VERSION = '20261204215756';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

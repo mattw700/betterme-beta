@@ -19,7 +19,7 @@ create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   name text not null default '',
   email text not null default '',
-  phone text not null default '',
+  phone text not null default '' check (char_length(phone) <= 30),   -- optional, shown to Kwan only
   role text not null default 'client' check (role in ('client', 'coach', 'admin')),
   imported text,
   created_at timestamptz not null default now()
