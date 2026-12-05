@@ -387,7 +387,7 @@ const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:
 function legalText(kind) {
   const B = esc(R('biz')), mail = R('email') ? esc(R('email')) : '[email to be added]', ph = R('phone') ? esc(R('phone')) : '[phone to be added]';
   const P = (t, b) => `<p><b>${t}</b> ${b}</p>`, C = t => `<p class="caps">${t}</p>`;
-  const draft = '<p class="mut sm">Draft pending legal review. Version ' + LEGAL[kind].v + '.</p>';
+  const draft = '';
   if (kind === 'waiver') return draft +
     '<p>Please read this carefully. By signing, you give up legal rights, including the right to sue for injuries caused by negligence.</p>' +
     P('1. Who this covers.', `"${B}" means the business, its owner Kwan Sadler, and its coaches, staff, contractors, landlords and the owners of any location where a session is held. "I" means the person signing, or the minor a parent or guardian signs for.`) +
@@ -411,14 +411,13 @@ function legalText(kind) {
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
     P('7. Refunds.', 'Except where the law requires a refund, payments are non-refundable and unused classes have no cash value. Coach Kwan may grant a refund or extension at his discretion.') +
-    P('8. Your rights under Texas law.', '<i>[Cancellation notices required by the Texas Health Spa Act, if it applies, to be added after legal review.]</i>') +
-    P('9. Conduct.', 'Be respectful, follow coach instructions and use equipment safely. Access may be suspended for unsafe or abusive behavior.') +
-    P('10. Challenges.', 'Joining is optional. Leaderboards show your name and result to members unless the challenge is private. For weight challenges only the percentage lost is shown, never your weight.') +
-    P('11. Videos and content.', 'Workouts and app content are for your personal use. Follow them at your own risk, as covered by the Liability Waiver.') +
-    P('12. Messages.', 'You will get emails and app notifications about your account, bookings and payments.') +
-    P('13. Limits.', 'To the extent the law allows, our liability for any claim about the app or these terms is limited to what you paid in the 3 months before the claim. Injury claims are covered by the Liability Waiver.') +
-    P('14. Changes.', 'If these terms change, you will be asked to accept the new version before your next booking or purchase.') +
-    P('15. Texas law and contact.', `Texas law governs these terms. Questions: ${mail} · ${ph}.`);
+    P('8. Conduct.', 'Be respectful, follow coach instructions and use equipment safely. Access may be suspended for unsafe or abusive behavior.') +
+    P('9. Challenges.', 'Joining is optional. Leaderboards show your name and result to members unless the challenge is private. For weight challenges only the percentage lost is shown, never your weight.') +
+    P('10. Videos and content.', 'Workouts and app content are for your personal use. Follow them at your own risk, as covered by the Liability Waiver.') +
+    P('11. Messages.', 'You will get emails and app notifications about your account, bookings and payments.') +
+    P('12. Limits.', 'To the extent the law allows, our liability for any claim about the app or these terms is limited to what you paid in the 3 months before the claim. Injury claims are covered by the Liability Waiver.') +
+    P('13. Changes.', 'If these terms change, you will be asked to accept the new version before your next booking or purchase.') +
+    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail} · ${ph}.`);
   return draft +
     `<p>${B} collects only what it needs to run your bookings, memberships and challenges. It never sells your information.</p>` +
     P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
@@ -2050,7 +2049,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205104103';
+const APP_VERSION = '20261205105114';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
