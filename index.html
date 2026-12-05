@@ -298,6 +298,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .lbl.sec{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:19px;letter-spacing:.03em;color:#fff;display:flex;align-items:center;gap:10px;margin:26px 0 10px}
 .lbl.sec::before{content:'';flex:none;width:4px;height:20px;border-radius:2px;background:var(--red);box-shadow:0 0 8px rgba(230,55,60,.7)}
 .sechd .lbl.sec{margin:0}
+.pk .sp>.sm{white-space:nowrap;font-size:clamp(12px,3.6vw,14.5px)}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -377,6 +378,8 @@ function planDesc(p) {
   const c = R('credit');
   return p.credits + (p.credits === 1 ? ' class, ' : ' classes, ') + (c === 'never' ? 'no expiry' : c === 'vagaro' ? 'valid for one month from purchase' : 'valid for ' + c + ' days from purchase');
 }
+/* shop rows: the plan name already says how many classes, so the line is just the validity and stays on one line */
+const shopDesc = p => { const d = planDesc(p).replace(/^\d+ class(?:es)?, /, ''); return d.charAt(0).toUpperCase() + d.slice(1); };
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
 function legalText(kind) {
@@ -723,7 +726,7 @@ function cShop() {
   h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}<button class="btn" data-act="checkout" data-p="founder">Join</button></div>`;
   h += '</div><div><div class="lbl sec">Packages</div><div class="stack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used, pc = p.credits > 1 ? packOff(p) : 0;
-    return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(planDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
+    return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(shopDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
   return h + '</div><p class="mut sm" style="margin-top:14px">Class credits are used one per class booked.</p></div></div>';
 }
 const VIDS = [
@@ -1852,7 +1855,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205004902';
+const APP_VERSION = '20261205005455';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
