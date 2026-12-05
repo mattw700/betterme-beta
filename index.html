@@ -300,6 +300,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .sechd .lbl.sec{margin:0}
 .pk .sp>.sm{white-space:nowrap;font-size:clamp(12px,3.6vw,14.5px)}
 .seg{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:999px;background:#151517;border:1px solid #3A3A3F}.seg button{all:unset;box-sizing:border-box;flex:1;text-align:center;min-height:42px;display:grid;place-items:center;border-radius:999px;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}.seg button.on{background:var(--red);color:#fff;box-shadow:0 0 14px rgba(230,55,60,.5)}.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#sheet .in:focus,#sheet .in:focus-visible,#sheet [tabindex="-1"]:focus{outline:none;-webkit-tap-highlight-color:transparent}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -1859,7 +1860,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205010150';
+const APP_VERSION = '20261205010322';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
