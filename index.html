@@ -291,6 +291,9 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
 .avi{color:#6D6D75}.avi svg{width:70%;height:70%;display:block;margin-top:14%}.av{color:#8A8A92}.av svg{width:22px;height:22px;display:block;margin-top:5px}
 #sheet .in.noanim{animation:none}
+.avi svg{width:104%;height:104%;margin:10% 0 0;flex:none}.detcard .setrow:last-child{border-bottom:0;padding-bottom:2px}
+.detcard{padding:16px}.detcard .setrow:first-child{border-top:1px solid #2A2A2E}
+.avrm{display:block;margin-top:4px;font-size:13px}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -758,10 +761,10 @@ function toggles(list) {
 }
 function cProfile() {
   const u = me();
-  let h = titleBlock('Your account', esc(u.name)) + photoCard(u);
-  h += `<div class="cols"><div><div class="sechd" style="margin-top:0"><div class="lbl">Your details</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
-    <div class="card" style="padding:4px 16px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
-    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div>`;
+  let h = titleBlock('Your account', esc(u.name));
+  h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">Your details</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
+    <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
+    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
   h += '<div class="lbl" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '</div><div><div class="lbl" style="margin-top:4px">Reminders</div>' + toggles([
     ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
@@ -837,10 +840,10 @@ function shrinkAvatar(file) {
     img.src = url;
   });
 }
-function photoCard(u) {
-  const who = u.role === 'client' ? 'Coach Kwan sees this next to your name, so he knows who is who.' : 'Shows next to your name in the app.';
-  return `<div class="phcard"><div class="avwrap">${avi(u, 92, 'ring')}<label class="cam" for="av-file" aria-label="${u.photo ? 'Change' : 'Add'} photo">${ico('camera', 17)}</label></div><div class="sp"><div class="hd" style="font-size:20px">Profile photo <span class="optional">Optional</span></div><div class="mut sm" style="margin:2px 0 10px">${who}</div><div class="row" style="gap:8px"><label class="phbtn" for="av-file">${ico('upload', 16)}${u.photo ? 'Change' : 'Add photo'}</label>${u.photo ? '<button type="button" class="phbtn" data-act="avrm" style="flex:none">Remove</button>' : ''}</div></div><input id="av-file" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>`;
-}
+const avPick = u => `<div class="avwrap">${avi(u, 88, 'ring')}<label class="cam" for="av-file" aria-label="${u.photo ? 'Change' : 'Add'} photo">${ico('camera', 17)}</label></div><input id="av-file" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">`;
+const avRemove = u => u.photo ? '<button type="button" class="lnk avrm" data-act="avrm">Remove photo</button>' : '';
+/* staff tabs: photo on its own small card */
+const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">${esc(u.name)}</div><div class="mut sm" style="word-break:break-all">${esc(u.email)}</div>${avRemove(u)}</div></div>`;
 const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
@@ -1844,7 +1847,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204235108';
+const APP_VERSION = '20261205000030';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
