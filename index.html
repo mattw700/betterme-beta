@@ -286,7 +286,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .avi.ring{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.5)}
 .av{overflow:hidden;padding:0}.av img{width:100%;height:100%;object-fit:cover;display:block}
 .phcard{display:flex;align-items:center;gap:16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
-.avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
+.avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
 .avi{color:#6D6D75}.avi svg{width:70%;height:70%;display:block;margin-top:14%}.av{color:#8A8A92}.av svg{width:22px;height:22px;display:block;margin-top:5px}
@@ -762,7 +762,7 @@ function toggles(list) {
 }
 function cProfile() {
   const u = me();
-  let h = titleBlock('', 'Your account');
+  let h = titleBlock('', 'Account');
   h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
@@ -1114,7 +1114,7 @@ function importSheet() {
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
-  let h = titleBlock('Your account · plans and purchases', 'Sales') + photoCard(me()) + '<div class="cols"><div>';
+  let h = titleBlock('', 'Account') + photoCard(me()) + '<div class="cols"><div><div class="lbl" style="margin-top:4px">Sales</div>';
   h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
     <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
@@ -1849,7 +1849,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205001146';
+const APP_VERSION = '20261205001719';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
