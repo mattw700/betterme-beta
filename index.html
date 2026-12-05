@@ -2009,7 +2009,7 @@ document.addEventListener('submit', e => {
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
     if (isLive()) {
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
-      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph || null})})
+      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph})})
         .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}) : null)
         .then(() => { u.name = name; u.phone = ph; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. We emailed the new address to confirm it. Your email changes once you confirm.' : 'Saved.'); })
         .catch(e => toast(e.message));
@@ -2172,7 +2172,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205142329';
+const APP_VERSION = '20261205145423';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
