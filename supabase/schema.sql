@@ -128,6 +128,7 @@ create table public.plan_gifts (
   user_id uuid not null references public.profiles (id) on delete cascade,
   plan_id text not null,
   given_by uuid references public.profiles (id),
+  note text check (note is null or char_length(note) <= 300),   -- Kwan's reason, for future reference
   created_at timestamptz not null default now()
 );
 
@@ -575,7 +576,7 @@ end $$;
 
 -- Give a plan. Called by the Stripe webhook (with the payment) or by Kwan (free, no payment).
 -- p_ref makes it safe to run twice for the same payment: the second call does nothing.
-create or replace function public.grant_plan(p_user uuid, p_plan text, p_method text, p_amount_cents int, p_ref text default null, p_ends_on date default null, p_sub text default null)
+create or replace function public.grant_plan(p_user uuid, p_plan text, p_method text, p_amount_cents int, p_ref text default null, p_ends_on date default null, p_sub text default null, p_note text default null)
 returns json language plpgsql security definer set search_path = public as $$
 declare today date := (now() at time zone 'America/Chicago')::date; e date; cr int; carry plans; ce jsonb; pname text; who text; row_plan text := p_plan;
 begin
@@ -600,7 +601,7 @@ begin
       if p_plan = 'dropin' then row_plan := carry.plan_id; end if;   -- a single class tops up the plan they have, so its name doesn't change
     end if;
   end if;
-  if p_ref is null then insert into plan_gifts (user_id, plan_id, given_by) values (p_user, p_plan, coach_id()); end if;
+  if p_ref is null then insert into plan_gifts (user_id, plan_id, given_by, note) values (p_user, p_plan, coach_id(), nullif(left(trim(coalesce(p_note, '')), 300), '')); end if;
   insert into plans (user_id, plan_id, starts_on, ends_on, credits, stripe_subscription_id, granted_by)
   values (p_user, row_plan, today, e, cr, p_sub, case when p_ref is null then 'coach' else 'purchase' end);
   pname := case p_plan when 'founder' then 'Founder Membership' when 'trial' then '5 Day Intro Trial' when 'dropin' then 'Drop-in Class' when 'pack8' then '8 Class Package' else '12 Class Package' end;
@@ -608,7 +609,7 @@ begin
   perform notify(coach_id(), 'sale', who || ' bought ' || pname || case when p_ref is null then ', added by coach.' else ' (' || to_char(p_amount_cents / 100.0, 'FM$999,990.00') || ', ' || p_method || ').' end);
   return json_build_object('ok', true, 'ends_on', e, 'credits', cr);
 end $$;
-revoke execute on function public.grant_plan(uuid, text, text, int, text, date, text) from public, anon, authenticated;
+revoke execute on function public.grant_plan(uuid, text, text, int, text, date, text, text) from public, anon, authenticated;
 revoke execute on function public.enroll_paid(uuid, uuid, int, text, text) from public, anon, authenticated;
 
 -- Monthly renewal paid (from the Stripe webhook): extend the membership to the new period end.
@@ -627,11 +628,11 @@ end $$;
 revoke execute on function public.renew_membership(text, date, text, int) from public, anon, authenticated;
 
 -- Kwan's free plan changes (no payment): give a plan, add one class, or end a plan today.
-create or replace function public.coach_give_plan(p_user uuid, p_plan text) returns json
+create or replace function public.coach_give_plan(p_user uuid, p_plan text, p_note text default null) returns json
 language plpgsql security definer set search_path = public as $$
 begin
   if not is_coach() then perform fail('Only Coach Kwan can do that.'); end if;
-  return grant_plan(p_user, p_plan, 'Coach', 0, null);
+  return grant_plan(p_user, p_plan, 'Coach', 0, null, null, null, p_note);
 end $$;
 create or replace function public.coach_add_credit(p_user uuid) returns void
 language plpgsql security definer set search_path = public as $$
@@ -668,12 +669,12 @@ end $$;
 -- Lock down: the browser may only call the actions meant for it.
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.join_challenge(uuid), public.book_class(uuid), public.cancel_booking(uuid), public.add_guest(uuid, text), public.remove_guest(uuid), public.add_class(text, timestamptz, int, uuid, int, text),
-  public.edit_class(uuid, text, timestamptz, int, uuid, text), public.cancel_class(uuid), public.ensure_schedule(), public.coach_give_plan(uuid, text), public.coach_add_credit(uuid),
+  public.edit_class(uuid, text, timestamptz, int, uuid, text), public.cancel_class(uuid), public.ensure_schedule(), public.coach_give_plan(uuid, text, text), public.coach_add_credit(uuid),
   public.coach_end_plan(uuid), public.staff_rename(uuid, text), public.coach_message(uuid[], text, text), public.leaderboard(uuid),
   public.has_signed(uuid), public.my_role(), public.is_coach(), public.is_staff(), public.rule(text), public.class_day(public.classes)
   to authenticated;
 grant execute on function public.enroll_paid(uuid, uuid, int, text, text) to service_role;
-grant execute on function public.grant_plan(uuid, text, text, int, text, date, text), public.renew_membership(text, date, text, int), public.prune_notices(), public.ensure_schedule() to service_role;
+grant execute on function public.grant_plan(uuid, text, text, int, text, date, text, text), public.renew_membership(text, date, text, int), public.prune_notices(), public.ensure_schedule() to service_role;
 
 -- Optional, after setup: Database > Extensions > enable pg_cron, then run:
 --   select cron.schedule('betterme-schedule', '5 6 * * *', 'select public.ensure_schedule()');

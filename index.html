@@ -567,7 +567,7 @@ function cancel(c) {
   notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
   DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
 }
-function grant(u, planId, method, amount) {
+function grant(u, planId, method, amount, note) {
   const t = today(), pl = planById(planId), cur = S.plans[u];
   let p;
   if (planId === 'founder') p = {id:planId, start:t, end:addDays(t, 30)};
@@ -587,7 +587,7 @@ function grant(u, planId, method, amount) {
     }
   }
   S.plans[u] = p;
-  if (method === 'Coach' && !amount) { S.gifts = S.gifts || []; S.gifts.unshift({id:newId(), u, plan:planId, by:'Coach Kwan', at:Date.now()}); }   // gifts are kept in their own record, apart from sales
+  if (method === 'Coach' && !amount) { S.gifts = S.gifts || []; S.gifts.unshift({id:newId(), u, plan:planId, by:'Coach Kwan', at:Date.now(), note:String(note || '').trim().replace(/\s+/g, ' ').slice(0, 300)}); }   // gifts are kept in their own record, apart from sales
   else S.sales.unshift({u, plan:planId, amount, method, at:Date.now()});
   notify('coach', 'sale', userName(u) + ' bought ' + pl.name + (amount ? ' (' + money(amount) + ', ' + method + ').' : ', added by coach.'), {who:userName(u)});
 }
@@ -1051,7 +1051,7 @@ function kSales() {
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
   h += '<div class="lbl">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
   const gl = S.gifts || [];
-  h += `<div class="sechd"><div class="lbl">Gifts given</div><span class="mut sm">${gl.length} in all</span></div><div class="card" style="padding:4px 16px">` + (gl.length ? gl.slice(0, 25).map(g => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(g.u))}</div><div class="mut sm">${esc(planById(g.plan).name)} · given by ${esc(g.by)}</div></div><div class="mut sm" style="text-align:right;white-space:nowrap">${fmtDate(ymd(new Date(g.at)))}<br>${fmtTime(new Date(g.at).toTimeString().slice(0, 5))}</div></div>`).join('') + (gl.length > 25 ? `<div class="mut sm" style="padding:10px 0">Showing the 25 most recent.</div>` : '') : '<div class="empty">No gifts yet. Classes or plans you give a member at no charge are listed here.</div>') + '</div><p class="mut sm" style="margin-top:6px">A record of everything given at no charge. Gifts are not counted in sales.</p>';
+  h += `<div class="sechd"><div class="lbl">Gifts given</div><span class="mut sm">${gl.length} in all</span></div><div class="card" style="padding:4px 16px">` + (gl.length ? gl.slice(0, 25).map(g => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(g.u))}</div><div class="mut sm">${esc(planById(g.plan).name)} · given by ${esc(g.by)}</div>${g.note ? `<div class="sm" style="margin-top:2px">Note: ${esc(g.note)}</div>` : ''}</div><div class="mut sm" style="text-align:right;white-space:nowrap">${fmtDate(ymd(new Date(g.at)))}<br>${fmtTime(new Date(g.at).toTimeString().slice(0, 5))}</div></div>`).join('') + (gl.length > 25 ? `<div class="mut sm" style="padding:10px 0">Showing the 25 most recent.</div>` : '') : '<div class="empty">No gifts yet. Classes or plans you give a member at no charge are listed here.</div>') + '</div><p class="mut sm" style="margin-top:6px">A record of everything given at no charge. Gifts are not counted in sales.</p>';
   h += '</div><div><div class="lbl" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
   h += rulesCard();
   h += '<div class="lbl">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
@@ -1240,10 +1240,10 @@ function memberSheet(uid) {
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   openSheet(`<div class="row"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div></div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro' + (u.phone ? ' · ' + esc(u.phone) : '') + '</div>' : ''}</div>
-    ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp sm" style="font-weight:600">${esc(planById(g.plan).name)}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
+    ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
     <button class="btn o s full" style="margin-bottom:4px" data-act="editacct" data-u="${esc(uid)}">Edit name or email</button>
-    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note, for your records (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
@@ -1527,7 +1527,7 @@ document.addEventListener('click', e => {
     case 'pushskip': S.pushSkip = S.pushSkip || {}; S.pushSkip[S.me] = true; DB.save(); closeSheet(); render(); toast('You can turn them on any time in Profile.'); break;
     case 'give': { const el = document.getElementById('gv-plan'); if (!el) break; d.p = el.value; }
     // falls through
-    case 'comp': grant(d.u, d.p, 'Coach', 0); DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
+    case 'comp': { const nf = document.getElementById('gv-note'); grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
     case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
@@ -1757,7 +1757,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204203332';
+const APP_VERSION = '20261204205442';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
