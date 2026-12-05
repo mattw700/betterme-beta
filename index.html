@@ -280,6 +280,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (max-height:745px){.login.lg .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg .card.stack .hd{display:none}.followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
 @media (max-height:660px){.login.lg img{max-width:150px}}
 @media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
+.efrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}.efrow .efnew{font-weight:700;font-size:17px;color:#fff}.efrow .pill{white-space:nowrap}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -853,7 +854,11 @@ function chSheet(id) {
   h += `<div class="grid3" style="margin-top:14px"><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${st === 'active' ? daysBetween(today(), ch.end) : st === 'upcoming' ? daysBetween(today(), ch.start) : 0}</div><div class="mut" style="font-size:12px">${st === 'upcoming' ? 'days to start' : 'days left'}</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${board.length}</div><div class="mut" style="font-size:12px">joined</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${esc(ch.type === 'weight' ? ch.goal + '%' : (+ch.goal).toLocaleString())}</div><div class="mut" style="font-size:12px">goal${ch.type === 'weight' ? ' lost' : ' ' + esc(chUnit(ch))}</div></div></div>`;
   if (ch.desc) h += `<div class="lbl">How it works</div><div class="sm" style="white-space:pre-line">${esc(ch.desc)}</div>`;
   if (ch.prize) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:#E6A23C">${ico('trophy', 22)}</span><div class="sm"><b style="font-weight:600">Prize:</b> ${esc(ch.prize)}</div></div>`;
-  if (chFee(ch)) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:var(--red)">${ico('pass', 22)}</span><div class="sm sp"><b style="font-weight:600">Entry fee:</b> ${!coach && founderOff() && isFounder(S.me) && !chPaid(ch, S.me) ? `<s class="mut">${feeText(ch)}</s> ${money(chFeeFor(ch, S.me) / 100)} <span class="pill">Founder ${founderOff()}% off</span>` : feeText(ch)}${coach ? '. Members pay this before they\'re enrolled. Payments go to your Stripe account.' : joined || chPaid(ch, S.me) ? '. Paid, you\'re in.' : '. Paid when you join.' + (founderOff() && !isFounder(S.me) ? ' Founder members pay ' + founderFeeText(ch) + '.' : '')}</div></div>`;
+  if (chFee(ch)) {
+    const disc = !coach && founderOff() && isFounder(S.me) && !chPaid(ch, S.me);
+    const note = coach ? 'Members pay this before they\'re enrolled. Payments go to your Stripe account.' : joined || chPaid(ch, S.me) ? 'Paid, you\'re in.' : 'Paid when you join.' + (founderOff() && !isFounder(S.me) ? ' Founder members pay ' + founderFeeText(ch) + '.' : '');
+    h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:var(--red)">${ico('pass', 22)}</span><div class="sp"><div class="efrow"><b style="font-weight:600">Entry fee</b>${disc ? `<s class="mut">${feeText(ch)}</s><b class="efnew">${money(chFeeFor(ch, S.me) / 100)}</b><span class="pill">Founder ${founderOff()}% off</span>` : `<b class="efnew">${feeText(ch)}</b>`}</div><div class="mut sm" style="margin-top:3px">${note}</div></div></div>`;
+  }
   if (!coach) {
     if (!joined && st !== 'past') h += `<button class="btn full" data-act="chjoin" data-id="${esc(ch.id)}" style="margin-top:14px">${chFee(ch) && !chPaid(ch, S.me) ? 'Join for ' + money(chFeeFor(ch, S.me) / 100) : 'Join this challenge'}</button>`;
     if (joined) {
@@ -1802,7 +1807,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204230912';
+const APP_VERSION = '20261204233526';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
