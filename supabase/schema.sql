@@ -21,6 +21,7 @@ create table public.profiles (
   email text not null default '',
   phone text not null default '' check (char_length(phone) <= 30),   -- optional, shown to Kwan only
   role text not null default 'client' check (role in ('client', 'coach', 'admin')),
+  avatar text check (avatar is null or char_length(avatar) <= 120000),   -- optional profile photo (small square JPEG as a data URL); move to Storage later
   imported text,
   created_at timestamptz not null default now()
 );

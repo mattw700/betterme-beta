@@ -281,6 +281,14 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (max-height:660px){.login.lg img{max-width:150px}}
 @media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
 .efrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}.efrow .efnew{font-weight:700;font-size:17px;color:#fff}.efrow .pill{white-space:nowrap}
+.avi{width:var(--s,40px);height:var(--s,40px);flex:none;border-radius:50%;background:var(--card2);border:1.5px solid #3A3A3F;display:inline-grid;place-items:center;font-size:calc(var(--s,40px) * .34);font-weight:600;overflow:hidden;box-sizing:border-box}
+.avi img{width:100%;height:100%;object-fit:cover;display:block}
+.avi.ring{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.5)}
+.av{overflow:hidden;padding:0}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.phcard{display:flex;align-items:center;gap:16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
+.avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
+.avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -438,6 +446,7 @@ const ICON = {
   up:'<path d="M6 15l6-6 6 6"/>',
   down:'<path d="M6 9l6 6 6-6"/>',
   doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
   upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
 };
@@ -456,6 +465,8 @@ const fullDate = s => ['Sunday','Monday','Tuesday','Wednesday','Thursday','Frida
 const fmtTime = t => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
 const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
 const newId = () => Math.random().toString(36).slice(2, 9);
+const AV_JORDAN = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="b" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#4a505c"/><stop offset="1" stop-color="#1b1e24"/></radialGradient><linearGradient id="s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0ac82"/><stop offset="1" stop-color="#c88f66"/></linearGradient></defs><rect width="120" height="120" fill="url(#b)"/><path d="M14 124c0-26 20-38 46-38s46 12 46 38z" fill="#2f343d"/><path d="M44 88c4 7 12 10 16 10s12-3 16-10l-4-6H48z" fill="#c88f66"/><rect x="50" y="68" width="20" height="22" rx="8" fill="#c88f66"/><ellipse cx="38" cy="54" rx="4.5" ry="7" fill="#d29c72"/><ellipse cx="82" cy="54" rx="4.5" ry="7" fill="#d29c72"/><ellipse cx="60" cy="50" rx="23" ry="28" fill="url(#s)"/><path d="M36 48c-3-20 10-31 25-31 16 0 28 9 24 31-3-9-9-14-14-15-9 4-22 4-35 0-3 3-5 8-7 15z" fill="#2a2019"/><path d="M42 66c4 12 13 16 18 16s14-4 18-16c-2 6-8 9-18 9s-16-3-18-9z" fill="#3a2a20" opacity=".55"/><ellipse cx="51" cy="52" rx="2.2" ry="2.6" fill="#2a2019"/><ellipse cx="69" cy="52" rx="2.2" ry="2.6" fill="#2a2019"/><path d="M54 66q6 4 12 0" fill="none" stroke="#8a5a40" stroke-width="2" stroke-linecap="round"/></svg>');
+const avi = (u, px = 40, cls = '') => `<span class="avi ${cls}" style="--s:${px}px">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initials(u ? u.name : '?'))}</span>`;
 const initials = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
 const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 const monthEnd = s => { const d = parse(s); return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); };
@@ -745,7 +756,7 @@ function toggles(list) {
 }
 function cProfile() {
   const u = me();
-  let h = titleBlock('Your account', esc(u.name));
+  let h = titleBlock('Your account', esc(u.name)) + photoCard(u);
   h += `<div class="cols"><div><div class="sechd" style="margin-top:0"><div class="lbl">Your details</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div class="card" style="padding:4px 16px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div>`;
@@ -765,7 +776,7 @@ function cProfile() {
 
 /* ---------- coach screens ---------- */
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li"><div class="ini">${esc(initials(userName(b.u)))}</div><div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}</div></div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}</div></div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 function coachCls(c, removable) {
@@ -809,6 +820,24 @@ function shrinkPhoto(file) {
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That photo could not be opened. Try a JPEG or PNG.')); };
     img.src = url;
   });
+}
+function shrinkAvatar(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)) return rej(new Error('Pick a photo.'));
+    if (file.size > 25e6) return rej(new Error('That photo is too big. Pick one under 25 MB.'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const m = 320, k = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = m;
+      c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, m, m); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That photo could not be opened. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+function photoCard(u) {
+  const who = u.role === 'client' ? 'Coach Kwan sees this next to your name, so he knows who is who.' : 'Shows next to your name in the app.';
+  return `<div class="phcard"><div class="avwrap">${avi(u, 92, 'ring')}<label class="cam" for="av-file" aria-label="${u.photo ? 'Change' : 'Add'} photo">${ico('camera', 17)}</label></div><div class="sp"><div class="hd" style="font-size:20px">Profile photo <span class="optional">Optional</span></div><div class="mut sm" style="margin:2px 0 10px">${who}</div><div class="row" style="gap:8px"><label class="phbtn" for="av-file">${ico('upload', 16)}${u.photo ? 'Change' : 'Add photo'}</label>${u.photo ? '<button type="button" class="phbtn" data-act="avrm" style="flex:none">Remove</button>' : ''}</div></div><input id="av-file" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>`;
 }
 const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
@@ -985,7 +1014,7 @@ function kVideos() {
   return h + '<p class="mut sm" style="margin-top:14px">Use the arrows to change the order. New videos go to the top. Clients see changes right away.</p>';
 }
 function kSite() {
-  let h = titleBlock('Webmaster', 'Site settings');
+  let h = titleBlock('Webmaster', 'Site settings') + photoCard(me());
   h += '<div class="cols"><div><div class="lbl" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
     [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
@@ -1007,7 +1036,7 @@ function kMembers() {
   const cl = S.users.filter(u => u.role === 'client');
   let h = titleBlock(cl.length + ' clients', 'Members');
   h += '<div class="card" style="padding:4px 16px">' + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>';
+    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>';
   const uns = cl.filter(u => !signed(u.id)).length;
   return h + `<p class="mut sm" style="margin-top:14px">Tap a client to ${S.me === 'coach' ? 'change their plan or add classes' : 'fix their name or email'}.${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
 }
@@ -1078,7 +1107,7 @@ function importSheet() {
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
-  let h = titleBlock('Your account · plans and purchases', 'Sales') + '<div class="cols"><div>';
+  let h = titleBlock('Your account · plans and purchases', 'Sales') + photoCard(me()) + '<div class="cols"><div>';
   h += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
     <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
@@ -1276,7 +1305,7 @@ function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  openSheet(`<div class="row"><div class="ini">${esc(initials(u.name))}</div><div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  openSheet(`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
@@ -1443,7 +1472,7 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
@@ -1490,6 +1519,7 @@ document.addEventListener('click', e => {
       if (c.key) S.removed.push(c.key);
       S.classes = S.classes.filter(x => x !== c); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); break; }
     case 'member': memberSheet(d.u); break;
+    case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
     case 'editprice': priceSheet(d.p); break;
     case 'rules': rulesSheet(); break;
@@ -1786,6 +1816,11 @@ document.addEventListener('change', async e => {
     } catch (err) { if (msg) msg.textContent = 'Couldn\'t read that file. In Vagaro, try Export as CSV, then choose it here.'; }
     return;
   }
+  if (e.target.id === 'av-file') {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    shrinkAvatar(f).then(d => { const u = me(); if (!u) return; u.photo = d; delete u.avatarOff; DB.save(); render(); toast('Photo updated.'); }).catch(err => toast(err.message));
+    e.target.value = '';
+  }
   if (e.target.id === 'ch-photo') {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     shrinkPhoto(f).then(u => { ui.chPhoto = u; const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); }).catch(err => toast(err.message));
@@ -1807,7 +1842,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204233526';
+const APP_VERSION = '20261204234346';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -1873,6 +1908,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
+if (!S.avSeed) { const j = S.users.find(x => x.id === 'u1'); if (j && !j.photo && !j.avatarOff) j.photo = AV_JORDAN; S.avSeed = true; }
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
   const t0 = today(), c = S.classes.filter(x => x.date > t0 && x.booked.length >= 3).sort(byWhen)[0];
