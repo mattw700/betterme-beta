@@ -294,6 +294,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .avi svg{width:104%;height:104%;margin:10% 0 0;flex:none}.detcard .setrow:last-child{border-bottom:0;padding-bottom:2px}
 .detcard{padding:16px}.detcard .setrow:first-child{border-top:1px solid #2A2A2E}
 .avrm{display:block;margin-top:4px;font-size:13px}
+.ttl{display:inline-block;margin:2px 0 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:#FF8A8D}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -470,7 +471,7 @@ const fullDate = s => ['Sunday','Monday','Tuesday','Wednesday','Thursday','Frida
 const fmtTime = t => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; };
 const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
 const newId = () => Math.random().toString(36).slice(2, 9);
-const SIL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 22c0-5 3.8-8 8.4-8s8.4 3 8.4 8z"/></svg>';
+const SIL = '<svg viewBox="0 0 24 24" fill="currentColor" style="overflow:visible" aria-hidden="true"><circle cx="12" cy="8.6" r="4.2"/><path d="M-1.5 34c0-11 5.4-21 13.5-21s13.5 10 13.5 21z"/></svg>';
 const avi = (u, px = 40, cls = '') => `<span class="avi ${cls}" style="--s:${px}px">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : SIL}</span>`;
 const initials = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
 const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
@@ -761,8 +762,8 @@ function toggles(list) {
 }
 function cProfile() {
   const u = me();
-  let h = titleBlock('Your account', esc(u.name));
-  h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">Your details</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
+  let h = titleBlock('', 'Your account');
+  h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
   h += '<div class="lbl" style="margin-top:18px">Your plan</div>' + planCard(u.id);
@@ -841,9 +842,10 @@ function shrinkAvatar(file) {
   });
 }
 const avPick = u => `<div class="avwrap">${avi(u, 88, 'ring')}<label class="cam" for="av-file" aria-label="${u.photo ? 'Change' : 'Add'} photo">${ico('camera', 17)}</label></div><input id="av-file" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">`;
+const titleOf = u => u && u.role === 'coach' ? 'Owner/Trainer' : '';
 const avRemove = u => u.photo ? '<button type="button" class="lnk avrm" data-act="avrm">Remove photo</button>' : '';
 /* staff tabs: photo on its own small card */
-const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">${esc(u.name)}</div><div class="mut sm" style="word-break:break-all">${esc(u.email)}</div>${avRemove(u)}</div></div>`;
+const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp"><div class="hd" style="font-size:20px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm" style="word-break:break-all">${esc(u.email)}</div>${avRemove(u)}</div></div>`;
 const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
@@ -910,7 +912,7 @@ function chSheet(id) {
   else if (!showBoard) { const r = board.findIndex(b => b.uid === S.me); h += `<div class="card sm">${joined ? 'You\'re #' + (r + 1) + ' of ' + board.length + '. ' : ''}Coach Kwan keeps this board private. Only he sees everyone\'s progress.</div>`; }
   else {
     const top = board.slice(0, 10), r = board.findIndex(b => b.uid === S.me);
-    h += '<div class="card" style="padding:4px 12px">' + top.map((b, i) => `<div class="li${b.uid === S.me ? ' me' : ''}"><span class="rank${i < 3 ? ' r' + (i + 1) : ''}">${i + 1}</span><div class="sp" style="font-weight:600">${esc(userName(b.uid))}${b.uid === S.me ? ' (you)' : ''}</div><div class="sm">${esc(fmtVal(ch, b.v))}</div></div>`).join('') + (r > 9 ? `<div class="li me"><span class="rank">${r + 1}</span><div class="sp" style="font-weight:600">You</div><div class="sm">${esc(fmtVal(ch, board[r].v))}</div></div>` : '') + '</div>';
+    h += '<div class="card" style="padding:4px 12px">' + top.map((b, i) => `<div class="li${b.uid === S.me ? ' me' : ''}"><span class="rank${i < 3 ? ' r' + (i + 1) : ''}">${i + 1}</span>${avi(S.users.find(x => x.id === b.uid) || {name:userName(b.uid)}, 34)}<div class="sp" style="font-weight:600">${esc(userName(b.uid))}${b.uid === S.me ? ' (you)' : ''}</div><div class="sm">${esc(fmtVal(ch, b.v))}</div></div>`).join('') + (r > 9 ? `<div class="li me"><span class="rank">${r + 1}</span>${avi(me(), 34)}<div class="sp" style="font-weight:600">You</div><div class="sm">${esc(fmtVal(ch, board[r].v))}</div></div>` : '') + '</div>';
   }
   if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button>${st !== 'past' ? `<button class="btn o s" data-act="chend" data-id="${esc(ch.id)}">End now</button>` : `<button class="btn o s" data-act="chdel" data-id="${esc(ch.id)}">Delete</button>`}</div>`;
   else if (joined && st !== 'past') h += `<button class="btn o s full" data-act="chleave" data-id="${esc(ch.id)}" style="margin-top:12px;border:0;color:var(--mut)">Leave challenge</button>`;
@@ -1310,7 +1312,7 @@ function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  openSheet(`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  openSheet(`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
@@ -1477,7 +1479,7 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : SIL}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
@@ -1847,7 +1849,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205000030';
+const APP_VERSION = '20261205001146';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
