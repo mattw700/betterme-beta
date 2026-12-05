@@ -138,6 +138,7 @@ create table public.bookings (
   user_id uuid not null references public.profiles (id) on delete cascade,
   plan_row uuid references public.plans (id),
   via text not null check (via in ('member', 'credit')),
+  guest_name text check (guest_name is null or char_length(guest_name) between 1 and 40),   -- Founder guest pass: the guest takes one spot
   created_at timestamptz not null default now(),
   unique (class_id, user_id)
 );
@@ -349,7 +350,7 @@ begin
   if d - (now() at time zone 'America/Chicago')::date >= (rule('ahead'))::text::int then perform fail('Classes open for booking ' || (rule('ahead') #>> '{}') || ' days ahead.'); end if;
   if not has_signed(auth.uid()) then perform fail('Please sign the waiver and terms first.'); end if;
   if exists (select 1 from bookings where class_id = p_class and user_id = auth.uid()) then perform fail('You''re already booked.'); end if;
-  select count(*) into n from bookings where class_id = p_class;
+  select count(*) + count(guest_name) into n from bookings where class_id = p_class;
   if n >= c.cap then perform fail('That class is full.'); end if;
   select * into pl from plans where user_id = auth.uid() and starts_on <= d and ends_on >= d order by created_at desc limit 1;
   if not found then perform fail('Get a membership or class package to book.'); end if;
@@ -386,6 +387,48 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- Founder guest pass: 1 free guest per calendar month. The pass is worked out from the bookings themselves,
+-- so cancelling the class or removing the guest gives it back.
+create or replace function public.add_guest(p_class uuid, p_name text) returns json
+language plpgsql security definer set search_path = public as $$
+declare c classes; b bookings; nm text := regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g'); mth date; who text; n int;
+begin
+  if auth.uid() is null then perform fail('Please sign in.'); end if;
+  if nm = '' then perform fail('Enter your guest''s name.'); end if;
+  if char_length(nm) > 40 then perform fail('That name is too long.'); end if;
+  select * into c from classes where id = p_class for update;
+  if not found or c.cancelled_at is not null then perform fail('That class is no longer on the schedule.'); end if;
+  if c.starts_at <= now() then perform fail('That class has already started.'); end if;
+  select * into b from bookings where class_id = p_class and user_id = auth.uid();
+  if not found then perform fail('Book the class first.'); end if;
+  if not exists (select 1 from plans where user_id = auth.uid() and plan_id = 'founder' and starts_on <= class_day(c) and ends_on >= class_day(c)) then
+    perform fail('Guest passes are a Founder Membership perk.');
+  end if;
+  mth := date_trunc('month', class_day(c))::date;
+  if exists (select 1 from bookings k join classes x on x.id = k.class_id
+             where k.user_id = auth.uid() and k.guest_name is not null and x.cancelled_at is null and date_trunc('month', class_day(x))::date = mth) then
+    perform fail('You''ve already used your guest pass for ' || to_char(mth, 'FMMonth') || '.');
+  end if;
+  select count(*) + count(guest_name) into n from bookings where class_id = p_class;
+  if n >= c.cap then perform fail('That class is full.'); end if;
+  update bookings set guest_name = nm where id = b.id;
+  select name into who from profiles where id = auth.uid();
+  perform notify(coach_id(), 'book', who || ' is bringing a guest, ' || nm || ', to ' || c.name || ', ' || to_char(c.starts_at at time zone 'America/Chicago', 'Dy, Mon FMDD FMHH12:MI AM') || '.', json_build_object('class', c.id)::jsonb);
+  return json_build_object('ok', true);
+end $$;
+
+create or replace function public.remove_guest(p_class uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare c classes; cut int;
+begin
+  select * into c from classes where id = p_class;
+  cut := coalesce((rule('cutoff'))::text::int, 0);
+  if not found or c.starts_at - make_interval(hours => cut) <= now() then perform fail('Online changes are closed for that class. Message Coach Kwan.'); end if;
+  update bookings set guest_name = null where class_id = p_class and user_id = auth.uid() and guest_name is not null;
+  if not found then perform fail('There is no guest on that booking.'); end if;
+  return json_build_object('ok', true);
+end $$;
+
 -- Add a class (coach or webmaster). Kwan is alerted when the webmaster adds one.
 create or replace function public.add_class(p_name text, p_starts timestamptz, p_cap int, p_location uuid default null, p_weeks int default 1, p_note text default null)
 returns int language plpgsql security definer set search_path = public as $$
@@ -419,7 +462,7 @@ begin
   if c.starts_at < now() then perform fail('This class has already happened.'); end if;
   if coalesce(trim(p_name), '') = '' then perform fail('Give the class a name.'); end if;
   if p_starts < now() then perform fail('Pick a time in the future.'); end if;
-  select count(*) into booked from bookings where class_id = p_class;
+  select count(*) + count(guest_name) into booked from bookings where class_id = p_class;
   if p_cap < greatest(booked, 1) or p_cap > 60 then perform fail(booked || ' clients are booked. Spots can''t go below that.'); end if;
   p_location := coalesce(p_location, c.location_id, (select id from locations where is_main limit 1));
   moved := c.starts_at <> p_starts or c.location_id is distinct from p_location;
@@ -606,7 +649,7 @@ end $$;
 
 -- Lock down: the browser may only call the actions meant for it.
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.join_challenge(uuid), public.book_class(uuid), public.cancel_booking(uuid), public.add_class(text, timestamptz, int, uuid, int, text),
+grant execute on function public.join_challenge(uuid), public.book_class(uuid), public.cancel_booking(uuid), public.add_guest(uuid, text), public.remove_guest(uuid), public.add_class(text, timestamptz, int, uuid, int, text),
   public.edit_class(uuid, text, timestamptz, int, uuid, text), public.cancel_class(uuid), public.ensure_schedule(), public.coach_give_plan(uuid, text), public.coach_add_credit(uuid),
   public.coach_end_plan(uuid), public.staff_rename(uuid, text), public.coach_message(uuid[], text, text), public.leaderboard(uuid),
   public.has_signed(uuid), public.my_role(), public.is_coach(), public.is_staff(), public.rule(text), public.class_day(public.classes)
