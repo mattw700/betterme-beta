@@ -216,16 +216,16 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .cmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .cm{padding:12px 0;border-bottom:1px solid #202023}.cm:last-child{border-bottom:0}
 .cmhd{display:flex;align-items:center;gap:10px;min-width:0}
-.cmwho{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:14px;line-height:1.3}
+.cmwho{min-width:0;flex:1;padding-right:34px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:14px;line-height:1.3}
 .cmwho b{font-weight:600;overflow-wrap:anywhere}
 .cmtag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;align-self:center}
-.cmtx{margin:6px 0 0 44px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.cmtx{margin:6px 34px 0 44px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .cmact{display:flex;align-items:center;gap:6px;margin:2px 0 0 34px}
 .likebtn,.cmdel{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;border-radius:10px}
 .likebtn.on{color:var(--red)}.likebtn.on svg{fill:currentColor}
 .cmdel.sure{color:var(--red);font-weight:600}
 .cmmore{margin-top:10px}
-@media (max-width:359px){.cmtx{margin-left:0}.cmact{margin-left:-10px}}
+@media (max-width:359px){.cmtx{margin-left:0;margin-right:30px}.cmact{margin-left:-10px}}
 .tg{width:50px;height:30px;flex:none;border-radius:15px;border:0;background:#3A3A3F;padding:3px;display:flex;cursor:pointer}
 .tg::after{content:"";width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}
 .tg[aria-checked=true]{background:var(--red)}
@@ -2171,7 +2171,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205150824';
+const APP_VERSION = '20261205151324';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
