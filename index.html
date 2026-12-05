@@ -793,6 +793,7 @@ function socials() {
 function toggles(list) {
   return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
+const pushCard = () => { const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
@@ -1061,7 +1062,7 @@ function kSite() {
   h += `</div><div><div class="lbl sec" style="margin-top:4px">Your access</div><div class="card stack sm">
     <div><b style="font-weight:600">You can</b> add classes and manage workout videos and social links. Coach Kwan is notified of every class you add.</div>
     <div><b style="font-weight:600">Only Coach Kwan can</b> cancel classes, see sales and revenue, change prices, give or end plans, and send notifications.</div></div>`;
-  return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
+  return h + pushCard() + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 function memberLine(u) {
   const p = S.plans[u.id], t = today();
@@ -1171,7 +1172,7 @@ function kSales() {
   const C = rulesCard();
   const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
-  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}<button class="btn o full" data-act="backup" style="margin-top:16px">Backup &amp; go-live setup</button><button class="btn o full" data-act="signout" style="margin-top:10px">Sign out</button></div></div>`);
+  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="backup" style="margin-top:16px">Backup &amp; go-live setup</button><button class="btn o full" data-act="signout" style="margin-top:10px">Sign out</button></div></div>`);
 }
 
 /* ---------- waiver and terms ---------- */
@@ -1435,13 +1436,13 @@ function pushSheet() {
     <p class="mut sm" style="text-align:center;margin:6px 0 16px">Get class reminders and messages from Coach Kwan on your phone.</p>
     <div class="card">${steps}</div>
     <div class="stack" style="margin-top:14px"><button class="btn" data-act="pushon">${ico('bell', 18)}Turn on notifications</button><button class="btn o" data-act="pushskip" style="border:0">Maybe later</button></div>
-    <p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>`);
+    ${isLive() ? '' : '<p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>'}`);
 }
 /* ---------- first-login setup: add to Home Screen + turn on notifications (required once) ---------- */
 const setupOf = u => (S.setup && S.setup[u]) || {};
 const setupDone = u => !!setupOf(u).done;
 function setupSheet() {
-  const u = S.me, st = setupOf(u), ios = isIOS(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u);
+  const u = S.me, st = setupOf(u), ios = isIOS(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u), pushDone = push || !!st.pushSkip;
   const badge = (n, ok) => `<span class="nb" style="${ok ? 'background:#1F8F4E;box-shadow:0 0 10px rgba(31,143,78,.5)' : ''}">${ok ? ico('check', 18) : n}</span>`;
   const how = ios
     ? `<ol class="steps"><li><span class="n s">a</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n s">b</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n s">c</span><span>Open BetterMe from your Home Screen</span></li></ol>`
@@ -1452,8 +1453,9 @@ function setupSheet() {
       ${home ? '<div class="mut sm">Done. BetterMe is on your Home Screen.</div>' : how + '<button class="btn o" data-act="setuphome">I added it</button>'}</div>
     <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
       ${push ? '<div class="mut sm">Done. You\'ll get class reminders and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
-    <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && push ? '' : 'disabled'}>${home && push ? 'Continue' : 'Finish both steps to continue'}</button>
-    <p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>`, {noX:true});
+    <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && pushDone ? '' : 'disabled'}>${home && pushDone ? 'Continue' : 'Finish both steps to continue'}</button>
+    ${isLive() && !push && !st.pushSkip ? '<button class="btn o" data-act="setupskip" style="border:0;margin-top:6px">Skip notifications for now</button>' : ''}
+    ${isLive() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
   ui.sheetKind = 'setup';
 }
 /* ---------- client bell: notifications live in a pop up, not on Home ---------- */
@@ -1612,10 +1614,12 @@ document.addEventListener('click', e => {
     case 'pushsetup': pushSheet(); break;
     case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
     case 'setuppush': {
+      if (isLive()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
       try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
-    case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
+    case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
+    case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || st.pushSkip || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
       S.setup = S.setup || {}; S.setup[S.me] = {...st, home:true, push:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
     case 'mybook': bookingsSheet(); break;
     case 'guide': guideSheet(); break;
@@ -1657,6 +1661,7 @@ document.addEventListener('click', e => {
         openSheet('<div class="hd" style="font-size:22px">Screen check</div><p class="mut sm">Screenshot this and send it to your webmaster.</p><div class="card sm">' + info.map(esc).join('<br>') + '</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>'); }
       break; }
     case 'pushon': {
+      if (isLive()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; DB.save(); closeSheet(); render(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
       try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       DB.save(); closeSheet(); render(); toast('Notifications are on.'); break; }
@@ -1669,7 +1674,7 @@ document.addEventListener('click', e => {
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
-    case 'signout': if (isLive()) { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; } else sb.out(); S.me = null; DB.save(); render(); break;
+    case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
@@ -1735,6 +1740,31 @@ function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q 
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
+/* ---------- real phone notifications (Web Push) ---------- */
+const VAPID_PUB = 'BD9LOF_zn64BHHs52yfZ5vO752hQvuxGKavUhczPv7nabXuwzoUy5m0-5XVb5MYkMLARfjsQh3u0W3zYFiXeP5o';
+const pushSupported = () => { try { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; } catch (e) { return false; } };
+const b64u = str => { const pad = '='.repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
+async function pushReg() { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; }
+async function saveSub(sub) { const j = sub.toJSON(); await rpc('save_push_sub', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_agent: (navigator.userAgent || '').slice(0, 160)}); }
+/* Called straight from a tap, so the permission prompt is allowed. Returns 'ok', 'denied', 'unsupported' or 'error'. */
+async function enablePush() {
+  if (!pushSupported()) return 'unsupported';
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return 'denied';
+    const reg = await pushReg();
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB)});
+    await saveSub(sub); return 'ok';
+  } catch (e) { return 'error'; }
+}
+/* Re-saves this phone's address after sign-in (it is removed on sign-out so the next person on the phone is not notified). */
+async function syncPush() {
+  try { if (!pushSupported() || Notification.permission !== 'granted') return; const reg = await pushReg(), sub = await reg.pushManager.getSubscription(); if (sub) await saveSub(sub); } catch (e) {}
+}
+async function dropPush() {
+  try { if (!pushSupported()) return; const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await rpc('drop_push_sub', {p_endpoint: sub.endpoint}); } catch (e) {}
+}
+const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on in your phone Settings, then try again.' : r === 'unsupported' ? (isIOS() && !isStandalone() ? 'Add the app to your Home Screen first, then open it from there.' : 'This browser cannot receive notifications.') : 'Could not turn on notifications. Please try again.';
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
 let hyBusy = false, hyAt = 0;
 async function hydrate(force) {
@@ -1784,7 +1814,7 @@ async function hydrate(force) {
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, so: v.sort_order, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
     if (ui.sheetKind === 'sign' && signed(self.id)) { ui.afterSign = null; closeSheet(); }
-    hyAt = Date.now(); DB.save(); render();
+    hyAt = Date.now(); DB.save(); render(); if (pushOn(S.me)) syncPush();
   } finally { hyBusy = false; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isLive()) hydrate().catch(() => {}); });
@@ -2078,7 +2108,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205124127';
+const APP_VERSION = '20261205140406';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
