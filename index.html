@@ -307,7 +307,7 @@ const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.faceb
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, ahead:14, cap:10, biz:'BetterMe Fitness', email:'', phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:'', phone:''};
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
@@ -346,7 +346,7 @@ function legalText(kind) {
   if (kind === 'terms') return draft +
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
-    P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
+    P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
     P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, by phone at ${ph}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
@@ -627,7 +627,7 @@ function cShop() {
   let h = titleBlock('Memberships and class packages', 'Shop');
   h += '<div class="cols"><div><div class="lbl" style="margin-top:4px">Membership</div>';
   const f = PLANS[0];
-  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div><button class="btn" data-act="checkout" data-p="founder">Join</button></div>`;
+  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div><div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div><div class="mut sm">${f.desc}</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}<button class="btn" data-act="checkout" data-p="founder">Join</button></div>`;
   h += '</div><div><div class="lbl">Packages</div><div class="stack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used;
     return `<div class="cls"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(planDesc(p))}</div></div><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div>`; }).join('');
@@ -739,6 +739,10 @@ const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhot
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
 const feeText = ch => money(chFee(ch) / 100);
+const isFounder = u => { const p = S.plans[u]; return !!(p && p.id === 'founder' && p.end >= today()); };
+const founderOff = () => Math.min(100, Math.max(0, Math.round(Number(R('founderOff')) || 0)));
+const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founderOff()) / 100) : chFee(ch);
+const founderFeeText = ch => money(Math.round(chFee(ch) * (100 - founderOff()) / 100) / 100);
 function chCard(ch) {
   const t = CTYPES[ch.type], st = chStatus(ch), joined = !!ch.entries[S.me], n = Object.keys(ch.entries).length;
   const when = st === 'active' ? chLeft(ch) : st === 'upcoming' ? 'Starts ' + fmtDate(ch.start) : 'Ended ' + fmtDate(ch.end);
@@ -775,9 +779,9 @@ function chSheet(id) {
   h += `<div class="grid3" style="margin-top:14px"><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${st === 'active' ? daysBetween(today(), ch.end) : st === 'upcoming' ? daysBetween(today(), ch.start) : 0}</div><div class="mut" style="font-size:12px">${st === 'upcoming' ? 'days to start' : 'days left'}</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${board.length}</div><div class="mut" style="font-size:12px">joined</div></div><div class="card stat" style="padding:12px"><div class="hd" style="font-size:20px">${esc(ch.type === 'weight' ? ch.goal + '%' : (+ch.goal).toLocaleString())}</div><div class="mut" style="font-size:12px">goal${ch.type === 'weight' ? ' lost' : ' ' + esc(chUnit(ch))}</div></div></div>`;
   if (ch.desc) h += `<div class="lbl">How it works</div><div class="sm" style="white-space:pre-line">${esc(ch.desc)}</div>`;
   if (ch.prize) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:#E6A23C">${ico('trophy', 22)}</span><div class="sm"><b style="font-weight:600">Prize:</b> ${esc(ch.prize)}</div></div>`;
-  if (chFee(ch)) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:var(--red)">${ico('pass', 22)}</span><div class="sm sp"><b style="font-weight:600">Entry fee:</b> ${feeText(ch)}${coach ? '. Members pay this before they\'re enrolled. Payments go to your Stripe account.' : joined || chPaid(ch, S.me) ? '. Paid, you\'re in.' : '. Paid when you join.'}</div></div>`;
+  if (chFee(ch)) h += `<div class="card row" style="margin-top:12px;padding:12px 14px"><span style="color:var(--red)">${ico('pass', 22)}</span><div class="sm sp"><b style="font-weight:600">Entry fee:</b> ${!coach && founderOff() && isFounder(S.me) && !chPaid(ch, S.me) ? `<s class="mut">${feeText(ch)}</s> ${money(chFeeFor(ch, S.me) / 100)} <span class="pill">Founder ${founderOff()}% off</span>` : feeText(ch)}${coach ? '. Members pay this before they\'re enrolled. Payments go to your Stripe account.' : joined || chPaid(ch, S.me) ? '. Paid, you\'re in.' : '. Paid when you join.' + (founderOff() && !isFounder(S.me) ? ' Founder members pay ' + founderFeeText(ch) + '.' : '')}</div></div>`;
   if (!coach) {
-    if (!joined && st !== 'past') h += `<button class="btn full" data-act="chjoin" data-id="${esc(ch.id)}" style="margin-top:14px">${chFee(ch) && !chPaid(ch, S.me) ? 'Join for ' + feeText(ch) : 'Join this challenge'}</button>`;
+    if (!joined && st !== 'past') h += `<button class="btn full" data-act="chjoin" data-id="${esc(ch.id)}" style="margin-top:14px">${chFee(ch) && !chPaid(ch, S.me) ? 'Join for ' + money(chFeeFor(ch, S.me) / 100) : 'Join this challenge'}</button>`;
     if (joined) {
       const v = chValue(ch, S.me), pct = Math.min(100, v / ch.goal * 100), e = ch.entries[S.me];
       h += `<div class="lbl">Your progress</div><div class="card"><div class="row"><div class="hd sp" style="font-size:22px">${esc(fmtVal(ch, v))}</div><span class="mut sm">of ${esc(fmtVal(ch, ch.goal))}</span></div><div class="bar" style="margin-top:8px"><div style="width:${pct}%"></div></div>`;
@@ -1040,7 +1044,7 @@ function waiverLine(uid) {
 }
 function rulesCard() {
   const rows = [['Business name', R('biz')], ['Contact', [R('email'), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
-    ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
+    ['Founder challenge discount', founderOff() ? founderOff() + '% off' : 'None'], ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
   return '<div class="sechd"><div class="lbl">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
     rows.map(([k, v]) => `<div class="setrow"><div class="sp mut sm">${k}</div><div class="sm" style="font-weight:600;text-align:right;max-width:60%">${esc(v)}</div></div>`).join('') +
     '</div><p class="mut sm">These rules show in the Shop, on booking screens and in the membership terms clients sign.</p>';
@@ -1055,6 +1059,7 @@ function rulesSheet() {
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: 8 pack by the end of the month, 12 pack one month after purchase.</span></label>
     <label class="f" for="ru-ahead">Clients can book${sel('ahead')}</label>
     <label class="f" for="ru-cap">Spots in a new class<input id="ru-cap" name="cap" type="number" inputmode="numeric" min="1" max="60" value="${R('cap')}" required></label>
+    <label class="f" for="ru-off">Founder discount on challenge entry fees, in percent<input id="ru-off" name="founderOff" type="number" inputmode="numeric" min="0" max="100" step="1" value="${founderOff()}"><span class="sm">Applies only while the membership is active. Use 0 for no discount.</span></label>
     <label class="chk" for="ru-trial"><input id="ru-trial" name="trialOnce" type="checkbox" ${R('trialOnce') ? 'checked' : ''}>Intro trial is once per person</label>
     <p class="mut sm" style="margin:0">Changes apply to new bookings and purchases. Plans clients already bought keep their dates.</p>
     <button class="btn" type="submit">Save settings</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
@@ -1086,7 +1091,7 @@ function closeSheet() { sheet.classList.remove('on'); sheetIn.innerHTML = ''; ui
 function chPaySheet(id) {
   const ch = S.challenges.find(x => x.id === id); if (!ch) return;
   openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
-    <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">Entry fee</div><div class="mut sm">You're enrolled as soon as you pay</div></div><div class="hd" style="font-size:24px;color:var(--red)">${feeText(ch)}</div></div>
+    <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">Entry fee</div><div class="mut sm">You're enrolled as soon as you pay</div></div><div style="text-align:right">${isFounder(S.me) && founderOff() ? `<div class="mut sm"><s>${feeText(ch)}</s> · Founder ${founderOff()}% off</div>` : ''}<div class="hd" style="font-size:24px;color:var(--red)">${money(chFeeFor(ch, S.me) / 100)}</div></div></div>
     <div class="stack"><button class="btn w" data-act="chpay" data-id="${esc(ch.id)}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Card">Debit or credit card</button>
@@ -1439,7 +1444,7 @@ document.addEventListener('click', e => {
       if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
       ch.entries[S.me] = {joined:Date.now(), logs:[]}; notify('coach', 'chal', userName(S.me) + ' joined ' + ch.title + '.', {who:userName(S.me)}); DB.save(); render(); chSheet(ch.id); toast(ch.type === 'weight' ? 'You\'re in! Log your starting weight.' : 'You\'re in. Let\'s go!'); break; }
     case 'chpay': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me] || chStatus(ch) === 'past') break;
-      const fee = chFee(ch); if (!fee) break;
+      const fee = chFeeFor(ch, S.me); if (!chFee(ch)) break;
       ch.paid = ch.paid || {}; ch.paid[S.me] = {cents:fee, at:Date.now(), method:d.m};
       ch.entries[S.me] = {joined:Date.now(), logs:[]};
       notify('coach', 'chal', userName(S.me) + ' paid ' + money(fee / 100) + ' (' + d.m + ') and joined ' + ch.title + '.', {who:userName(S.me)});
@@ -1540,7 +1545,7 @@ document.addEventListener('submit', e => {
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
-    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce};
+    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0)))};
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
   if (f.id === 'editprice') {
@@ -1688,7 +1693,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261204185009';
+const APP_VERSION = '20261204190238';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

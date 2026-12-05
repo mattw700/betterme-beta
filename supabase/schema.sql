@@ -48,7 +48,7 @@ create trigger on_auth_user_created after insert on auth.users
 -- Kwan's business rules and prices (coach only).
 create table public.business_settings (
   id int primary key default 1 check (id = 1),
-  rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"ahead":14,"cap":10,"biz":"BetterMe Fitness","email":"","phone":""}',
+  rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"founderOff":25,"ahead":14,"cap":10,"biz":"BetterMe Fitness","email":"","phone":""}',
   prices jsonb not null default '{"founder":9900,"trial":1999,"dropin":1000,"pack8":7000,"pack12":9500}',
   legal jsonb not null default '{"waiver":"1.0","terms":"1.0","privacy":"1.0"}',
   updated_at timestamptz not null default now()
@@ -472,6 +472,15 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- What a member owes for a challenge entry: active Founder Members get the founderOff percent discount.
+create or replace function public.challenge_price(p_challenge uuid, p_user uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select case when exists (select 1 from plans where user_id = p_user and plan_id = 'founder' and ends_on >= (now() at time zone 'America/Chicago')::date)
+    then round(c.entry_fee_cents * (100 - least(100, greatest(0, coalesce((rule('founderOff'))::text::numeric, 0)))) / 100.0)::int
+    else c.entry_fee_cents end
+  from challenges c where c.id = p_challenge $$;
+revoke execute on function public.challenge_price(uuid, uuid) from public, anon, authenticated;
+
 -- Called by the Stripe webhook after an entry fee is paid: records the payment and enrolls the member.
 -- Idempotent by stripe_ref, so a repeated webhook does nothing.
 create or replace function public.enroll_paid(p_challenge uuid, p_user uuid, p_cents int, p_method text, p_ref text) returns json
@@ -481,6 +490,7 @@ begin
   select * into c from challenges where id = p_challenge;
   if not found then perform fail('That challenge no longer exists.'); end if;
   if exists (select 1 from challenge_payments where stripe_ref = p_ref) then return json_build_object('ok', true, 'repeat', true); end if;
+  if p_cents < challenge_price(p_challenge, p_user) then perform fail('That payment is less than the entry fee.'); end if;
   insert into challenge_payments (challenge_id, user_id, amount_cents, method, stripe_ref) values (p_challenge, p_user, p_cents, p_method, p_ref)
     on conflict (challenge_id, user_id) do nothing;
   insert into challenge_entries (challenge_id, user_id) values (p_challenge, p_user) on conflict do nothing;
