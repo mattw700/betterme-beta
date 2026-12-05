@@ -1638,7 +1638,7 @@ document.addEventListener('click', e => {
     case 'comp': { const nf = document.getElementById('gv-note'); grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
     case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
-    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
+    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a sign-in link or code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': sb.out(); S.me = null; DB.save(); render(); break;
@@ -1677,8 +1677,8 @@ const sb = {
   out() { this.keep(null); }
 };
 function codeSheet(email, note) {
-  openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
-    <p class="mut sm" style="margin:0">${note || 'We emailed a code to'} <b style="color:var(--ink)">${esc(email)}</b>. It can take a minute. Check spam if you don't see it.</p>
+  openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Check your email</div>
+    <p class="mut sm" style="margin:0">${note || 'We emailed you at'} <b style="color:var(--ink)">${esc(email)}</b>. Tap the sign-in link in that email, or type the 6-digit code if it shows one. It can take a minute. Check spam if you don't see it.</p>
     <input type="hidden" name="email" value="${esc(email)}"><label class="f" for="si-code">Code<input id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
     <button class="btn" type="submit">Verify</button><button class="btn o" type="button" data-act="resendcode" data-email="${esc(email)}">Send a new code</button></form>`);
 }
@@ -1695,6 +1695,18 @@ async function finishLogin(email) {
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : (isNew ? 'shop' : 'home');
   if (isNew && role === 'client') notify('coach', 'account', u.name + ' created an account.');
   DB.save(); render(); if (isNew && role === 'client') needSign();
+}
+/* Sign-in link fallback: until our own email sending is set up, Supabase emails a link that returns here with the session in the address. */
+async function hashLogin() {
+  const h = location.hash || ''; if (!/access_token=/.test(h)) return;
+  const q = new URLSearchParams(h.replace(/^#/, ''));
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const at = q.get('access_token'), rt = q.get('refresh_token'); if (!at || !rt) return;
+  try {
+    const u = await sb.call('/auth/v1/user', {headers: {Authorization: 'Bearer ' + at}});
+    sb.keep({at, rt, exp: Date.now() + (parseInt(q.get('expires_in'), 10) || 3600) * 1000, uid: u.id, email: u.email});
+    await finishLogin(u.email);
+  } catch (e) { toast(e.message || 'That sign-in link did not work. Request a new one.'); }
 }
 document.addEventListener('submit', e => {
   e.preventDefault();
@@ -1716,7 +1728,7 @@ document.addEventListener('submit', e => {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
-    sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a code to'), err => toast(err.message));
+    sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed you at'), err => toast(err.message));
     return;
   }
   if (f.id === 'links') {
@@ -1936,7 +1948,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205015121';
+const APP_VERSION = '20261205015834';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -2003,6 +2015,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
+hashLogin();
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
