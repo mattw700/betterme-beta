@@ -122,6 +122,15 @@ create table public.plans (
 );
 create index plans_user_idx on public.plans (user_id, ends_on);
 
+-- Record of everything Kwan gives at no charge (classes or plans). Kept apart from purchases so sales totals stay clean.
+create table public.plan_gifts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  plan_id text not null,
+  given_by uuid references public.profiles (id),
+  created_at timestamptz not null default now()
+);
+
 create table public.purchases (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id),
@@ -279,6 +288,7 @@ alter table public.class_templates enable row level security;
 alter table public.classes enable row level security;
 alter table public.plans enable row level security;
 alter table public.purchases enable row level security;
+alter table public.plan_gifts enable row level security;
 alter table public.bookings enable row level security;
 alter table public.signatures enable row level security;
 alter table public.notices enable row level security;
@@ -310,6 +320,7 @@ create policy tpl_coach on public.class_templates for all to authenticated using
 create policy classes_read on public.classes for select to authenticated using (true);
 
 create policy plans_read on public.plans for select to authenticated using (user_id = auth.uid() or public.is_staff());
+create policy plan_gifts_read on public.plan_gifts for select to authenticated using (public.is_coach());
 create policy purchases_read on public.purchases for select to authenticated using (user_id = auth.uid() or public.is_coach());
 create policy bookings_read on public.bookings for select to authenticated using (user_id = auth.uid() or public.is_staff());
 
@@ -589,6 +600,7 @@ begin
       if p_plan = 'dropin' then row_plan := carry.plan_id; end if;   -- a single class tops up the plan they have, so its name doesn't change
     end if;
   end if;
+  if p_ref is null then insert into plan_gifts (user_id, plan_id, given_by) values (p_user, p_plan, coach_id()); end if;
   insert into plans (user_id, plan_id, starts_on, ends_on, credits, stripe_subscription_id, granted_by)
   values (p_user, row_plan, today, e, cr, p_sub, case when p_ref is null then 'coach' else 'purchase' end);
   pname := case p_plan when 'founder' then 'Founder Membership' when 'trial' then '5 Day Intro Trial' when 'dropin' then 'Drop-in Class' when 'pack8' then '8 Class Package' else '12 Class Package' end;
