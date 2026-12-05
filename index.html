@@ -49,7 +49,7 @@ h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-
 </head>
 <body>
 <div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
-<script>try{if(sessionStorage.getItem("bm-boot")){var b=document.getElementById("boot");b.parentNode.removeChild(b)}}catch(e){}</script>
+<script>if(/[?&]v=/.test(location.search)){var b=document.getElementById("boot");b.parentNode.removeChild(b)}</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
 header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -2078,7 +2078,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205122021';
+const APP_VERSION = '20261205122418';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
@@ -2173,6 +2173,6 @@ render();
 if (isLive()) hydrate(true).catch(() => {});
 }
 </script>
-<script>(function(){var b=document.getElementById("boot");if(!b)return;try{sessionStorage.setItem("bm-boot","1")}catch(e){}var w=Math.max(0,900-(window.performance?performance.now():0));setTimeout(function(){b.className="off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},w)})();</script>
+<script>(function(){var b=document.getElementById("boot");if(!b)return;var w=800;setTimeout(function(){b.className="off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},w)})();</script>
 </body>
 </html>
