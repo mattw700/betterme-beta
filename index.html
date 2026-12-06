@@ -1208,8 +1208,8 @@ function kChallenges() {
 const CM_MAX = 300, CM_PAGE = 8, CM_STEP = 10;
 const cmLikes = c => Object.keys(c.likes || {}).length;
 function cmItem(ch, c) {
-  const u = S.users.find(x => x.id === c.by) || {name:'A member'}, mine = !!(c.likes && c.likes[S.me]), n = cmLikes(c), canDel = c.by === S.me || me().role === 'coach', sure = ui.cmDel === c.id;
-  return `<div class="cm" data-cm="${esc(c.id)}"><div class="cmhd">${avi(u, 34)}<div class="cmwho"><b>${esc(u.name)}</b>${c.by === 'coach' ? '<span class="cmtag">Coach</span>' : ''}<span class="mut">${esc(ago(c.at))}</span></div></div>
+  const u = S.users.find(x => x.id === c.by) || {name: userName(c.by)}, mine = !!(c.likes && c.likes[S.me]), n = cmLikes(c), canDel = c.by === S.me || me().role === 'coach', sure = ui.cmDel === c.id;
+  return `<div class="cm" data-cm="${esc(c.id)}"><div class="cmhd">${avi(u, 34)}<div class="cmwho"><b>${esc(u.name)}</b>${c.by === 'coach' || c.coach ? '<span class="cmtag">Coach</span>' : ''}<span class="mut">${esc(ago(c.at))}</span></div></div>
     <div class="cmtx">${esc(c.text)}</div>
     <div class="cmact"><button class="likebtn${mine ? ' on' : ''}" type="button"${viewOnly() ? ' disabled aria-disabled="true"' : ''} data-act="cmlike" data-id="${esc(ch.id)}" data-c="${esc(c.id)}" aria-pressed="${mine}" aria-label="${mine ? 'Unlike' : 'Like'} this comment, ${n} ${n === 1 ? 'like' : 'likes'}">${ico('heart', 18)}${n ? '<span>' + n + '</span>' : ''}</button>${canDel ? `<button class="cmdel${sure ? ' sure' : ''}" type="button" data-act="cmdel" data-id="${esc(ch.id)}" data-c="${esc(c.id)}">${sure ? 'Tap again to delete' : 'Delete'}</button>` : ''}</div></div>`;
 }
@@ -1998,11 +1998,14 @@ document.addEventListener('click', e => {
     case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
-    case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {}; if (c.likes[S.me]) delete c.likes[S.me]; else c.likes[S.me] = 1; DB.save(); cmRefresh(ch); break; }
+    case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {};
+      if (isLive()) { if (c.liking) break; c.liking = 1; if (c.likes[S.me]) delete c.likes[S.me]; else c.likes[S.me] = 1; cmRefresh(ch); rpc('toggle_comment_like', {p_comment: c.id}).then(() => cmReload(ch), e => { toast(e.message || 'Could not save your like.'); cmReload(ch); }); break; } if (c.likes[S.me]) delete c.likes[S.me]; else c.likes[S.me] = 1; DB.save(); cmRefresh(ch); break; }
     case 'cmmore': { const ch = S.challenges.find(x => x.id === d.id); if (!ch) break; ui.cmShow = ui.cmShow || {}; ui.cmShow[ch.id] = Math.min((ch.comments || []).length, ((ui.cmShow[ch.id]) || CM_PAGE) + CM_STEP); cmRefresh(ch); break; }
     case 'cmdel': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c || !(c.by === S.me || S.me === 'coach')) break;
       if (ui.cmDel !== c.id) { ui.cmDel = c.id; cmRefresh(ch); clearTimeout(ui.cmDelT); ui.cmDelT = setTimeout(() => { ui.cmDel = null; cmRefresh(ch); }, 4000); break; }
-      ui.cmDel = null; ch.comments = ch.comments.filter(x => x.id !== c.id); DB.save(); cmRefresh(ch); toast('Comment deleted.'); break; }
+      ui.cmDel = null; ch.comments = ch.comments.filter(x => x.id !== c.id);
+      if (isLive()) { cmRefresh(ch); rpc('delete_challenge_comment', {p_comment: c.id}).then(() => toast('Comment deleted.'), e => toast(e.message || 'Could not delete that comment.')).then(() => cmReload(ch)); break; }
+      DB.save(); cmRefresh(ch); toast('Comment deleted.'); break; }
     case 'chphotorm': ui.chPhoto = ''; { const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); } break;
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
@@ -2119,8 +2122,21 @@ function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q 
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
-/* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments (comments stay on the phone for now) ---------- */
+/* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments, challenge_comments (+likes, through functions only) ---------- */
 const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch)});
+/* a comment row from the server -> the shape the screens use. Likes arrive as a count plus 'did I like it', so the rest are placeholders. */
+function cmFromRow(m, idOf, names) {
+  const by = idOf(m.user_id), likes = {}, n = Number(m.likes) || 0;
+  if (m.name) names[by] = m.name;
+  for (let k = 0; k < n; k++) likes[k === 0 && m.liked ? S.me : 'o' + k] = 1;
+  return {id: m.id, by, at: Date.parse(m.created_at) || 0, text: m.body, likes, coach: !!m.is_coach};
+}
+async function cmReload(ch) {
+  const self = S.users.find(a => a.id === S.me); if (!self || !self.live) return;
+  const rows = await rpc('challenge_comments', {p_challenge: ch.id}), names = S.chNames = S.chNames || {};
+  ch.comments = (Array.isArray(rows) ? rows : []).map(m => cmFromRow(m, u => u === self.uid ? S.me : (S.users.find(x => x.uid === u) || {id: u}).id, names));
+  cmRefresh(ch);
+}
 async function chLoad(self, idMap) {
   const q = p => sb.rest(p).catch(() => null);
   const [rows, ents, logs, pays] = await Promise.all([
@@ -2131,6 +2147,7 @@ async function chLoad(self, idMap) {
   if (!Array.isArray(rows)) return;   // server not reachable: keep what the phone has
   const arr = x => Array.isArray(x) ? x : [];
   const boards = await Promise.all(rows.map(r => rpc('leaderboard', {p_challenge: r.id}).catch(() => null)));
+  const cmts = await Promise.all(rows.map(r => rpc('challenge_comments', {p_challenge: r.id}).catch(() => null)));
   const old = Object.fromEntries((S.challenges || []).map(c => [c.id, c])), names = {}, idOf = u => idMap[u] || (u === self.uid ? self.id : u);
   S.challenges = rows.map((r, i) => {
     const entries = {}, paid = {}, prev = old[r.id] || {};
@@ -2138,7 +2155,7 @@ async function chLoad(self, idMap) {
     arr(boards[i]).forEach(b => { const id = idOf(b.user_id); if (!entries[id]) entries[id] = {joined: 0, logs: []}; entries[id].score = Number(b.value) || 0; if (b.name) names[id] = b.name; });
     if (entries[self.id]) entries[self.id].logs = arr(logs).filter(l => l.challenge_id === r.id).map(l => ({at: Date.parse(l.logged_at), val: Number(l.value)}));
     arr(pays).forEach(p => { if (p.challenge_id === r.id) paid[idOf(p.user_id)] = 1; });
-    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, entries, paid, comments: prev.comments || []};
+    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
   });
   S.chNames = names;
 }
@@ -2435,8 +2452,13 @@ document.addEventListener('submit', e => {
   if (f.id === 'cmform') {
     const ch = S.challenges.find(x => x.id === f.dataset.id), text = String(v.text || '').trim().slice(0, CM_MAX); if (!ch) return;
     if (!text) return toast('Write a comment first.');
-    ch.comments = ch.comments || []; ch.comments.push({id:'cm' + newId(), by:S.me, at:Date.now(), text, likes:{}});
     ui.cmShow = ui.cmShow || {}; ui.cmShow[ch.id] = Math.max(ui.cmShow[ch.id] || CM_PAGE, CM_PAGE);
+    if (isLive()) {
+      const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+      rpc('post_challenge_comment', {p_challenge: ch.id, p_body: text}).then(() => { const ta = document.getElementById('cm-text'); if (ta) ta.value = ''; const ct = document.getElementById('cm-count'); if (ct) ct.textContent = '0/' + CM_MAX; return cmReload(ch); }, e => toast(e.message || 'Could not post your comment. Try again.')).then(() => { if (btn) btn.disabled = false; });
+      return;
+    }
+    ch.comments = ch.comments || []; ch.comments.push({id:'cm' + newId(), by:S.me, at:Date.now(), text, likes:{}});
     DB.save(); const ta = document.getElementById('cm-text'); if (ta) ta.value = ''; const ct = document.getElementById('cm-count'); if (ct) ct.textContent = '0/' + CM_MAX; cmRefresh(ch); return;
   }
   if (f.id === 'chlog') {
@@ -2573,7 +2595,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206082000';
+const APP_VERSION = '20261206083500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
