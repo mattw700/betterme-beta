@@ -469,6 +469,15 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 }
 </style>
 <style>
+/* billing history on Profile */
+.bill{padding:6px 16px 10px}
+.billtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 0 12px;border-bottom:1px solid #2A2124}
+.bill-row{padding:11px 0}
+.bill-row .bn{font-weight:600;overflow-wrap:anywhere}
+.bill-row .bamt{font-size:18px;white-space:nowrap}
+.bill-row .pill{white-space:nowrap}
+</style>
+<style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
   .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -530,7 +539,9 @@ const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.faceb
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:'', phone:''};
+const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
@@ -551,7 +562,7 @@ const shopDesc = p => { const d = planDesc(p).replace(/^\d+ class(?:es)?, /, '')
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
 function legalText(kind) {
-  const B = esc(R('biz')), mail = R('email') ? esc(R('email')) : '[email to be added]', ph = R('phone') ? esc(R('phone')) : '[phone to be added]';
+  const B = esc(R('biz')), mail = esc(contactEmail()), ph = R('phone') ? esc(R('phone')) : '[phone to be added]';
   const P = (t, b) => `<p><b>${t}</b> ${b}</p>`, C = t => `<p class="caps">${t}</p>`;
   const draft = '';
   if (kind === 'waiver') return draft +
@@ -716,7 +727,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -982,6 +993,17 @@ function toggles(list) {
   return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
 const pushCard = () => { const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
+/* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
+const billRows = u => [...S.sales.filter(x => x.u === u).map(x => ({at:x.at, plan:x.plan, amount:+x.amount || 0, method:x.method || '', gift:false})),
+  ...(S.gifts || []).filter(g => g.u === u).map(g => ({at:g.at, plan:g.plan, amount:0, method:'Gift from Coach Kwan', gift:true}))].sort((p, q) => q.at - p.at);
+function billCard(u) {
+  const rows = billRows(u), paid = rows.filter(r => !r.gift), total = paid.reduce((a, r) => a + r.amount, 0), N = 6, all = !!ui.billAll;
+  if (!rows.length) return '<div class="card bill"><div class="empty sm" style="padding:6px 0;text-align:center"><b style="font-weight:600;color:#fff">No purchases yet</b><div class="mut sm" style="margin-top:2px">When you buy a membership or class package, it shows up here.</div></div></div>';
+  const shown = all ? rows : rows.slice(0, N);
+  return `<div class="card bill"><div class="billtop"><div><div class="mut sm">Total paid</div><div class="hd" style="font-size:26px">$${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div></div><div class="mut sm" style="text-align:right">${paid.length} purchase${paid.length === 1 ? '' : 's'}${rows.length > paid.length ? '<br>' + (rows.length - paid.length) + ' gift' + (rows.length - paid.length === 1 ? '' : 's') : ''}</div></div>` +
+    shown.map(r => `<div class="li bill-row"><div class="sp"><div class="bn">${esc(planById(r.plan).name)}</div><div class="mut sm">${esc(new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}))}${r.method ? ' · ' + esc(r.method) : ''}</div></div>${r.gift ? '<span class="pill g">Free</span>' : `<div class="hd bamt">${money(r.amount)}</div>`}</div>`).join('') +
+    (rows.length > N ? `<button class="btn o s full" data-act="billall" style="margin:10px 0 4px">${all ? 'Show fewer' : 'Show all (' + rows.length + ')'}</button>` : '') + '</div>';
+}
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
@@ -989,6 +1011,7 @@ function cProfile() {
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
+  h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
     ['remind', 'Class reminder', '1 hour before your class starts'],
@@ -1503,7 +1526,7 @@ function waiverLine(uid) {
   return 'Waiver signed ' + fmtDate(ymd(new Date(w.at))) + (w.guardian ? ' by parent or guardian ' + esc(w.name) : '') + ' · v' + esc(w.v) + (signed(uid) ? '' : ' <span class="warn">(update not signed)</span>');
 }
 function rulesCard() {
-  const rows = [['Business name', R('biz')], ['Contact', [R('email'), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
+  const rows = [['Business name', R('biz')], ['Contact', [contactEmail(), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
     ['Founder challenge discount', founderOff() ? founderOff() + '% off' : 'None'], ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
   return '<div class="sechd"><div class="lbl sec">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
     rows.map(([k, v]) => `<div class="setrow"><div class="sp mut sm">${k}</div><div class="sm" style="font-weight:600;text-align:right;max-width:60%">${esc(v)}</div></div>`).join('') +
@@ -1513,7 +1536,7 @@ function rulesSheet() {
   const sel = (k, name) => `<select id="ru-${k}" name="${k}">${RULE_OPTS[k].map(([v, l]) => `<option value="${v}" ${String(v) === String(R(k)) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   openSheet(`<form id="rules" class="stack" novalidate><div class="hd" style="font-size:24px">Business settings</div>
     <label class="f" for="ru-biz">Business name, as clients and the terms show it<input id="ru-biz" name="biz" value="${esc(R('biz'))}" required></label>
-    <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(R('email'))}"></label>
+    <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(contactEmail())}"></label>
     <label class="f" for="ru-phone">Contact phone for clients<input id="ru-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R('phone'))}"></label>
     <label class="f" for="ru-cutoff">Clients can cancel in the app${sel('cutoff')}</label>
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: both packs last one month after purchase.</span></label>
@@ -1876,6 +1899,7 @@ document.addEventListener('click', e => {
     case 'tab-reset': break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
@@ -2506,7 +2530,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206054713';
+const APP_VERSION = '20261206060712';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
