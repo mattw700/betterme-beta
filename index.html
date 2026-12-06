@@ -394,6 +394,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   nav .ic{width:40px;height:30px;flex:none}
   main{grid-column:2;grid-row:2;padding:0 32px 40px}
   main>*{max-width:1840px;margin-left:auto!important;margin-right:auto!important}
+  main>.btn.full{display:flex}
   main{padding:0 clamp(32px,3.2vw,72px) 48px}
   .title h1{font-size:30px}
   #sheet{align-items:center;justify-content:center}
@@ -2532,7 +2533,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206061146';
+const APP_VERSION = '20261206062151';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
