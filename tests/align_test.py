@@ -26,6 +26,9 @@ async def main():
           m=await pg.evaluate("""(()=>{const m=document.getElementById('main'),mr=m.getBoundingClientRect(),out=[];
             for(const e of m.children){const cs=getComputedStyle(e);if(cs.display==='none'||cs.position==='fixed'||cs.position==='absolute'||e.classList.contains('homefoot'))continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;out.push({t:(e.className||e.tagName).toString().slice(0,24),l:Math.round(r.left),r:Math.round(r.right)})}
             const L=out.map(o=>o.l),Rr=out.map(o=>o.r);return {out, spreadL:Math.max(...L)-Math.min(...L), over:out.some(o=>o.r>mr.right+1||o.l<mr.left-1), side:m.scrollWidth>m.clientWidth+1}})()""")
+          if (who,tab) in (('admin','site'),('coach','sales')):
+            pa=await pg.evaluate("document.getElementById('main').innerText.includes('Phone alerts')"); dk=await pg.evaluate('isDesk()')
+            check(f'{w}x{h} {who}/{tab}: Phone alerts box hidden on desktop',not pa if dk else True,pa)
           check(f'{w}x{h} {who}/{tab}: everything lines up on the left, nothing sticks out',m['spreadL']<=2 and not m['over'] and not m['side'],m)
       await ctx.close()
     check('no page errors',not errs,errs)

@@ -565,7 +565,7 @@ const shopDesc = p => { const d = planDesc(p).replace(/^\d+ class(?:es)?, /, '')
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
 function legalText(kind) {
-  const B = esc(R('biz')), mail = esc(contactEmail()), ph = R('phone') ? esc(R('phone')) : '[phone to be added]';
+  const B = esc(R('biz')), mail = esc(contactEmail()), ph = R('phone') ? esc(R('phone')) : '';
   const P = (t, b) => `<p><b>${t}</b> ${b}</p>`, C = t => `<p class="caps">${t}</p>`;
   const draft = '';
   if (kind === 'waiver') return draft +
@@ -586,7 +586,7 @@ function legalText(kind) {
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' Active Founder Members also get 1 free guest pass each calendar month; a guest takes one spot in the class.' + (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
-    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, by phone at ${ph}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
+    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail},${ph ? ' by phone at ' + ph + ',' : ''} or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
@@ -597,7 +597,7 @@ function legalText(kind) {
     P('11. Messages.', 'You will get emails and app notifications about your account, bookings and payments.') +
     P('12. Limits.', 'To the extent the law allows, our liability for any claim about the app or these terms is limited to what you paid in the 3 months before the claim. Injury claims are covered by the Liability Waiver.') +
     P('13. Changes.', 'If these terms change, you will be asked to accept the new version before your next booking or purchase.') +
-    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail} · ${ph}.`);
+    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail}${ph ? ' · ' + ph : ''}.`);
   return draft +
     `<p>${B} collects only what it needs to run your bookings, memberships and challenges. It never sells your information.</p>` +
     P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
@@ -995,7 +995,7 @@ function socials() {
 function toggles(list) {
   return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
-const pushCard = () => { const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
+const pushCard = () => { if (isDesk()) return ''; const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
 /* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
 const billRows = u => [...S.sales.filter(x => x.u === u).map(x => ({at:x.at, plan:x.plan, amount:+x.amount || 0, method:x.method || '', gift:false})),
   ...(S.gifts || []).filter(g => g.u === u).map(g => ({at:g.at, plan:g.plan, amount:0, method:'Gift from Coach Kwan', gift:true}))].sort((p, q) => q.at - p.at);
@@ -2533,7 +2533,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206062151';
+const APP_VERSION = '20261206063246';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
