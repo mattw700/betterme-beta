@@ -1,6 +1,6 @@
 {
   "name": "BetterMe Fitness",
-  "short_name": "BetterMe Fitness",
+  "short_name": "BetterMe",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
