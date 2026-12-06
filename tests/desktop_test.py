@@ -90,8 +90,8 @@ async def main():
       pg=await setup(w,h); t=f'{w}x{h}'
       for who in ('u1','coach'):
         await as_(pg,who,'chal' if who=='u1' else 'kchal'); await shot(pg,f'creed-{t}-{who}')
-        m=await pg.evaluate("""(()=>{const c=document.querySelector('.creed'),p=c.querySelector('p'),r=c.getBoundingClientRect(),pr=p.getBoundingClientRect();return {pf:parseFloat(getComputedStyle(p).fontSize),hf:parseFloat(getComputedStyle(c.querySelector('h2')).fontSize),w:r.width,over:c.scrollWidth>c.clientWidth+1,fit:pr.left>=r.left&&pr.right<=r.right,side:document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1}})()""")
-        check(f'creed {t} {who}: text 15-22px, heading >=18px',m['pf']>=15 and m['pf']<=22 and m['hf']>=18,m)
+        m=await pg.evaluate("""(()=>{const c=document.querySelector('.creed'),p=c.querySelector('p'),r=c.getBoundingClientRect(),pr=p.getBoundingClientRect();return {ch:r.height,pf:parseFloat(getComputedStyle(p).fontSize),hf:parseFloat(getComputedStyle(c.querySelector('h2')).fontSize),w:r.width,over:c.scrollWidth>c.clientWidth+1,fit:pr.left>=r.left&&pr.right<=r.right,side:document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1}})()""")
+        check(f'creed {t} {who}: text 15-22px, heading >=18px',m['pf']>=15 and m['pf']<=22 and m['hf']>=18 and m['ch']<=(300 if w<1300 else 260 if w<1700 else 330),m)
         check(f'creed {t} {who}: fits box, no sideways scroll',m['fit'] and not m['over'] and not m['side'],m)
       await pg.context.close()
     # Sign-in screen: intro text must stay on desktop, and on tall-enough phones without the testing box
