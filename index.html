@@ -60,7 +60,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 @keyframes shine{to{background-position:-60% 0}}
 .creed{margin-top:12px;padding:14px 16px 14px;border-radius:20px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(230,55,60,.22),rgba(230,55,60,0) 60%),#120C0D;border:1px solid var(--red);box-shadow:0 0 16px rgba(230,55,60,.28),inset 0 0 18px rgba(230,55,60,.1)}
 .creed h2{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#FF4D52;text-shadow:0 0 10px rgba(230,55,60,.9),0 0 2px rgba(255,90,90,.9);margin:0 0 8px}
-.creed p{margin:0;font-size:13px;line-height:1.4;font-weight:500;color:#fff;text-wrap:balance;text-shadow:0 0 10px rgba(230,55,60,.85),0 0 2px rgba(230,55,60,.9)}
+.creed p{margin:0;font-family:'Russo One',Inter,sans-serif;font-size:14px;line-height:1.4;font-weight:400;letter-spacing:.02em;color:#fff;text-wrap:balance;text-shadow:0 0 10px rgba(230,55,60,.85),0 0 2px rgba(230,55,60,.9)}
 .creed .div{width:5px;height:5px;margin:6px auto;background:var(--red);transform:rotate(45deg);box-shadow:0 0 6px rgba(230,55,60,.9)}
 .xwrap{position:sticky;top:0;height:0;z-index:3}
 .xbtn{position:absolute;right:-6px;top:-4px;width:40px;height:40px;border-radius:20px;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.6)}
@@ -2596,7 +2596,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206091500';
+const APP_VERSION = '20261206093000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
