@@ -463,8 +463,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 /* Creed on desktop: text scales with the big box */
 @media (min-width:1024px) and (min-height:561px) {
   .creed{padding:clamp(22px,2vw,40px) clamp(24px,3vw,64px);border-radius:26px}
-  .creed h2{font-size:clamp(20px,1.7vw,34px);margin-bottom:clamp(12px,1vw,20px)}
-  .creed p{font-size:clamp(18px,1.45vw,29px);line-height:1.5;max-width:1400px;margin-left:auto;margin-right:auto}
+  .creed h2{font-size:clamp(18px,1.4vw,28px);margin-bottom:clamp(12px,1vw,20px)}
+  .creed p{font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(15px,1.05vw,21px);line-height:1.5;max-width:1400px;margin-left:auto;margin-right:auto}
   .creed .div{width:8px;height:8px;margin:clamp(10px,.9vw,18px) auto}
 }
 </style>
@@ -2506,7 +2506,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206051942';
+const APP_VERSION = '20261206053601';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
