@@ -2633,7 +2633,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206120000';
+const APP_VERSION = '20261206121500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -2653,7 +2653,10 @@ checkUpdate();
    to re-measure after typing or when the app comes back to the front. */
 const appEl = document.getElementById('app');
 let maxVH = window.innerHeight;
+let lastLand = window.innerWidth > window.innerHeight;
 function targetH() {
+  const nowLand = window.innerWidth > window.innerHeight;
+  if (nowLand !== lastLand) { lastLand = nowLand; maxVH = 0; }   /* rotated: forget the old orientation's height at once */
   maxVH = Math.max(maxVH, window.innerHeight);
   if (isStandalone() && typeof screen !== 'undefined') {
     const land = window.innerWidth > window.innerHeight;
@@ -2673,7 +2676,7 @@ function healApp() {
   fitApp(); mainEl.scrollTop = st;
 }
 window.addEventListener('resize', fitApp);
-window.addEventListener('orientationchange', () => { maxVH = 0; setTimeout(fitApp, 350); });
+window.addEventListener('orientationchange', () => { maxVH = 0; fitApp(); requestAnimationFrame(fitApp); setTimeout(fitApp, 120); setTimeout(fitApp, 350); });
 document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea')) setTimeout(healApp, 150); });   /* a drop-down brings no keyboard, so it needs no layout repair */
 sheetIn.addEventListener('animationend', () => sheetIn.classList.add('noanim'));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(healApp, 100); });
