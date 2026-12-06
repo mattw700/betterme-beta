@@ -1555,7 +1555,7 @@ function pushSheet() {
        <ol class="steps"><li><span class="n">1</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span>, then open BetterMe from there</span></li></ol>`;
   openSheet(`<div style="text-align:center;color:var(--red);margin-bottom:6px">${ico('bell', 40)}</div>
     <div class="hd" style="font-size:24px;text-align:center">Never miss a class</div>
-    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Get class reminders and messages from Coach Kwan on your phone.</p>
+    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Get class changes and messages from Coach Kwan on your phone.</p>
     <div class="card">${steps}</div>
     <div class="stack" style="margin-top:14px"><button class="btn" data-act="pushon">${ico('bell', 18)}Turn on notifications</button><button class="btn o" data-act="pushskip" style="border:0">Maybe later</button></div>
     ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>'}`);
@@ -1574,7 +1574,7 @@ function setupSheet() {
     <div class="card stack" style="gap:12px"><div class="row" style="gap:12px">${badge(1, home)}<div class="hd" style="font-size:19px">Add to your Home Screen</div></div>
       ${home ? '<div class="mut sm">Done. BetterMe is on your Home Screen.</div>' : how + '<button class="btn o" data-act="setuphome">I added it</button>'}</div>
     <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
-      ${push ? '<div class="mut sm">Done. You\'ll get class reminders and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
+      ${push ? '<div class="mut sm">Done. You\'ll get class changes and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
     <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && pushDone ? '' : 'disabled'}>${home && pushDone ? 'Continue' : 'Finish both steps to continue'}</button>
     ${livePush() && !push && !st.pushSkip ? '<button class="btn o" data-act="setupskip" style="border:0;margin-top:6px">Skip notifications for now</button>' : ''}
     ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
@@ -1618,7 +1618,7 @@ const GUIDE = {
     'You sign in with your own email. The sample sign-in buttons go away.'],
   client: ['You sign in with your own email, and your bookings follow you to any device.',
     'Payments are real and go through Stripe with Apple Pay, Cash App Pay or card.',
-    'Class reminders and messages from Coach Kwan arrive as phone notifications.',
+    'Class changes and messages from Coach Kwan arrive as phone notifications.',
     'Workout videos play right inside the app.',
     'Every class shows where it meets, with one-tap directions in Apple Maps or Google Maps.',
     'When Coach Kwan posts a challenge, you get a notification. Join it, log your progress and climb the leaderboard.'],
@@ -1904,9 +1904,9 @@ async function chLive(work, okMsg, reopen) {
 }
 /* ---------- real phone notifications (Web Push) ---------- */
 /* Real phone notifications stay off (the beta keeps simulating them) until the server side is switched on. */
-let PUSH_LIVE = false;
+let PUSH_LIVE = true;
 const livePush = () => PUSH_LIVE && isLive();
-const VAPID_PUB = 'BD9LOF_zn64BHHs52yfZ5vO752hQvuxGKavUhczPv7nabXuwzoUy5m0-5XVb5MYkMLARfjsQh3u0W3zYFiXeP5o';
+const VAPID_PUB = 'BAZXeqBwp3ClTeLQk2u1G9LnJO5rETGfWv-73HWSWbwPPOto5YvGS880fnyZwCEyKZnuJ6IQruu2qI0pGv5RXEA';
 const pushSupported = () => { try { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; } catch (e) { return false; } };
 const b64u = str => { const pad = '='.repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
 async function pushReg() { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; }
@@ -2326,7 +2326,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205182438';
+const APP_VERSION = '20261206072416';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
