@@ -381,6 +381,10 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 14px;border-radius:0;border:0;border-right:1px solid #1E1E21;background:#101012;box-shadow:none;overflow-y:auto}
   nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:50px;padding:0 10px;border-radius:14px;font-size:15px;text-align:left}
   nav button:hover{background:#18181B;color:#fff}
+  nav button[aria-current=page]{background:var(--red);color:#fff;box-shadow:0 0 18px 2px rgba(230,55,60,.55),0 0 4px rgba(255,90,90,.8)}
+  nav button[aria-current=page]:hover{background:var(--red)}
+  nav button[aria-current=page] .ic{background:transparent;box-shadow:none}
+  nav button[aria-current=page] .nbadge{background:#fff;color:var(--red);box-shadow:0 0 0 2px var(--red)}
   nav .ic{width:40px;height:30px;flex:none}
   main{grid-column:2;grid-row:2;padding:0 32px 40px}
   main>*{max-width:1840px;margin-left:auto!important;margin-right:auto!important}
@@ -2487,7 +2491,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206044056';
+const APP_VERSION = '20261206045541';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
