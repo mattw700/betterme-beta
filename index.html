@@ -829,11 +829,11 @@ function cProfile() {
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
-    ['remind', 'Class reminder', '1 hour before your class starts'],
+    ['remind', 'Class reminder', 'About 2 hours before your class starts'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
-    ['low', 'Low on classes', 'When your package is almost used'],
-    ['renew', 'Membership renewal', 'A few days before it renews']]);
-  h += '<p class="mut sm">How reminders are delivered (push, email or text) is still to be decided.</p>';
+    ['low', 'Low on classes', 'Coming soon'],
+    ['renew', 'Membership renewal', 'Coming soon']]);
+  h += '<p class="mut sm">Reminders and confirmations show up in your alerts, and on your phone when phone notifications are on.</p>';
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
@@ -1584,11 +1584,11 @@ function setupSheet() {
 const myNotices = u => S.notices.filter(n => n.to === u).sort((a, b) => b.at - a.at);
 const unreadCount = u => S.notices.filter(n => n.to === u && !n.read).length;
 const bellBtn = u => { const n = unreadCount(u); return `<button class="bell" data-act="bell" aria-label="Notifications${n ? ', ' + n + ' new' : ''}">${ico('bell', 20)}${n ? `<span class="nbadge" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`; };
-const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed'};
+const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed', remind:'Class reminder', bookconf:'Booking'};
 function bellSheet() {
   const u = S.me, list = myNotices(u), fresh = new Set(list.filter(n => !n.read).map(n => n.id));
   const rows = list.map(n => { const f = fresh.has(n.id), u2 = f ? ' u' : '';
-    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : n.kind === 'classmove' ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
+    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : ['classmove', 'remind', 'bookconf'].includes(n.kind) ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>
     <div class="hd" style="font-size:24px;padding-right:44px">Notifications</div>
     <p class="mut sm" style="margin:4px 0 8px">${fresh.size ? fresh.size + ' new' : 'You\'re all caught up'}</p>
@@ -1696,7 +1696,7 @@ document.addEventListener('click', e => {
     case 'alerts': closeSheet(); ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
     case 'tab-reset': break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
-    case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
@@ -1940,7 +1940,7 @@ async function hydrate(force) {
   hyBusy = true;
   try {
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, sg, bs, dsc] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
@@ -1949,6 +1949,7 @@ async function hydrate(force) {
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar' : '/profiles?select=id,name,email,phone,role,avatar&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
+      q('/notice_prefs?select=remind,confirm'),
       q('/signatures?select=doc,version,signed_at,signed_name&user_id=eq.' + x.uid + '&order=signed_at.asc'),
       q('/business_settings?select=rules,prices&id=eq.1'),
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null
@@ -1977,6 +1978,7 @@ async function hydrate(force) {
     }
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
+    if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm});
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     try { await chLoad(self, idMap); } catch (e) {}
@@ -2326,7 +2328,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206072416';
+const APP_VERSION = '20261206072943';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
