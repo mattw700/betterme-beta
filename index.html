@@ -321,7 +321,10 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 /* desktop windows scroll, so the intro lines always stay */
 @media (min-width:1024px) and (min-height:561px){.login.lg .tag{display:block!important;white-space:normal;font-size:16px}.login.lg .card.stack .hd{display:block!important}.login.lg .followhd{display:flex!important}.login.lg img{max-width:320px}}
 /* desktop sign-in: no sidebar yet, so one centred column */
-@media (min-width:1024px) and (min-height:561px){header:empty{display:none}main:has(.login.lg){grid-column:1 / -1;grid-row:1 / -1}main>.login.lg{max-width:480px!important;margin-left:auto!important;margin-right:auto!important}}
+@media (min-width:1024px) and (min-height:561px){header:empty{display:none}main:has(.login.lg){grid-column:1 / -1;grid-row:1 / -1}main>.login.lg{max-width:480px!important;margin-left:auto!important;margin-right:auto!important}main:has(.login.lg){display:flex;flex-direction:column}main>.login.lg{width:100%;margin-top:auto!important;margin-bottom:auto!important}}
+@media (min-width:1024px) and (min-height:561px) and (max-height:860px){.login.lg img{max-width:230px}.login.lg .hero{margin-bottom:6px}.login.lg .hero .quote.big{font-size:18px}.login.lg .tag{font-size:14px!important}.login.lg .card.stack{gap:5px;padding:10px 14px}.login.lg .card.stack input{min-height:36px;padding:6px 12px}.login.lg .btn{min-height:40px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.followrow .soc{min-height:36px}.testbox{margin-top:8px;padding:8px 10px 10px}}
+@media (min-width:1024px) and (min-height:561px) and (max-height:905px){.login.lg:has(.testbox) img{max-width:170px}.login.lg:has(.testbox) .tag,.login.lg:has(.testbox) .card.stack .hd,.login.lg:has(.testbox) .followhd{display:none!important}}
+@media (min-width:1024px) and (min-height:561px) and (max-height:700px){.login.lg img,.login.lg:has(.testbox) img{max-width:150px}.login.lg .tag,.login.lg .hdiv{display:none!important}.login.lg .card.stack .hd,.login.lg .followhd{display:none!important}.login.lg .card.stack{padding:8px 12px;gap:3px}.login.lg .card.stack input{min-height:32px;padding:4px 10px}.login.lg .btn{min-height:36px;padding-top:5px;padding-bottom:5px}.followrow .soc{min-height:32px}}
 @media (max-height:660px){.login.lg img{max-width:150px}}
 @media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
 .efrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}.efrow .efnew{font-weight:700;font-size:17px;color:#fff}.efrow .pill{white-space:nowrap}
@@ -2612,7 +2615,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206104500';
+const APP_VERSION = '20261206110000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
