@@ -64,7 +64,8 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .creed .div{width:5px;height:5px;margin:6px auto;background:var(--red);transform:rotate(45deg);box-shadow:0 0 6px rgba(230,55,60,.9)}
 .xwrap{position:sticky;top:0;height:0;z-index:3}
 .xbtn{position:absolute;right:-6px;top:-4px;width:40px;height:40px;border-radius:20px;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.6)}
-.xbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.xbtn:focus,.xbtn:focus-visible{outline:none}
+.xbtn:focus-visible{box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 16px rgba(230,55,60,.8)}
 .chcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:22px;padding:16px;background:linear-gradient(150deg,#3A1214,#151517 65%);border:1px solid #4A1D1F}
 .chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
 .chcard.past{opacity:.7}
@@ -73,7 +74,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .chcard .chphoto{margin-bottom:12px}
 .phrow{display:flex;gap:10px;align-items:center}
 .phbtn{all:unset;box-sizing:border-box;flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3A3A3F;border-radius:12px;font-weight:600;cursor:pointer}
-.phbtn:focus-within,.phbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.phbtn:focus-within,.phbtn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4)}
 .chtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .chicon{width:44px;height:44px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 0 14px rgba(230,55,60,.5)}
 .rank{width:30px;height:30px;flex:none;border-radius:15px;background:var(--card2);display:grid;place-items:center;font-family:'Russo One',Inter,sans-serif;font-size:14px}
@@ -257,6 +258,7 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 .login{padding-top:30px}
 .mapbox{position:relative;height:210px;border-radius:16px;overflow:hidden;border:1px solid #4A1D1F;background:#141416;margin-top:10px}
 .mapbox.tall{height:300px}
+.mapnote{position:absolute;left:10px;right:10px;bottom:34px;z-index:1000;padding:8px 10px;border-radius:10px;background:rgba(11,11,12,.88);border:1px solid #4A1D1F;font-size:13px;line-height:1.35;color:#fff;text-align:center}
 .mapbox svg.art{position:absolute;inset:0;width:100%;height:100%}
 .locbtn{all:unset;display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;color:#FF8A8D;cursor:pointer;min-height:28px}
 .locbtn:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
@@ -312,7 +314,13 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (max-height:835px){.login.lg img{max-width:285px}}
 @media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
 @media (max-height:765px){.login.lg img{max-width:215px}}
-@media (max-height:745px){.login.lg .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg .card.stack .hd{display:none}.followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.login.lg:has(.testbox) .followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+/* without the testing box (the live app) the intro lines fit down to 728px tall; hide them only below that */
+@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}.login.lg .followhd{display:none}}
+/* desktop windows scroll, so the intro lines always stay */
+@media (min-width:1024px) and (min-height:561px){.login.lg .tag{display:block!important;white-space:normal;font-size:16px}.login.lg .card.stack .hd{display:block!important}.login.lg .followhd{display:flex!important}.login.lg img{max-width:320px}}
+/* desktop sign-in: no sidebar yet, so one centred column */
+@media (min-width:1024px) and (min-height:561px){header:empty{display:none}main:has(.login.lg){grid-column:1 / -1;grid-row:1 / -1}main>.login.lg{max-width:480px!important;margin-left:auto!important;margin-right:auto!important}}
 @media (max-height:660px){.login.lg img{max-width:150px}}
 @media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
 .efrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}.efrow .efnew{font-weight:700;font-size:17px;color:#fff}.efrow .pill{white-space:nowrap}
@@ -322,7 +330,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .av{overflow:hidden;padding:0}.av img{width:100%;height:100%;object-fit:cover;display:block}
 .phcard{display:flex;align-items:center;gap:16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
-.avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 14px rgba(230,55,60,.8)}
 .phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
 .avi{color:#6D6D75}.avi svg{width:70%;height:70%;display:block;margin-top:14%}.av{color:#8A8A92}.av svg{width:22px;height:22px;display:block;margin-top:5px}
 #sheet .in.noanim{animation:none}
@@ -337,6 +345,160 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .vonote{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid #3A3A3F;background:#151517;color:#d8d8dc;font-size:14px;line-height:1.4}.vonote svg{flex:none;margin-top:1px;color:var(--red)}.vonote b{color:#fff;font-weight:600}
 .seg{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:999px;background:#151517;border:1px solid #3A3A3F}.seg button{all:unset;box-sizing:border-box;flex:1;text-align:center;min-height:42px;display:grid;place-items:center;border-radius:999px;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}.seg button.on{background:var(--red);color:#fff;box-shadow:0 0 14px rgba(230,55,60,.5)}.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #sheet .in:focus,#sheet .in:focus-visible,#sheet [tabindex="-1"]:focus{outline:none;-webkit-tap-highlight-color:transparent}
+</style>
+<style>
+/* ---------- week grid: only rendered on desktop (see isDesk), hidden rules are harmless on phones ---------- */
+.wkbar{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px}
+.wkbar .hd{font-size:18px;min-width:180px;text-align:center}
+.wkgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}
+.wkcol{display:flex;flex-direction:column;gap:8px}
+.wkhd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:#151517;border:1px solid #2A2A2E;font-size:12px;color:var(--mut)}
+.wkhd b{font:400 20px 'Russo One',Inter,sans-serif;color:#fff}
+.wkhd.on{border-color:var(--red);background:linear-gradient(160deg,#2A0E10,#151517 70%)}
+.wkc{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
+.wkc.mine{border-color:var(--red)}
+.wkc.past{opacity:.55}
+.wkt{font-size:15px}
+.wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
+.wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
+.memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
+.mpanel{position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto}
+.mpanel [data-act=close]{display:none}
+/* slim dark scroll bars on computers with a mouse; phones and tablets keep their own bars */
+@media (hover:hover) and (pointer:fine) {
+  *::-webkit-scrollbar{width:14px;height:14px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:#4A4A50;border:4px solid transparent;background-clip:padding-box;border-radius:14px}
+  *::-webkit-scrollbar-thumb:hover{background:var(--red);background-clip:padding-box}
+  *::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none}
+  #sheet .in::-webkit-scrollbar-track{margin:24px 0}
+  .legalbox::-webkit-scrollbar-track,.mpanel::-webkit-scrollbar-track{margin:12px 0}
+}
+@supports not selector(::-webkit-scrollbar) { @media (hover:hover) and (pointer:fine) { *{scrollbar-width:thin;scrollbar-color:#4A4A50 transparent} } }
+.li.sel{background:rgba(230,55,60,.16)!important}
+.li.mrow{padding:12px 12px!important;box-sizing:border-box!important;border-radius:12px!important}
+.li.mrow.sel{box-shadow:inset 0 0 0 2px var(--red),0 0 16px rgba(230,55,60,.35)!important;border-bottom-color:transparent!important}
+.mpanel .stack>label.f{justify-content:space-between}
+.mpanel .stack>.btn{min-height:48px;margin:0}
+.mpanel .stack>.btn[data-act=give]:nth-last-child(2){grid-column:1/-1}
+</style>
+<style>
+/* ---------- tablet in between (iPad and small windows): wider column, roomier lists, centred pop ups ---------- */
+@media (min-width:700px) and (max-width:1023px) and (min-height:561px) {
+  .app{max-width:720px}
+  main{padding-left:28px;padding-right:28px}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .cols>div>:first-child{margin-top:0}
+  main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cols .stack:not(.card):not(form){grid-template-columns:minmax(0,1fr)}
+  #sheet{align-items:center;justify-content:center}
+  #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
+  #sheet .grab{display:none}
+}
+/* ---------- desktop: left sidebar in the same tab order, wide content ---------- */
+@media (min-width:1024px) and (min-height:561px) {
+  .app{max-width:none;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:1 / -1;grid-row:1;padding:12px 32px 10px;border-bottom:1px solid #1E1E21}
+  .logo,.logo img{height:68px}
+  .quote{font-size:19px}
+  nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 14px;border-radius:0;border:0;border-right:1px solid #1E1E21;background:#101012;box-shadow:none;overflow-y:auto}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:50px;padding:0 10px;border-radius:14px;font-size:15px;text-align:left}
+  nav button:hover{background:#18181B;color:#fff}
+  nav button[aria-current=page]:focus-visible{outline:none}
+  nav button[aria-current=page]{background:var(--red);color:#fff;box-shadow:0 0 18px 2px rgba(230,55,60,.55),0 0 4px rgba(255,90,90,.8)}
+  nav button[aria-current=page]:hover{background:var(--red)}
+  nav button[aria-current=page] .ic{background:transparent;box-shadow:none}
+  nav button[aria-current=page] .nbadge{background:#fff;color:var(--red);box-shadow:0 0 0 2px var(--red)}
+  nav .ic{width:40px;height:30px;flex:none}
+  main{grid-column:2;grid-row:2;padding:0 32px 40px}
+  main>*{max-width:1840px;margin-left:auto!important;margin-right:auto!important}
+  main>.btn.full{display:flex}
+  main{padding:0 clamp(32px,3.2vw,72px) 48px}
+  .title h1{font-size:30px}
+  .title small:empty{display:none}
+  #sheet{align-items:center;justify-content:center}
+  #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
+  #sheet .grab{display:none}
+  #toast{max-width:420px}
+  .cols>div>:first-child{margin-top:0}
+  main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  main .card:has(> .li),main .acard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .memcols .card:has(> .li){grid-template-columns:minmax(0,1fr)}
+  .mpanel .stack,.cols .stack:not(.card):not(form),.cols .card:has(> .li),.cols .acard{grid-template-columns:minmax(0,1fr)}
+  .wkgrid .stack{display:flex}
+}
+/* wide desktops: the two columns of Home, Shop, Today, Challenges sit side by side; between 1024 and 1280 the right one drops below */
+@media (min-width:1900px) and (min-height:561px) {
+  .logo,.logo img{height:92px}
+  .quote{font-size:24px}
+  .wkt{font-size:17px}.wkn{font-size:15px}
+  nav{width:260px}
+  .app{grid-template-columns:260px minmax(0,1fr)}
+}
+@media (min-width:1280px) and (min-height:561px) {
+  .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .wkgrid{gap:14px}
+  .wkc{padding:12px}
+}
+</style>
+<style>
+/* Workouts on desktop: big player on top, the video list underneath as a grid */
+@media (min-width:1024px) and (min-height:561px) {
+  .cols.vcols{display:block}
+  .vcols .player{max-width:1280px;margin:0 auto}
+  .vcols .player .hd{font-size:30px!important}
+  .vcols .days{flex-wrap:wrap;overflow:visible;margin-top:22px!important}
+  .vcols main .stack,.vcols .stack:not(.card):not(form){grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .vcols .vrow{padding:12px;background:#121214;border:1px solid #232327}
+  .vcols .vrow[aria-current=true]{border-color:var(--red)}
+}
+</style>
+<style>
+/* Home on desktop: next class as a wide hero, the week as a row, challenge full width, socials and legal links at the bottom */
+@media (min-width:1024px) and (min-height:561px) {
+  .title small{font-size:clamp(18px,1.25vw,24px);margin-bottom:4px}
+  .title h1{font-size:clamp(32px,2.3vw,46px)}
+  .title h1 span{font-size:clamp(24px,1.7vw,34px)!important;margin-top:8px!important}
+  .cols.hcols{display:block}
+  .hcols>div:first-child>.card{padding:28px 32px;gap:16px}
+  .hcols>div:first-child .card .hd{font-size:clamp(34px,2.5vw,48px)!important}
+  .hcols>div:first-child .card .sm{font-size:16px}
+  .hcols>div:first-child .card>.row:first-child{justify-content:flex-start;gap:16px}
+  .hcols>div:first-child .card>.row:first-child .sp{display:none}
+  .hcols>div:first-child .card>.row:first-child .mut{font-size:clamp(18px,1.3vw,24px);color:#fff;font-weight:600}
+  .hcols>div:first-child .card>.row:first-child .pill{font-size:14px;padding:6px 14px}
+  .hcols>div:first-child .card>.row:last-child{max-width:560px}
+  .hcols>div:last-child{display:block}
+  .hcols>div:last-child>.sechd{margin-top:36px;margin-bottom:14px}
+  .hcols>div:last-child>.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;overflow:visible}
+  .hcols .day{width:auto;height:88px;font-size:14px}
+  .hcols .day b{font-size:24px}
+  .hcols>div:last-child>.lbl{margin-top:36px}
+  .homefoot{margin:48px auto 0;padding-top:28px;border-top:1px solid #1E1E21;max-width:760px}
+  .homefoot .follow{margin-top:0}
+  .homefoot .legalfoot{font-size:14px;margin:22px 0 4px}
+}
+</style>
+<style>
+/* Creed on desktop: text scales with the big box */
+@media (min-width:1024px) and (min-height:561px) {
+  .creed{padding:clamp(12px,1vw,20px) clamp(24px,3vw,64px);border-radius:22px;margin-top:8px}
+  .creed h2{font-size:clamp(18px,1.4vw,28px);margin-bottom:clamp(6px,.5vw,10px)}
+  .creed p{font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(15px,1.05vw,21px);line-height:1.35;max-width:1400px;margin-left:auto;margin-right:auto}
+  .creed .div{width:6px;height:6px;margin:clamp(5px,.4vw,8px) auto}
+}
+</style>
+<style>
+/* billing history on Profile */
+.lbl.sec.dlbl{display:none}
+@media (min-width:1024px) and (min-height:561px){.lbl.sec.dlbl{display:block}.cols>div>.dlbl{margin-top:4px!important}}
+.bill{padding:6px 16px 10px}
+.billtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 0 12px;border-bottom:1px solid #2A2124}
+.bill-row{padding:11px 0}
+.bill-row .bn{font-weight:600;overflow-wrap:anywhere}
+.bill-row .bamt{font-size:18px;white-space:nowrap}
+.bill-row .pill{white-space:nowrap}
 </style>
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
@@ -400,7 +562,9 @@ const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.faceb
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:'', phone:''};
+const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
@@ -421,7 +585,7 @@ const shopDesc = p => { const d = planDesc(p).replace(/^\d+ class(?:es)?, /, '')
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
 function legalText(kind) {
-  const B = esc(R('biz')), mail = R('email') ? esc(R('email')) : '[email to be added]', ph = R('phone') ? esc(R('phone')) : '[phone to be added]';
+  const B = esc(R('biz')), mail = esc(contactEmail()), ph = R('phone') ? esc(R('phone')) : '';
   const P = (t, b) => `<p><b>${t}</b> ${b}</p>`, C = t => `<p class="caps">${t}</p>`;
   const draft = '';
   if (kind === 'waiver') return draft +
@@ -442,7 +606,7 @@ function legalText(kind) {
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' Active Founder Members also get 1 free guest pass each calendar month; a guest takes one spot in the class.' + (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
-    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, by phone at ${ph}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
+    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail},${ph ? ' by phone at ' + ph + ',' : ''} or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
@@ -453,7 +617,7 @@ function legalText(kind) {
     P('11. Messages.', 'You will get emails and app notifications about your account, bookings and payments.') +
     P('12. Limits.', 'To the extent the law allows, our liability for any claim about the app or these terms is limited to what you paid in the 3 months before the claim. Injury claims are covered by the Liability Waiver.') +
     P('13. Changes.', 'If these terms change, you will be asked to accept the new version before your next booking or purchase.') +
-    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail} · ${ph}.`);
+    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail}${ph ? ' · ' + ph : ''}.`);
   return draft +
     `<p>${B} collects only what it needs to run your bookings, memberships and challenges. It never sells your information.</p>` +
     P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
@@ -586,7 +750,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -728,7 +892,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
-  h += '<div class="cols"><div>';
+  h += '<div class="cols hcols"><div>';
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -740,6 +904,7 @@ function cHome() {
   h += `<div class="sechd"><div class="lbl sec">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
   const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
   if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl sec">Challenge</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}">${ch.photo ? `<img class="chphoto" src="${esc(ch.photo)}" alt="" loading="lazy">` : ''}<div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
+  if (isDesk()) return h + '</div></div><div class="homefoot">' + socials() + legalLinks() + '</div>';
   return h + socials() + '</div></div>';
 }
 const locOf = c => S.locations.find(l => l.id === (c.loc || 'main')) || S.locations[0];
@@ -759,12 +924,36 @@ function clsRow(c) {
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
 }
+const DESK_Q = '(min-width:1024px) and (min-height:561px)';
+const isDesk = () => typeof matchMedia !== 'undefined' && matchMedia(DESK_Q).matches;
+function wkBar(manage) {
+  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)), w = Math.min(ui.wk || 0, n - 1), a = addDays(today(), w * 7), z = addDays(a, 6);
+  return `<div class="wkbar"><button class="btn o s" data-act="wk" data-d="-1" aria-label="Previous week"${w <= 0 ? ' disabled style="opacity:.4"' : ''}>${ico('back', 16)}</button><div class="hd">${w === 0 ? 'This week' : fmtDate(a) + ' to ' + fmtDate(z)}</div><button class="btn o s" data-act="wk" data-d="1" aria-label="Next week"${w >= n - 1 ? ' disabled style="opacity:.4"' : ''}><span style="display:inline-block;transform:scaleX(-1)">${ico('back', 16)}</span></button></div>`;
+}
+function wkCard(c, manage) {
+  const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
+  const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
+  const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-expanded="${!!ui.open[c.id]}">${ui.open[c.id] ? 'Hide' : 'Open'}</button>`
+    : past ? '' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
+  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
+}
+function weekGrid(manage) {
+  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
+  let h = wkBar(manage) + '<div class="wkgrid">';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(today(), ui.wk * 7 + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
+    h += `<div class="wkcol"><div class="wkhd${d === today() ? ' on' : ''}">${d === today() ? 'Today' : DN[dow(d)]}<b>${parse(d).getDate()}</b></div>${list.length ? list.map(c => wkCard(c, manage)).join('') : '<div class="wkno">No classes</div>'}</div>`;
+  }
+  return h + '</div>';
+}
 function cClasses() {
   const u = S.me;
   const day = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = viewOnly() ? '' : titleBlock('With Coach Kwan Sadler', 'Book a class');
   h += voNote('Booking is');
   if (ui.day >= addDays(today(), R('ahead'))) ui.day = today();
+  if (isDesk()) return h + weekGrid(false) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
   h += dayStrip(R('ahead'), d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
   h += `<div class="lbl sec">${fmtDate(ui.day)}</div><div class="stack">` + (day.length ? day.map(clsRow).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   const p = S.plans[u];
@@ -793,13 +982,20 @@ const VHUE = {Strength:'#E6373C', HIIT:'#FF7A45', Mobility:'#B9B9C0', Core:'#E6A
 const ytId = u => { const m = String(u || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
 function thumb(v, big) {
   const id = ytId(v.url);
-  return `<div class="thumb${big ? ' big' : ''}${id ? ' img' : ''}" style="--hue:${VHUE[v.c] || '#E6373C'}${id ? `;background-image:url('https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg')` : ''}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
+  return `<div class="thumb${big ? ' big' : ''}${id ? ' img' : ''}"${big && id ? ` data-hi="https://i.ytimg.com/vi/${id}/maxresdefault.jpg"` : ''} style="--hue:${VHUE[v.c] || '#E6373C'}${id ? `;background-image:url('https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg')` : ''}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
+}
+/* The big player image starts with the 480px thumbnail, then swaps to YouTube's 1280px one when that exists (some videos don't have it). */
+function upgradeThumbs() {
+  document.querySelectorAll('.thumb[data-hi]').forEach(el => {
+    const u = el.dataset.hi; el.removeAttribute('data-hi');
+    const im = new Image(); im.onload = () => { if (im.naturalWidth >= 1000 && el.isConnected) el.style.backgroundImage = `url('${u}')`; }; im.src = u;
+  });
 }
 function cVideos() {
   const vids = S.videos, cat = ui.vcat || 'All', list = vids.filter(v => cat === 'All' || v.c === cat);
   const cur = vids.find(v => v.id === ui.vid) || vids[0];
   if (!cur) return titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="card empty">No workouts posted yet.</div>';
-  let h = titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="cols"><div>';
+  let h = titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="cols vcols"><div>';
   const vid = ytId(cur.url);
   h += `<div class="player">${ui.playing === cur.id
     ? vid ? `<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/${vid}?playsinline=1&rel=0&modestbranding=1&autoplay=1" title="${esc(cur.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
@@ -819,16 +1015,28 @@ function socials() {
 function toggles(list) {
   return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
-const pushCard = () => { const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
+const pushCard = () => { if (isDesk()) return ''; const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
+/* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
+const billRows = u => [...S.sales.filter(x => x.u === u).map(x => ({at:x.at, plan:x.plan, amount:+x.amount || 0, method:x.method || '', gift:false})),
+  ...(S.gifts || []).filter(g => g.u === u).map(g => ({at:g.at, plan:g.plan, amount:0, method:'Gift from Coach Kwan', gift:true}))].sort((p, q) => q.at - p.at);
+function billCard(u) {
+  const rows = billRows(u), paid = rows.filter(r => !r.gift), total = paid.reduce((a, r) => a + r.amount, 0), N = 6, all = !!ui.billAll;
+  if (!rows.length) return '<div class="card bill"><div class="empty sm" style="padding:6px 0;text-align:center"><b style="font-weight:600;color:#fff">No purchases yet</b><div class="mut sm" style="margin-top:2px">When you buy a membership or class package, it shows up here.</div></div></div>';
+  const shown = all ? rows : rows.slice(0, N);
+  return `<div class="card bill"><div class="billtop"><div><div class="mut sm">Total paid</div><div class="hd" style="font-size:26px">$${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div></div><div class="mut sm" style="text-align:right">${paid.length} purchase${paid.length === 1 ? '' : 's'}${rows.length > paid.length ? '<br>' + (rows.length - paid.length) + ' gift' + (rows.length - paid.length === 1 ? '' : 's') : ''}</div></div>` +
+    shown.map(r => `<div class="li bill-row"><div class="sp"><div class="bn">${esc(planById(r.plan).name)}</div><div class="mut sm">${esc(new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}))}${r.method ? ' · ' + esc(r.method) : ''}</div></div>${r.gift ? '<span class="pill g">Free</span>' : `<div class="hd bamt">${money(r.amount)}</div>`}</div>`).join('') +
+    (rows.length > N ? `<button class="btn o s full" data-act="billall" style="margin:10px 0 4px">${all ? 'Show fewer' : 'Show all (' + rows.length + ')'}</button>` : '') + '</div>';
+}
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
-  h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
+  h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
+  h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
-    ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
+    ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
     ['remind', 'Class reminder', 'About 2 hours before your class starts'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
     ['low', 'Low on classes', 'Coming soon'],
@@ -1137,7 +1345,7 @@ function alertsList() {
 }
 function kAlerts() {
   const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
-  let h = `<div class="sechd" style="margin-top:16px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  let h = `<div class="sechd" style="margin-top:16px"><div>${isDesk() ? '' : `<div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div>`}<h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
   if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to mark it read</div>`;
@@ -1150,7 +1358,8 @@ function kToday() {
   const all = S.notices.filter(n => n.to === 'coach'), unreadN = all.filter(n => !n.read);
   const groups = alertGroups(unreadN);
   const cancels = all.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
-  let h = titleBlock(fmtDate(t), 'Today') + '<div class="cols"><div>';
+  const dk = isDesk(), hr = new Date().getHours();
+  let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
@@ -1159,9 +1368,15 @@ function kToday() {
   return h + '</div></div>';
 }
 function kSchedule() {
-  if (viewOnly() && ui.sview === 'member') return titleBlock('Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
+  if (viewOnly() && ui.sview === 'member') return titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
-  let h = titleBlock('Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
+  let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
+  if (isDesk()) {
+    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + weekGrid(true);
+    const op = S.classes.filter(c => ui.open[c.id]).sort(byWhen);
+    if (op.length) h += '<div class="lbl sec">Open classes</div><div class="stack">' + op.map(c => coachCls(c, true)).join('') + '</div>';
+    return h + '<p class="mut sm" style="margin-top:14px">Open a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
+  }
   h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
   h += `<div class="sechd"><div class="lbl sec">${fmtDate(ui.day)}</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>`;
   h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
@@ -1169,7 +1384,7 @@ function kSchedule() {
 }
 const schedSeg = () => { const m = ui.sview === 'member'; return `<div class="seg" role="tablist" aria-label="Schedule view"><button role="tab" aria-selected="${!m}" class="${m ? '' : 'on'}" data-act="sview" data-v="manage">Manage</button><button role="tab" aria-selected="${m}" class="${m ? 'on' : ''}" data-act="sview" data-v="member">Member view</button></div>`; };
 function kVideos() {
-  let h = titleBlock(S.videos.length + ' posted', 'Workouts');
+  let h = titleBlock(isDesk() ? '' : S.videos.length + ' posted', 'Workouts');
   h += '<button class="btn full" data-act="addvid">Add a workout video</button>';
   const last = S.videos.length - 1;
   h += '<div class="lbl">Showing to clients, in this order</div><div class="stack">' + (S.videos.length ? S.videos.map((v, i) => `<div class="cls" data-vrow="${esc(v.id)}"><div class="mv"><button class="mvb" data-act="vmove" data-id="${esc(v.id)}" data-dir="-1" aria-label="Move ${esc(v.t)} up"${i === 0 ? ' disabled' : ''}>${ico('up', 18)}</button><span class="mvn" aria-hidden="true">${i + 1}</span><button class="mvb" data-act="vmove" data-id="${esc(v.id)}" data-dir="1" aria-label="Move ${esc(v.t)} down"${i === last ? ' disabled' : ''}>${ico('down', 18)}</button></div>${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min${ytId(v.url) ? '' : ' · <span class="warn">Sample, needs a link</span>'}</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o s" data-act="editvid" data-id="${esc(v.id)}">Edit</button><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div></div></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
@@ -1196,11 +1411,13 @@ function memberLine(u) {
   return [pl.name + ' · until ' + fmtDate(p.end) + (xl ? ' · +' + xl + (xl === 1 ? ' bonus class' : ' bonus classes') : ''), 'g'];
 }
 function kMembers() {
-  const cl = S.users.filter(u => u.role === 'client');
-  let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members');
-  h += cl.length ? '<div class="card" style="padding:4px 16px">' + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
+  const cl = S.users.filter(u => u.role === 'client'), dk = isDesk();
+  if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
+  let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
+  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+    return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !signed(u.id)).length;
+  if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
   return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
 }
 /* ---------- Vagaro import ---------- */
@@ -1294,7 +1511,7 @@ function kSales() {
   const C = rulesCard();
   const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
-  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="backup" style="margin-top:16px">Backup &amp; go-live setup</button><button class="btn o full" data-act="signout" style="margin-top:10px">Sign out</button></div></div>`);
+  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
 
 /* ---------- waiver and terms ---------- */
@@ -1333,7 +1550,7 @@ function waiverLine(uid) {
   return 'Waiver signed ' + fmtDate(ymd(new Date(w.at))) + (w.guardian ? ' by parent or guardian ' + esc(w.name) : '') + ' · v' + esc(w.v) + (signed(uid) ? '' : ' <span class="warn">(update not signed)</span>');
 }
 function rulesCard() {
-  const rows = [['Business name', R('biz')], ['Contact', [R('email'), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
+  const rows = [['Business name', R('biz')], ['Contact', [contactEmail(), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
     ['Founder challenge discount', founderOff() ? founderOff() + '% off' : 'None'], ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
   return '<div class="sechd"><div class="lbl sec">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
     rows.map(([k, v]) => `<div class="setrow"><div class="sp mut sm">${k}</div><div class="sm" style="font-weight:600;text-align:right;max-width:60%">${esc(v)}</div></div>`).join('') +
@@ -1343,7 +1560,7 @@ function rulesSheet() {
   const sel = (k, name) => `<select id="ru-${k}" name="${k}">${RULE_OPTS[k].map(([v, l]) => `<option value="${v}" ${String(v) === String(R(k)) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   openSheet(`<form id="rules" class="stack" novalidate><div class="hd" style="font-size:24px">Business settings</div>
     <label class="f" for="ru-biz">Business name, as clients and the terms show it<input id="ru-biz" name="biz" value="${esc(R('biz'))}" required></label>
-    <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(R('email'))}"></label>
+    <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(contactEmail())}"></label>
     <label class="f" for="ru-phone">Contact phone for clients<input id="ru-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R('phone'))}"></label>
     <label class="f" for="ru-cutoff">Clients can cancel in the app${sel('cutoff')}</label>
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: both packs last one month after purchase.</span></label>
@@ -1381,7 +1598,7 @@ function openSheet(html, opts) {
   if (auto) { const hd = sheetIn.querySelector('.hd'); if (hd) hd.style.paddingRight = '46px'; } sheet.classList.add('on'); sheetIn.scrollTop = 0;
   const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
-  else { const f = sheetIn.querySelector('input,button'); if (f) f.focus(); }
+  else { const f = sheetIn.querySelector('input,select,textarea'); if (f) f.focus(); else { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); } }
 }
 function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.locReturn = 'manage'; ui.sheetKind = null; }
 function chPaySheet(id) {
@@ -1438,7 +1655,24 @@ function drawMap(elId, l, interactive) {
     el.innerHTML = '';
     const start = l.lat != null ? [l.lat, l.lng] : [33.1507, -96.8236];
     const map = L.map(el, {zoomControl:interactive, dragging:interactive, scrollWheelZoom:interactive, doubleClickZoom:interactive, touchZoom:interactive, tap:interactive, keyboard:interactive}).setView(start, l.lat != null ? 16 : 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(map);
+    /* OpenStreetMap's own tiles refuse requests that carry no Referer (as in embedded preview pages), so on our own sites we use them first and elsewhere start with a source that doesn't care. If one fails to load we move to the next. */
+    const OSM = {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', o:{maxZoom:19, attribution:'&copy; OpenStreetMap', referrerPolicy:'origin'}};
+    const ALT = {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', o:{maxZoom:19, subdomains:'abcd', attribution:'&copy; OpenStreetMap &copy; CARTO'}};
+    const own = /(^|\.)(github\.io|bettermefitness\.app)$|^localhost$/.test(location.hostname);
+    const chain = own ? [OSM, ALT] : [ALT, OSM];
+    let tiles = false, shown = false, cur = null, idx = -1, bad = 0, timer = 0;
+    const noTiles = () => { if (tiles || shown || !el.isConnected) return; shown = true; el.insertAdjacentHTML('beforeend', '<div class="mapnote">Map pictures aren\'t loading in this view. ' + (interactive ? 'Taps still save a spot, but use "Use my location" or type the address to be sure.' : 'Use the Apple or Google Maps buttons.') + '</div>'); const m = document.getElementById('pinmsg'); if (m && interactive) m.textContent = "Map pictures aren't loading here, so tapping the map can't be accurate. Use your location, or go back and type the address."; };
+    const next = () => {
+      clearTimeout(timer); if (tiles || !el.isConnected) return;
+      if (cur) { try { map.removeLayer(cur); } catch (e) {} cur = null; }
+      if (++idx >= chain.length) return noTiles();
+      const c = chain[idx]; bad = 0;
+      const layer = L.tileLayer(c.url, c.o).addTo(map); cur = layer;
+      layer.on('tileload', () => { if (cur === layer) tiles = true; });
+      layer.on('tileerror', () => { if (cur === layer && ++bad >= 3 && !tiles) next(); });
+      timer = setTimeout(() => { if (cur === layer && !tiles) next(); }, 4500);
+    };
+    next();
     setTimeout(() => map.invalidateSize(), 250);
     return {L, map};
   });
@@ -1485,11 +1719,18 @@ function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  openSheet(`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  if (isDesk() && ui.tab === 'members') { ui.mem = uid; closeSheet(); render(); return; }
+  openSheet(memberHTML(uid));
+}
+function memberHTML(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return '';
+  const [line] = memberLine(u), p = S.plans[uid];
+  const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
+  return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
-    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note, for your records (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
@@ -1657,10 +1898,12 @@ function render() {
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
+  upgradeThumbs();
   if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
+try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
 const toastEl = document.getElementById('toast');
 function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600); }
@@ -1697,6 +1940,8 @@ document.addEventListener('click', e => {
     case 'tab-reset': break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'billall': ui.billAll = !ui.billAll; render(); break;
+    case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
@@ -2328,7 +2573,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206072943';
+const APP_VERSION = '20261206074741';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
