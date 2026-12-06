@@ -147,6 +147,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 textarea{font:inherit;min-height:96px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);resize:vertical}
 textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .optional{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;border:1px solid #4A4A50;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
+.pendmail{margin:8px 0 2px;padding:12px 14px;border:1px solid var(--red);border-radius:12px;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,45,45,.08)}
 .addphone{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--red);font-size:14px;font-weight:600;cursor:pointer}
 .addphone:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
 .offred{color:var(--red);font-weight:700;font-size:15px;white-space:nowrap}
@@ -1031,7 +1032,7 @@ function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
   h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
-    <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
+    <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>${ui.pendingEmail && isLive() ? `<div class="pendmail" role="status"><b>Waiting for confirmation: ${esc(ui.pendingEmail)}</b><br>Open the emails we sent to both your old and new address and tap the link in each (check spam). Then come back to this app.<br><button class="addphone" data-act="refreshmail" type="button" style="margin-top:6px">I confirmed both, refresh</button></div>` : ''}
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
@@ -1743,7 +1744,7 @@ function editSheet(uid) {
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
     <label class="f" for="ea-phone"><span>Phone number <span class="optional">Optional</span></span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
-    <p class="mut sm" style="margin:0">A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.</p>
+    <p class="mut sm" style="margin:0">${isLive() ? 'To change your email we send a confirmation link to your old and your new address. Tap both (check spam), then reopen this app. Your email changes after both are confirmed.' : 'A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.'}</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function priceSheet(id) {
@@ -1956,6 +1957,7 @@ document.addEventListener('click', e => {
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
+    case 'refreshmail': hydrate(true).then(() => toast(ui.pendingEmail ? 'Still waiting. Confirm the link in BOTH emails.' : 'Up to date.')).catch(() => toast('Could not refresh. Check your connection.')); break;
     case 'editprice': priceSheet(d.p); break;
     case 'discsheet': discSheet(d.u); break;
     case 'rmdisc': { if (!S.discounts || !S.discounts[d.u]) break; const uu = S.users.find(x => x.id === d.u);
@@ -2202,6 +2204,9 @@ async function hydrate(force) {
   for (let i = 0; hyBusy && i < 50; i++) await new Promise(r => setTimeout(r, 100));
   hyBusy = true;
   try {
+    /* the sign-in account is the truth for the email (profiles.email can lag after an email change) */
+    const au = await sb.authed('/auth/v1/user').catch(() => null);
+    if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
@@ -2221,6 +2226,7 @@ async function hydrate(force) {
     if (prof) {
       S.users = prof.map(p => { const id = liveId(p.id, p.role); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
+      if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
     const locOf = id => { const l = (locs || []).find(z => z.id === id); return !l || l.is_main ? 'main' : l.id; };
@@ -2252,15 +2258,23 @@ async function hydrate(force) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isLive()) hydrate().catch(() => {}); });
 /* Sign-in link fallback: until our own email sending is set up, Supabase emails a link that returns here with the session in the address. */
+function mailDone(title, body) {
+  const app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${title}</div><p class="mut" style="margin:0">${body}</p>${app ? '' : '<p class="mut sm" style="margin:0"><b style="color:var(--ink)">Using the Home Screen app?</b> Close this page and open BetterMe from your Home Screen. Your new email will already be there.</p>'}<button class="btn" type="button" data-act="close">${app ? 'Done' : 'OK'}</button></div>`);
+}
 async function hashLogin() {
-  const h = location.hash || ''; if (!/access_token=/.test(h)) return;
+  const h = location.hash || ''; if (!/access_token=|message=|error=/.test(h)) return;
   const q = new URLSearchParams(h.replace(/^#/, ''));
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (!q.get('access_token') && q.get('error')) { mailDone('That link did not work', 'It may have expired or already been used. Sign in again, then request the email change from Profile.'); return; }
+  if (!q.get('access_token') && q.get('message')) { mailDone('One more step', 'Almost done. Now open the email sent to your <b>other</b> address (old or new, check spam) and tap its link too. Then reopen the BetterMe app.'); return; }
   const at = q.get('access_token'), rt = q.get('refresh_token'); if (!at || !rt) return;
   try {
     const u = await sb.call('/auth/v1/user', {headers: {Authorization: 'Bearer ' + at}});
     sb.keep({at, rt, exp: Date.now() + (parseInt(q.get('expires_in'), 10) || 3600) * 1000, uid: u.id, email: u.email});
+    const was = q.get('type') === 'email_change';
     await finishLogin(u.email);
+    if (was) mailDone('Email confirmed', 'Your email is now <b>' + esc(u.email) + '</b>. Return to the BetterMe app on your Home Screen. It will show the new email.');
   } catch (e) { toast(e.message || 'That sign-in link did not work. Request a new one.'); }
 }
 document.addEventListener('submit', e => {
@@ -2415,8 +2429,8 @@ document.addEventListener('submit', e => {
     if (isLive()) {
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
       sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph})})
-        .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}) : null)
-        .then(() => { u.name = name; u.phone = ph; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. We emailed the new address to confirm it. Your email changes once you confirm.' : 'Saved.'); })
+        .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}).then(r => { ui.pendingEmail = (r && r.new_email) || email; }) : null)
+        .then(() => { u.name = name; u.phone = ph; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. Now confirm BOTH emails: the link in your old address and the one in your new address. Check spam.' : 'Saved.'); })
         .catch(e => toast(e.message));
       return;
     }
@@ -2596,7 +2610,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206093000';
+const APP_VERSION = '20261206101500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
