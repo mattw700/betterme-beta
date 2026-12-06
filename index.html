@@ -312,7 +312,13 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (max-height:835px){.login.lg img{max-width:285px}}
 @media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
 @media (max-height:765px){.login.lg img{max-width:215px}}
-@media (max-height:745px){.login.lg .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg .card.stack .hd{display:none}.followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.login.lg:has(.testbox) .followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+/* without the testing box (the live app) the intro lines fit down to 728px tall; hide them only below that */
+@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}.login.lg .followhd{display:none}}
+/* desktop windows scroll, so the intro lines always stay */
+@media (min-width:1024px) and (min-height:561px){.login.lg .tag{display:block!important;white-space:normal;font-size:16px}.login.lg .card.stack .hd{display:block!important}.login.lg .followhd{display:flex!important}.login.lg img{max-width:320px}}
+/* desktop sign-in: no sidebar yet, so one centred column */
+@media (min-width:1024px) and (min-height:561px){header:empty{display:none}main:has(.login.lg){grid-column:1 / -1;grid-row:1 / -1}main>.login.lg{max-width:480px!important;margin-left:auto!important;margin-right:auto!important}}
 @media (max-height:660px){.login.lg img{max-width:150px}}
 @media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
 .efrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}.efrow .efnew{font-weight:700;font-size:17px;color:#fff}.efrow .pill{white-space:nowrap}
@@ -451,6 +457,15 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   .homefoot{margin:48px auto 0;padding-top:28px;border-top:1px solid #1E1E21;max-width:760px}
   .homefoot .follow{margin-top:0}
   .homefoot .legalfoot{font-size:14px;margin:22px 0 4px}
+}
+</style>
+<style>
+/* Creed on desktop: text scales with the big box */
+@media (min-width:1024px) and (min-height:561px) {
+  .creed{padding:clamp(22px,2vw,40px) clamp(24px,3vw,64px);border-radius:26px}
+  .creed h2{font-size:clamp(20px,1.7vw,34px);margin-bottom:clamp(12px,1vw,20px)}
+  .creed p{font-size:clamp(18px,1.45vw,29px);line-height:1.5;max-width:1400px;margin-left:auto;margin-right:auto}
+  .creed .div{width:8px;height:8px;margin:clamp(10px,.9vw,18px) auto}
 }
 </style>
 <style>
@@ -2491,7 +2506,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206045541';
+const APP_VERSION = '20261206051942';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

@@ -85,6 +85,30 @@ async def main():
         check(f'home {t} {state}: week row fits, no sideways scroll',m['daysFit'] and not m['sideways'] and m['footInView'],m)
         if state=='booked': check(f'home {t}: date/time readable and beside the Booked tag',m['dateSize']>=17 and m['dateLeft'],m)
       await pg.context.close()
+    # Challenges creed: readable at many sizes
+    for (w,h) in ((1024,768),(1100,800),(1280,720),(1366,768),(1440,900),(1920,1080),(2560,1440),(3440,1440)):
+      pg=await setup(w,h); t=f'{w}x{h}'
+      for who in ('u1','coach'):
+        await as_(pg,who,'chal' if who=='u1' else 'kchal'); await shot(pg,f'creed-{t}-{who}')
+        m=await pg.evaluate("""(()=>{const c=document.querySelector('.creed'),p=c.querySelector('p'),r=c.getBoundingClientRect(),pr=p.getBoundingClientRect();return {pf:parseFloat(getComputedStyle(p).fontSize),hf:parseFloat(getComputedStyle(c.querySelector('h2')).fontSize),w:r.width,over:c.scrollWidth>c.clientWidth+1,fit:pr.left>=r.left&&pr.right<=r.right,side:document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1}})()""")
+        check(f'creed {t} {who}: text >=18px, heading >=20px',m['pf']>=18 and m['hf']>=20,m)
+        check(f'creed {t} {who}: fits box, no sideways scroll',m['fit'] and not m['over'] and not m['side'],m)
+      await pg.context.close()
+    # Sign-in screen: intro text must stay on desktop, and on tall-enough phones without the testing box
+    for (w,h) in ((1024,600),(1280,650),(1366,700),(1440,900),(1920,1080),(2560,1440)):
+      pg=await setup(w,h); t=f'{w}x{h}'
+      await pg.evaluate("S.me=null; DB.save()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.add_style_tag(content='#boot{display:none!important}'); await shot(pg,f'login-{t}')
+      m=await pg.evaluate("(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0};return {tag:v('.login.lg .tag'),fh:v('.login.lg .followhd'),hd:v('.login.lg .card.stack .hd'),side:document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1}})()")
+      check(f'login {t}: "Book classes" line, "Follow Coach Kwan" heading and card heading shown',m['tag'] and m['fh'] and m['hd'] and not m['side'],m)
+      await pg.context.close()
+    for (w,h) in ((375,736),(390,740),(430,760),(440,744)):
+      pg=await setup(w,h); t=f'{w}x{h}'
+      await pg.evaluate("S.me=null; DB.save()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.add_style_tag(content='#boot{display:none!important}'); await pg.evaluate("document.querySelector('.testbox')?.remove()")
+      m=await pg.evaluate("(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'};const m=document.getElementById('main');return {tag:v('.login.lg .tag'),fh:v('.login.lg .followhd'),scroll:m.scrollHeight>m.clientHeight+1}})()")
+      check(f'live phone {t}: intro text shown and no scrolling',m['tag'] and m['fh'] and not m['scroll'],m)
+      await pg.context.close()
     # phones + landscape must NOT get desktop layout
     for (w,h) in ((320,640),(360,740),(375,812),(390,844),(430,932),(932,430),(844,390)):
       pg=await setup(w,h); t=f'{w}x{h}'
