@@ -376,13 +376,15 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (min-width:1024px) and (min-height:561px) {
   .app{max-width:none;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   header{grid-column:1 / -1;grid-row:1;padding:12px 32px 10px;border-bottom:1px solid #1E1E21}
-  .logo,.logo img{height:52px}
+  .logo,.logo img{height:68px}
+  .quote{font-size:19px}
   nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 14px;border-radius:0;border:0;border-right:1px solid #1E1E21;background:#101012;box-shadow:none;overflow-y:auto}
   nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:50px;padding:0 10px;border-radius:14px;font-size:15px;text-align:left}
   nav button:hover{background:#18181B;color:#fff}
   nav .ic{width:40px;height:30px;flex:none}
   main{grid-column:2;grid-row:2;padding:0 32px 40px}
-  main>*{max-width:1180px;margin-left:auto;margin-right:auto}
+  main>*{max-width:1840px;margin-left:auto!important;margin-right:auto!important}
+  main{padding:0 clamp(32px,3.2vw,72px) 48px}
   .title h1{font-size:30px}
   #sheet{align-items:center;justify-content:center}
   #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
@@ -396,10 +398,29 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   .wkgrid .stack{display:flex}
 }
 /* wide desktops: the two columns of Home, Shop, Today, Challenges sit side by side; between 1024 and 1280 the right one drops below */
+@media (min-width:1900px) and (min-height:561px) {
+  .logo,.logo img{height:92px}
+  .quote{font-size:24px}
+  .wkt{font-size:17px}.wkn{font-size:15px}
+  nav{width:260px}
+  .app{grid-template-columns:260px minmax(0,1fr)}
+}
 @media (min-width:1280px) and (min-height:561px) {
   .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
   .wkgrid{gap:14px}
   .wkc{padding:12px}
+}
+</style>
+<style>
+/* Workouts on desktop: big player on top, the video list underneath as a grid */
+@media (min-width:1024px) and (min-height:561px) {
+  .cols.vcols{display:block}
+  .vcols .player{max-width:1280px;margin:0 auto}
+  .vcols .player .hd{font-size:30px!important}
+  .vcols .days{flex-wrap:wrap;overflow:visible;margin-top:22px!important}
+  .vcols main .stack,.vcols .stack:not(.card):not(form){grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .vcols .vrow{padding:12px;background:#121214;border:1px solid #232327}
+  .vcols .vrow[aria-current=true]{border-color:var(--red)}
 }
 </style>
 <style>
@@ -887,7 +908,7 @@ function cVideos() {
   const vids = S.videos, cat = ui.vcat || 'All', list = vids.filter(v => cat === 'All' || v.c === cat);
   const cur = vids.find(v => v.id === ui.vid) || vids[0];
   if (!cur) return titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="card empty">No workouts posted yet.</div>';
-  let h = titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="cols"><div>';
+  let h = titleBlock('Mr Better Me on YouTube', 'Workouts') + '<div class="cols vcols"><div>';
   const vid = ytId(cur.url);
   h += `<div class="player">${ui.playing === cur.id
     ? vid ? `<div class="ytwrap"><iframe src="https://www.youtube-nocookie.com/embed/${vid}?playsinline=1&rel=0&modestbranding=1&autoplay=1" title="${esc(cur.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
@@ -2431,7 +2452,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206040129';
+const APP_VERSION = '20261206041116';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

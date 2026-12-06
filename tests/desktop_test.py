@@ -30,11 +30,11 @@ async def main():
       ov=await pg.evaluate("document.documentElement.scrollWidth>innerWidth+1 || document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1")
       check(n+': no sideways scroll',not ov)
     # desktop sizes
-    for (w,h) in ((1100,800),(1440,900),(1920,1080)):
+    for (w,h) in ((1100,800),(1440,900),(1920,1080),(2560,1440)):
       pg=await setup(w,h); t=f'{w}x{h}'
       await as_(pg,'u1','home'); await shot(pg,f'{t}-client-home')
       st=await pg.evaluate("({nav:getComputedStyle(document.getElementById('nav')).flexDirection, nx:document.getElementById('nav').getBoundingClientRect().width, labels:[...document.querySelectorAll('#nav button')].map(b=>b.textContent.trim())})")
-      check(t+': sidebar nav, same order',st['nav']=='column' and 200<st['nx']<260 and st['labels']==['Home','Classes','Shop','Workouts','Challenges','Profile'],st)
+      check(t+': sidebar nav, same order',st['nav']=='column' and 200<st['nx']<=270 and st['labels']==['Home','Classes','Shop','Workouts','Challenges','Profile'],st)
       await noscroll(pg,t+' home')
       await as_(pg,'u1','classes'); await shot(pg,f'{t}-client-classes')
       n=await pg.evaluate("document.querySelectorAll('.wkcol').length"); check(t+': week grid has 7 columns',n==7,n)
