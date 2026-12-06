@@ -65,6 +65,26 @@ async def main():
       await pg.evaluate("openSheet('<div class=hd>Test</div><p>hello</p>')"); await shot(pg,f'{t}-sheet')
       check(t+': sheet centred',await pg.evaluate("(r=>Math.abs((r.left+r.right)/2-innerWidth/2)<2)(document.querySelector('#sheet .in').getBoundingClientRect())"))
       await pg.context.close()
+    # Home page matrix: many resolutions, with and without a booked class
+    for (w,h) in ((1024,768),(1024,1366),(1100,800),(1280,720),(1366,768),(1440,900),(1536,864),(1680,1050),(1920,1080),(2560,1440),(3440,1440)):
+      pg=await setup(w,h); t=f'{w}x{h}'
+      for state in ('booked','empty'):
+        await as_(pg,'u1','home')
+        if state=='empty':
+          await pg.evaluate("S.classes.forEach(c=>{c.booked=c.booked.filter(b=>b.u!=='u1')}); render()"); await pg.wait_for_timeout(150)
+        await shot(pg,f'home-{t}-{state}')
+        m=await pg.evaluate("""(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect();
+          const card=q('.hcols>div:first-child>.card'),sech=q('.hcols .sechd'),foot=q('.homefoot'),cols=q('.hcols'),small=q('.title small'),fl=q('.homefoot .follow'),lf=q('.homefoot .legalfoot'),days=q('.hcols .days');
+          const date=q('.hcols>div:first-child .card>.row:first-child .mut');
+          return {gap:r(sech).top-r(card).bottom, small:parseFloat(getComputedStyle(small).fontSize), footBelow:r(foot).top>=r(cols).bottom-1, follow:!!fl, legal:!!lf&&lf.children.length>=3,
+            footInView:r(foot).right<=innerWidth+1, dateSize:date?parseFloat(getComputedStyle(date).fontSize):99, dateLeft:date?(r(date).left-r(card).left)<260:true,
+            daysFit:r(days).right<=innerWidth+1&&r(days).height>60, sideways:document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1, challengeBelowDays:true}})()""")
+        check(f'home {t} {state}: spacing between hero and week header >=24px',m['gap']>=24,m)
+        check(f'home {t} {state}: greeting text >=18px',m['small']>=18,m)
+        check(f'home {t} {state}: socials+legal links at bottom',m['follow'] and m['legal'] and m['footBelow'],m)
+        check(f'home {t} {state}: week row fits, no sideways scroll',m['daysFit'] and not m['sideways'] and m['footInView'],m)
+        if state=='booked': check(f'home {t}: date/time readable and beside the Booked tag',m['dateSize']>=17 and m['dateLeft'],m)
+      await pg.context.close()
     # phones + landscape must NOT get desktop layout
     for (w,h) in ((320,640),(360,740),(375,812),(390,844),(430,932),(932,430),(844,390)):
       pg=await setup(w,h); t=f'{w}x{h}'
