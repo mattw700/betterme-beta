@@ -6,6 +6,7 @@ def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('
 UA_IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'
 async def page(b,w,h,ua=None,standalone=False):
     ctx=await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=2,**({'user_agent':ua} if ua else {}))
+    await ctx.add_init_script("\nwindow.__sub=null; window.__perm='granted';\nconst sub={endpoint:'https://push.example/abc',toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'PKEY',auth:'AKEY'}}}};\nconst reg={pushManager:{getSubscription:async()=>window.__sub,subscribe:async(o)=>{window.__sub=sub;window.__subOpts=o;return sub}}};\nObject.defineProperty(navigator,'serviceWorker',{value:{register:async()=>reg,ready:Promise.resolve(reg),getRegistration:async()=>reg},configurable:true});\nwindow.PushManager=function(){}; window.Notification=function(){}; Notification.permission='default'; Notification.requestPermission=async()=>window.__perm;\n")  # headless Chromium has no real push, so fake it (PUSH_LIVE is on)
     await ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>%s,configurable:true})"%str(standalone).lower())
     pg=await ctx.new_page(); pg.errs=[]; pg.on('pageerror',lambda e:pg.errs.append(str(e)))
     await pg.route('**/version.json*',lambda r:r.abort())

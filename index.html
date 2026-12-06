@@ -1904,9 +1904,9 @@ async function chLive(work, okMsg, reopen) {
 }
 /* ---------- real phone notifications (Web Push) ---------- */
 /* Real phone notifications stay off (the beta keeps simulating them) until the server side is switched on. */
-let PUSH_LIVE = false;
+let PUSH_LIVE = true;
 const livePush = () => PUSH_LIVE && isLive();
-const VAPID_PUB = 'BD9LOF_zn64BHHs52yfZ5vO752hQvuxGKavUhczPv7nabXuwzoUy5m0-5XVb5MYkMLARfjsQh3u0W3zYFiXeP5o';
+const VAPID_PUB = 'BAZXeqBwp3ClTeLQk2u1G9LnJO5rETGfWv-73HWSWbwPPOto5YvGS880fnyZwCEyKZnuJ6IQruu2qI0pGv5RXEA';
 const pushSupported = () => { try { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; } catch (e) { return false; } };
 const b64u = str => { const pad = '='.repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
 async function pushReg() { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; }
@@ -2326,7 +2326,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205182438';
+const APP_VERSION = '20261206071452';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
