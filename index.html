@@ -333,9 +333,11 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 14px rgba(230,55,60,.8)}
 .emrow{flex-direction:column;align-items:stretch;gap:2px}.emval{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.phmail{min-width:0;margin-top:3px;font-size:14px;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
-@media(min-width:600px){.phmail{font-size:clamp(14px,1.6vw,16px)}}
-@media(max-width:380px){.phcard{gap:8px;padding:12px 10px}.phcard .avi{--s:64px!important}.phcard .avwrap .cam{width:28px;height:28px;right:-2px;bottom:-2px}.phcard .phbtn,.phcard .btn.s{padding:0 10px;min-height:36px}}
+.phcard{position:relative}
+.phmail{min-width:0;margin-top:3px;font-size:14px;line-height:1.3;color:var(--mut);white-space:nowrap;overflow:hidden}
+.phcard .sp{display:flex;flex-direction:column;justify-content:center}
+@media(max-width:440px){.phcard{gap:12px;padding:12px}.phcard .avi{--s:64px!important}.phcard .avwrap .cam{width:28px;height:28px;right:-2px;bottom:-2px}.phcard .btn.s{position:absolute;top:calc(50% - 25px);right:12px;min-height:28px;height:28px;padding:0 12px;font-size:13px}.phcard .sp .hd{padding-right:52px}}
+@media(max-width:380px){.phcard .sp .hd{font-size:18px!important}}
 .phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
 .avi{color:#6D6D75}.avi svg{width:70%;height:70%;display:block;margin-top:14%}.av{color:#8A8A92}.av svg{width:22px;height:22px;display:block;margin-top:5px}
 #sheet .in.noanim{animation:none}
@@ -1120,8 +1122,7 @@ const avPick = u => `<div class="avwrap">${avi(u, 88, 'ring')}<label class="cam"
 const titleOf = u => u && u.role === 'coach' ? 'Owner/Trainer' : '';
 const avRemove = u => u.photo ? '<button type="button" class="lnk avrm" data-act="avrm">Remove photo</button>' : '';
 /* staff tabs: photo on its own small card */
-const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp" style="min-width:0"><div class="hd" style="font-size:20px;overflow-wrap:break-word">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="phmail" title="${esc(u.email)}">${emBreak(u.email)}</div>${avRemove(u)}</div>${u.role === 'client' ? '' : `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button>`}</div>`;
-const emBreak = e => esc(e).replace(/@/g, '<wbr>@').replace(/\./g, '.<wbr>');
+const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp" style="min-width:0"><div class="hd" style="font-size:20px;overflow-wrap:break-word">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="phmail" title="${esc(u.email)}" data-full="${esc(u.email)}">${esc(u.email)}</div>${avRemove(u)}</div>${u.role === 'client' ? '' : `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button>`}</div>`;
 const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
@@ -1894,6 +1895,23 @@ const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop'
   coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['kvideos','Workouts','play'],['chal','Challenges','trophy'],['site','Site','gear']]};
 const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
+/* one-line email: shrink font down to 11px, then middle ellipsis (full address stays in title) */
+function fitMail() {
+  document.querySelectorAll('.phmail[data-full]').forEach(el => {
+    const full = el.dataset.full; el.textContent = full; el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > 11) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 0.5) {
+      const at = full.indexOf('@'), head = at > 0 ? full.slice(0, at) : full, tail = at > 0 ? full.slice(at) : '';
+      let k = head.length - 1;
+      while (k >= 2 && el.scrollWidth > el.clientWidth + 0.5) { el.textContent = head.slice(0, k) + '\u2026' + tail; k--; }
+      let t = tail;
+      while (t.length > 8 && el.scrollWidth > el.clientWidth + 0.5) { t = t.slice(0, -1); el.textContent = head.slice(0, 2) + '\u2026' + t + '\u2026'; }
+    }
+  });
+}
+window.addEventListener('resize', fitMail);
+try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 function render() {
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
@@ -1905,7 +1923,7 @@ function render() {
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
-  upgradeThumbs();
+  upgradeThumbs(); fitMail();
   if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
@@ -2615,7 +2633,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206113000';
+const APP_VERSION = '20261206120000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
