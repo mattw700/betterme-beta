@@ -424,6 +424,24 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 }
 </style>
 <style>
+/* Home on desktop: next class as a wide hero, the week as a row, challenge and follow links side by side */
+@media (min-width:1024px) and (min-height:561px) {
+  .cols.hcols{display:block}
+  .hcols>div:first-child>.card{padding:28px 32px;gap:14px}
+  .hcols>div:first-child .card .hd{font-size:40px!important}
+  .hcols>div:first-child .card .sm{font-size:15px}
+  .hcols>div:first-child .card .row{max-width:560px}
+  .hcols>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start;grid-template-rows:auto auto auto 1fr}
+  .hcols>div:last-child>.sechd,.hcols>div:last-child>.days{grid-column:1 / -1}
+  .hcols>div:last-child>.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;overflow:visible}
+  .hcols .day{width:auto;height:88px;font-size:14px}
+  .hcols .day b{font-size:24px}
+  .hcols>div:last-child>.lbl{grid-column:1;grid-row:3}
+  .hcols>div:last-child>.chcard{grid-column:1;grid-row:4}
+  .hcols>div:last-child>.follow{grid-column:2;grid-row:3 / span 2;margin-top:20px}
+}
+</style>
+<style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
   .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -813,7 +831,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
-  h += '<div class="cols"><div>';
+  h += '<div class="cols hcols"><div>';
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -2460,7 +2478,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206041919';
+const APP_VERSION = '20261206043116';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
