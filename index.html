@@ -585,7 +585,7 @@ const shopDesc = p => { const d = planDesc(p).replace(/^\d+ class(?:es)?, /, '')
 /* Legal documents. Draft text pending attorney review; bump a version to make everyone sign again. */
 const LEGAL = {waiver:{v:'1.0', title:'Liability Waiver and Release'}, terms:{v:'1.0', title:'Terms of Service and Membership Agreement'}, privacy:{v:'1.0', title:'Privacy Policy'}};
 function legalText(kind) {
-  const B = esc(R('biz')), mail = esc(contactEmail()), ph = R('phone') ? esc(R('phone')) : '';
+  const B = esc(R('biz')), mail = esc(CONTACT_EMAIL);   /* legal pages always show the info@ address and never a phone number */
   const P = (t, b) => `<p><b>${t}</b> ${b}</p>`, C = t => `<p class="caps">${t}</p>`;
   const draft = '';
   if (kind === 'waiver') return draft +
@@ -606,7 +606,7 @@ function legalText(kind) {
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' Active Founder Members also get 1 free guest pass each calendar month; a guest takes one spot in the class.' + (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
-    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail},${ph ? ' by phone at ' + ph + ',' : ''} or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
+    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
@@ -617,7 +617,7 @@ function legalText(kind) {
     P('11. Messages.', 'You will get emails and app notifications about your account, bookings and payments.') +
     P('12. Limits.', 'To the extent the law allows, our liability for any claim about the app or these terms is limited to what you paid in the 3 months before the claim. Injury claims are covered by the Liability Waiver.') +
     P('13. Changes.', 'If these terms change, you will be asked to accept the new version before your next booking or purchase.') +
-    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail}${ph ? ' · ' + ph : ''}.`);
+    P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail}.`);
   return draft +
     `<p>${B} collects only what it needs to run your bookings, memberships and challenges. It never sells your information.</p>` +
     P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
@@ -1042,6 +1042,7 @@ function cProfile() {
     ['low', 'Low on classes', 'Coming soon'],
     ['renew', 'Membership renewal', 'Coming soon']]);
   h += '<p class="mut sm">Reminders and confirmations show up in your alerts, and on your phone when phone notifications are on.</p>';
+  h += `<div class="lbl sec">Questions?</div><div class="card" style="padding:12px 16px"><a class="sm" href="mailto:${esc(contactEmail())}" style="color:var(--red);font-weight:600;text-decoration:none;word-break:break-all">${esc(contactEmail())}</a></div>`;
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
@@ -2595,7 +2596,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206083500';
+const APP_VERSION = '20261206085000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
