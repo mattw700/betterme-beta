@@ -80,7 +80,7 @@ rm += ('<div style="margin:16px 20px 0;border-radius:20px;background:#1E1E21;bor
        '<div style="font-size:14px;font-weight:600;margin-top:2px">Class starts at 6:00 AM</div><div style="font-size:13px;color:%s;margin-top:2px">Strength &amp; Conditioning with Coach Kwan. See you there, Jordan.</div></div></div>' % (LOGO, GR, GR))
 rm += label('FOR CLIENTS')
 rm += '<div style="padding:0 20px;display:flex;flex-direction:column">'
-for t, d, on in [('Class reminder', '1 hour before you start', True), ('Booking confirmation', 'When you book or cancel', True),
+for t, d, on in [('Class reminder', 'About 2 hours before your class starts', True), ('Booking confirmation', 'When you book or cancel', True),
                  ('Low on classes', 'When your package is almost used', True), ('Membership renewal', 'A few days before it renews', False)]:
     rm += ('<div style="height:64px;border-bottom:1px solid #202023;display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-size:15px;font-weight:600">%s</div><div style="font-size:12px;color:%s;margin-top:2px">%s</div></div>%s</div>' % (t, GR, d, toggle(on)))
 rm += '</div>' + label('FOR COACH KWAN')

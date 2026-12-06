@@ -11,6 +11,8 @@ const TITLES: Record<string, string> = {
   sale: "New sale",
   chal: "Challenge",
   class: "New class added",
+  bookconf: "Booking",
+  remind: "Class reminder",
 };
 
 webpush.setVapidDetails("https://bettermefitness.app", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
