@@ -470,6 +470,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 </style>
 <style>
 /* billing history on Profile */
+.lbl.sec.dlbl{display:none}
+@media (min-width:1024px) and (min-height:561px){.lbl.sec.dlbl{display:block}.cols>div>.dlbl{margin-top:4px!important}}
 .bill{padding:6px 16px 10px}
 .billtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 0 12px;border-bottom:1px solid #2A2124}
 .bill-row{padding:11px 0}
@@ -1007,13 +1009,13 @@ function billCard(u) {
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
-  h += `<div class="cols"><div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
+  h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow"><div class="sp mut sm">Email</div><div class="sm" style="font-weight:600;text-align:right;word-break:break-all">${esc(u.email)}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
-    ['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first'],
+    ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
     ['remind', 'Class reminder', '1 hour before your class starts'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
     ['low', 'Low on classes', 'When your package is almost used'],
@@ -2530,7 +2532,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206060712';
+const APP_VERSION = '20261206061146';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});

@@ -19,6 +19,15 @@ async def main():
       await pg.add_style_tag(content='*{animation:none!important;transition:none!important}#boot{display:none!important}')
       await pg.evaluate("document.querySelector('[data-act=as][data-u=u1]').click()"); await pg.wait_for_timeout(250); await pg.evaluate("closeSheet()")
       t=f'{w}x{h}'
+      await pg.evaluate("ui.tab='profile'; render()"); await pg.wait_for_timeout(120)
+      lay=await pg.evaluate("""(()=>{const d=document.querySelector('.detcard'),rem=[...document.querySelectorAll('.cols>div>.lbl')].find(e=>e.textContent==='Reminders'),dl=document.querySelector('.dlbl');
+        return {desk:isDesk(), dl:dl&&getComputedStyle(dl).display!=='none', cardTop:d.getBoundingClientRect().top, remTop:rem.getBoundingClientRect().top, lblTop:dl?dl.getBoundingClientRect().top:0,
+          push:!!document.querySelector('[data-act=pref][data-k=push]'), cols:getComputedStyle(document.querySelector('.cols')).display}})()""")
+      if lay['desk']:
+        check(f'{w}x{h} profile: no phone-notification toggle on desktop, details label shown',not lay['push'] and lay['dl'],lay)
+        if lay['cols']=='grid': check(f'{w}x{h} profile: two top boxes line up',abs(lay['lblTop']-lay['remTop'])<=1,lay)
+      else:
+        check(f'{w}x{h} profile: phone/tablet keeps phone-notification toggle, no extra label',lay['push'] and not lay['dl'],lay)
       async def probe():
         return await pg.evaluate("""(()=>{const m=document.getElementById('main'),c=document.querySelector('.bill'); if(!c) return {none:true};
           const cr=c.getBoundingClientRect(); let rowsOk=true; c.querySelectorAll('.bill-row').forEach(r=>{const a=r.querySelector('.bamt,.pill'),n=r.querySelector('.bn').getBoundingClientRect(),rr=r.getBoundingClientRect(); if(a){const ar=a.getBoundingClientRect(); if(ar.right>cr.right+1||ar.left<n.right-1&&ar.top<n.bottom) rowsOk=false; if(ar.height>40) rowsOk=false}});
