@@ -339,6 +339,70 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 #sheet .in:focus,#sheet .in:focus-visible,#sheet [tabindex="-1"]:focus{outline:none;-webkit-tap-highlight-color:transparent}
 </style>
 <style>
+/* ---------- week grid: only rendered on desktop (see isDesk), hidden rules are harmless on phones ---------- */
+.wkbar{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px}
+.wkbar .hd{font-size:18px;min-width:180px;text-align:center}
+.wkgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}
+.wkcol{display:flex;flex-direction:column;gap:8px}
+.wkhd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:#151517;border:1px solid #2A2A2E;font-size:12px;color:var(--mut)}
+.wkhd b{font:400 20px 'Russo One',Inter,sans-serif;color:#fff}
+.wkhd.on{border-color:var(--red);background:linear-gradient(160deg,#2A0E10,#151517 70%)}
+.wkc{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
+.wkc.mine{border-color:var(--red)}
+.wkc.past{opacity:.55}
+.wkt{font-size:15px}
+.wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
+.wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
+.memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
+.mpanel{position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto}
+.mpanel [data-act=close]{display:none}
+.li.sel{background:rgba(230,55,60,.12)!important}
+</style>
+<style>
+/* ---------- tablet in between (iPad and small windows): wider column, roomier lists, centred pop ups ---------- */
+@media (min-width:700px) and (max-width:1023px) and (min-height:561px) {
+  .app{max-width:720px}
+  main{padding-left:28px;padding-right:28px}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .cols>div>:first-child{margin-top:0}
+  main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cols .stack:not(.card):not(form){grid-template-columns:minmax(0,1fr)}
+  #sheet{align-items:center;justify-content:center}
+  #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
+  #sheet .grab{display:none}
+}
+/* ---------- desktop: left sidebar in the same tab order, wide content ---------- */
+@media (min-width:1024px) and (min-height:561px) {
+  .app{max-width:none;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:1 / -1;grid-row:1;padding:12px 32px 10px;border-bottom:1px solid #1E1E21}
+  .logo,.logo img{height:52px}
+  nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 14px;border-radius:0;border:0;border-right:1px solid #1E1E21;background:#101012;box-shadow:none;overflow-y:auto}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:50px;padding:0 10px;border-radius:14px;font-size:15px;text-align:left}
+  nav button:hover{background:#18181B;color:#fff}
+  nav .ic{width:40px;height:30px;flex:none}
+  main{grid-column:2;grid-row:2;padding:0 32px 40px}
+  main>*{max-width:1180px;margin-left:auto;margin-right:auto}
+  .title h1{font-size:30px}
+  #sheet{align-items:center;justify-content:center}
+  #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
+  #sheet .grab{display:none}
+  #toast{max-width:420px}
+  .cols>div>:first-child{margin-top:0}
+  main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  main .card:has(> .li),main .acard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .memcols .card:has(> .li){grid-template-columns:minmax(0,1fr)}
+  .mpanel .stack,.cols .stack:not(.card):not(form),.cols .card:has(> .li),.cols .acard{grid-template-columns:minmax(0,1fr)}
+  .wkgrid .stack{display:flex}
+}
+/* wide desktops: the two columns of Home, Shop, Today, Challenges sit side by side; between 1024 and 1280 the right one drops below */
+@media (min-width:1280px) and (min-height:561px) {
+  .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .wkgrid{gap:14px}
+  .wkc{padding:12px}
+}
+</style>
+<style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
   .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -759,12 +823,36 @@ function clsRow(c) {
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
 }
+const DESK_Q = '(min-width:1024px) and (min-height:561px)';
+const isDesk = () => typeof matchMedia !== 'undefined' && matchMedia(DESK_Q).matches;
+function wkBar(manage) {
+  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)), w = Math.min(ui.wk || 0, n - 1), a = addDays(today(), w * 7), z = addDays(a, 6);
+  return `<div class="wkbar"><button class="btn o s" data-act="wk" data-d="-1" aria-label="Previous week"${w <= 0 ? ' disabled style="opacity:.4"' : ''}>${ico('back', 16)}</button><div class="hd">${w === 0 ? 'This week' : fmtDate(a) + ' to ' + fmtDate(z)}</div><button class="btn o s" data-act="wk" data-d="1" aria-label="Next week"${w >= n - 1 ? ' disabled style="opacity:.4"' : ''}><span style="display:inline-block;transform:scaleX(-1)">${ico('back', 16)}</span></button></div>`;
+}
+function wkCard(c, manage) {
+  const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
+  const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
+  const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-expanded="${!!ui.open[c.id]}">${ui.open[c.id] ? 'Hide' : 'Open'}</button>`
+    : past ? '' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
+  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
+}
+function weekGrid(manage) {
+  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
+  let h = wkBar(manage) + '<div class="wkgrid">';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(today(), ui.wk * 7 + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
+    h += `<div class="wkcol"><div class="wkhd${d === today() ? ' on' : ''}">${d === today() ? 'Today' : DN[dow(d)]}<b>${parse(d).getDate()}</b></div>${list.length ? list.map(c => wkCard(c, manage)).join('') : '<div class="wkno">No classes</div>'}</div>`;
+  }
+  return h + '</div>';
+}
 function cClasses() {
   const u = S.me;
   const day = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = viewOnly() ? '' : titleBlock('With Coach Kwan Sadler', 'Book a class');
   h += voNote('Booking is');
   if (ui.day >= addDays(today(), R('ahead'))) ui.day = today();
+  if (isDesk()) return h + weekGrid(false) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
   h += dayStrip(R('ahead'), d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
   h += `<div class="lbl sec">${fmtDate(ui.day)}</div><div class="stack">` + (day.length ? day.map(clsRow).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   const p = S.plans[u];
@@ -1162,6 +1250,12 @@ function kSchedule() {
   if (viewOnly() && ui.sview === 'member') return titleBlock('Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = titleBlock('Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
+  if (isDesk()) {
+    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + weekGrid(true);
+    const op = S.classes.filter(c => ui.open[c.id]).sort(byWhen);
+    if (op.length) h += '<div class="lbl sec">Open classes</div><div class="stack">' + op.map(c => coachCls(c, true)).join('') + '</div>';
+    return h + '<p class="mut sm" style="margin-top:14px">Open a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
+  }
   h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
   h += `<div class="sechd"><div class="lbl sec">${fmtDate(ui.day)}</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>`;
   h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
@@ -1196,11 +1290,13 @@ function memberLine(u) {
   return [pl.name + ' · until ' + fmtDate(p.end) + (xl ? ' · +' + xl + (xl === 1 ? ' bonus class' : ' bonus classes') : ''), 'g'];
 }
 function kMembers() {
-  const cl = S.users.filter(u => u.role === 'client');
-  let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members');
+  const cl = S.users.filter(u => u.role === 'client'), dk = isDesk();
+  if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
+  let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
   h += cl.length ? '<div class="card" style="padding:4px 16px">' + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
+    return `<button class="li${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !signed(u.id)).length;
+  if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
   return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
 }
 /* ---------- Vagaro import ---------- */
@@ -1485,7 +1581,14 @@ function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  openSheet(`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  if (isDesk() && ui.tab === 'members') { ui.mem = uid; closeSheet(); render(); return; }
+  openSheet(memberHTML(uid));
+}
+function memberHTML(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return '';
+  const [line] = memberLine(u), p = S.plans[uid];
+  const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
+  return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
@@ -1661,6 +1764,7 @@ function render() {
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
+try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
 const toastEl = document.getElementById('toast');
 function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600); }
@@ -1697,6 +1801,7 @@ document.addEventListener('click', e => {
     case 'tab-reset': break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
@@ -2326,7 +2431,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261205182438';
+const APP_VERSION = '20261206040129';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
