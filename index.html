@@ -902,7 +902,14 @@ const VHUE = {Strength:'#E6373C', HIIT:'#FF7A45', Mobility:'#B9B9C0', Core:'#E6A
 const ytId = u => { const m = String(u || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
 function thumb(v, big) {
   const id = ytId(v.url);
-  return `<div class="thumb${big ? ' big' : ''}${id ? ' img' : ''}" style="--hue:${VHUE[v.c] || '#E6373C'}${id ? `;background-image:url('https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg')` : ''}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
+  return `<div class="thumb${big ? ' big' : ''}${id ? ' img' : ''}"${big && id ? ` data-hi="https://i.ytimg.com/vi/${id}/maxresdefault.jpg"` : ''} style="--hue:${VHUE[v.c] || '#E6373C'}${id ? `;background-image:url('https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg')` : ''}"><span class="tc">${esc(v.c)}</span><svg width="${big ? 64 : 30}" height="${big ? 64 : 30}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#E6373C"/><path d="M18 14l12 8-12 8z" fill="#0B0B0C"/></svg><span class="dur">${v.m}:00</span></div>`;
+}
+/* The big player image starts with the 480px thumbnail, then swaps to YouTube's 1280px one when that exists (some videos don't have it). */
+function upgradeThumbs() {
+  document.querySelectorAll('.thumb[data-hi]').forEach(el => {
+    const u = el.dataset.hi; el.removeAttribute('data-hi');
+    const im = new Image(); im.onload = () => { if (im.naturalWidth >= 1000 && el.isConnected) el.style.backgroundImage = `url('${u}')`; }; im.src = u;
+  });
 }
 function cVideos() {
   const vids = S.videos, cat = ui.vcat || 'All', list = vids.filter(v => cat === 'All' || v.c === cat);
@@ -1781,6 +1788,7 @@ function render() {
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
+  upgradeThumbs();
   if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
@@ -2452,7 +2460,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206041116';
+const APP_VERSION = '20261206041919';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
