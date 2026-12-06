@@ -365,6 +365,17 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
 .mpanel{position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto}
 .mpanel [data-act=close]{display:none}
+/* slim dark scroll bars on computers with a mouse; phones and tablets keep their own bars */
+@media (hover:hover) and (pointer:fine) {
+  *::-webkit-scrollbar{width:14px;height:14px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:#4A4A50;border:4px solid transparent;background-clip:padding-box;border-radius:14px}
+  *::-webkit-scrollbar-thumb:hover{background:var(--red);background-clip:padding-box}
+  *::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none}
+  #sheet .in::-webkit-scrollbar-track{margin:24px 0}
+  .legalbox::-webkit-scrollbar-track,.mpanel::-webkit-scrollbar-track{margin:12px 0}
+}
+@supports not selector(::-webkit-scrollbar) { @media (hover:hover) and (pointer:fine) { *{scrollbar-width:thin;scrollbar-color:#4A4A50 transparent} } }
 .li.sel{background:rgba(230,55,60,.16)!important}
 .li.mrow{padding:12px 12px!important;box-sizing:border-box!important;border-radius:12px!important}
 .li.mrow.sel{box-shadow:inset 0 0 0 2px var(--red),0 0 16px rgba(230,55,60,.35)!important;border-bottom-color:transparent!important}
@@ -1500,7 +1511,7 @@ function kSales() {
   const C = rulesCard();
   const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
-  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="backup" style="margin-top:16px">Backup &amp; go-live setup</button><button class="btn o full" data-act="signout" style="margin-top:10px">Sign out</button></div></div>`);
+  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
 
 /* ---------- waiver and terms ---------- */
@@ -2560,7 +2571,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206072652';
+const APP_VERSION = '20261206073859';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
