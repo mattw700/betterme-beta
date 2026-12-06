@@ -329,11 +329,13 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .avi img{width:100%;height:100%;object-fit:cover;display:block}
 .avi.ring{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.5)}
 .av{overflow:hidden;padding:0}.av img{width:100%;height:100%;object-fit:cover;display:block}
-.phcard{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
+.phcard{display:flex;align-items:center;gap:12px 16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 14px rgba(230,55,60,.8)}
 .emrow{flex-direction:column;align-items:stretch;gap:2px}.emval{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.phmail{flex:1 0 100%;min-width:0;font-size:14px;line-height:1.35;color:var(--mut);overflow-wrap:anywhere}
+.phmail{min-width:0;margin-top:3px;font-size:14px;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+@media(min-width:600px){.phmail{font-size:clamp(14px,1.6vw,16px)}}
+@media(max-width:380px){.phcard{gap:8px;padding:12px 10px}.phcard .avi{--s:64px!important}.phcard .avwrap .cam{width:28px;height:28px;right:-2px;bottom:-2px}.phcard .phbtn,.phcard .btn.s{padding:0 10px;min-height:36px}}
 .phcard .phbtn{min-height:40px;font-size:14px;padding:0 14px;flex:none}
 .avi{color:#6D6D75}.avi svg{width:70%;height:70%;display:block;margin-top:14%}.av{color:#8A8A92}.av svg{width:22px;height:22px;display:block;margin-top:5px}
 #sheet .in.noanim{animation:none}
@@ -1118,7 +1120,8 @@ const avPick = u => `<div class="avwrap">${avi(u, 88, 'ring')}<label class="cam"
 const titleOf = u => u && u.role === 'coach' ? 'Owner/Trainer' : '';
 const avRemove = u => u.photo ? '<button type="button" class="lnk avrm" data-act="avrm">Remove photo</button>' : '';
 /* staff tabs: photo on its own small card */
-const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp" style="min-width:0"><div class="hd" style="font-size:20px;overflow-wrap:break-word">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}${avRemove(u)}</div>${u.role === 'client' ? '' : `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button>`}<div class="phmail">${esc(u.email)}</div></div>`;
+const photoCard = u => `<div class="phcard">${avPick(u)}<div class="sp" style="min-width:0"><div class="hd" style="font-size:20px;overflow-wrap:break-word">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="phmail" title="${esc(u.email)}">${emBreak(u.email)}</div>${avRemove(u)}</div>${u.role === 'client' ? '' : `<button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button>`}</div>`;
+const emBreak = e => esc(e).replace(/@/g, '<wbr>@').replace(/\./g, '.<wbr>');
 const chPhotoBox = () => ui.chPhoto ? `<img class="chphoto" src="${esc(ui.chPhoto)}" alt="Challenge photo preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ch-photo">${ico('upload', 18)}Change photo</label><button type="button" class="phbtn" data-act="chphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ch-photo" style="width:100%">${ico('upload', 18)}Add a photo</label>`;
 const chFee = ch => Math.max(0, Math.round(Number(ch.fee) || 0));   // entry fee in cents, 0 = free
 const chPaid = (ch, u) => !!(ch.paid && ch.paid[u]);
@@ -2612,7 +2615,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206104500';
+const APP_VERSION = '20261206113000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
