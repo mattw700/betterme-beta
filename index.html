@@ -365,7 +365,12 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
 .mpanel{position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto}
 .mpanel [data-act=close]{display:none}
-.li.sel{background:rgba(230,55,60,.12)!important}
+.li.sel{background:rgba(230,55,60,.16)!important}
+.li.mrow{padding:12px 12px!important;box-sizing:border-box!important;border-radius:12px!important}
+.li.mrow.sel{box-shadow:inset 0 0 0 2px var(--red),0 0 16px rgba(230,55,60,.35)!important;border-bottom-color:transparent!important}
+.mpanel .stack>label.f{justify-content:space-between}
+.mpanel .stack>.btn{min-height:48px;margin:0}
+.mpanel .stack>.btn[data-act=give]:nth-last-child(2){grid-column:1/-1}
 </style>
 <style>
 /* ---------- tablet in between (iPad and small windows): wider column, roomier lists, centred pop ups ---------- */
@@ -400,6 +405,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   main>.btn.full{display:flex}
   main{padding:0 clamp(32px,3.2vw,72px) 48px}
   .title h1{font-size:30px}
+  .title small:empty{display:none}
   #sheet{align-items:center;justify-content:center}
   #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
   #sheet .grab{display:none}
@@ -1328,7 +1334,7 @@ function alertsList() {
 }
 function kAlerts() {
   const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
-  let h = `<div class="sechd" style="margin-top:16px"><div><div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div><h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  let h = `<div class="sechd" style="margin-top:16px"><div>${isDesk() ? '' : `<div class="mut sm">${unread ? unread + ' new' : 'All caught up'}</div>`}<h1 style="font-size:28px">Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
   if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to mark it read</div>`;
@@ -1341,7 +1347,8 @@ function kToday() {
   const all = S.notices.filter(n => n.to === 'coach'), unreadN = all.filter(n => !n.read);
   const groups = alertGroups(unreadN);
   const cancels = all.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) === t).length;
-  let h = titleBlock(fmtDate(t), 'Today') + '<div class="cols"><div>';
+  const dk = isDesk(), hr = new Date().getHours();
+  let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
@@ -1350,9 +1357,9 @@ function kToday() {
   return h + '</div></div>';
 }
 function kSchedule() {
-  if (viewOnly() && ui.sview === 'member') return titleBlock('Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
+  if (viewOnly() && ui.sview === 'member') return titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
-  let h = titleBlock('Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
+  let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
     h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + weekGrid(true);
     const op = S.classes.filter(c => ui.open[c.id]).sort(byWhen);
@@ -1366,7 +1373,7 @@ function kSchedule() {
 }
 const schedSeg = () => { const m = ui.sview === 'member'; return `<div class="seg" role="tablist" aria-label="Schedule view"><button role="tab" aria-selected="${!m}" class="${m ? '' : 'on'}" data-act="sview" data-v="manage">Manage</button><button role="tab" aria-selected="${m}" class="${m ? 'on' : ''}" data-act="sview" data-v="member">Member view</button></div>`; };
 function kVideos() {
-  let h = titleBlock(S.videos.length + ' posted', 'Workouts');
+  let h = titleBlock(isDesk() ? '' : S.videos.length + ' posted', 'Workouts');
   h += '<button class="btn full" data-act="addvid">Add a workout video</button>';
   const last = S.videos.length - 1;
   h += '<div class="lbl">Showing to clients, in this order</div><div class="stack">' + (S.videos.length ? S.videos.map((v, i) => `<div class="cls" data-vrow="${esc(v.id)}"><div class="mv"><button class="mvb" data-act="vmove" data-id="${esc(v.id)}" data-dir="-1" aria-label="Move ${esc(v.t)} up"${i === 0 ? ' disabled' : ''}>${ico('up', 18)}</button><span class="mvn" aria-hidden="true">${i + 1}</span><button class="mvb" data-act="vmove" data-id="${esc(v.id)}" data-dir="1" aria-label="Move ${esc(v.t)} down"${i === last ? ' disabled' : ''}>${ico('down', 18)}</button></div>${thumb(v)}<div class="sp"><div style="font-weight:600">${esc(v.t)}</div><div class="mut sm">${esc(v.c)} · ${v.m} min${ytId(v.url) ? '' : ' · <span class="warn">Sample, needs a link</span>'}</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn o s" data-act="editvid" data-id="${esc(v.id)}">Edit</button><button class="btn o s" data-act="askrmvid" data-id="${esc(v.id)}">Remove</button></div></div></div>`).join('') : '<div class="card empty">No workouts posted yet.</div>') + '</div>';
@@ -1396,8 +1403,8 @@ function kMembers() {
   const cl = S.users.filter(u => u.role === 'client'), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
-  h += cl.length ? '<div class="card" style="padding:4px 16px">' + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
+  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+    return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
   return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
@@ -1712,7 +1719,7 @@ function memberHTML(uid) {
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
-    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note, for your records (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
@@ -2553,7 +2560,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206064541';
+const APP_VERSION = '20261206072451';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
