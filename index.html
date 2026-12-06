@@ -1637,12 +1637,24 @@ function drawMap(elId, l, interactive) {
     el.innerHTML = '';
     const start = l.lat != null ? [l.lat, l.lng] : [33.1507, -96.8236];
     const map = L.map(el, {zoomControl:interactive, dragging:interactive, scrollWheelZoom:interactive, doubleClickZoom:interactive, touchZoom:interactive, tap:interactive, keyboard:interactive}).setView(start, l.lat != null ? 16 : 12);
-    const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap', referrerPolicy:'origin'}).addTo(map);
-    let tiles = false, shown = false;
+    /* OpenStreetMap's own tiles refuse requests that carry no Referer (as in embedded preview pages), so on our own sites we use them first and elsewhere start with a source that doesn't care. If one fails to load we move to the next. */
+    const OSM = {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', o:{maxZoom:19, attribution:'&copy; OpenStreetMap', referrerPolicy:'origin'}};
+    const ALT = {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', o:{maxZoom:19, subdomains:'abcd', attribution:'&copy; OpenStreetMap &copy; CARTO'}};
+    const own = /(^|\.)(github\.io|bettermefitness\.app)$|^localhost$/.test(location.hostname);
+    const chain = own ? [OSM, ALT] : [ALT, OSM];
+    let tiles = false, shown = false, cur = null, idx = -1, bad = 0, timer = 0;
     const noTiles = () => { if (tiles || shown || !el.isConnected) return; shown = true; el.insertAdjacentHTML('beforeend', '<div class="mapnote">Map pictures aren\'t loading in this view. ' + (interactive ? 'Taps still save a spot, but use "Use my location" or type the address to be sure.' : 'Use the Apple or Google Maps buttons.') + '</div>'); const m = document.getElementById('pinmsg'); if (m && interactive) m.textContent = "Map pictures aren't loading here, so tapping the map can't be accurate. Use your location, or go back and type the address."; };
-    tl.on('tileload', () => { tiles = true; });
-    let bad = 0; tl.on('tileerror', () => { if (++bad >= 3) noTiles(); });
-    setTimeout(noTiles, 7000);
+    const next = () => {
+      clearTimeout(timer); if (tiles || !el.isConnected) return;
+      if (cur) { try { map.removeLayer(cur); } catch (e) {} cur = null; }
+      if (++idx >= chain.length) return noTiles();
+      const c = chain[idx]; bad = 0;
+      const layer = L.tileLayer(c.url, c.o).addTo(map); cur = layer;
+      layer.on('tileload', () => { if (cur === layer) tiles = true; });
+      layer.on('tileerror', () => { if (cur === layer && ++bad >= 3 && !tiles) next(); });
+      timer = setTimeout(() => { if (cur === layer && !tiles) next(); }, 4500);
+    };
+    next();
     setTimeout(() => map.invalidateSize(), 250);
     return {L, map};
   });
@@ -2541,7 +2553,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206063847';
+const APP_VERSION = '20261206064541';
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
