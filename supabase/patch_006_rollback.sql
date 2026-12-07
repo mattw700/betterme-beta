@@ -5,3 +5,6 @@ drop function if exists public.import_members(jsonb);
 drop function if exists public.list_imported_members();
 drop function if exists public.remove_imported_member(text);
 drop table if exists public.imported_members;
+-- Only if you also want the new profile columns gone (this deletes any genders members have set):
+-- alter table public.profiles drop column if exists gender;
+-- alter table public.profiles drop column if exists member_since;

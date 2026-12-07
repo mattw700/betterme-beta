@@ -14,13 +14,13 @@ async def main():
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt}, device_scale_factor=1)).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
-      calls = []; store = [{'email': 'old@x.com', 'name': 'Old Client', 'phone': '4695550101', 'created_at': '2026-12-06T10:00:00Z'}]
+      calls = []; store = [{'email': 'old@x.com', 'name': 'Old Client', 'phone': '4695550101', 'gender': 'female', 'member_since': '2025-03-04', 'founder': True, 'created_at': '2026-12-06T10:00:00Z'}]
       async def h(r):
         u = r.request.url; path = u.split('supabase.co')[1]; post = r.request.post_data; calls.append((path[:60], post))
         body = '[]' if 'rest/v1' in u else '{}'
         if 'rpc/list_imported_members' in path: body = json.dumps(store)
         if 'rpc/import_members' in path:
-          rows = json.loads(post)['p_rows']; [store.append({'email': x['email'], 'name': x['name'], 'phone': x['phone'], 'created_at': '2026-12-06T11:00:00Z'}) for x in rows]; body = str(len(rows))
+          rows = json.loads(post)['p_rows']; [store.append({'email': x['email'], 'name': x['name'], 'phone': x['phone'], 'gender': x.get('gender',''), 'member_since': x.get('since') or None, 'founder': x.get('founder', False), 'created_at': '2026-12-06T11:00:00Z'}) for x in rows]; body = str(len(rows))
         if 'rpc/remove_imported_member' in path: e = json.loads(post)['p_email']; store[:] = [s for s in store if s['email'] != e]; body = 'null'
         if 'profiles' in path: body = json.dumps([{'id': C, 'name': 'Kwan', 'email': 'k@x.com', 'phone': '', 'role': 'coach', 'avatar': None}, {'id': A, 'name': 'Matt', 'email': 'm@x.com', 'phone': '', 'role': 'admin', 'avatar': None}, {'id': M, 'name': 'Member One', 'email': 'one@x.com', 'phone': '', 'role': 'client', 'avatar': None}])
         await r.fulfill(status=200, content_type='application/json', body=body)
@@ -40,17 +40,18 @@ async def main():
         # a second hydrate does not drop them (this was the bug)
         await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(500); check(f'{role}: survives another hydrate', await has())
         calls.clear()
-        await pg.evaluate("ui.imp={file:'v.csv',bad:0,list:[{name:'New One',email:'new@x.com',phone:'5551112222'},{name:'Dup',email:'old@x.com',phone:''},{name:'Has',email:'one@x.com',phone:''}]}; importSheet()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("ui.imp={file:'v.csv',bad:0,list:[{name:'New One',email:'new@x.com',phone:'5551112222',gender:'male',since:'2024-01-15',founder:true,memb:'Founder Membership'},{name:'Dup',email:'old@x.com',phone:''},{name:'Has',email:'one@x.com',phone:''}]}; importSheet()"); await pg.wait_for_timeout(300)
         st = await pg.evaluate("document.getElementById('sheet').innerText")
         check(f'{role}: preview counts only 1 new, no email promise', 'Add 1 client' in st and 'not emailed' in st and 'they get an email' not in st, st[:300])
         await pg.click('[data-act=doimport]'); await pg.wait_for_timeout(900)
         im = [c for c in calls if 'rpc/import_members' in c[0]]
-        check(f'{role}: calls import_members with 1 trimmed row, no money fields', im and [x['email'] for x in json.loads(im[0][1])['p_rows']] == ['new@x.com'] and set(json.loads(im[0][1])['p_rows'][0]) == {'name','email','phone'}, im)
+        check(f'{role}: calls import_members with 1 trimmed row, no money fields', im and [x['email'] for x in json.loads(im[0][1])['p_rows']] == ['new@x.com'] and set(json.loads(im[0][1])['p_rows'][0]) == {'name','email','phone','gender','since','founder'} and json.loads(im[0][1])['p_rows'][0]['founder'] is True, im)
         check(f'{role}: no auth/signup/email call', not [c for c in calls if '/auth/v1/' in c[0] and 'user' not in c[0]], calls)
         await pg.evaluate("ui.tab='members'; render()")
         check(f'{role}: new client now listed', await pg.evaluate("S.users.some(u=>u.email==='new@x.com' && u.pending)"))
         await pg.evaluate("memberSheet('imp:old@x.com')"); await pg.wait_for_timeout(300)
         st = await pg.evaluate("document.getElementById('sheet').innerText")
+        check(f'{role}: imported sheet shows gender, member since, founder', 'Female' in st and 'Member since March 2025' in st and 'Founder Member' in st, st[:300])
         check(f'{role}: imported detail sheet has no plan/gift controls', 'Imported from Vagaro' in st and 'Give at no charge' not in st and 'Remove from list' in st, st[:300])
         if SH: await pg.screenshot(path=f'{SH}/imp_sheet_{role}_{w}.png')
         calls.clear(); await pg.click('[data-act=rmimp]'); await pg.wait_for_timeout(500)
@@ -64,3 +65,4 @@ async def main():
     await b.close()
   print('RESULT', 'PASS' if all(res) else 'FAIL', sum(res), '/', len(res))
 asyncio.run(main())
+

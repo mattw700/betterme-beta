@@ -1034,6 +1034,8 @@ function billCard(u) {
     shown.map(r => `<div class="li bill-row"><div class="sp"><div class="bn">${esc(planById(r.plan).name)}</div><div class="mut sm">${esc(new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}))}${r.method ? ' · ' + esc(r.method) : ''}</div></div>${r.gift ? '<span class="pill g">Free</span>' : `<div class="hd bamt">${money(r.amount)}</div>`}</div>`).join('') +
     (rows.length > N ? `<button class="btn o s full" data-act="billall" style="margin:10px 0 4px">${all ? 'Show fewer' : 'Show all (' + rows.length + ')'}</button>` : '') + '</div>';
 }
+const GENDERS = {female:'Female', male:'Male', nonbinary:'Non-binary'};
+const sinceTxt = u => u && u.since ? parse(u.since).toLocaleDateString('en-US', {month:'long', year:'numeric'}) : '';
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
@@ -1422,7 +1424,7 @@ function kMembers() {
   const cl = S.users.filter(u => u.role === 'client'), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
-  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? 'Imported · not signed in yet' : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · ' : '') + 'imported · not signed in yet' : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending || signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
@@ -1461,19 +1463,30 @@ async function readRows(file) {
   const X = await loadXLSX(), wb = X.read(new Uint8Array(buf), {type:'array'});
   return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
 }
+const normGender = v => { v = String(v || '').trim().toLowerCase(); return !v ? '' : /^(f|female|woman)$/.test(v) ? 'female' : /^(m|male|man)$/.test(v) ? 'male' : /^(unknown|unspecified|not specified|n\/a|na|none|-+)$/.test(v) ? '' : 'nonbinary'; };
+function parseSince(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  let y, m, d, x;
+  if ((x = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +x[1]; m = +x[2]; d = +x[3]; }
+  else if ((x = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) { m = +x[1]; d = +x[2]; y = +x[3]; if (y < 100) y += y < 70 ? 2000 : 1900; }
+  else { const t = new Date(v); if (isNaN(t)) return ''; y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); }
+  if (!(y >= 1990 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+  return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
 function mapClients(rows) {
   const norm = c => String(c || '').toLowerCase().replace(/[^a-z]/g, '');
   const hi = rows.slice(0, 15).findIndex(r => r.some(c => /email/.test(norm(c))) && r.some(c => /name/.test(norm(c))));
   if (hi < 0) return null;
   const H = rows[hi].map(norm), col = re => H.findIndex(h => re.test(h));
-  const ix = {email:col(/email/), first:col(/^first(name)?$/), last:col(/^last(name)?$/), name:col(/^(customer|client|full|member)?name$/), phone:H.findIndex(h => /mobile|cell/.test(h)) >= 0 ? H.findIndex(h => /mobile|cell/.test(h)) : col(/phone/)};
+  const ix = {email:col(/email/), first:col(/^first(name)?$/), last:col(/^last(name)?$/), name:col(/^(customer|client|full|member)?name$/), phone:H.findIndex(h => /mobile|cell/.test(h)) >= 0 ? H.findIndex(h => /mobile|cell/.test(h)) : col(/phone/), gender:col(/^(gender|sex)$/), since:col(/^(customer|member|client)?since(date)?$|^datecreated$|^joined(date)?$/), memb:col(/^(active)?memberships?(name|type)?$/)};
   const out = [], seen = new Set(); let bad = 0;
   for (const r of rows.slice(hi + 1)) {
     const g = i => i >= 0 ? String(r[i] || '').trim().replace(/\s+/g, ' ') : '';
     const name = (ix.first >= 0 ? [g(ix.first), g(ix.last)].filter(Boolean).join(' ') : '') || g(ix.name), email = g(ix.email).toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { if (r.some(c => String(c).trim())) bad++; continue; }
     if (seen.has(email)) continue; seen.add(email);
-    out.push({name:name.replace(/\b\w/g, m => m.toUpperCase()), email, phone:g(ix.phone)});
+    const mv = g(ix.memb);
+    out.push({name:name.replace(/\b\w/g, m => m.toUpperCase()), email, phone:g(ix.phone), gender:normGender(g(ix.gender)), since:parseSince(g(ix.since)), memb:mv, founder:!!mv && !/^(none|no|n\/a|na|-+|cancel+ed|expired|inactive)\b/i.test(mv)});
   }
   return {list:out, bad};
 }
@@ -1487,6 +1500,7 @@ function importSheet() {
   } else {
     const dup = m.list.filter(c => S.users.some(u => u.email.toLowerCase() === c.email)), fresh = m.list.filter(c => !dup.includes(c));
     h += `<div class="card stack" style="margin:12px 0"><div class="mut sm">${esc(m.file)}</div><div class="hd big">${fresh.length}</div><div class="sm">new client${fresh.length === 1 ? '' : 's'} to add</div>
+      ${fresh.some(c => c.founder) ? `<div class="sm">${fresh.filter(c => c.founder).length} with a membership get Founder when they sign in<span class="mut"> (${esc([...new Set(fresh.filter(c => c.founder).map(c => c.memb))].slice(0, 4).join(', '))})</span></div>` : ''}${fresh.some(c => c.gender) || fresh.some(c => c.since) ? `<div class="mut sm">${fresh.filter(c => c.gender).length} with gender, ${fresh.filter(c => c.since).length} with a customer-since date</div>` : ''}
       ${dup.length ? `<div class="mut sm">${dup.length} already in the app, skipped</div>` : ''}${m.bad ? `<div class="mut sm">${m.bad} row${m.bad === 1 ? '' : 's'} without a name or valid email, skipped</div>` : ''}</div>`;
     if (fresh.length) h += '<div class="lbl" style="margin-top:0">First few</div><div class="card" style="padding:4px 16px">' + fresh.slice(0, 5).map(c => `<div class="li"><div class="ini">${esc(initials(c.name))}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${esc(c.email)}</div></div></div>`).join('') + '</div>';
     h += `<p class="mut sm">Clients are saved to your Members list. They are not emailed. Each signs the waiver and terms the first time they sign in with this email.</p><div class="stack">${fresh.length ? `<button class="btn" data-act="doimport">Add ${fresh.length} client${fresh.length === 1 ? '' : 's'}</button>` : ''}<button class="btn o" data-act="reimport">Choose a different file</button></div>`;
@@ -1732,8 +1746,8 @@ function memberSheet(uid) {
 }
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
-  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div style="font-weight:600">Imported from Vagaro</div><div class="mut sm" style="margin-top:4px">Hasn't signed in yet. They have not been emailed. Plans, bookings and the waiver show up once they sign in with this email.</div></div>
+  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+    <div class="card" style="margin:12px 0"><div style="font-weight:600">Imported from Vagaro${u.founder ? ' · Founder Member' : ''}</div><div class="mut sm" style="margin-top:4px">Hasn't signed in yet. They have not been emailed. ${u.founder ? 'Their Founder membership starts when they first sign in with this email. ' : ''}Bookings and the waiver show up once they sign in.</div></div>
     <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
@@ -1994,7 +2008,7 @@ document.addEventListener('click', e => {
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin')) break; closeSheet(); S.users = S.users.filter(x => x.id !== u.id); if (ui.mem === u.id) ui.mem = null; render(); if (isLive()) rpc('remove_imported_member', {p_email: u.email}).catch(() => { toast('Could not remove them. Try again.'); hydrate(true).then(() => render()); }); break; }
     case 'reimport': ui.imp = null; importSheet(); break;
     case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin') break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
-      if (isLive()) { const rows = m.list.filter(c => !S.users.some(u => u.email.toLowerCase() === c.email)).map(c => ({name: c.name, email: c.email, phone: c.phone || ''})); if (!rows.length) break; ui.imp = null; closeSheet();
+      if (isLive()) { const rows = m.list.filter(c => !S.users.some(u => u.email.toLowerCase() === c.email)).map(c => ({name: c.name, email: c.email, phone: c.phone || '', gender: c.gender || '', since: c.since || '', founder: !!c.founder})); if (!rows.length) break; ui.imp = null; closeSheet();
         rpc('import_members', {p_rows: rows}).then(k => { toast((Number(k) || 0) + ' client' + (Number(k) === 1 ? '' : 's') + ' saved. They appear in Members.'); return hydrate(true); }).catch(() => toast('Could not save the import. Nothing was changed. Try again.')).then(() => render()); break; }
       m.list.forEach(c => { if (S.users.some(u => u.email.toLowerCase() === c.email)) return; S.users.push({id:'v' + newId(), name:c.name, email:c.email, phone:c.phone, role:'client', imported:'vagaro', importedAt:at}); n++; });
       ui.imp = null; if (n && S.me === 'admin') notify('coach', 'account', 'Your webmaster imported ' + n + ' client' + (n === 1 ? '' : 's') + ' from Vagaro.');
@@ -2257,7 +2271,7 @@ async function hydrate(force) {
       S.users = prof.map(p => { const id = liveId(p.id, p.role); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
-      if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {})));
+      if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
@@ -2642,7 +2656,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206221701';
+const APP_VERSION = '20261207053743';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
