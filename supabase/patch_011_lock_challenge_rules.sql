@@ -1,8 +1,8 @@
--- BetterMe Fitness patch 008: a posted challenge's rules can't be changed (stops changing the rules midway).
+-- BetterMe Fitness patch 011: a posted challenge's rules can't be changed (stops changing the rules midway).
 -- Kwan can still: rename it, change its photo, turn comments on/off, extend the end date, end it early (End now), delete it.
 -- Locked after posting: type, "how it works", start date, goal, unit, entry fee, prize, private leaderboard.
 -- Enforced in the database, so it holds even if the app is bypassed. Edits made with no signed-in user (SQL editor / dashboard) are not blocked.
--- Rollback: patch_008_rollback.sql
+-- Rollback: patch_011_rollback.sql
 
 create or replace function public.lock_challenge_rules() returns trigger
 language plpgsql set search_path = public as $$
