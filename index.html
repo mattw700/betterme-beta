@@ -2579,7 +2579,7 @@ document.addEventListener('click', e => {
     case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
       openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book with it from today. You can give or apply a plan again later.</p><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" style="background:#8E1B1F">Yes, end plan</button><button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
     case 'endplanok': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
-    case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
+    case 'signin': signinSheet(); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
@@ -2607,6 +2607,7 @@ const sb = {
     return j;
   },
   sendCode(email, meta, existing) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: !existing, data: meta || {}})}); },
+  async isImported(email) { return (await this.call('/rest/v1/rpc/is_imported_member', {method: 'POST', body: JSON.stringify({p_email: email})})) === true; },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
@@ -2808,6 +2809,19 @@ function mailDone(title, body) {
   const app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${title}</div><p class="mut" style="margin:0">${body}</p>${app ? '' : '<p class="mut sm" style="margin:0"><b style="color:var(--ink)">Using the Home Screen app?</b> Close this page and open BetterMe from your Home Screen. Your new email will already be there.</p>'}<button class="btn" type="button" data-act="close">${app ? 'Done' : 'OK'}</button></div>`);
 }
+function signinSheet(em) {
+  openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">${em ? 'Welcome to BetterMe' : 'Sign in'}</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" value="${esc(em || '')}" required></label><button class="btn" type="submit">${em ? 'Send me a code' : 'Email me a code'}</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`);
+}
+/* welcome email link: bettermefitness.app/?email=you@x.com opens sign-in with the email filled in; the code is only sent when they tap */
+function welcomeLink() {
+  try {
+    const u = new URL(location.href), em = (u.searchParams.get('email') || '').trim().toLowerCase();
+    if (!u.searchParams.has('email')) return;
+    u.searchParams.delete('email'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    if (sb.sess() || S.me || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || em.length > 120) return;
+    signinSheet(em);
+  } catch (e) {}
+}
 async function hashLogin() {
   const h = location.hash || '';
   if (h === '#super') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!sb.sess()) openSheet(`<form id="superlogin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Super login</div><label class="f" for="sp-pw">Password<input id="sp-pw" name="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form>`); return; } if (!/access_token=|message=|error=/.test(h)) return;
@@ -2838,7 +2852,11 @@ document.addEventListener('submit', e => {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
     ui.pendingSignup = null; toast('Sending your code…');
-    sb.sendCode(em, null, true).then(() => codeSheet(em), err => { if (/signups? not allowed|not found|no user|otp/i.test(err.message || '')) noAccountSheet(em); else toast(err.message); });
+    sb.sendCode(em, null, true).then(() => codeSheet(em), err => {
+      if (!/signups? not allowed|not found|no user|otp/i.test(err.message || '')) return toast(err.message);
+      // added or imported by Kwan but never signed in: no login exists yet, so the first code creates it (a database trigger links their membership)
+      sb.isImported(em).then(yes => yes ? sb.sendCode(em, null, false).then(() => codeSheet(em), e2 => toast(e2.message)) : noAccountSheet(em), () => noAccountSheet(em));
+    });
     return;
   }
   if (f.id === 'sicode') {
@@ -3279,7 +3297,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207171000';
+const APP_VERSION = '20261207173000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -3351,7 +3369,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-hashLogin(); window.addEventListener('hashchange', hashLogin);
+hashLogin(); welcomeLink(); window.addEventListener('hashchange', hashLogin);
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
