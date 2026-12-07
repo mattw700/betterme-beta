@@ -6,7 +6,7 @@
 --    The member can book up to the paid-through date (the existing plans.ends_on rule). After it, booking stops and the
 --    member is "payment due" until a real payment (Stripe) creates a new membership row.
 --  * A daily job tells Kwan (alert + push) and the member once when a membership lapses unpaid.
---  * Kwan links members so they share one pool of package credits.
+--  * A member can share their own package credits with a friend who has an account.
 --  * Promo codes (percent or dollar off) live in a table only Kwan can change; checkout reads them server-side.
 
 -- 1. plans: mark coach-applied rows
@@ -90,38 +90,59 @@ end $$;
 revoke all on function public.flag_payment_due() from public, anon, authenticated;
 grant execute on function public.flag_payment_due() to service_role;
 
--- 5. Shared class credits: a member draws from another member's package credits (set up by Kwan only).
-create table if not exists public.credit_links (
-  user_id uuid primary key references public.profiles (id) on delete cascade,
+-- 5. Shared class credits: a member shares their OWN package credits with a friend who has an account.
+--    The owner adds the friend by email and can stop sharing any time. The friend books normally (the waiver check
+--    in book_class still applies, so they have signed the waiver) and each class uses one of the owner's credits.
+create table if not exists public.credit_shares (
   owner_id uuid not null references public.profiles (id) on delete cascade,
+  friend_id uuid not null references public.profiles (id) on delete cascade,
   created_at timestamptz not null default now(),
-  check (user_id <> owner_id)
+  primary key (owner_id, friend_id),
+  check (owner_id <> friend_id)
 );
-alter table public.credit_links enable row level security;
-drop policy if exists credit_links_read on public.credit_links;
-create policy credit_links_read on public.credit_links for select to authenticated using (user_id = auth.uid() or owner_id = auth.uid() or public.is_coach());
-revoke all on public.credit_links from anon, authenticated;
-grant select on public.credit_links to authenticated;
+alter table public.credit_shares enable row level security;
+drop policy if exists credit_shares_read on public.credit_shares;
+create policy credit_shares_read on public.credit_shares for select to authenticated using (owner_id = auth.uid() or friend_id = auth.uid() or public.is_coach());
+revoke all on public.credit_shares from anon, authenticated;
+grant select on public.credit_shares to authenticated;
 
-create or replace function public.coach_link_credits(p_user uuid, p_owner uuid) returns void
+create or replace function public.share_credits(p_email text) returns text
+language plpgsql security definer set search_path = public as $$
+declare f profiles; me_name text;
+begin
+  if auth.uid() is null then perform fail('Please sign in.'); end if;
+  if not exists (select 1 from plans where user_id = auth.uid() and plan_id not in ('founder', 'trial') and coalesce(credits, 0) > 0
+                   and ends_on >= (now() at time zone 'America/Chicago')::date) then
+    perform fail('You need a class package with classes left to share.');
+  end if;
+  select * into f from profiles where lower(email) = lower(trim(coalesce(p_email, ''))) and role = 'client';
+  if not found then perform fail('We don''t see an account for that email. Ask your friend to create an account first, then add them.'); end if;
+  if f.id = auth.uid() then perform fail('That''s your own email.'); end if;
+  if (select count(*) from credit_shares where owner_id = auth.uid()) >= 10 then perform fail('You can share with up to 10 people.'); end if;
+  insert into credit_shares (owner_id, friend_id) values (auth.uid(), f.id) on conflict do nothing;
+  select name into me_name from profiles where id = auth.uid();
+  perform notify(f.id, 'share', me_name || ' shared their class credits with you. Book a class to use them.');
+  return f.name;
+end $$;
+create or replace function public.unshare_credits(p_friend uuid) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not is_coach() then perform fail('Only Coach Kwan can do that.'); end if;
-  if p_user = p_owner then perform fail('Pick two different members.'); end if;
-  if exists (select 1 from credit_links where user_id = p_owner) then perform fail('That member already draws from someone else. Pick the person who owns the package.'); end if;
-  if not exists (select 1 from profiles where id in (p_user) and role = 'client') or not exists (select 1 from profiles where id = p_owner and role = 'client') then perform fail('Pick members.'); end if;
-  insert into credit_links (user_id, owner_id) values (p_user, p_owner) on conflict (user_id) do update set owner_id = excluded.owner_id;
+  if auth.uid() is null then perform fail('Please sign in.'); end if;
+  delete from credit_shares where owner_id = auth.uid() and friend_id = p_friend;
 end $$;
-create or replace function public.coach_unlink_credits(p_user uuid) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  if not is_coach() then perform fail('Only Coach Kwan can do that.'); end if;
-  delete from credit_links where user_id = p_user;
-end $$;
-revoke all on function public.coach_link_credits(uuid, uuid), public.coach_unlink_credits(uuid) from public, anon;
-grant execute on function public.coach_link_credits(uuid, uuid), public.coach_unlink_credits(uuid) to authenticated;
+-- Who I share with (dir 'out') and who shares with me (dir 'in', with the owner's classes left)
+create or replace function public.my_credit_shares() returns table (dir text, other_id uuid, other_name text, other_email text, credits int)
+language sql stable security definer set search_path = public as $$
+  select 'out', s.friend_id, p.name, p.email, null::int from credit_shares s join profiles p on p.id = s.friend_id where s.owner_id = auth.uid()
+  union all
+  select 'in', s.owner_id, p.name, p.email,
+    (select coalesce(sum(pl.credits), 0)::int from plans pl where pl.user_id = s.owner_id and pl.plan_id not in ('founder', 'trial') and pl.ends_on >= (now() at time zone 'America/Chicago')::date)
+  from credit_shares s join profiles p on p.id = s.owner_id where s.friend_id = auth.uid()
+$$;
+revoke all on function public.share_credits(text), public.unshare_credits(uuid), public.my_credit_shares() from public, anon;
+grant execute on function public.share_credits(text), public.unshare_credits(uuid), public.my_credit_shares() to authenticated;
 
--- book_class: same as patch_003 plus (a) draw from the linked member's credits when you have none, (b) a clear "payment due" message.
+-- book_class: same as patch_003 plus (a) draw from a friend's shared credits when you have none, (b) a clear "payment due" message.
 create or replace function public.book_class(p_class uuid) returns json
 language plpgsql security definer set search_path = public as $$
 declare c classes; d date; pl plans; v text; n int; who text; own uuid; have boolean;
@@ -142,20 +163,20 @@ begin
                   when plan_id <> 'founder' and (plan_id = 'trial' or coalesce(credits, 0) > 0) then 1 else 2 end, created_at desc limit 1;
   have := found;
   if not have or (pl.plan_id not in ('founder', 'trial') and coalesce(pl.credits, 0) <= 0) then
-    select owner_id into own from credit_links where user_id = auth.uid();
-    if own is not null then
-      select * into pl from plans where user_id = own and plan_id not in ('founder', 'trial') and coalesce(credits, 0) > 0 and starts_on <= d and ends_on >= d
-        order by ends_on, created_at limit 1 for update;
-      if found then
-        update plans set credits = credits - 1 where id = pl.id;
-        insert into bookings (class_id, user_id, plan_row, via) values (p_class, auth.uid(), pl.id, 'credit');
-        select name into who from profiles where id = auth.uid();
-        perform notify(coach_id(), 'book', who || ' booked ' || c.name || ', ' || to_char(c.starts_at at time zone 'America/Chicago', 'Dy, Mon FMDD FMHH12:MI AM') || ' (shared credits).', json_build_object('class', c.id)::jsonb);
-        if wants_notice(auth.uid(), 'confirm') then
-          perform notify(auth.uid(), 'bookconf', 'You''re booked: ' || c.name || ', ' || to_char(c.starts_at at time zone 'America/Chicago', 'Dy, Mon FMDD FMHH12:MI AM') || '.', json_build_object('class', c.id)::jsonb);
-        end if;
-        return json_build_object('ok', true, 'via', 'credit');
+    select p.* into pl from plans p join credit_shares s on s.owner_id = p.user_id
+      where s.friend_id = auth.uid() and p.plan_id not in ('founder', 'trial') and coalesce(p.credits, 0) > 0 and p.starts_on <= d and p.ends_on >= d
+      order by p.ends_on, p.created_at limit 1 for update of p;
+    if found then
+      own := pl.user_id;
+      update plans set credits = credits - 1 where id = pl.id;
+      insert into bookings (class_id, user_id, plan_row, via) values (p_class, auth.uid(), pl.id, 'credit');
+      select name into who from profiles where id = auth.uid();
+      perform notify(coach_id(), 'book', who || ' booked ' || c.name || ', ' || to_char(c.starts_at at time zone 'America/Chicago', 'Dy, Mon FMDD FMHH12:MI AM') || ' (shared credits).', json_build_object('class', c.id)::jsonb);
+      perform notify(own, 'share', who || ' booked ' || c.name || ' with your shared credits. ' || (pl.credits - 1) || ' left.');
+      if wants_notice(auth.uid(), 'confirm') then
+        perform notify(auth.uid(), 'bookconf', 'You''re booked: ' || c.name || ', ' || to_char(c.starts_at at time zone 'America/Chicago', 'Dy, Mon FMDD FMHH12:MI AM') || '.', json_build_object('class', c.id)::jsonb);
       end if;
+      return json_build_object('ok', true, 'via', 'credit');
     end if;
   end if;
   if not have then

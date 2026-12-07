@@ -1,12 +1,13 @@
 -- Rollback for patch_010_billing.sql. Run the cron.unschedule line only if you scheduled the job.
 -- select cron.unschedule('betterme-payment-due');
--- Warning: drops promo codes and credit links. Coach-applied membership rows stay (they are normal plan rows).
+-- Warning: drops promo codes and credit shares. Coach-applied membership rows stay (they are normal plan rows).
 drop function if exists public.flag_payment_due();
 drop function if exists public.payment_due();
 drop function if exists public.my_payment_due();
 drop function if exists public.coach_apply_membership(uuid, date, boolean);
-drop function if exists public.coach_link_credits(uuid, uuid);
-drop function if exists public.coach_unlink_credits(uuid);
+drop function if exists public.share_credits(text);
+drop function if exists public.unshare_credits(uuid);
+drop function if exists public.my_credit_shares();
 drop function if exists public.coach_save_promo(uuid, text, int, int, date, int, boolean);
 drop function if exists public.coach_delete_promo(uuid);
 drop function if exists public.check_promo(text);
@@ -56,7 +57,7 @@ begin
 end $$;
 
 drop function if exists public.lapsed_manual();
-drop table if exists public.credit_links;
+drop table if exists public.credit_shares;
 drop table if exists public.promos;
 alter table public.plans drop column if exists billing;
 alter table public.plans drop column if exists due_notified;

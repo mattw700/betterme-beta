@@ -805,7 +805,7 @@ function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !
 const isDue = u => { const p = S.plans[u]; return !!(p && p.man && p.end < today()); };
 const dueMsg = 'Your membership payment is due. Open the Shop to pay, then you can book again.';
 /* shared credits: a member with no credits of their own draws from the member Kwan linked them to */
-function sharedOwner(u, c) { const o = S.links && S.links[u], p = o && S.plans[o]; return p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial' ? o : null; }
+function sharedOwner(u, c) { const x = (S.shares || []).find(h => { const p = S.plans[h.owner]; return h.friend === u && p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial'; }); return x ? x.owner : null; }
 function cover(u, c) {
   const p = S.plans[u];
   if (isDue(u)) return {ok:false, why:dueMsg};
@@ -904,6 +904,24 @@ function planCard(u) {
 function dueBanner() {
   const u = me(); if (!u || u.role !== 'client' || !isDue(u.id)) return '';
   return `<div class="card row" style="border-color:var(--red);margin-bottom:12px" role="status"><div class="sp"><div style="font-weight:600;color:var(--red)">Membership payment due</div><div class="mut sm">Pay to keep booking classes.</div></div><button class="btn s" data-act="checkout" data-p="founder">Pay now</button></div>`;
+}
+function sharesOf(u) {
+  if (isLive() && S.myShares) return S.myShares;
+  const sh = S.shares || [], nm = id => userName(id);
+  return {out: sh.filter(x => x.owner === u).map(x => ({id: x.friend, name: nm(x.friend), email: (S.users.find(a => a.id === x.friend) || {}).email || ''})),
+          in: sh.filter(x => x.friend === u).map(x => ({id: x.owner, name: nm(x.owner), credits: (S.plans[x.owner] || {}).credits || 0}))};
+}
+function shareCard(u) {
+  const p = S.plans[u.id], has = !!(p && p.credits > 0 && p.end >= today() && p.id !== 'trial'), sh = sharesOf(u.id);
+  if (!has && !sh.out.length && !sh.in.length) return '';
+  let h = '<div class="lbl sec" style="margin-top:18px">Share your classes</div><div class="card stack">';
+  sh.in.forEach(x => { h += `<div class="sm"><b>${esc(x.name)}</b> shares their classes with you (${x.credits} left). They are used when you book.</div>`; });
+  if (has || sh.out.length) {
+    h += '<p class="mut sm" style="margin:0">Friends with an account can book using your package classes. Each class they book uses one of yours.</p>';
+    sh.out.forEach(x => { h += `<div class="row" style="gap:10px"><div class="sp"><div style="font-weight:600">${esc(x.name)}</div><div class="mut sm">${esc(x.email)}</div></div><button class="btn o s" data-act="unsharecr" data-u="${esc(x.id)}">Stop</button></div>`; });
+    if (has) h += '<form id="sharecr" class="stack" novalidate><label class="f" for="sc-email">Friend\'s email<input id="sc-email" name="email" type="email" inputmode="email" autocomplete="off" placeholder="friend@email.com" required></label><button class="btn s" type="submit">Share my classes</button><p class="mut sm" style="margin:0">They need a BetterMe account (and a signed waiver) before they can book.</p></form>';
+  }
+  return h + '</div>';
 }
 function cHome() {
   const u = me(), t = today();
@@ -1053,7 +1071,7 @@ function cProfile() {
   h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow emrow"><div class="mut sm">Email</div><div class="emval">${esc(u.email)}</div></div>${ui.pendingEmail && isLive() ? `<div class="pendmail" role="status"><b>Waiting for confirmation: ${esc(ui.pendingEmail)}</b><br>Open the emails we sent to both your old and new address and tap the link in each (check spam). Then come back to this app.<br><button class="addphone" data-act="refreshmail" type="button" style="margin-top:6px">I confirmed both, refresh</button></div>` : ''}
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
-  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id) + (S.plans[u.id] && S.plans[u.id].id === 'founder' && S.plans[u.id].end >= today() ? '<p class="mut sm" style="margin:8px 2px 0">To change or cancel your membership, contact Coach Kwan.</p>' : '');
+  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id) + shareCard(u) + (S.plans[u.id] && S.plans[u.id].id === 'founder' && S.plans[u.id].end >= today() ? '<p class="mut sm" style="margin:8px 2px 0">To change or cancel your membership, contact Coach Kwan.</p>' : '');
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
@@ -1766,15 +1784,13 @@ function promoSheet(id) {
     <button class="btn" type="submit">${id ? 'Save code' : 'Add code'}</button>${id ? `<button class="btn o" type="button" data-act="promodel" data-id="${esc(id)}" style="color:var(--red)">Delete code</button>` : ''}<button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function memCard(uid) {
-  const t = today(), cur = S.links && S.links[uid], due = isDue(uid);
-  const owners = S.users.filter(x => x.role === 'client' && x.id !== uid && S.plans[x.id] && S.plans[x.id].credits !== undefined && S.plans[x.id].end >= t && !(S.links && S.links[x.id]));
+  const t = today(), due = isDue(uid);
   return `<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
     ${due ? '<div class="sm" style="color:var(--red);font-weight:600">Payment is due. They can\'t book until they pay or you set a new date.</div>' : ''}
     <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
     <label class="f amdate" for="am-date">Paid through (last day they can book)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${addDays(t, 30)}"></label>
     <button class="btn s" type="submit">Apply Founder Membership</button>
-    <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>
-  <div class="lbl">Shared class credits</div><div class="card stack" style="margin-bottom:12px">${cur ? `<div class="sm">Uses <b>${esc(userName(cur))}</b>'s package credits when they have none.</div><button class="btn o s" data-act="unlinkcr" data-u="${esc(uid)}">Stop sharing</button>` : owners.length ? `<label class="f" for="lk-owner">Use another member's package credits<select id="lk-owner">${owners.map(o => `<option value="${esc(o.id)}">${esc(o.name)} (${S.plans[o.id].credits} left)</option>`).join('')}</select></label><button class="btn o s" data-act="linkcr" data-u="${esc(uid)}">Share their credits</button>` : '<div class="mut sm">No other member has a class package to share. Give a package first.</div>'}</div>`;
+    <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
@@ -2136,12 +2152,9 @@ document.addEventListener('click', e => {
       const pr = (S.promos || []).find(x => x.id === d.id); if (!pr) break;
       if (pr.uses > 0) { pr.on = false; toast('That code was used, so it is switched off instead.'); } else { S.promos = S.promos.filter(x => x.id !== d.id); toast('Code deleted.'); }
       DB.save(); closeSheet(); render(); break; }
-    case 'linkcr': { const el = document.getElementById('lk-owner'); if (!el) break; const own = el.value;
-      if (isLive()) { rpc('coach_link_credits', {p_user: d.u, p_owner: own}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Credits are now shared.'); }).catch(e => toast(e.message)); break; }
-      S.links = S.links || {}; S.links[d.u] = own; DB.save(); render(); memberSheet(d.u); toast('Credits are now shared.'); break; }
-    case 'unlinkcr':
-      if (isLive()) { rpc('coach_unlink_credits', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Stopped sharing.'); }).catch(e => toast(e.message)); break; }
-      if (S.links) delete S.links[d.u]; DB.save(); render(); memberSheet(d.u); toast('Stopped sharing.'); break;
+    case 'unsharecr':
+      if (isLive()) { rpc('unshare_credits', {p_friend: d.u}).then(() => hydrate(true)).then(() => { toast('Stopped sharing.'); }).catch(e => toast(e.message)); break; }
+      S.shares = (S.shares || []).filter(x => !(x.owner === S.me && x.friend === d.u)); DB.save(); render(); toast('Stopped sharing.'); break;
     case 'credit': if (isLive() && isUuid(d.u)) { rpc('coach_add_credit', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('1 class added.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
@@ -2319,7 +2332,7 @@ async function hydrate(force) {
       q('/signatures?select=doc,version,signed_at,signed_name&user_id=eq.' + x.uid + '&order=signed_at.asc'),
       q('/business_settings?select=rules,prices&id=eq.1'),
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
-      q('/credit_links?select=user_id,owner_id'),
+      rpc('my_credit_shares').catch(() => null),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,expires_on,max_uses,uses,active&order=created_at.desc') : null
     ]);
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
@@ -2345,7 +2358,7 @@ async function hydrate(force) {
         const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
       S.plans = best;
     }
-    if (Array.isArray(lks)) S.links = Object.fromEntries(lks.filter(r => idMap[r.user_id] && idMap[r.owner_id]).map(r => [idMap[r.user_id], idMap[r.owner_id]]));
+    if (Array.isArray(lks)) S.myShares = {out: lks.filter(r => r.dir === 'out').map(r => ({id: r.other_id, name: r.other_name, email: r.other_email})), in: lks.filter(r => r.dir === 'in').map(r => ({id: r.other_id, name: r.other_name, credits: r.credits}))};
     if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
@@ -2429,6 +2442,17 @@ document.addEventListener('submit', e => {
     const row = {code, pct:amt ? null : Math.round(val), amt:amt ? Math.round(val * 100) / 100 : null, exp, max:mx, on};
     const ex = v.pid && S.promos.find(x => x.id === v.pid); if (ex) Object.assign(ex, row); else S.promos.unshift(Object.assign({id:newId(), uses:0}, row));
     DB.save(); closeSheet(); render(); toast('Code saved.'); return;
+  }
+  if (f.id === 'sharecr') {
+    const em = String(v.email || '').trim().toLowerCase(), u = me();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter your friend\'s email.');
+    if (isLive()) { rpc('share_credits', {p_email: em}).then(n => hydrate(true).then(() => toast('Shared with ' + String(n).replace(/\.$/, '') + '.'))).catch(e => toast(e.message)); return; }
+    const fr = S.users.find(x => x.role === 'client' && x.email.toLowerCase() === em);
+    if (!fr) return toast('We don\'t see an account for that email. Ask your friend to create an account first, then add them.');
+    if (fr.id === u.id) return toast('That\'s your own email.');
+    S.shares = S.shares || []; if (!S.shares.some(x => x.owner === u.id && x.friend === fr.id)) S.shares.push({owner:u.id, friend:fr.id});
+    notify(fr.id, 'share', u.name + ' shared their class credits with you. Book a class to use them.');
+    DB.save(); render(); toast('Shared with ' + fr.name.replace(/\.$/, '') + '.'); return;
   }
   if (f.id === 'applymem') {
     if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
@@ -2744,7 +2768,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207065500';
+const APP_VERSION = '20261207071500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
