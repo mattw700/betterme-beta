@@ -399,6 +399,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   main{padding-left:28px;padding-right:28px}
   .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   .cols>div>:first-child{margin-top:0}
+  .cols.pcols{display:block}
+  .cols.pcols>div+div{margin-top:8px}
   main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cols .stack:not(.card):not(form){grid-template-columns:minmax(0,1fr)}
   #sheet{align-items:center;justify-content:center}
@@ -1558,7 +1560,7 @@ function kSales() {
   const C = rulesCard();
   const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
-  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
+  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols pcols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
 
 /* ---------- waiver and terms ---------- */
@@ -2803,7 +2805,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207085000';
+const APP_VERSION = '20261207091000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
