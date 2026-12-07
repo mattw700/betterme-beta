@@ -1590,7 +1590,7 @@ function login() {
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
-      <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
+      <label class="f" for="su-phone"><span>Phone number <span class="optional">Optional</span></span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30"></label>
       <button class="btn" type="submit">Create account</button></form>
     <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
@@ -1750,7 +1750,7 @@ function editSheet(uid) {
   openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit your details</div>
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
-    <label class="f" for="ea-phone"><span>Phone number</span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
+    <label class="f" for="ea-phone"><span>Phone number <span class="optional">Optional</span></span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
     <p class="mut sm" style="margin:0">${isLive() ? 'To change your email we send a confirmation link to your old and your new address. Tap both (check spam), then reopen this app. Your email changes after both are confirmed.' : 'A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.'}</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1930,7 +1930,6 @@ function render() {
   upgradeThumbs(); fitMail();
   if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
-  if (u.role === 'client' && isLive() && signed(u.id) && setupDone(u.id) && !u.phone && !ui.phoneAsked && !sheet.classList.contains('on')) { ui.phoneAsked = true; editSheet(u.id); toast('Please add your phone number so Coach Kwan can reach you.'); }
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
@@ -2086,13 +2085,12 @@ document.addEventListener('click', e => {
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
-    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
+    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
     case 'close': closeSheet(); break;
-    case 'newacct': closeSheet(); setTimeout(() => { const i = document.getElementById('su-email'); if (i) { if (ui.noAcct && !i.value) i.value = ui.noAcct; i.scrollIntoView({block:'center'}); i.focus(); } }, 250); break;
   }
 });
 /* ---------- real sign-in (Supabase email code) ---------- */
@@ -2107,7 +2105,7 @@ const sb = {
     if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'));
     return j;
   },
-  sendCode(email, meta, existingOnly) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: !existingOnly, data: meta || {}})}); },
+  sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
@@ -2124,12 +2122,6 @@ const sb = {
   async authed(path, opt) { const t = await this.token(); return this.call(path, Object.assign({}, opt, {headers: Object.assign({Authorization: 'Bearer ' + t}, opt && opt.headers)})); },
   out() { this.keep(null); }
 };
-function noAccount(em) {
-  ui.noAcct = em;
-  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">No account found</div>
-    <p class="mut sm" style="margin:0">We don't see an account for <b style="color:var(--ink)">${esc(em)}</b>. Check the spelling, or create a new account with this email.</p>
-    <button class="btn" type="button" data-act="newacct">Create a new account</button><button class="btn o" type="button" data-act="signin">Try a different email</button></div>`);
-}
 function codeSheet(email, note) {
   openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
     <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'} <b style="color:var(--ink)">${esc(email)}</b>. Type it below. It can take a minute, and it may land in spam.</p>
@@ -2320,7 +2312,7 @@ document.addEventListener('submit', e => {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
     ui.pendingSignup = null; toast('Sending your code…');
-    sb.sendCode(em, null, true).then(() => codeSheet(em), err => /signups? not allowed|not found|user.*not/i.test(err.message) ? noAccount(em) : toast(err.message));
+    sb.sendCode(em).then(() => codeSheet(em), err => toast(err.message));
     return;
   }
   if (f.id === 'sicode') {
@@ -2338,7 +2330,6 @@ document.addEventListener('submit', e => {
   if (f.id === 'signup') {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
-    if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
     const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
     sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
@@ -2460,8 +2451,7 @@ document.addEventListener('submit', e => {
     if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
     if (S.me !== u.id) return toast('Only the client can change their own details.');
     const rawPhone = String(v.phone || '').trim();
-    if (u.role === 'client' && !rawPhone) return toast('Enter your phone number so Coach Kwan can reach you.');
-    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number.');
+    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
     if (isLive()) {
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
@@ -2647,7 +2637,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207060500';
+const APP_VERSION = '20261207061500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
