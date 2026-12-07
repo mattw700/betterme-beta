@@ -23,6 +23,7 @@ async def main():
           rows = json.loads(post)['p_rows']; [store.append({'email': x['email'], 'name': x['name'], 'phone': x['phone'], 'gender': x.get('gender',''), 'member_since': x.get('since') or None, 'founder': x.get('founder', False), 'created_at': '2026-12-06T11:00:00Z'}) for x in rows]; body = str(len(rows))
         if 'rpc/welcome_status' in path: body = json.dumps([{'email': 'sent@x.com', 'sent_at': '2026-12-06T12:00:00Z'}])
         if 'functions/v1/send-welcome' in path: body = json.dumps({'ok': True, 'sent_at': '2026-12-07T01:00:00Z'})
+        if 'rpc/clear_imported_members' in path: n = len(store); store[:] = []; body = str(n)
         if 'rpc/remove_imported_member' in path: e = json.loads(post)['p_email']; store[:] = [s for s in store if s['email'] != e]; body = 'null'
         if 'profiles' in path: body = json.dumps([{'id': C, 'name': 'Kwan', 'email': 'k@x.com', 'phone': '', 'role': 'coach', 'avatar': None}, {'id': A, 'name': 'Matt', 'email': 'm@x.com', 'phone': '', 'role': 'admin', 'avatar': None}, {'id': M, 'name': 'Member One', 'email': 'one@x.com', 'phone': '', 'role': 'client', 'avatar': None}])
         await r.fulfill(status=200, content_type='application/json', body=body)
@@ -67,6 +68,17 @@ async def main():
         calls.clear(); await pg.click('[data-act=rmimp]'); await pg.wait_for_timeout(500)
         check(f'{role}: remove calls remove_imported_member and drops row', [c for c in calls if 'remove_imported_member' in c[0]] and not await has())
         await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(500); check(f'{role}: stays removed', not await has())
+        await pg.evaluate("ui.tab='members'; render()")
+        await pg.evaluate("ui.imp={file:'v.csv',bad:0,list:[{name:'Z One',email:'z1@x.com',phone:''}]}; importSheet()"); await pg.click('[data-act=doimport]'); await pg.wait_for_timeout(700)
+        check(f'{role}: delete-all button shows count', 'Delete all imported clients (' in await pg.evaluate("document.body.innerText"))
+        await pg.click('[data-act=clrimp]'); await pg.wait_for_timeout(300)
+        check(f'{role}: confirm button disabled until DELETE typed', await pg.evaluate("document.getElementById('clr-go').disabled"))
+        await pg.fill('#clr-txt', 'nope'); check(f'{role}: wrong text keeps it disabled', await pg.evaluate("document.getElementById('clr-go').disabled"))
+        await pg.fill('#clr-txt', 'delete'); check(f'{role}: typing delete enables it', not await pg.evaluate("document.getElementById('clr-go').disabled"))
+        if SH: await pg.screenshot(path=f'{SH}/imp_clear_{role}_{w}.png')
+        calls.clear(); await pg.click('#clr-go'); await pg.wait_for_timeout(600)
+        check(f'{role}: calls clear_imported_members and list is empty', [c for c in calls if 'rpc/clear_imported_members' in c[0]] and not await pg.evaluate("S.users.some(u=>u.pending)") and 'Delete all imported' not in await pg.evaluate("document.body.innerText"))
+        check(f'{role}: real members untouched', await pg.evaluate("S.users.some(u=>u.email==='one@x.com')"))
         await pg.evaluate("compose()") if await pg.evaluate("typeof compose==='function'") else None
       if SH:
         await pg.evaluate("closeSheet(); ui.tab='members'; render()"); await pg.wait_for_timeout(300); await pg.screenshot(path=f'{SH}/imp_members_{role}_{w}.png')

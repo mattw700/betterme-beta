@@ -1434,15 +1434,16 @@ function memberLine(u) {
   const xl = extraLeft(p);
   return [pl.name + ' · until ' + fmtDate(p.end) + (xl ? ' · +' + xl + (xl === 1 ? ' bonus class' : ' bonus classes') : ''), 'g'];
 }
+const impOnly = u => u.role === 'client' && (u.pending || (u.imported && !u.live));
 function kMembers() {
   const cl = S.users.filter(u => u.role === 'client'), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
-  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">Imported · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending || signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
-  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
+  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>${cl.some(impOnly) ? `<button class="btn o full" data-act="clrimp" style="margin-top:10px;color:var(--red)">Delete all imported clients (${cl.filter(impOnly).length})</button>` : ''}`;
 }
 /* ---------- Vagaro import ---------- */
 function parseCSV(text) {
@@ -2040,6 +2041,15 @@ document.addEventListener('click', e => {
       if (!isLive()) { done(Date.now()); toast('Demo only: no email is sent in the beta.'); break; }
       if (e.target.closest('button')) e.target.closest('button').disabled = true; toast('Sending…');
       sb.authed('/functions/v1/send-welcome', {method: 'POST', body: JSON.stringify({email: em})}).then(r => { done(Date.parse(r && r.sent_at) || Date.now()); toast('Welcome email sent to ' + em + '.'); }).catch(err => { toast(err.message || 'Could not send. Try again.'); memberSheet(u.id); }); break; }
+    case 'clrimp': { if (S.me !== 'coach' && S.me !== 'admin') break; const n = S.users.filter(impOnly).length; if (!n) break;
+      openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Delete all imported clients?</div>
+        <p class="mut sm" style="margin:0">This removes the <b style="color:var(--ink)">${n} imported client${n === 1 ? '' : 's'}</b> who have not signed in yet, so you can import the file again. Anyone who already has an account, including Kwan and you, is not touched.</p>
+        <label class="f" for="clr-txt">Type DELETE to confirm<input id="clr-txt" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+        <button class="btn" id="clr-go" data-act="doclrimp" disabled style="background:var(--red)">Delete ${n} imported client${n === 1 ? '' : 's'}</button><button class="btn o" data-act="close" style="border:0">Cancel</button></div>`); break; }
+    case 'doclrimp': { if (S.me !== 'coach' && S.me !== 'admin') break; const t = document.getElementById('clr-txt'); if (!t || t.value.trim().toUpperCase() !== 'DELETE') break; closeSheet();
+      const done = () => { S.users = S.users.filter(u => !impOnly(u)); S.welcome = {}; ui.mem = null; DB.save(); render(); toast('Imported clients deleted. You can import the file again.'); };
+      if (!isLive()) { done(); break; }
+      rpc('clear_imported_members').then(k => { done(); }).catch(() => toast('Could not delete. Nothing was changed. Try again.')); break; }
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin')) break; closeSheet(); S.users = S.users.filter(x => x.id !== u.id); if (ui.mem === u.id) ui.mem = null; render(); if (isLive()) rpc('remove_imported_member', {p_email: u.email}).catch(() => { toast('Could not remove them. Try again.'); hydrate(true).then(() => render()); }); break; }
     case 'reimport': ui.imp = null; importSheet(); break;
     case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin') break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
@@ -2677,6 +2687,7 @@ document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
   if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
   if (e.target.closest && e.target.closest('#discform')) discSync();
+  if (e.target.id === 'clr-txt') { const g = document.getElementById('clr-go'); if (g) g.disabled = e.target.value.trim().toUpperCase() !== 'DELETE'; }
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', async e => {
@@ -2721,7 +2732,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207062000';
+const APP_VERSION = '20261207061544';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

@@ -125,3 +125,19 @@ begin
 end $$;
 revoke all on function public.welcome_status() from public, anon;
 grant execute on function public.welcome_status() to authenticated;
+
+-- Delete every imported client who has never signed in (for testing: clear the list, then import the file again).
+-- Never touches anyone with an account (Kwan, the webmaster, the super user, any member): those rows are in
+-- profiles, not here, and imported rows whose email already has an account are left alone.
+create or replace function public.clear_imported_members() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.is_staff() then raise exception 'not allowed'; end if;
+  delete from imported_members m where not exists (select 1 from profiles p where lower(btrim(p.email)) = m.email);
+  get diagnostics n = row_count;
+  delete from welcome_log w where not exists (select 1 from profiles p where lower(btrim(p.email)) = w.email);
+  return n;
+end $$;
+revoke all on function public.clear_imported_members() from public, anon;
+grant execute on function public.clear_imported_members() to authenticated;
