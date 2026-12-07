@@ -443,7 +443,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
 .wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
 .memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
-.mpanel{position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto}
+.mpanel{position:static;max-height:none;overflow:visible}
+@media (min-width:1280px) and (min-height:760px){.mpanel{position:sticky;top:0}}
 .mpanel [data-act=close]{display:none}
 /* slim dark scroll bars on computers with a mouse; phones and tablets keep their own bars */
 @media (hover:hover) and (pointer:fine) {
@@ -460,8 +461,38 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .li.mrow{padding:12px 12px!important;box-sizing:border-box!important;border-radius:12px!important}
 .li.mrow.sel{box-shadow:inset 0 0 0 2px var(--red),0 0 16px rgba(230,55,60,.35)!important;border-bottom-color:transparent!important}
 .mpanel .stack>label.f{justify-content:space-between}
-.mpanel .stack>.btn{min-height:48px;margin:0}
+.mpanel .stack>.btn{margin:0}
 .mpanel .stack>.btn[data-act=give]:nth-last-child(2){grid-column:1/-1}
+/* member detail panel: compact so it fits without an inner scroll bar (desktop side panel only) */
+.mpanel{padding:12px 14px}
+.mpanel>.row .hd{font-size:22px!important}
+.mpanel>.card{margin:8px 0!important;padding:10px 12px!important}
+.mpanel .card .sm[style*="margin-top:8px"]{margin-top:6px!important;padding-top:6px!important}
+.mpanel .lbl{margin:8px 0 3px}
+.upnone{margin:8px 0 2px}
+.upmore summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;padding:4px 0;min-height:24px}
+.upmore{margin-bottom:2px}
+.mpanel .card.stack{gap:6px;padding:10px 12px;margin-bottom:8px!important}
+.mpanel .f input,.mpanel .f select{height:40px;line-height:40px;font-size:15px}
+.mpanel .f input[type=date]{line-height:normal}
+.mpanel .f select{line-height:normal}
+.mpanel label.f{gap:3px}
+.mpanel .chk{min-height:30px;font-size:14px}
+.mpanel .stack{gap:6px}
+.mpanel .stack>.btn,.mpanel .card .btn{min-height:38px;font-size:14px;border-radius:12px}
+.mpanel .card.stack>p.mut.sm{font-size:13px;line-height:1.3}
+.mpanel .stack>.btn[data-act=endplan]{white-space:nowrap;padding:0 8px}
+.mpanel .stack>.btn[data-act=endplan]{font-size:13.5px}
+.mpanel .card.row{gap:10px}
+.mpanel .card.row .sm{line-height:1.3}
+.mpanel .card[style*="text-align:center"]{padding:8px 12px!important}
+@media (min-width:1280px) and (min-height:561px) {
+  .memcols{grid-template-columns:minmax(0,1fr) minmax(300px,700px)}
+  .mpanel{columns:2;column-gap:20px}
+  .mpanel>*{break-inside:avoid}
+  .mpanel>.lbl{break-after:avoid}
+  .mpanel>.lbl:first-child{margin-top:0}
+}
 </style>
 <style>
 /* ---------- tablet in between (iPad and small windows): wider column, roomier lists, centred pop ups ---------- */
@@ -2160,9 +2191,8 @@ function memberHTML(uid) {
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
-    ${u.role === 'client' && (S.me === 'coach' || S.me === 'admin') ? welcomeBlock(u) : ''}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
-    <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
+    ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? memCard(uid) + discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
     ${p && p.end >= today() ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : `<div class="card" style="text-align:center"><div style="font-weight:600">No active plan</div><div class="mut sm">Give a plan or apply a membership above.</div></div>`}
     <button class="btn s" data-act="close">Done</button></div>`}`);
@@ -3305,7 +3335,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207183000';
+const APP_VERSION = '20261207184500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
