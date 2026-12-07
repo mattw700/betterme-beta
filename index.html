@@ -276,8 +276,14 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 #sheet .in{width:100%;max-height:calc(88% - var(--kb,0px));margin-bottom:var(--kb,0px);transition:margin-bottom .15s,max-height .15s;overflow-y:auto;overscroll-behavior:contain;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
 #sheet .grab{width:40px;height:4px;border-radius:2px;background:#3A3A3F;margin:0 auto 12px}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-#toast{transform-origin:top;position:absolute;left:18px;right:18px;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
-#toast.on{opacity:1;transform:none}
+#toast{position:absolute;left:14px;right:14px;top:var(--ttop,calc(12px + env(safe-area-inset-top,0px)));z-index:7;display:flex;align-items:flex-start;gap:12px;padding:12px 14px 12px 12px;border-radius:16px;border:1px solid #4A1D1F;border-left:5px solid var(--tc,var(--red));background:linear-gradient(90deg,rgba(230,55,60,.14),rgba(230,55,60,0) 55%),#18181A;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 18px rgba(230,55,60,.22);opacity:0;visibility:hidden;transform:translateY(-14px) scale(.98);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;pointer-events:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .22s ease}
+#toast.success{--tc:var(--good)}#toast.error{--tc:var(--red);box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 22px rgba(230,55,60,.4)}#toast.info{--tc:#ABABB0}
+#toast .ti{flex:none;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:var(--tc);color:#0B0B0C}
+#toast .ti svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#toast .tx{min-width:0;flex:1;padding-top:1px}
+#toast .tt{display:block;font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.1px;overflow-wrap:anywhere}
+#toast .td{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:1.35;color:#D6D6DA;overflow-wrap:anywhere}
 .login{padding-top:30px}
 .mapbox{position:relative;height:210px;border-radius:16px;overflow:hidden;border:1px solid #4A1D1F;background:#141416;margin-top:10px}
 .mapbox.tall{height:300px}
@@ -449,7 +455,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   #sheet{align-items:center;justify-content:center}
   #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
   #sheet .grab{display:none}
-  #toast{max-width:420px}
+  #toast{left:auto;right:24px;width:min(440px,calc(100% - 48px))}
   .cols>div>:first-child{margin-top:0}
   main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   main .card:has(> .li),main .acard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
@@ -532,6 +538,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
+  #toast{left:112px;right:max(14px,env(safe-area-inset-right,0px));max-width:520px;margin-left:auto}
   .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   header{grid-column:2;grid-row:1;padding:calc(6px + env(safe-area-inset-top,0px)) max(18px, env(safe-area-inset-right,0px)) 6px 18px}
   .logo,.logo img{height:42px}
@@ -573,7 +580,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   <main id="main"><p class="empty">Loading BetterMe…</p></main>
   <nav id="nav" hidden></nav>
   <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 <script>
 {
@@ -2100,7 +2107,41 @@ function render() {
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
 const toastEl = document.getElementById('toast');
-function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600); }
+const TOAST_ICON = {success:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', error:'<path d="M12 6.5v7M12 17.5v.01"/>', info:'<path d="M12 11v6M12 7.5v.01"/>'};
+function toastType(m) {
+  if (/…$|\.\.\.$/.test(m)) return 'info';
+  if (/could not|couldn'?t|can'?t|cannot|not switched on|isn'?t available|view only|only coach|enter |must |refus|already|is full|failed|invalid|expired|slow down|blocked|wrong|did not|too (far|many)|pick |tap the map|finish both|not a|not found|no account|try again|closed|\bneeds?\b/i.test(m)) return 'error';
+  if (/^(demo only|still waiting|up to date|copy it|you can turn)/i.test(m)) return 'info';
+  return 'success';
+}
+function toastParts(m) {
+  m = String(m == null ? '' : m).trim();
+  const c = m.match(/^([^:.!?]{2,22}):\s+(\S[\s\S]*)$/); if (c) return [c[1], c[2]];
+  const p = m.match(/^([\s\S]*?[.!?])\s+(\S[\s\S]*)$/); if (p) return [p[1], p[2]];
+  return [m, ''];
+}
+function toastHide() { clearTimeout(tt); toastEl.classList.remove('on'); }
+function toast(msg, type) {
+  const t = type || toastType(String(msg)), [a, b] = toastParts(msg);
+  toastEl.className = t;
+  toastEl.innerHTML = '<span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24">' + TOAST_ICON[t] + '</svg></span><span class="tx"><span class="tt">' + esc(a) + '</span>' + (b ? '<span class="td">' + esc(b) + '</span>' : '') + '</span>';
+  toastEl.style.transform = ''; toastEl.style.transition = '';
+  const h = document.getElementById('hdr'), ap = document.getElementById('app');
+  const hb = h && h.offsetHeight ? h.getBoundingClientRect().bottom - ap.getBoundingClientRect().top : 0;
+  toastEl.style.setProperty('--ttop', (sheet.classList.contains('on') || hb < 20 ? 'calc(12px + env(safe-area-inset-top,0px))' : (hb + 6) + 'px'));
+  void toastEl.offsetWidth; toastEl.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(toastHide, Math.min(6500, 3200 + (a.length + b.length) * 25));
+}
+(() => {
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false;
+  toastEl.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; dx = dy = 0; drag = true; clearTimeout(tt); toastEl.style.transition = 'none'; try { toastEl.setPointerCapture(e.pointerId); } catch (_) {} });
+  toastEl.addEventListener('pointermove', e => { if (!drag) return; dx = e.clientX - x0; dy = Math.min(0, e.clientY - y0); toastEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; toastEl.style.opacity = String(Math.max(.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 90))); });
+  const end = () => { if (!drag) return; drag = false; toastEl.style.transition = ''; toastEl.style.opacity = '';
+    const moved = Math.abs(dx) > 8 || dy < -8;
+    if (!moved || Math.abs(dx) > 70 || dy < -30) { toastEl.style.transform = ''; toastHide(); }
+    else { toastEl.style.transform = ''; tt = setTimeout(toastHide, 2500); } };
+  toastEl.addEventListener('pointerup', end); toastEl.addEventListener('pointercancel', end);
+})();
 
 /* ---------- events ---------- */
 const findCls = id => S.classes.find(c => c.id === id);
@@ -2918,7 +2959,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207082500';
+const APP_VERSION = '20261207083500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
