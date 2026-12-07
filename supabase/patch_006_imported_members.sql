@@ -8,7 +8,8 @@
 --  * When a person first signs in with that email, their new profile picks up the imported name/phone/gender
 --    (only where blank), Member Since, is marked imported = 'vagaro', and the waiting row is removed.
 --  * Founder: if the Vagaro membership column says they were a member, they get a Founder plan the moment they first
---    sign in (starts that day, 30 days, granted_by 'vagaro-import'; Kwan can edit it). No Stripe charge is made.
+--    sign in. Their renewal date is Member Since + 30 days (rolled forward in 30-day steps if that is already past);
+--    granted_by 'vagaro-import'; Kwan can edit it. No Stripe charge is made.
 --  * Profiles get two new columns: gender (the member can set it) and member_since (set by import only).
 --  * Duplicates are skipped by email (trimmed, lower case); emails that already have an account are skipped.
 -- Rollback: patch_006_rollback.sql
@@ -77,7 +78,7 @@ end $$;
 -- When someone's account is created, attach the imported details.
 create or replace function public.claim_imported_member() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare m imported_members;
+declare m imported_members; t date; since date; renew date;
 begin
   select * into m from imported_members where email = lower(btrim(new.email));
   if found then
@@ -89,8 +90,12 @@ begin
       imported = coalesce(imported, 'vagaro')
     where id = new.id;
     if m.founder then
+      -- renewal date = Member Since + 30 days, rolled forward in 30-day steps to the next one that is not in the past
+      t := (now() at time zone 'America/Chicago')::date;
+      since := coalesce(m.member_since, t);
+      renew := since + 30 * greatest(1, ceil((t - since) / 30.0)::int);
       insert into plans (user_id, plan_id, starts_on, ends_on, granted_by)
-      values (new.id, 'founder', (now() at time zone 'America/Chicago')::date, (now() at time zone 'America/Chicago')::date + 30, 'vagaro-import');
+      values (new.id, 'founder', renew - 30, renew, 'vagaro-import');
     end if;
     delete from imported_members where email = m.email;
   end if;
@@ -102,3 +107,21 @@ create trigger on_profile_claim_imported after insert on public.profiles
 
 revoke all on function public.import_members(jsonb), public.list_imported_members(), public.remove_imported_member(text), public.claim_imported_member() from public, anon;
 grant execute on function public.import_members(jsonb), public.list_imported_members(), public.remove_imported_member(text) to authenticated;
+
+-- Welcome emails: one row per address, written only by the send-welcome edge function (service role).
+create table if not exists public.welcome_log (
+  email text primary key check (email = lower(btrim(email))),
+  sent_at timestamptz not null default now(),
+  sent_by uuid references public.profiles (id) on delete set null
+);
+alter table public.welcome_log enable row level security;
+revoke all on public.welcome_log from anon, authenticated;
+
+create or replace function public.welcome_status() returns table (email text, sent_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'not allowed'; end if;
+  return query select w.email, w.sent_at from welcome_log w;
+end $$;
+revoke all on function public.welcome_status() from public, anon;
+grant execute on function public.welcome_status() to authenticated;

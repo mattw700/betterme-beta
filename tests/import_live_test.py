@@ -21,6 +21,8 @@ async def main():
         if 'rpc/list_imported_members' in path: body = json.dumps(store)
         if 'rpc/import_members' in path:
           rows = json.loads(post)['p_rows']; [store.append({'email': x['email'], 'name': x['name'], 'phone': x['phone'], 'gender': x.get('gender',''), 'member_since': x.get('since') or None, 'founder': x.get('founder', False), 'created_at': '2026-12-06T11:00:00Z'}) for x in rows]; body = str(len(rows))
+        if 'rpc/welcome_status' in path: body = json.dumps([{'email': 'sent@x.com', 'sent_at': '2026-12-06T12:00:00Z'}])
+        if 'functions/v1/send-welcome' in path: body = json.dumps({'ok': True, 'sent_at': '2026-12-07T01:00:00Z'})
         if 'rpc/remove_imported_member' in path: e = json.loads(post)['p_email']; store[:] = [s for s in store if s['email'] != e]; body = 'null'
         if 'profiles' in path: body = json.dumps([{'id': C, 'name': 'Kwan', 'email': 'k@x.com', 'phone': '', 'role': 'coach', 'avatar': None}, {'id': A, 'name': 'Matt', 'email': 'm@x.com', 'phone': '', 'role': 'admin', 'avatar': None}, {'id': M, 'name': 'Member One', 'email': 'one@x.com', 'phone': '', 'role': 'client', 'avatar': None}])
         await r.fulfill(status=200, content_type='application/json', body=body)
@@ -35,6 +37,7 @@ async def main():
       has = lambda: pg.evaluate("S.users.some(u=>u.email==='old@x.com' && u.pending)")
       check(f'{role} {w}: saved import comes back after hydrate', await has())
       txt = await pg.evaluate("document.body.innerText")
+      check(f'{role} {w}: founder renewal line in list', 'Founder · renews' in txt, txt[:200])
       check(f'{role} {w}: Members shows imported client', 'Old Client' in txt and 'not signed in' in txt.lower(), txt[:200])
       if w == 390:
         # a second hydrate does not drop them (this was the bug)
@@ -53,7 +56,14 @@ async def main():
         st = await pg.evaluate("document.getElementById('sheet').innerText")
         check(f'{role}: imported sheet shows gender, member since, founder', 'Female' in st and 'Member since March 2025' in st and 'Founder Member' in st, st[:300])
         check(f'{role}: imported detail sheet has no plan/gift controls', 'Imported from Vagaro' in st and 'Give at no charge' not in st and 'Remove from list' in st, st[:300])
+        check(f'{role}: founder renewal shown and welcome button present', 'Founder Member · renews' in st and 'Send again' in st or 'Send welcome email' in st, st[:300])
         if SH: await pg.screenshot(path=f'{SH}/imp_sheet_{role}_{w}.png')
+        calls.clear(); await pg.evaluate("document.querySelector('[data-act=welcome]').click()"); await pg.wait_for_timeout(600)
+        wc = [c for c in calls if 'functions/v1/send-welcome' in c[0]]
+        check(f'{role}: welcome button calls send-welcome with the email', wc and json.loads(wc[0][1]) == {'email': 'old@x.com'}, calls)
+        check(f'{role}: sheet then shows Sent + Send again', 'Sent ' in await pg.evaluate("document.getElementById('sheet').innerText") and 'Send again' in await pg.evaluate("document.getElementById('sheet').innerText"))
+        if SH: await pg.screenshot(path=f'{SH}/imp_sheet2_{role}_{w}.png')
+        await pg.evaluate("memberSheet('imp:old@x.com')")
         calls.clear(); await pg.click('[data-act=rmimp]'); await pg.wait_for_timeout(500)
         check(f'{role}: remove calls remove_imported_member and drops row', [c for c in calls if 'remove_imported_member' in c[0]] and not await has())
         await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(500); check(f'{role}: stays removed', not await has())
