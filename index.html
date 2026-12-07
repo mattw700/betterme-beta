@@ -159,6 +159,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .crow:active{opacity:.75}
 .cico{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(230,55,60,.14);border:1px solid rgba(230,55,60,.35);color:var(--red);display:flex;align-items:center;justify-content:center}
 .ctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+@media (max-height:420px) and (orientation:landscape){.cico{display:none}}
 .cl{font-weight:700;font-size:15px}
 .cv{font-size:14px;color:var(--mut,#A0A0A8);overflow-wrap:break-word}
 .card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
@@ -2926,7 +2927,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207070631';
+const APP_VERSION = '20261207071522';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
