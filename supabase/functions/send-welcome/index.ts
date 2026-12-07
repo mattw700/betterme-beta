@@ -38,7 +38,7 @@ const render = (first: string, email: string) => `<!DOCTYPE html>
     <tr><td class="px btn" bgcolor="#151517" align="center" style="background:#151517;border-left:1px solid #2A2A2E;border-right:1px solid #2A2A2E;padding:24px 40px 8px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
         <td align="center" bgcolor="#E6373C" style="background:#E6373C;border-radius:14px;">
-          <a href="${APP}" style="display:inline-block;padding:16px 36px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:700;color:#FFFFFF;text-decoration:none;">Open BetterMe</a>
+          <a href="${APP}/?email=${encodeURIComponent(email)}" style="display:inline-block;padding:16px 36px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:700;color:#FFFFFF;text-decoration:none;">Open BetterMe</a>
         </td>
       </tr></table>
     </td></tr>
