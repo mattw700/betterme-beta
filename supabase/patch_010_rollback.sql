@@ -50,6 +50,7 @@ begin
   return json_build_object('ok', true, 'via', v);
 end $$;
 
+drop function if exists public.coach_end_plan(uuid, boolean);
 create or replace function public.coach_end_plan(p_user uuid) returns void
 language plpgsql security definer set search_path = public as $$
 begin

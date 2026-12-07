@@ -65,14 +65,30 @@ begin
 end $$;
 grant execute on function public.coach_apply_membership(uuid, date, boolean) to authenticated;
 
--- Ending a plan also clears the coach-applied flag so the member is not shown as "payment due".
-create or replace function public.coach_end_plan(p_user uuid) returns void
+-- Ending a plan: clears the coach-applied flag. p_cancel_future = true also cancels the member's upcoming classes
+-- (spots reopen, class credits go back on the plan row, the member is told). Kwan chooses in the app; the default keeps them.
+drop function if exists public.coach_end_plan(uuid);
+create or replace function public.coach_end_plan(p_user uuid, p_cancel_future boolean default false) returns int
 language plpgsql security definer set search_path = public as $$
+declare t date := (now() at time zone 'America/Chicago')::date; b record; n int := 0; names text := '';
 begin
   if not is_coach() then perform fail('Only Coach Kwan can do that.'); end if;
-  update plans set ends_on = (now() at time zone 'America/Chicago')::date - 1, billing = null where user_id = p_user and ends_on >= (now() at time zone 'America/Chicago')::date;
+  update plans set ends_on = t - 1, billing = null where user_id = p_user and ends_on >= t;
   update plans set billing = null where user_id = p_user and billing = 'manual';
+  if p_cancel_future then
+    for b in select bk.id, bk.via, bk.plan_row, c.name, c.starts_at from bookings bk join classes c on c.id = bk.class_id
+             where bk.user_id = p_user and c.starts_at > now() order by c.starts_at loop
+      delete from bookings where id = b.id;
+      if b.via = 'credit' and b.plan_row is not null then update plans set credits = credits + 1 where id = b.plan_row; end if;
+      names := names || case when n > 0 then ', ' else '' end || b.name || ' ' || to_char(b.starts_at at time zone 'America/Chicago', 'FMMon FMDD FMHH12:MI AM');
+      n := n + 1;
+    end loop;
+    if n > 0 then perform notify(p_user, 'classmove', 'Coach Kwan cancelled your upcoming ' || case when n = 1 then 'class' else 'classes' end || ' because your plan ended: ' || names || '.'); end if;
+  end if;
+  return n;
 end $$;
+revoke all on function public.coach_end_plan(uuid, boolean) from public, anon;
+grant execute on function public.coach_end_plan(uuid, boolean) to authenticated;
 
 -- 4. Daily job: tell Kwan and the member once when a coach-applied membership lapses unpaid.
 create or replace function public.flag_payment_due() returns int

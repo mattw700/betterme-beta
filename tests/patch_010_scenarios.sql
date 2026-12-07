@@ -43,3 +43,11 @@ set request.jwt.claim.sub=:'A'; select redeem_credit_code('free5'); select redee
 reset request.jwt.claim.sub; select code, uses from promos where code='FREE5';
 set request.jwt.claim.sub=:'K'; select coach_save_promo(null,'FREE5',null,null,5,null,2,true);
 set role authenticated; set request.jwt.claim.sub=:'A'; select coach_save_promo(null,'HACK',10,null,null,null,null,true); select * from promos; select * from payment_due();
+\echo -- end plan: keep vs cancel future bookings
+reset role; reset request.jwt.claim.sub; delete from bookings; delete from plans; delete from notices; update classes set starts_at = now() + interval '7 days';
+select grant_plan(:'A','pack8','Coach',0);
+set request.jwt.claim.sub=:'A'; select book_class((select id from classes limit 1));
+set request.jwt.claim.sub=:'K'; select coach_end_plan(:'A');
+reset request.jwt.claim.sub; select count(*) as bookings_kept from bookings;
+set request.jwt.claim.sub=:'K'; select coach_end_plan(:'A', true);
+reset request.jwt.claim.sub; select count(*) as bookings_after_cancel from bookings; select credits as credit_returned from plans; select left(body,90) from notices where kind='classmove';

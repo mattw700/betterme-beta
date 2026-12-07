@@ -2162,6 +2162,18 @@ document.addEventListener('click', e => {
       S.shares = (S.shares || []).filter(x => !(x.owner === S.me && x.friend === d.u)); DB.save(); render(); toast('Stopped sharing.'); break;
     case 'credit': if (isLive() && isUuid(d.u)) { rpc('coach_add_credit', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('1 class added.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
     case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
+      const up = S.classes.filter(c => c.booked.some(b => b.u === d.u) && !isPast(c)).sort(byWhen), n = up.length;
+      openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book new classes from today. You can give or apply a plan again later.</p>
+        ${n ? `<div class="card" style="margin:0"><div style="font-weight:600">${n} upcoming ${n === 1 ? 'class is' : 'classes are'} booked</div>${up.slice(0, 5).map(c => `<div class="mut sm">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${n > 5 ? `<div class="mut sm">and ${n - 5} more</div>` : ''}</div>
+        <button class="btn o" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="0">End plan, keep their classes</button><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="1" style="background:#8E1B1F">End plan and cancel their classes</button>` : `<button class="btn" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="0" style="background:#8E1B1F">Yes, end plan</button>`}<button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
+    case 'endplanok': { const cn = d.cancel === '1', done = () => { memberSheet(d.u); toast('Plan ended.' + (cn ? ' Their upcoming classes were cancelled.' : '')); };
+      if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u, p_cancel_future: cn}).then(() => hydrate(true)).then(done).catch(e => toast(e.message)); break; }
+      if (S.plans[d.u]) S.plans[d.u].end = addDays(today(), -1);
+      if (cn) { const gone = []; S.classes.forEach(c => { const b = c.booked.find(x => x.u === d.u); if (b && !isPast(c)) { c.booked = c.booked.filter(x => x !== b); if (b.via === 'credit') refundCredit(b.from || d.u); gone.push(c.name + ' ' + fmtDate(c.date) + ' ' + fmtTime(c.time)); } });
+        if (gone.length) notify(d.u, 'classmove', 'Coach Kwan cancelled your upcoming ' + (gone.length === 1 ? 'class' : 'classes') + ' because your plan ended: ' + gone.join(', ') + '.'); }
+      DB.save(); render(); done(); break; }
+    case 'credit': if (isLive() && isUuid(d.u)) { rpc('coach_add_credit', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('1 class added.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
+    case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
       openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book with it from today. You can give or apply a plan again later.</p><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" style="background:#8E1B1F">Yes, end plan</button><button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
     case 'endplanok': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
@@ -2791,7 +2803,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207075000';
+const APP_VERSION = '20261207083000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
