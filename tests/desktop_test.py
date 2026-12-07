@@ -51,7 +51,7 @@ async def main():
       await as_(pg,'coach','schedule'); await shot(pg,f'{t}-coach-schedule')
       check(t+': coach grid',await pg.evaluate("document.querySelectorAll('.wkcol').length")==7)
       await pg.evaluate("document.querySelector('.wkc [data-act=toggle]').click()"); await pg.wait_for_timeout(150)
-      check(t+': open class shows roster below grid',await pg.evaluate("document.querySelectorAll('main .stack .card').length")>0)
+      check(t+": open class opens a pop up",await pg.evaluate("document.getElementById(\"sheet\").classList.contains(\"on\")"))
       await as_(pg,'coach','members'); await shot(pg,f'{t}-coach-members')
       check(t+': members detail panel',await pg.evaluate("!!document.querySelector('.mpanel')"))
       await pg.evaluate("document.querySelectorAll('[data-act=member]')[1].click()"); await pg.wait_for_timeout(150)
