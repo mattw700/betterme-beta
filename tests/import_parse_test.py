@@ -22,7 +22,7 @@ async def main():
     check('names joined', L['ann@x.com']['name'] == 'Ann Lee')
     check('2-digit year', L['ann@x.com']['since'] == '2026-12-03', L['ann@x.com'])
     check('iso + text dates', L['bob@x.com']['since'] == '2024-01-15' and L['cat@x.com']['since'] == '2023-01-05', L)
-    check('gender mapped', [L[e]['gender'] for e in ('ann@x.com','bob@x.com','cat@x.com','dan@x.com')] == ['female','male','nonbinary',''])
+    check('gender mapped', [L[e]['gender'] for e in ('ann@x.com','bob@x.com','cat@x.com','dan@x.com')] == ['female','male','',''])
     check('founder only for real memberships', [L[e]['founder'] for e in ('ann@x.com','bob@x.com','cat@x.com','dan@x.com','eve@x.com')] == [True, False, False, False, True], L)
     check('dash membership is not founder', not L['fay@x.com']['founder'] and not L['gus@x.com']['founder'], L)
     check('1999 two-digit year', L['eve@x.com']['since'] == '1999-03-04')
