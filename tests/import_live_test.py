@@ -55,7 +55,7 @@ async def main():
         check(f'{role}: new client now listed', await pg.evaluate("S.users.some(u=>u.email==='new@x.com' && u.pending)"))
         await pg.evaluate("memberSheet('imp:old@x.com')"); await pg.wait_for_timeout(300)
         st = await pg.evaluate("document.getElementById('sheet').innerText")
-        check(f'{role}: imported sheet shows gender, member since, founder', 'Female' in st and 'Member since March 2025' in st and 'Founder Member' in st, st[:300])
+        check(f'{role}: imported sheet shows gender, member since, founder', 'Female' in st and 'Member since Mar 4, 2025' in st and 'Founder Member' in st, st[:300])
         check(f'{role}: imported detail sheet has no plan/gift controls', 'Imported from Vagaro' in st and 'Give at no charge' not in st and 'Remove from list' in st, st[:300])
         check(f'{role}: founder renewal shown and welcome button present', 'Founder Member · renews' in st and 'Send again' in st or 'Send welcome email' in st, st[:300])
         if SH: await pg.screenshot(path=f'{SH}/imp_sheet_{role}_{w}.png')
