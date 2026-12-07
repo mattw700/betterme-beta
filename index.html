@@ -71,13 +71,31 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .chcard.past{opacity:.7}
 .ann{display:block;box-sizing:border-box;width:100%;overflow:hidden;border-radius:22px;background:#151517;border:1px solid #3A3A3F;margin:0 0 14px}
 .ann.promo{border-color:#4A1D1F;background:linear-gradient(160deg,#2A0F11,#151517 70%)}
-.ann img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1b1b1e}
+.ann .annm{all:unset;box-sizing:border-box;display:block;position:relative;width:100%;aspect-ratio:4/3;background:#0B0B0C;cursor:zoom-in;overflow:hidden}
+.ann .annm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0B0B0C}
+.ann .annm:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.ann .annm .zm{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:16px;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;pointer-events:none}
+.annbox{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+.annbox img{display:block;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:10px}
+.annbox .cap{flex:none;color:#fff;font-family:'Russo One',Inter,sans-serif;font-size:16px;text-align:center;max-width:min(92vw,640px);overflow-wrap:anywhere}
+.annbox .x{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:22px;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.6)}
+.annbox .x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ann .ab{padding:14px 16px 16px;display:grid;gap:6px}
 .ann .at{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:21px;line-height:1.15;letter-spacing:.01em;color:#fff;margin:0;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ann .atx{font-size:15px;line-height:1.35;color:#d8d8dc;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ann .abtn{all:unset;box-sizing:border-box;justify-self:start;margin-top:6px;min-height:40px;padding:0 20px;display:inline-flex;align-items:center;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer;max-width:100%}
 .ann .abtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (min-width:700px){.ann{max-width:620px}}
+.annsec .ann{margin:0}
+.anngrid{display:grid;gap:14px}
+@media (min-width:1024px) and (min-height:561px){
+  .annsec>.lbl{margin-top:36px}
+  .anngrid.n1 .ann{display:grid;grid-template-columns:minmax(0,min(48%,440px)) minmax(0,1fr);align-items:center}
+  .anngrid.n1 .ann:not(:has(.annm)){grid-template-columns:1fr}
+  .anngrid.n1 .ann .annm{aspect-ratio:4/3}
+  .anngrid.n1 .ann .ab{padding:20px 24px}
+  .anngrid.n1 .ann .at{font-size:clamp(22px,1.7vw,28px)}
+  .anngrid.n1 .ann .atx{font-size:16px}
+}
 .annrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#151517;border:1px solid #3A3A3F}
 .annrow img{width:72px;height:41px;object-fit:cover;border-radius:8px;flex:none;background:#1b1b1e}
 .annrow .annph{width:72px;height:41px;border-radius:8px;flex:none;background:#1b1b1e}
@@ -965,7 +983,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
-  h += '<div class="cols hcols"><div>' + annHome();
+  h += '<div class="cols hcols"><div>';
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -975,6 +993,7 @@ function cHome() {
   }
   h += '</div><div>';
   h += `<div class="sechd"><div class="lbl sec">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
+  h += annHome();
   const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
   if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl sec">Challenge</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}">${ch.photo ? `<img class="chphoto" src="${esc(ch.photo)}" alt="" loading="lazy">` : ''}<div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
   if (isDesk()) return h + '</div></div><div class="homefoot">' + socials() + legalLinks() + '</div>';
@@ -1448,34 +1467,44 @@ function kAlerts() {
 const ANN = {title:32, body:80, label:18};
 const annList = () => S.anns || [];
 const annLiveNow = a => !a.hidden && (!a.start || a.start <= today()) && (!a.end || a.end >= today());
-const annStatus = a => a.hidden ? 'Hidden' : a.start && a.start > today() ? 'Scheduled' : a.end && a.end < today() ? 'Ended' : 'Live';
+const annShowing = () => annList().find(annLiveNow);
+const annStatus = a => a.hidden ? 'Hidden' : a.start && a.start > today() ? 'Scheduled' : a.end && a.end < today() ? 'Ended' : annShowing() === a ? 'Showing now' : 'Replaced by a newer one';
 const annOk = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '');
-function annCard(a) {
+function annCard(a, prev) {
   const lk = annOk(a.url);
-  return `<div class="ann${a.img ? '' : ' promo'}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy">` : ''}<div class="ab"><h3 class="at">${esc(a.title)}</h3>${a.body ? `<p class="atx">${esc(a.body)}</p>` : ''}${lk ? `<a class="abtn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label || 'Learn more')}</a>` : ''}</div></div>`;
+  const media = a.img ? (prev ? `<div class="annm" style="cursor:default"><img src="${esc(a.img)}" alt=""></div>` : `<button type="button" class="annm" data-act="annzoom" data-id="${esc(a.id)}" aria-label="View ${esc(a.title)} larger"><img src="${esc(a.img)}" alt="" loading="lazy"><span class="zm">${ico('search', 16)}</span></button>`) : '';
+  return `<div class="ann${a.img ? '' : ' promo'}">${media}<div class="ab"><h3 class="at">${esc(a.title)}</h3>${a.body ? `<p class="atx">${esc(a.body)}</p>` : ''}${lk ? `<a class="abtn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label || 'Learn more')}</a>` : ''}</div></div>`;
 }
-const annHome = () => annList().filter(annLiveNow).slice(0, 3).map(annCard).join('');
+function annZoom(id) {
+  const a = annList().find(x => x.id === id); if (!a || !a.img) return;
+  annZoomClose(true);
+  const el = document.createElement('div'); el.className = 'annbox'; el.id = 'annbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', a.title);
+  el.innerHTML = `<button type="button" class="x" data-act="annzoomx" aria-label="Close">${ico('x', 22)}</button><img src="${esc(a.img)}" alt="${esc(a.title)}"><div class="cap">${esc(a.title)}</div>`;
+  ui.annFocus = document.activeElement; document.body.appendChild(el); el.querySelector('.x').focus();
+}
+function annZoomClose(quiet) { const el = document.getElementById('annbox'); if (!el) return false; el.remove(); try { if (!quiet && ui.annFocus && ui.annFocus.isConnected) ui.annFocus.focus(); } catch (e) {} return true; }
+const annHome = () => { const l = annList().filter(annLiveNow).slice(0, 1); return l.length ? `<section class="annsec" aria-label="Announcements"><div class="lbl sec">Announcements</div><div class="anngrid n${l.length}">${l.map(a => annCard(a)).join('')}</div></section>` : ''; };
 function annMgr() {
   const l = annList();
-  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0">Shows at the top of every member's Home. Great for promos, new offers or a business you want to share.</p>
+  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0"><b style="color:var(--ink)">Only one announcement shows at a time:</b> the newest one that is live. Posting a new one replaces what members see. Older ones stay saved here, so you can bring them back with Hide on the newer one.</p>
     <button class="btn" data-act="annnew">${ico('upload', 18)}New announcement</button>
     ${l.length ? l.map(a => `<div class="annrow">${a.img ? `<img src="${esc(a.img)}" alt="">` : '<div class="annph"></div>'}<div class="sp"><div class="t">${esc(a.title)}</div><div class="mut sm">${annStatus(a)}</div></div><button class="btn o s" data-act="annedit" data-id="${esc(a.id)}">Edit</button></div>`).join('') : '<div class="card empty">Nothing posted yet.</div>'}
     <button class="btn o" data-act="close" style="border:0">Done</button></div>`);
 }
-const annPhotoBox = () => ui.annImg ? `<img class="chphoto" src="${esc(ui.annImg.url)}" alt="Picture preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ann-photo">${ico('upload', 18)}Change picture</label><button type="button" class="phbtn" data-act="annphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ann-photo" style="width:100%">${ico('upload', 18)}Add a picture</label>`;
+const annPhotoBox = () => ui.annImg ? `<img class="chphoto" src="${esc(ui.annImg.url)}" alt="Picture preview" style="aspect-ratio:4/3;object-fit:contain;background:#0B0B0C"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ann-photo">${ico('upload', 18)}Change picture</label><button type="button" class="phbtn" data-act="annphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ann-photo" style="width:100%">${ico('upload', 18)}Add a picture</label>`;
 function annForm(id) {
   const a = annList().find(x => x.id === id);
   ui.annImg = a && a.img ? {url: a.img, old: true} : null;
   const d = a || {id:'', title:'', body:'', url:'', label:'', start:'', end:''};
   openSheet(`<form id="annform" class="stack" novalidate><input type="hidden" name="aid" value="${esc(d.id)}"><div class="hd" style="font-size:24px;padding-right:44px">${a ? 'Edit announcement' : 'New announcement'}</div>
-    <div class="f" style="position:relative"><span>Picture (optional, wide pictures look best)</span><div id="ann-photo-box">${annPhotoBox()}</div><input id="ann-photo" name="photofile" type="file" accept="image/jpeg,image/png,image/webp,image/*" style="position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none"></div>
+    <div class="f" style="position:relative"><span>Picture (optional, shown whole, tap to enlarge)</span><div id="ann-photo-box">${annPhotoBox()}</div><input id="ann-photo" name="photofile" type="file" accept="image/jpeg,image/png,image/webp,image/*" style="position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none"></div>
     <label class="f" for="ann-title">Title<input id="ann-title" name="title" value="${esc(d.title)}" maxlength="${ANN.title}" placeholder="Bring a friend week" required><span class="annct" id="ann-title-ct">${d.title.length}/${ANN.title}</span></label>
     <label class="f" for="ann-body">Short line (optional)<input id="ann-body" name="body" value="${esc(d.body)}" maxlength="${ANN.body}" placeholder="Friends train free all week"><span class="annct" id="ann-body-ct">${d.body.length}/${ANN.body}</span></label>
     <label class="f" for="ann-url">Link (optional, https://)<input id="ann-url" name="url" type="url" inputmode="url" value="${esc(d.url)}" maxlength="300" placeholder="https://"></label>
     <label class="f" for="ann-label">Button text<input id="ann-label" name="label" value="${esc(d.label)}" maxlength="${ANN.label}" placeholder="Learn more"></label>
     <div class="grid2"><label class="f" for="ann-start">Show from (optional)<input id="ann-start" name="start" type="date" value="${esc(d.start)}"></label><label class="f" for="ann-end">Hide after (optional)<input id="ann-end" name="end" type="date" value="${esc(d.end)}"></label></div>
     ${a ? '' : '<label class="chk" for="ann-notify"><input id="ann-notify" name="notify" type="checkbox">Also notify all members</label>'}
-    <div class="lbl sec" style="margin-top:4px">Preview</div><div id="ann-prev"></div>
+    <p class="mut sm" style="margin:0">Only one announcement shows at a time. This one replaces the current one for members.</p><div class="lbl sec" style="margin-top:4px">Preview</div><div id="ann-prev"></div>
     <button class="btn" type="submit">${a ? 'Save changes' : 'Post'}</button>
     ${a ? `<div class="grid2"><button class="btn o" type="button" data-act="annhide" data-id="${esc(a.id)}">${a.hidden ? 'Show again' : 'Hide'}</button><button class="btn o" type="button" data-act="anndel" data-id="${esc(a.id)}" style="color:var(--red)">Delete</button></div>` : ''}
     <button class="btn o" type="button" data-act="annmgr" style="border:0">Back</button></form>`);
@@ -1486,20 +1515,18 @@ function annPrev() {
   const g = n => f.elements[n] ? String(f.elements[n].value || '') : '';
   const ct = (i, n) => { const e = document.getElementById(i); if (e) e.textContent = g(n).length + '/' + ANN[n === 'title' ? 'title' : 'body']; };
   ct('ann-title-ct', 'title'); ct('ann-body-ct', 'body');
-  b.innerHTML = annCard({title: g('title').trim() || 'Your title here', body: g('body').trim(), img: ui.annImg && ui.annImg.url, url: g('url').trim(), label: g('label').trim()});
+  b.innerHTML = annCard({title: g('title').trim() || 'Your title here', body: g('body').trim(), img: ui.annImg && ui.annImg.url, url: g('url').trim(), label: g('label').trim()}, true);
 }
-/* resize to a 16:9 JPEG, 1200 px wide, well under 1 MB; always JPEG so only safe image types ever upload */
+/* keep the whole picture: longest side 1600 px, JPEG, under ~600 KB (bucket limit is 1 MB); always JPEG so only safe types upload */
 function shrinkAnn(file) {
   return new Promise((res, rej) => {
     if (!file || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '')) return rej(new Error('Use a JPEG, PNG or WebP picture.'));
     if (file.size > 25e6) return rej(new Error('That picture is too big. Pick one under 25 MB.'));
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
-      const w = Math.min(1200, Math.round(Math.min(img.width, img.height * 16 / 9))), h = Math.round(w * 9 / 16);
-      const sw = Math.min(img.width, img.height * 16 / 9), sh = sw * 9 / 16, c = document.createElement('canvas'); c.width = w; c.height = h;
-      const x = c.getContext('2d'); x.fillStyle = '#151517'; x.fillRect(0, 0, w, h);
-      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h); URL.revokeObjectURL(url);
-      const go = q => c.toBlob(b => { if (!b) return rej(new Error('Could not process that picture.')); if (b.size > 450e3 && q > 0.5) return go(q - 0.1); const fr = new FileReader(); fr.onload = () => res({blob: b, url: fr.result}); fr.readAsDataURL(b); }, 'image/jpeg', q);
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#0B0B0C'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      const go = q => c.toBlob(b => { if (!b) return rej(new Error('Could not process that picture.')); if (b.size > 600e3 && q > 0.4) return go(q - 0.1); if (b.size > 950e3) return rej(new Error('That picture is too detailed. Try a simpler one.')); const fr = new FileReader(); fr.onload = () => res({blob: b, url: fr.result}); fr.readAsDataURL(b); }, 'image/jpeg', q);
       go(0.85);
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That picture could not be opened. Try a JPEG or PNG.')); };
@@ -2247,6 +2274,8 @@ document.addEventListener('click', e => {
     case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
     case 'dormvid': if (isLive() && isUuid(d.id)) liveW('/videos?id=eq.' + d.id, 'DELETE'); S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
+    case 'annzoom': annZoom(d.id); break;
+    case 'annzoomx': annZoomClose(); break;
     case 'annmgr': if (S.me !== 'coach') break; annMgr(); break;
     case 'annnew': if (S.me !== 'coach') break; annForm(''); break;
     case 'annedit': if (S.me !== 'coach') break; annForm(d.id); break;
@@ -2959,11 +2988,12 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on') && !sheetLocked()) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (annZoomClose()) return; if (sheet.classList.contains('on') && !sheetLocked()) closeSheet(); } });
+document.addEventListener('click', e => { const b = document.getElementById('annbox'); if (b && e.target === b) annZoomClose(); });
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207122000';
+const APP_VERSION = '20261207123000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
