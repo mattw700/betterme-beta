@@ -551,8 +551,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 </style>
 <style>
 /* billing history on Profile */
-.lbl.sec.dlbl{display:none}
-@media (min-width:1024px) and (min-height:561px){.lbl.sec.dlbl{display:block}.cols>div>.dlbl{margin-top:4px!important}}
+.cols>div>.dlbl{margin-top:4px!important}
 /* Shop: both columns start on one line and end on one line; same heading offset */
 @media (min-width:700px) and (min-height:561px){
 .cols.shopcols{align-items:stretch}
@@ -2964,7 +2963,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207120000';
+const APP_VERSION = '20261207122000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
