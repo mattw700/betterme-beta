@@ -1084,14 +1084,14 @@ function welcomeBlock(u) {
   const at = welcomedAt(u), when = at ? new Date(at).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
   return `<div class="card" style="margin:12px 0"><div style="font-weight:600">Welcome email</div><div class="mut sm" style="margin:4px 0 10px">${at ? 'Sent ' + when + '. ' : 'Nothing is sent until you tap. '}It tells them how to sign in, set up their profile and book.</div><button class="btn${at ? ' o' : ''} s" data-act="welcome" data-u="${esc(u.id)}">${ico('mail', 18)}${at ? 'Send again' : 'Send welcome email'}</button></div>`;
 }
-const sinceTxt = u => u && u.since ? parse(u.since).toLocaleDateString('en-US', {month:'long', year:'numeric'}) : '';
+const sinceTxt = u => u && u.since ? parse(u.since).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : '';
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
   h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow emrow"><div class="mut sm">Email</div><div class="emval">${esc(u.email)}</div></div>${ui.pendingEmail && isLive() ? `<div class="pendmail" role="status"><b>Waiting for confirmation: ${esc(ui.pendingEmail)}</b><br>Open the emails we sent to both your old and new address and tap the link in each (check spam). Then come back to this app.<br><button class="addphone" data-act="refreshmail" type="button" style="margin-top:6px">I confirmed both, refresh</button></div>` : ''}
     <div class="setrow"><div class="sp mut sm">Gender</div>${u.gender && GENDERS[u.gender] ? `<div class="sm" style="font-weight:600;text-align:right">${GENDERS[u.gender]}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add</button>`}</div>
-    <div class="setrow"><div class="sp mut sm">Member since</div><div class="sm" style="font-weight:600;text-align:right">${esc(fmtSince(u.since) || 'Just joined')}</div></div>
+    <div class="setrow"><div class="sp mut sm">Member since</div><div class="sm" style="font-weight:600;text-align:right">${esc(fmtSince(u.since) || 'Not available')}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Needed</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
@@ -1921,7 +1921,9 @@ function memberHTML(uid) {
 const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const fmtPhone = v => { const d = phoneDigits(v); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(v || '').trim(); };
 const GENDERS = {female: 'Female', male: 'Male'};
-const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'}) : ''; };
+/* the date they joined: the Vagaro customer-since date if imported, otherwise the day the account was created (Central time) */
+const joinISO = p => p.member_since ? String(p.member_since).slice(0, 10) : p.created_at ? new Date(p.created_at).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'}) : '';
+const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
 /* after sign-in: a client with no phone number is asked for one (Coach Kwan needs it to reach them). */
 function needPhone() { const u = me(); if (!u || u.role !== 'client' || u.phone || ui.phoneAsked) return; ui.phoneAsked = true; editSheet(u.id, true); }
 function noAccountSheet(em) {
@@ -2394,7 +2396,7 @@ async function finishLogin(email) {
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
   const sup = !!(p && p.super_user && role === 'admin');
   const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
-  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar; if (p) { u.gender = p.gender || ''; const sn = p.member_since || p.created_at; if (sn) u.since = String(sn).slice(0, 10); }
+  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar; if (p) { u.gender = p.gender || ''; const sn = joinISO(p); if (sn) u.since = sn; }
   /* a real account starts clean: nothing from the demo carries over */
   S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.anns = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
@@ -2519,7 +2521,7 @@ async function hydrate(force) {
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: String(p.member_since || p.created_at).slice(0, 10)} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
@@ -2969,7 +2971,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207093500';
+const APP_VERSION = '20261207084500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
