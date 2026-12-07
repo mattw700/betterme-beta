@@ -876,7 +876,7 @@ function dayStrip(n, marks) {
   }
   return h + '</div>';
 }
-const viewOnly = () => !!(me() && me().role === 'admin') || viewingAs();
+const viewOnly = () => !!(me() && me().role === 'admin' && !superReal()) || viewingAs();
 const voNote = what => viewOnly() ? `<div class="vonote" role="note">${ico('eye', 18)}<span><b>View only.</b> This is what members see. ${what} turned off for the webmaster.</span></div>` : '';
 const voBtn = (label, cls) => `<button class="btn ${cls || 's'}" disabled aria-disabled="true" style="opacity:.45">${label}</button>`;
 const titleBlock = (small, big) => `<div class="title"><small>${small}</small><h1>${big}</h1></div>`;
@@ -1959,10 +1959,10 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
-    case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. View only.</p></div>`); break; }
+    case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
     case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); break; }
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
@@ -2011,7 +2011,7 @@ document.addEventListener('click', e => {
     case 'rules': rulesSheet(); break;
     case 'import': ui.imp = null; importSheet(); break;
     case 'reimport': ui.imp = null; importSheet(); break;
-    case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin') break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
+    case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
       m.list.forEach(c => { if (S.users.some(u => u.email.toLowerCase() === c.email)) return; S.users.push({id:'v' + newId(), name:c.name, email:c.email, phone:c.phone, role:'client', imported:'vagaro', importedAt:at}); n++; });
       ui.imp = null; if (n && S.me === 'admin') notify('coach', 'account', 'Your webmaster imported ' + n + ' client' + (n === 1 ? '' : 's') + ' from Vagaro.');
       DB.save(); closeSheet(); render(); toast(n + ' client' + (n === 1 ? '' : 's') + ' added to Members.'); break; }
@@ -2020,7 +2020,7 @@ document.addEventListener('click', e => {
     case 'peek': { const pk = document.getElementById('peek'); if (!pk) break; const same = pk.dataset.k === d.k && pk.innerHTML; pk.dataset.k = same ? '' : d.k; pk.innerHTML = same ? '' : `<div class="lbl" style="margin:0 0 8px">${LEGAL[d.k].title}</div><div class="legalbox legal" tabindex="0" role="region" aria-label="${LEGAL[d.k].title}">${legalText(d.k)}</div>`; break; }
     case 'addvid': vidSheet(); break;
     case 'editvid': vidSheet(d.id); break;
-    case 'vmove': { if (S.me !== 'coach' && S.me !== 'admin') break; const i = S.videos.findIndex(x => x.id === d.id), j = i + (+d.dir);
+    case 'vmove': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const i = S.videos.findIndex(x => x.id === d.id), j = i + (+d.dir);
       if (i < 0 || j < 0 || j >= S.videos.length) break;
       const row = el.closest('.cls'), y0 = row ? row.getBoundingClientRect().top : 0, st = mainEl.scrollTop;
       [S.videos[i], S.videos[j]] = [S.videos[j], S.videos[i]];
@@ -2179,7 +2179,8 @@ const liveId = (uid, role, sup) => sup ? 'super' : role === 'coach' ? 'coach' : 
 /* TEMPORARY super user (remove before launch): one account flagged profiles.super_user; sees every role's screens, view only */
 const SUPER_EMAIL = 'super@bettermefitness.app';
 const superReal = () => { const x = sb.sess(); return x ? S.users.find(u => u.super && u.live && u.uid === x.uid) || null : null; };
-const viewingAs = () => { const r = superReal(); return !!(r && S.me !== r.id); };
+/* super user has full access as webmaster or coach (the database treats the account as coach); when looking at a member's screens it stays look-only, since it cannot act as someone else */
+const viewingAs = () => { const r = superReal(), u = me(); return !!(r && u && S.me !== r.id && u.role === 'client'); };
 const chi = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute}; };
 function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q = chi(g.toISOString()); return new Date(g.getTime() - (Date.parse(q.date + 'T' + q.time + ':00Z') - g.getTime())).toISOString(); }
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
@@ -2380,7 +2381,7 @@ document.addEventListener('submit', e => {
     S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
   }
   if (f.id === 'addvid') {
-    if (S.me !== 'coach' && S.me !== 'admin') return;
+    if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) return;
     const url = String(v.url || '').trim(), t = String(v.t || '').trim(), m = Math.max(1, Math.min(180, parseInt(v.m, 10) || 0));
     if (!ytId(url)) return toast('Paste a YouTube video link, like https://youtu.be/...');
     if (!t || !m) return toast('Add a title and length.');
@@ -2683,7 +2684,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207060000';
+const APP_VERSION = '20261207061500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
