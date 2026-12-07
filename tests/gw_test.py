@@ -24,7 +24,7 @@ async def demo(b,w,h,tag):
     check(tag+'bad email blocked', await pg.evaluate("!(S.gw||[]).length"))
     await pg.fill('#gu-email','jamie@example.com'); await pg.click('#addguest button[type=submit]'); await pg.wait_for_timeout(300)
     await shot(pg,f'{tag}share')
-    t=await pg.inner_text('#sheetIn'); check(tag+'share sheet has email + copy', 'Email it to jamie@example.com' in t and 'Copy link' in t, t)
+    t=await pg.inner_text('#sheetIn'); check(tag+'share sheet has email + copy', 'email it yourself (jamie@example.com)' in t and 'Copy link' in t, t)
     tok=await pg.evaluate("S.gw[0].token"); check(tag+'token is 32 hex', len(tok)==32)
     # guest opens link
     await pg.goto('http://localhost:8786/index.html#/waiver/'+tok); await pg.reload(); await pg.wait_for_timeout(500)
@@ -76,10 +76,21 @@ async def live(b):
     await pg.goto('http://localhost:8786/index.html#/waiver/deadbeefdeadbeefdeadbeef'); await pg.reload(); await pg.wait_for_timeout(600)
     check('live: bad link message', "isn't valid" in await pg.inner_text('#main'))
     check('live: no errors', not pg.errs, pg.errs); await ctx.close()
+async def autoemail(b):
+    ctx,pg=await newpage(b,390,844)
+    await pg.goto('http://localhost:8786/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    CID='11111111-1111-1111-1111-111111111111'
+    for ok in (True,False):
+        await pg.evaluate("(ok)=>{ S.me='u1'; S.users.find(u=>u.id==='u1').live=true; window.CALLS=[]; sb.authed=(p,o)=>{CALLS.push([p,o.body]); return ok?Promise.resolve({ok:true}):Promise.reject(new Error('x'))}; gwShareSheet({token:'a'.repeat(32),email:'jamie@example.com',name:'Jamie Fox',cls:'"+CID+"'}) }",ok)
+        await pg.wait_for_timeout(300)
+        t=await pg.inner_text('#sheetIn'); calls=await pg.evaluate("CALLS")
+        check(f'auto email ok={ok}: calls function with class id only', bool(calls) and calls[0][0]=='/functions/v1/send-guest-waiver' and json.loads(calls[0][1])=={'class_id':CID}, calls)
+        check(f'auto email ok={ok}: sheet message', ('Emailed to jamie@example.com' in t) if ok else ("couldn't email it automatically" in t and 'Copy link' in t), t)
+    check('auto email: no errors', not pg.errs, pg.errs); await ctx.close()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
         for w,h in [(320,640),(360,740),(375,812),(390,844),(430,932),(768,1024),(1280,800),(844,390)]: await demo(b,w,h,f'{w}x{h}: ')
-        await live(b); await b.close()
+        await live(b); await autoemail(b); await b.close()
     print('RESULT','PASS' if all(res) else 'FAIL',f'{sum(res)}/{len(res)}')
 asyncio.run(main()); srv.terminate()
