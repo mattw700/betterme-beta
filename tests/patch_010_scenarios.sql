@@ -34,6 +34,12 @@ set request.jwt.claim.sub=:'B'; select unshare_credits(:'A');
 set request.jwt.claim.sub=:'A'; select unshare_credits(:'B');
 set request.jwt.claim.sub=:'B'; select book_class((select id from classes limit 1));
 \echo -- promos
-set request.jwt.claim.sub=:'K'; select coach_save_promo(null,'welcome10',10,null,null,5,true); select coach_save_promo(null,'WELCOME10',null,500,null,null,true);
+set request.jwt.claim.sub=:'K'; select coach_save_promo(null,'welcome10',10,null,null,null,5,true); select coach_save_promo(null,'WELCOME10',null,500,null,null,null,true); select coach_save_promo(null,'FREE5',null,null,5,null,2,true); select coach_save_promo(null,'BAD',10,null,5,null,null,true);
 reset request.jwt.claim.sub; select check_promo('welcome10'); select check_promo('nope');
-set role authenticated; set request.jwt.claim.sub=:'A'; select coach_save_promo(null,'HACK',10,null,null,null,true); select * from promos; select * from payment_due();
+\echo -- credit promo redeemed by members
+set request.jwt.claim.sub=:'B'; select redeem_credit_code('free5'); select redeem_credit_code('free5'); select redeem_credit_code('welcome10');
+reset request.jwt.claim.sub; select p.name, pl.plan_id, pl.credits from plans pl join profiles p on p.id=pl.user_id where pl.user_id=:'B';
+set request.jwt.claim.sub=:'A'; select redeem_credit_code('free5'); select redeem_credit_code('free5');
+reset request.jwt.claim.sub; select code, uses from promos where code='FREE5';
+set request.jwt.claim.sub=:'K'; select coach_save_promo(null,'FREE5',null,null,5,null,2,true);
+set role authenticated; set request.jwt.claim.sub=:'A'; select coach_save_promo(null,'HACK',10,null,null,null,null,true); select * from promos; select * from payment_due();

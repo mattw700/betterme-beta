@@ -8,7 +8,8 @@ drop function if exists public.coach_apply_membership(uuid, date, boolean);
 drop function if exists public.share_credits(text);
 drop function if exists public.unshare_credits(uuid);
 drop function if exists public.my_credit_shares();
-drop function if exists public.coach_save_promo(uuid, text, int, int, date, int, boolean);
+drop function if exists public.coach_save_promo(uuid, text, int, int, int, date, int, boolean);
+drop function if exists public.redeem_credit_code(text);
 drop function if exists public.coach_delete_promo(uuid);
 drop function if exists public.check_promo(text);
 drop function if exists public.redeem_promo(uuid);
@@ -58,6 +59,7 @@ end $$;
 
 drop function if exists public.lapsed_manual();
 drop table if exists public.credit_shares;
+drop table if exists public.promo_redemptions;
 drop table if exists public.promos;
 alter table public.plans drop column if exists billing;
 alter table public.plans drop column if exists due_notified;

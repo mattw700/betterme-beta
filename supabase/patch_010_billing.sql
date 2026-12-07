@@ -206,32 +206,42 @@ create table if not exists public.promos (
   code text not null unique check (code = upper(code) and code ~ '^[A-Z0-9]{3,20}$'),
   percent_off int check (percent_off between 1 and 100),
   amount_off_cents int check (amount_off_cents > 0),
+  credits_off int check (credits_off between 1 and 50),     -- free class credits instead of a price discount
   expires_on date,
   max_uses int check (max_uses is null or max_uses > 0),
   uses int not null default 0,
   active boolean not null default true,
   created_at timestamptz not null default now(),
-  check ((percent_off is null) <> (amount_off_cents is null))
+  check (num_nonnulls(percent_off, amount_off_cents, credits_off) = 1)
 );
+create table if not exists public.promo_redemptions (
+  promo_id uuid not null references public.promos (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (promo_id, user_id)
+);
+alter table public.promo_redemptions enable row level security;
+revoke all on public.promo_redemptions from anon, authenticated;
 alter table public.promos enable row level security;
 drop policy if exists promos_coach on public.promos;
 create policy promos_coach on public.promos for select to authenticated using (public.is_coach());
 revoke all on public.promos from anon, authenticated;
 grant select on public.promos to authenticated;
 
-create or replace function public.coach_save_promo(p_id uuid, p_code text, p_percent int, p_amount_cents int, p_expires date, p_max_uses int, p_active boolean) returns uuid
+create or replace function public.coach_save_promo(p_id uuid, p_code text, p_percent int, p_amount_cents int, p_credits int, p_expires date, p_max_uses int, p_active boolean) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare k text := upper(trim(coalesce(p_code, ''))); rid uuid;
 begin
   if not is_coach() then perform fail('Only Coach Kwan can do that.'); end if;
   if k !~ '^[A-Z0-9]{3,20}$' then perform fail('Codes are 3 to 20 letters or numbers.'); end if;
-  if (p_percent is null) = (p_amount_cents is null) then perform fail('Choose a percent off or a dollar amount off.'); end if;
+  if num_nonnulls(p_percent, p_amount_cents, p_credits) <> 1 then perform fail('Choose one: percent off, dollars off, or free classes.'); end if;
+  if p_credits is not null and p_credits not between 1 and 50 then perform fail('Free classes: 1 to 50.'); end if;
   if p_percent is not null and p_percent not between 1 and 100 then perform fail('Percent off is 1 to 100.'); end if;
   if p_amount_cents is not null and p_amount_cents <= 0 then perform fail('Enter a dollar amount over $0.'); end if;
   if p_id is null then
-    insert into promos (code, percent_off, amount_off_cents, expires_on, max_uses, active) values (k, p_percent, p_amount_cents, p_expires, p_max_uses, coalesce(p_active, true)) returning id into rid;
+    insert into promos (code, percent_off, amount_off_cents, credits_off, expires_on, max_uses, active) values (k, p_percent, p_amount_cents, p_credits, p_expires, p_max_uses, coalesce(p_active, true)) returning id into rid;
   else
-    update promos set code = k, percent_off = p_percent, amount_off_cents = p_amount_cents, expires_on = p_expires, max_uses = p_max_uses, active = coalesce(p_active, true) where id = p_id returning id into rid;
+    update promos set code = k, percent_off = p_percent, amount_off_cents = p_amount_cents, credits_off = p_credits, expires_on = p_expires, max_uses = p_max_uses, active = coalesce(p_active, true) where id = p_id returning id into rid;
     if rid is null then perform fail('That code no longer exists.'); end if;
   end if;
   return rid;
@@ -248,8 +258,8 @@ begin
   if u > 0 then update promos set active = false where id = p_id; return 'deactivated'; end if;
   delete from promos where id = p_id; return 'deleted';
 end $$;
-revoke all on function public.coach_save_promo(uuid, text, int, int, date, int, boolean), public.coach_delete_promo(uuid) from public, anon;
-grant execute on function public.coach_save_promo(uuid, text, int, int, date, int, boolean), public.coach_delete_promo(uuid) to authenticated;
+revoke all on function public.coach_save_promo(uuid, text, int, int, int, date, int, boolean), public.coach_delete_promo(uuid) from public, anon;
+grant execute on function public.coach_save_promo(uuid, text, int, int, int, date, int, boolean), public.coach_delete_promo(uuid) to authenticated;
 
 -- Used by the checkout function (service role): validates a code and returns its discount, or an error message.
 create or replace function public.check_promo(p_code text) returns json
@@ -260,12 +270,44 @@ begin
   if not found or not p.active then return json_build_object('ok', false, 'error', 'That code isn''t valid.'); end if;
   if p.expires_on is not null and p.expires_on < (now() at time zone 'America/Chicago')::date then return json_build_object('ok', false, 'error', 'That code has expired.'); end if;
   if p.max_uses is not null and p.uses >= p.max_uses then return json_build_object('ok', false, 'error', 'That code has been used up.'); end if;
-  return json_build_object('ok', true, 'id', p.id, 'percent_off', p.percent_off, 'amount_off_cents', p.amount_off_cents);
+  return json_build_object('ok', true, 'id', p.id, 'percent_off', p.percent_off, 'amount_off_cents', p.amount_off_cents, 'credits_off', p.credits_off);
 end $$;
 create or replace function public.redeem_promo(p_id uuid) returns void
 language sql security definer set search_path = public as $$ update promos set uses = uses + 1 where id = p_id $$;
 revoke all on function public.check_promo(text), public.redeem_promo(uuid) from public, anon, authenticated;
 grant execute on function public.check_promo(text), public.redeem_promo(uuid) to service_role;
+
+-- A member types a code that gives free class credits (percent / dollar codes are applied at checkout instead).
+-- Credits go on the member's current class package, or on a new one valid for the usual credit period. One use per member.
+create or replace function public.redeem_credit_code(p_code text) returns json
+language plpgsql security definer set search_path = public as $$
+declare p promos; today date := (now() at time zone 'America/Chicago')::date; e date; ce jsonb; carry plans; who text;
+begin
+  if auth.uid() is null then perform fail('Please sign in.'); end if;
+  select * into p from promos where code = upper(trim(coalesce(p_code, ''))) for update;
+  if not found or not p.active then perform fail('That code isn''t valid.'); end if;
+  if p.credits_off is null then perform fail('That code is applied at checkout when you buy.'); end if;
+  if p.expires_on is not null and p.expires_on < today then perform fail('That code has expired.'); end if;
+  if p.max_uses is not null and p.uses >= p.max_uses then perform fail('That code has been used up.'); end if;
+  insert into promo_redemptions (promo_id, user_id) values (p.id, auth.uid()) on conflict do nothing;
+  if not found then perform fail('You already used that code.'); end if;
+  update promos set uses = uses + 1 where id = p.id;
+  select * into carry from plans where user_id = auth.uid() and plan_id not in ('founder', 'trial') and credits > 0 and ends_on >= today order by created_at desc limit 1;
+  if found then
+    update plans set credits = credits + p.credits_off where id = carry.id;
+  else
+    ce := rule('credit');
+    e := case when ce #>> '{}' = 'never' then date '9999-12-31'
+              when ce #>> '{}' = 'vagaro' then (today + interval '1 month - 1 day')::date
+              else today + (ce #>> '{}')::int - 1 end;
+    insert into plans (user_id, plan_id, starts_on, ends_on, credits, granted_by) values (auth.uid(), 'dropin', today, e, p.credits_off, 'promo');
+  end if;
+  select name into who from profiles where id = auth.uid();
+  perform notify(coach_id(), 'sale', who || ' redeemed promo ' || p.code || ' (' || p.credits_off || ' free classes).');
+  return json_build_object('ok', true, 'credits', p.credits_off);
+end $$;
+revoke all on function public.redeem_credit_code(text) from public, anon;
+grant execute on function public.redeem_credit_code(text) to authenticated;
 
 -- 7. Schedule the daily payment-due check (08:00 Central in winter). Run separately, once:
 --   select cron.schedule('betterme-payment-due', '0 14 * * *', 'select public.flag_payment_due()');
