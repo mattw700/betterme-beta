@@ -189,7 +189,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .bar>div{height:100%;background:var(--red);border-radius:4px}
 .alert{border-color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.follow .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat .big{font-size:36px}
 .stat.hot{background:var(--red);color:#0B0B0C;border-color:var(--red)}
 .stat.hot .mut{color:#0B0B0C}
@@ -243,6 +243,8 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 .f input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:1}
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
+.dayrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.dayrow label{position:relative;display:block}.dayrow input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dayrow span{display:grid;place-items:center;min-height:44px;border-radius:12px;border:1.5px solid #3A3A3F;background:var(--bg);font-size:14px;font-weight:600;color:var(--mut)}.dayrow input:checked+span{background:var(--red);border-color:var(--red);color:#fff}.dayrow input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.repopts{display:none}#addcls:has(#ac-rep:checked) .repopts{display:grid;gap:10px}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
 .chk input:checked{background:var(--red);border-color:var(--red)}
@@ -311,7 +313,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .testbox{margin-top:14px;padding:10px 10px 12px;border-radius:16px;border:1px solid #4A1D1F;background:linear-gradient(160deg,rgba(230,55,60,.14),rgba(230,55,60,.04))}
 .testhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}.testhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:12px;letter-spacing:.1em;color:#FF8A8D}.testhd span{font-size:11.5px;color:var(--mut)}
 .testbox .btn{min-height:40px;padding:6px 4px;font-size:13px}
-@media (max-width:369px){.followrow .soc b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:520px){.followrow .soc b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-height:835px){.login.lg img{max-width:285px}}
 @media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
 @media (max-height:765px){.login.lg img{max-width:215px}}
@@ -565,12 +567,12 @@ const PLANS = [
   {id:'pack8', name:'8 Class Package', price:70, desc:'8 classes, valid for one month from purchase', credits:8},
   {id:'pack12', name:'12 Class Package', price:95, desc:'12 classes, valid for one month from purchase', credits:12}
 ];
-const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme'};
+const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme', tt:'https://www.tiktok.com/@betterme_fp'};
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
@@ -613,7 +615,7 @@ function legalText(kind) {
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' Active Founder Members also get 1 free guest pass each calendar month; a guest takes one spot in the class.' + (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
-    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
+    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. To change or cancel, contact Coach Kwan by email at ${mail} or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
@@ -650,6 +652,7 @@ const ICON = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',
   ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+  tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/>',
   fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
   pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a4 4 0 0 1-4 4M7 5H4v2a4 4 0 0 0 4 4"/>',
@@ -757,7 +760,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:30,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -1016,8 +1019,8 @@ function cVideos() {
   return h;
 }
 function socials() {
-  return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid3" style="margin-top:12px">` +
-    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
+  return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid4" style="margin-top:12px">` +
+    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 function toggles(list) {
   return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
@@ -1040,7 +1043,7 @@ function cProfile() {
   h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow emrow"><div class="mut sm">Email</div><div class="emval">${esc(u.email)}</div></div>${ui.pendingEmail && isLive() ? `<div class="pendmail" role="status"><b>Waiting for confirmation: ${esc(ui.pendingEmail)}</b><br>Open the emails we sent to both your old and new address and tap the link in each (check spam). Then come back to this app.<br><button class="addphone" data-act="refreshmail" type="button" style="margin-top:6px">I confirmed both, refresh</button></div>` : ''}
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
-  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
+  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id) + (S.plans[u.id] && S.plans[u.id].id === 'founder' && S.plans[u.id].end >= today() ? '<p class="mut sm" style="margin:8px 2px 0">To change or cancel your membership, contact Coach Kwan.</p>' : '');
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
@@ -1401,7 +1404,7 @@ function kVideos() {
 function kSite() {
   let h = titleBlock('Webmaster', 'Site settings') + photoCard(me());
   h += '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
-    [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
+    [['ig', 'Instagram'], ['tt', 'TikTok'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
   h += `</div><div><div class="lbl sec" style="margin-top:4px">Your access</div><div class="card stack sm">
     <div><b style="font-weight:600">You can</b> add classes and manage workout videos and social links. Coach Kwan is notified of every class you add.</div>
@@ -1515,7 +1518,7 @@ function kSales() {
   A += '<div class="lbl sec">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
   const gl = S.gifts || [];
   A += `<div class="sechd"><div class="lbl sec">Gifts given</div><span class="mut sm">${gl.length} in all</span></div><div class="card" style="padding:4px 16px">` + (gl.length ? gl.slice(0, 25).map(g => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(g.u))}</div><div class="mut sm">${esc(planById(g.plan).name)} · given by ${esc(g.by)}</div>${g.note ? `<div class="sm" style="margin-top:2px">Note: ${esc(g.note)}</div>` : ''}</div><div class="mut sm" style="text-align:right;white-space:nowrap">${fmtDate(ymd(new Date(g.at)))}<br>${fmtTime(new Date(g.at).toTimeString().slice(0, 5))}</div></div>`).join('') + (gl.length > 25 ? `<div class="mut sm" style="padding:10px 0">Showing the 25 most recent.</div>` : '') : '<div class="empty">No gifts yet. Classes or plans you give a member at no charge are listed here.</div>') + '</div><p class="mut sm" style="margin-top:6px">A record of everything given at no charge. Gifts are not counted in sales.</p>';
-  let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
+  let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p><button class="btn o" data-act="tab" data-t="shopprev">Preview the Shop</button>';
   const C = rulesCard();
   const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
@@ -1582,16 +1585,16 @@ function rulesSheet() {
 
 /* ---------- sign in ---------- */
 function login() {
-  const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
+  const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['tt', 'TikTok', LINKS.tt], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
   return `<div class="login lg"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
-      <label class="f" for="su-phone"><span>Phone number <span class="optional">Optional</span></span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30"></label>
+      <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
       <button class="btn" type="submit">Create account</button></form>
-    <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid3">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
+    <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
     <div class="testbox"><div class="testhd"><b>TESTING ONLY</b><span>Remove before launch</span></div><div class="grid3"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button><button class="btn o" data-act="as" data-u="u1">Test client</button></div></div></div>`;
 }
@@ -1640,7 +1643,9 @@ function addSheet() {
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
-    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>`}
+    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat every week</label>
+    <div class="repopts"><div class="mut sm">On these days (the date you pick is always included)</div><div class="dayrow" role="group" aria-label="Days of the week">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((l, i) => `<label><input type="checkbox" name="dow${i}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}" ${(d.dows || [parse(d.date).getDay()]).includes(i) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <label class="f" for="ac-weeks">For how many weeks<input id="ac-weeks" name="weeks" type="number" inputmode="numeric" min="1" max="12" value="${esc(d.weeks || '4')}"></label></div>`}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 let leafletP = null;
@@ -1749,7 +1754,7 @@ function editSheet(uid) {
   openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit your details</div>
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
-    <label class="f" for="ea-phone"><span>Phone number <span class="optional">Optional</span></span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
+    <label class="f" for="ea-phone"><span>Phone number</span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
     <p class="mut sm" style="margin:0">${isLive() ? 'To change your email we send a confirmation link to your old and your new address. Tap both (check spam), then reopen this app. Your email changes after both are confirmed.' : 'A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.'}</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1894,7 +1899,10 @@ const mainEl = document.getElementById('main'), nav = document.getElementById('n
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['chal','Challenges','trophy'],['profile','Profile','user']],
   coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['kvideos','Workouts','play'],['chal','Challenges','trophy'],['site','Site','gear']]};
-const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
+function shopPreview() {
+  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px"><div class="sp"><div style="font-weight:600">Preview: this is what members see</div><div class="mut sm">Buttons are turned off here. Change prices in Sales.</div></div><button class="btn o s" data-act="tab" data-t="sales">Back</button></div>` + cShop();
+}
+const VIEWS = {shopprev:shopPreview, home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
 /* one-line email: shrink font down to 11px, then middle ellipsis (full address stays in title) */
 function fitMail() {
   document.querySelectorAll('.phmail[data-full]').forEach(el => {
@@ -1916,7 +1924,7 @@ function render() {
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
-  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
+  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab))) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
   hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
@@ -1926,6 +1934,7 @@ function render() {
   upgradeThumbs(); fitMail();
   if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
+  if (u.role === 'client' && isLive() && signed(u.id) && setupDone(u.id) && !u.phone && !ui.phoneAsked && !sheet.classList.contains('on')) { ui.phoneAsked = true; editSheet(u.id); toast('Please add your phone number so Coach Kwan can reach you.'); }
   if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
@@ -1955,7 +1964,7 @@ document.addEventListener('click', e => {
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } delete b.guest; DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
-    case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
+    case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
@@ -2081,12 +2090,13 @@ document.addEventListener('click', e => {
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
-    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
+    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
     case 'close': closeSheet(); break;
+    case 'newacct': closeSheet(); setTimeout(() => { const i = document.getElementById('su-email'); if (i) { if (ui.noAcct && !i.value) i.value = ui.noAcct; i.scrollIntoView({block:'center'}); i.focus(); } }, 250); break;
   }
 });
 /* ---------- real sign-in (Supabase email code) ---------- */
@@ -2101,7 +2111,7 @@ const sb = {
     if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'));
     return j;
   },
-  sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
+  sendCode(email, meta, existingOnly) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: !existingOnly, data: meta || {}})}); },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
@@ -2118,6 +2128,12 @@ const sb = {
   async authed(path, opt) { const t = await this.token(); return this.call(path, Object.assign({}, opt, {headers: Object.assign({Authorization: 'Bearer ' + t}, opt && opt.headers)})); },
   out() { this.keep(null); }
 };
+function noAccount(em) {
+  ui.noAcct = em;
+  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">No account found</div>
+    <p class="mut sm" style="margin:0">We don't see an account for <b style="color:var(--ink)">${esc(em)}</b>. Check the spelling, or create a new account with this email.</p>
+    <button class="btn" type="button" data-act="newacct">Create a new account</button><button class="btn o" type="button" data-act="signin">Try a different email</button></div>`);
+}
 function codeSheet(email, note) {
   openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
     <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'} <b style="color:var(--ink)">${esc(email)}</b>. Type it below. It can take a minute, and it may land in spam.</p>
@@ -2300,6 +2316,9 @@ async function hashLogin() {
     if (was) mailDone('Email confirmed', 'Your email is now <b>' + esc(u.email) + '</b>. Return to the BetterMe app on your Home Screen. It will show the new email.');
   } catch (e) { toast(e.message || 'That sign-in link did not work. Request a new one.'); }
 }
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'ac-date' && e.target.value) { const i = parse(e.target.value).getDay(); document.querySelectorAll('#addcls .dayrow input').forEach(c => { c.checked = +c.name.slice(3) === i; }); }
+});
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
@@ -2308,7 +2327,7 @@ document.addEventListener('submit', e => {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
     ui.pendingSignup = null; toast('Sending your code…');
-    sb.sendCode(em).then(() => codeSheet(em), err => toast(err.message));
+    sb.sendCode(em, null, true).then(() => codeSheet(em), err => /signups? not allowed|not found|user.*not/i.test(err.message) ? noAccount(em) : toast(err.message));
     return;
   }
   if (f.id === 'sicode') {
@@ -2326,13 +2345,14 @@ document.addEventListener('submit', e => {
   if (f.id === 'signup') {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
+    if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
     const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
     sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
   }
   if (f.id === 'links') {
     const out = {};
-    for (const k of ['ig', 'fb', 'yt']) { const u = String(v[k] || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('Links must start with https://'); if (u) out[k] = u; }
+    for (const k of ['ig', 'tt', 'fb', 'yt']) { const u = String(v[k] || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('Links must start with https://'); if (u) out[k] = u; }
     S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
   }
   if (f.id === 'addvid') {
@@ -2447,7 +2467,8 @@ document.addEventListener('submit', e => {
     if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
     if (S.me !== u.id) return toast('Only the client can change their own details.');
     const rawPhone = String(v.phone || '').trim();
-    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
+    if (u.role === 'client' && !rawPhone) return toast('Enter your phone number so Coach Kwan can reach you.');
+    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number.');
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
     if (isLive()) {
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
@@ -2519,7 +2540,7 @@ document.addEventListener('submit', e => {
     else { ui.locDraft = null; locManageSheet(); }
   }
   if (f.id === 'addcls') {
-    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
@@ -2542,18 +2563,22 @@ document.addEventListener('submit', e => {
       ui.day = ec.date; DB.save(); closeSheet(); render();
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
-    const n = v.rep ? 4 : 1;
+    const weeks = v.rep ? Math.max(1, Math.min(12, parseInt(v.weeks, 10) || 1)) : 1;
+    const dowOf = d0 => parse(d0).getDay(), first = dowOf(v.date);
+    const days = v.rep ? [0, 1, 2, 3, 4, 5, 6].filter(i => v['dow' + i] || i === first) : [first];
+    const starts = days.map(i => addDays(v.date, (i - first + 7) % 7)).sort();   /* first date for each chosen weekday, on or after the picked date */
+    const n = weeks * starts.length, msg = n > 1 ? 'Added ' + n + ' classes (' + starts.length + (starts.length > 1 ? ' days' : ' day') + ' a week for ' + weeks + (weeks > 1 ? ' weeks' : ' week') + ').' : 'Class published.';
     if (isLive()) {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
-      rpc('add_class', {p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: n, p_note: String(v.note || '').trim().slice(0, 120) || null})
-        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => toast(e.message));
+      (async () => { for (const d0 of starts) await rpc('add_class', {p_name: name, p_starts: chiISO(d0, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: weeks, p_note: String(v.note || '').trim().slice(0, 120) || null}); })()
+        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(msg + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { hydrate(true).then(() => render()); toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
-    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+    for (const d0 of starts) for (let i = 0; i < weeks; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(d0, 7 * i), time:v.time, name, cap, booked:[], extra:0});
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + starts.length + (starts.length > 1 ? ' days' : ' day') + ' a week for ' + weeks + ' weeks.' : '.') + ' Only you can cancel it.');
+    ui.day = v.date; DB.save(); closeSheet(); render(); toast(msg + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
 /* ---------- swipe left to clear an alert ---------- */
@@ -2624,7 +2649,7 @@ document.addEventListener('change', async e => {
   }
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || '', eid:v.eid || ''};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '30', rep:!!v.rep, weeks:v.weeks || '4', dows:[0,1,2,3,4,5,6].filter(i => v['dow' + i]), loc:'main', note:v.note || '', eid:v.eid || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
@@ -2633,7 +2658,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206121500';
+const APP_VERSION = '20261207060500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
