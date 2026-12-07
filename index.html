@@ -553,6 +553,17 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 /* billing history on Profile */
 .lbl.sec.dlbl{display:none}
 @media (min-width:1024px) and (min-height:561px){.lbl.sec.dlbl{display:block}.cols>div>.dlbl{margin-top:4px!important}}
+/* Shop: both columns start on one line and end on one line; same heading offset */
+@media (min-width:700px) and (min-height:561px){
+.cols.shopcols{align-items:stretch}
+.cols.shopcols>div{display:flex;flex-direction:column;min-width:0}
+.cols.shopcols>div>.lbl.sec{margin:0 0 12px!important}
+.cols.shopcols .memcard{flex:1;gap:12px}
+.cols.shopcols .memcard>.btn,.cols.shopcols .memcard>button{margin-top:auto}
+.cols.shopcols .pkstack{flex:1;gap:12px}
+.cols.shopcols .pkstack>.cls{flex:1}
+}
+@media (min-width:700px),(max-height:560px) and (orientation:landscape){.shopcols .pk .sp>.sm{white-space:normal;padding-right:6px}}
 .bill{padding:6px 16px 10px}
 .billtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 0 12px;border-bottom:1px solid #2A2124}
 .bill-row{padding:11px 0}
@@ -1026,13 +1037,13 @@ function cClasses() {
 const onTrial = u => { const p = S.plans[u]; return !!p && p.id === 'trial' && p.end >= today(); };
 function cShop() {
   let h = titleBlock('Memberships and class packages', 'Shop') + voNote('Buying is');
-  h += '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Membership</div>';
+  h += '<div class="cols shopcols"><div><div class="lbl sec">Membership</div>';
   const f = PLANS[0];
-  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
-  h += '</div><div><div class="lbl sec">Packages</div><div class="stack">';
+  h += `<div class="card stack memcard" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
+  h += '</div><div><div class="lbl sec">Packages</div><div class="stack pkstack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used, pc = p.credits > 1 ? packOff(p) : 0;
     return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(shopDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : viewOnly() ? voBtn('Buy', 'o s') : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
-  return h + '</div><p class="mut sm" style="margin-top:14px">Class credits are used one per class booked.</p></div></div>';
+  return h + '</div></div></div><p class="mut sm pknote" style="margin-top:14px">Class credits are used one per class booked.</p>';
 }
 const VIDS = [
   {id:'v1', t:'Full Body Strength', c:'Strength', m:32, at:2}, {id:'v2', t:'HIIT Burner', c:'HIIT', m:24, at:5},
@@ -2984,7 +2995,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207100000';
+const APP_VERSION = '20261207110000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
