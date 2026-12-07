@@ -1096,10 +1096,10 @@ function cProfile() {
     ['low', 'Low on classes', 'Coming soon'],
     ['renew', 'Membership renewal', 'Coming soon']]);
   h += '<p class="mut sm">Reminders and confirmations show up in your alerts, and on your phone when phone notifications are on.</p>';
-  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
+  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
@@ -2929,7 +2929,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207071638';
+const APP_VERSION = '20261207073523';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
