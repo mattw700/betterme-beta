@@ -1,0 +1,72 @@
+import asyncio, os
+from playwright.async_api import async_playwright
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHOTS=os.environ.get('SHOTS','/tmp/bill_shots'); os.makedirs(SHOTS,exist_ok=True)
+res=[]
+def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)[:300]))
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch()
+    src=open(ROOT+'/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1).replace('\n}\n</script>','\n</script>')
+    for w,h in ((320,640),(360,740),(375,812),(390,844),(430,932),(820,1180),(1280,800),(844,390)):
+      pg=await (await b.new_context(viewport={'width':w,'height':h})).new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+      await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html'))
+      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.evaluate("document.getElementById('boot')?.remove(); document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!important;transition:none!important}</style>'); S.guideSeen={coach:true,admin:true}; S.me='coach'; ui.tab='members'; render()"); await pg.wait_for_timeout(200)
+      ov="document.documentElement.scrollWidth<=innerWidth+1"
+      # apply membership due now to a member with no plan
+      uid=await pg.evaluate("(()=>{const u=S.users.find(x=>x.role==='client'); delete S.plans[u.id]; return u.id})()")
+      await pg.evaluate(f"memberSheet('{uid}')"); await pg.wait_for_timeout(250)
+      check(f'{w}: membership form shown', await pg.locator('#applymem').count()==1)
+      await pg.screenshot(path=f'{SHOTS}/memsheet_{w}.png')
+      await pg.evaluate("document.getElementById('am-due').click()"); await pg.wait_for_timeout(100)
+      check(f'{w}: date hidden when due now', await pg.evaluate("getComputedStyle(document.querySelector('.amdate')).display==='none'"))
+      await pg.evaluate("document.querySelector('#applymem button[type=submit]').click()"); await pg.wait_for_timeout(250)
+      check(f'{w}: plan is manual and due', await pg.evaluate(f"isDue('{uid}')"))
+      await pg.evaluate("closeSheet(); render()")
+      t=await pg.evaluate("document.getElementById('main').innerText")
+      check(f'{w}: members banner + badge', 'need to pay' in t or 'needs to pay' in t, t[:200]); check(f'{w}: payment due badge', 'Payment due' in t)
+      check(f'{w}: members no overflow', await pg.evaluate(ov))
+      await pg.screenshot(path=f'{SHOTS}/members_{w}.png')
+      # coach alert
+      check(f'{w}: coach alert created', await pg.evaluate("S.notices.some(n=>n.to==='coach'&&n.kind==='due')"))
+      # member side
+      await pg.evaluate(f"S.me='{uid}'; S.signs=S.signs||{{}}; ui.tab='home'; ui.dueAsked=false; render()"); await pg.wait_for_timeout(300)
+      check(f'{w}: pay prompt sheet', 'Membership payment due' in await pg.evaluate("document.body.innerText"))
+      await pg.screenshot(path=f'{SHOTS}/duesheet_{w}.png')
+      await pg.evaluate("closeSheet()")
+      check(f'{w}: home banner', 'Pay now' in await pg.evaluate("document.getElementById('main').innerText"))
+      r=await pg.evaluate(f"cover('{uid}', S.classes.find(c=>c.date>=today()))")
+      check(f'{w}: booking blocked while due', r['ok'] is False and 'payment is due' in r['why'], r)
+      await pg.screenshot(path=f'{SHOTS}/memhome_{w}.png')
+      # paid through future: can book
+      await pg.evaluate(f"S.me='coach'; S.plans['{uid}']={{id:'founder',start:today(),end:addDays(today(),20),man:true}}")
+      c=await pg.evaluate("(()=>{const c=S.classes.find(c=>c.date>=today()&&dow(c.date)>0&&dow(c.date)<6); return c.id})()")
+      r=await pg.evaluate(f"cover('{uid}', findCls('{c}'))")
+      check(f'{w}: paid-through member can book', r['ok'] is True, r)
+      r=await pg.evaluate(f"cover('{uid}', Object.assign({{}}, findCls('{c}'), {{date:addDays(today(),25)}}))")
+      check(f'{w}: blocked after paid-through date', r['ok'] is False, r)
+      # shared credits
+      await pg.evaluate(f"""(()=>{{const o=S.users.filter(x=>x.role==='client'&&x.id!=='{uid}')[0]; S.plans[o.id]={{id:'pack12',start:today(),end:addDays(today(),20),credits:5}}; delete S.plans['{uid}']; window._o=o.id;}})()""")
+      await pg.evaluate(f"memberSheet('{uid}')"); await pg.wait_for_timeout(250)
+      check(f'{w}: share select present', await pg.locator('#lk-owner').count()==1)
+      await pg.screenshot(path=f'{SHOTS}/share_{w}.png')
+      await pg.evaluate("document.querySelector('[data-act=linkcr]').click()"); await pg.wait_for_timeout(250)
+      check(f'{w}: link saved', await pg.evaluate(f"S.links['{uid}']===window._o"))
+      r=await pg.evaluate(f"cover('{uid}', findCls('{c}'))")
+      check(f'{w}: draws shared credit', r['ok'] is True and r.get('from')==await pg.evaluate("window._o"), r)
+      await pg.evaluate("closeSheet()")
+      # promos
+      await pg.evaluate("ui.tab='sales'; ui.kview='money'; render(); promoSheet('')"); await pg.wait_for_timeout(250)
+      await pg.screenshot(path=f'{SHOTS}/promo_{w}.png')
+      await pg.evaluate("(()=>{const f=document.getElementById('promoform'); f.code.value='welcome10'; f.val.value='10'; f.requestSubmit();})()"); await pg.wait_for_timeout(250)
+      check(f'{w}: promo saved upper-case', await pg.evaluate("S.promos.length===1&&S.promos[0].code==='WELCOME10'&&S.promos[0].pct===10"))
+      check(f'{w}: promo listed', 'WELCOME10' in await pg.evaluate("document.getElementById('main').innerText"))
+      check(f'{w}: sales no overflow', await pg.evaluate(ov))
+      await pg.evaluate("promoSheet(S.promos[0].id)"); await pg.wait_for_timeout(200)
+      await pg.evaluate("document.querySelector('[data-act=promodel]').click()"); await pg.wait_for_timeout(200)
+      check(f'{w}: promo deleted', await pg.evaluate("S.promos.length===0"))
+      check(f'{w}: no errors', not errs, errs); await pg.close()
+    await b.close()
+  print('RESULT','PASS' if all(res) else 'FAIL',sum(res),'/',len(res))
+asyncio.run(main())
