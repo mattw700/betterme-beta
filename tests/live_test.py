@@ -44,7 +44,9 @@ async def main():
       check(role+': no demo users', not info['sample'])
       check(role+': spots counted without names', info['c0']['n']==3, info)
       if role=='client':
-        check('client: waiver prompt appears (not signed yet)', await pg.locator('#sign').count()==1)
+        check('client: phone prompt appears first (no phone on file)', await pg.locator('#editacct').count()==1 and await pg.locator('#sign').count()==0)
+        await pg.fill('#ea-phone','4695550123'); await pg.evaluate("document.querySelector('#editacct').requestSubmit()"); await pg.wait_for_timeout(700)
+        check('client: after the phone is saved, the waiver prompt appears (not signed yet)', await pg.locator('#sign').count()==1)
         await pg.evaluate("document.querySelector('#sign') && closeSheet()")
         await pg.evaluate("ui.afterSign=null; S.me && book(findCls('c0'))"); await pg.wait_for_timeout(400)
         check('client: waiver form opens before booking', await pg.locator('#sign').count()==1)
