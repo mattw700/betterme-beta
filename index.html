@@ -903,7 +903,7 @@ function planCard(u) {
 /* ---------- client screens ---------- */
 function dueBanner() {
   const u = me(); if (!u || u.role !== 'client' || !isDue(u.id)) return '';
-  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px" role="status"><div class="sp"><div style="font-weight:600;color:var(--red)">Membership payment due</div><div class="mut sm">Pay to keep booking classes.</div></div><button class="btn s" data-act="checkout" data-p="founder">Pay now</button></div>`;
+  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px" role="status"><div class="sp"><div style="font-weight:600;color:var(--red)">Payment due</div><div class="mut sm">Pay to keep booking.</div></div><button class="btn s" data-act="checkout" data-p="founder">Pay now</button></div>`;
 }
 function redeemCard() {
   const u = me(); if (!u || u.role !== 'client' || ui.tab === 'shopprev') return '';
@@ -1448,7 +1448,7 @@ function memberLine(u) {
   const p = S.plans[u.id], t = today();
   if (!p) return ['No plan', 'q'];
   const pl = planById(p.id);
-  if (isDue(u.id)) return ['Payment due since ' + fmtDate(addDays(p.end, 1)), ''];
+  if (isDue(u.id)) return ['Due since ' + parse(addDays(p.end, 1)).toLocaleDateString('en-US', {month:'short', day:'numeric'}).replace(' ', '\u00a0'), ''];
   if (p.end < t) return [pl.name + ' · ended ' + fmtDate(p.end), 'q'];
   if (p.credits !== undefined) return [pl.name + ' · ' + p.credits + ' left', p.credits <= 1 ? '' : 'g'];
   const xl = extraLeft(p);
@@ -2803,7 +2803,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207083000';
+const APP_VERSION = '20261207085000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
