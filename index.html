@@ -443,7 +443,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
 .wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
 .memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
-.mpanel{position:sticky;top:0;max-height:calc(100vh - 120px);overflow-y:auto}
+.mpanel{position:static;max-height:none;overflow:visible}
+@media (min-width:1280px) and (min-height:760px){.mpanel{position:sticky;top:0}}
 .mpanel [data-act=close]{display:none}
 /* slim dark scroll bars on computers with a mouse; phones and tablets keep their own bars */
 @media (hover:hover) and (pointer:fine) {
