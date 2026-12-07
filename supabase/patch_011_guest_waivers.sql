@@ -1,5 +1,5 @@
 -- BetterMe Fitness patch 011: guest waivers by email + guest leads for Coach Kwan.
--- Apply in the Supabase SQL editor. Rollback: patch_011_rollback.sql
+-- Apply in the Supabase SQL editor. Rollback: patch_011_guest_waivers_rollback.sql
 --
 -- Rules
 --  * A Founder member adds a guest with name + email. The guest gets a link with a private token.

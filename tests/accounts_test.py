@@ -49,10 +49,10 @@ async def run(b, w, h):
     # profile: gender + member since + phone edit
     await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='u1'; var u=S.users.find(x=>x.id==='u1'); delete u.phone; delete u.gender; u.since='2026-12-03'; ui.tab='profile'; render()"); await pg.wait_for_timeout(300)
     tx = await pg.inner_text('#main')
-    check(t + 'profile shows Gender prompt and Member since', 'Gender' in tx and 'Member since' in tx and 'December 2026' in tx and 'Needed' in tx.title() or 'NEEDED' in tx.upper(), tx[:400])
+    check(t + 'profile shows Gender prompt and Member since', 'Gender' in tx and 'Member since' in tx and 'Dec 3, 2026' in tx and 'Needed' in tx.title() or 'NEEDED' in tx.upper(), tx[:400])
     await shot(pg, f'profile_{w}')
     await pg.evaluate("editSheet('u1')"); await pg.wait_for_timeout(250)
-    check(t + 'edit has gender picker, phone required', await pg.locator('.gopt').count() == 4 and await pg.locator('#ea-phone[required]').count() == 1)
+    check(t + 'edit has gender picker, phone required', await pg.locator('.gopt').count() == 2 and await pg.locator('#ea-phone[required]').count() == 1)
     await shot(pg, f'edit_{w}')
     await pg.click('#editacct button[type=submit]'); await pg.wait_for_timeout(200)
     check(t + 'saving without phone is refused', 'phone' in (await pg.inner_text('#toast')).lower() and await pg.evaluate("!S.users.find(u=>u.id==='u1').phone"))
@@ -65,6 +65,10 @@ async def run(b, w, h):
     # phone prompt after login for a client without phone
     await pg.evaluate("S.me='u1'; var u=S.users.find(x=>x.id==='u1'); u.phone=''; ui.phoneAsked=false; needPhone()"); await pg.wait_for_timeout(250)
     check(t + 'client without phone is asked for it', 'Add your phone number' in await pg.inner_text('#sheetIn'))
+    await shot(pg, f'needphone_{w}'); await pg.evaluate('closeSheet()')
+    await pg.evaluate("S.me='u1'; ui.tab='profile'; render(); closeSheet(); noAccountSheet('nobody@x.test')"); await pg.wait_for_timeout(250)
+    check(t + 'no-account sheet shows', 'No account found' in await pg.inner_text('#sheetIn')); await shot(pg, f'noaccount_{w}'); await pg.evaluate('closeSheet()')
+    await pg.evaluate("var u=S.users.find(x=>x.id==='u1'); u.phone=''; ui.phoneAsked=false; ui.tab='profile'; render(); (window.needPhone||function(){editSheet('u1')})()"); await pg.wait_for_timeout(250)
     await shot(pg, f'needphone_{w}'); await pg.evaluate('closeSheet()')
     # coach add member
     await pg.evaluate("S.me='coach'; ui.tab='members'; render()"); await pg.wait_for_timeout(250)
@@ -80,7 +84,7 @@ async def run(b, w, h):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--no-sandbox'])
-        for w, h in [(320, 640), (360, 740), (375, 812), (390, 844), (430, 932), (768, 1024), (1280, 800), (844, 390)]: await run(b, w, h)
+        for w, h in [(320, 640), (360, 740), (375, 812), (390, 844), (430, 932), (768, 1024), (1024, 768), (1280, 800), (1440, 900), (1920, 1080), (844, 390)]: await run(b, w, h)
         await b.close()
 try: asyncio.run(main())
 finally: srv.terminate()
