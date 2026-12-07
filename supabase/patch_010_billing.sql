@@ -1,5 +1,5 @@
--- patch_008: coach-applied memberships with a paid-through date, "payment due" alerts, shared class credits, promo codes.
--- Run in Supabase > SQL Editor. Rollback: patch_008_rollback.sql. Does not touch purchases or Stripe data.
+-- patch_010: coach-applied memberships with a paid-through date, "payment due" alerts, shared class credits, promo codes.
+-- Run in Supabase > SQL Editor. Rollback: patch_010_rollback.sql. Does not touch purchases or Stripe data.
 --
 -- How it works
 --  * Kwan applies a Founder Membership to a member with a "paid through" date (for Vagaro movers) or "payment due now".
