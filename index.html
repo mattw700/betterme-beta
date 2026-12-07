@@ -190,6 +190,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .bar>div{height:100%;background:var(--red);border-radius:4px}
 .alert{border-color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gopt{position:relative;display:block}.gopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.gopt span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0F0F10;font-size:14px;font-weight:600}.gopt input:checked+span{border-color:var(--red);background:#2A1213;color:#fff}.gopt input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat .big{font-size:36px}
 .stat.hot{background:var(--red);color:#0B0B0C;border-color:var(--red)}
@@ -1047,7 +1048,9 @@ function cProfile() {
   let h = titleBlock('', 'Profile');
   h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow emrow"><div class="mut sm">Email</div><div class="emval">${esc(u.email)}</div></div>${ui.pendingEmail && isLive() ? `<div class="pendmail" role="status"><b>Waiting for confirmation: ${esc(ui.pendingEmail)}</b><br>Open the emails we sent to both your old and new address and tap the link in each (check spam). Then come back to this app.<br><button class="addphone" data-act="refreshmail" type="button" style="margin-top:6px">I confirmed both, refresh</button></div>` : ''}
-    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
+    <div class="setrow"><div class="sp mut sm">Gender</div>${u.gender && GENDERS[u.gender] ? `<div class="sm" style="font-weight:600;text-align:right">${GENDERS[u.gender]}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add</button>`}</div>
+    <div class="setrow"><div class="sp mut sm">Member since</div><div class="sm" style="font-weight:600;text-align:right">${esc(fmtSince(u.since) || 'Just joined')}</div></div>
+    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Needed</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
@@ -1436,7 +1439,7 @@ function kMembers() {
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
-  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
+  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>${S.me === 'coach' ? `<button class="btn full" data-act="addmember" style="margin-top:10px">${ico('plus', 18)}Add a member</button>` : ''}`;
 }
 /* ---------- Vagaro import ---------- */
 function parseCSV(text) {
@@ -1486,6 +1489,15 @@ function mapClients(rows) {
     out.push({name:name.replace(/\b\w/g, m => m.toUpperCase()), email, phone:g(ix.phone)});
   }
   return {list:out, bad};
+}
+function addMemberSheet() {
+  openSheet(`<form id="addmem" class="stack" novalidate><div class="hd" style="font-size:24px;padding-right:44px">Add a member</div>
+    <p class="mut sm" style="margin:0">Adds them to Members. No email is sent. They sign in with this email when they're ready.</p>
+    <label class="f" for="am-name">Name<input id="am-name" name="name" autocomplete="off" required></label>
+    <label class="f" for="am-email">Email<input id="am-email" name="email" type="email" autocomplete="off" required></label>
+    <label class="f" for="am-phone">Phone number<input id="am-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(555) 123-4567" maxlength="30" required></label>
+    <div class="f"><span id="am-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="am-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"><span>${l}</span></label>`).join('')}<label class="gopt"><input type="radio" name="gender" value="" checked><span>Skip</span></label></div></div>
+    <button class="btn" type="submit">Add member</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function importSheet() {
   const m = ui.imp;
@@ -1696,7 +1708,7 @@ function login() {
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
-      <label class="f" for="su-phone"><span>Phone number <span class="optional">Optional</span></span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30"></label>
+      <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
       <button class="btn" type="submit">Create account</button></form>
     <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid3">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
@@ -1864,12 +1876,22 @@ function memberHTML(uid) {
 }
 const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const fmtPhone = v => { const d = phoneDigits(v); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(v || '').trim(); };
-function editSheet(uid) {
+const GENDERS = {female: 'Female', male: 'Male', nonbinary: 'Non-binary'};
+const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'}) : ''; };
+/* after sign-in: a client with no phone number is asked for one (Coach Kwan needs it to reach them). */
+function needPhone() { const u = me(); if (!u || u.role !== 'client' || u.phone || ui.phoneAsked) return; ui.phoneAsked = true; editSheet(u.id, true); }
+function noAccountSheet(em) {
+  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">No account found</div>
+    <p class="mut sm" style="margin:0">We couldn't find an account for <b style="color:var(--ink);word-break:break-all">${esc(em)}</b>. Check the spelling, or create a new account. It only takes a minute.</p>
+    <button class="btn" data-act="newacct" data-email="${esc(em)}">Create a new account</button><button class="btn o" data-act="close" style="border:0">Try another email</button></div>`);
+}
+function editSheet(uid, needsPhone) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
-  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit your details</div>
+  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">${needsPhone ? 'Add your phone number' : 'Edit your details'}</div>${needsPhone ? '<p class="mut sm" style="margin:0">We need a phone number on file so Coach Kwan can reach you about your classes.</p>' : ''}
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
-    <label class="f" for="ea-phone"><span>Phone number <span class="optional">Optional</span></span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
+    <label class="f" for="ea-phone"><span>Phone number</span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}" required><span class="sm">Required, so Coach Kwan can reach you about a class if he needs to.</span></label>
+    <div class="f"><span id="ea-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="ea-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"${u.gender === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}<label class="gopt"><input type="radio" name="gender" value=""${!u.gender ? ' checked' : ''}><span>Skip</span></label></div></div>
     <p class="mut sm" style="margin:0">${isLive() ? 'To change your email we send a confirmation link to your old and your new address. Tap both (check spam), then reopen this app. Your email changes after both are confirmed.' : 'A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.'}</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -2105,6 +2127,8 @@ document.addEventListener('click', e => {
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
+    case 'newacct': { closeSheet(); const f2 = document.getElementById('signup'); if (f2) { const e2 = f2.querySelector('[name=email]'); if (e2) e2.value = d.email || ''; const n2 = f2.querySelector('[name=name]'); if (n2) { n2.focus(); n2.scrollIntoView({block: 'center'}); } } break; }
+    case 'addmember': addMemberSheet(); break;
     case 'refreshmail': hydrate(true).then(() => toast(ui.pendingEmail ? 'Still waiting. Confirm the link in BOTH emails.' : 'Up to date.')).catch(() => toast('Could not refresh. Check your connection.')); break;
     case 'editprice': priceSheet(d.p); break;
     case 'discsheet': discSheet(d.u); break;
@@ -2211,7 +2235,7 @@ document.addEventListener('click', e => {
     case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
-    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
+    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
@@ -2236,7 +2260,7 @@ const sb = {
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
     return j;
   },
-  sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
+  sendCode(email, meta, existing) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: !existing, data: meta || {}})}); },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
@@ -2261,19 +2285,20 @@ function codeSheet(email, note) {
 }
 async function finishLogin(email) {
   const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
-  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user'); p = r && r[0]; } catch (e) {}
+  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user,gender,member_since,created_at'); p = r && r[0]; } catch (e) {}
   const pend = ui.pendingSignup && ui.pendingSignup.email.toLowerCase() === email.toLowerCase() ? ui.pendingSignup : null;
   if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); p.phone = pend.phone; } catch (e) {} }
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
   const sup = !!(p && p.super_user && role === 'admin');
   const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
-  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar;
+  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar; if (p) { u.gender = p.gender || ''; const sn = p.member_since || p.created_at; if (sn) u.since = String(sn).slice(0, 10); }
   /* a real account starts clean: nothing from the demo carries over */
   S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
   DB.save();
   try { await hydrate(true); } finally { render(); }
+  needPhone();
 }
 /* ---------- live data (Supabase) ---------- */
 const TZ = 'America/Chicago';
@@ -2378,7 +2403,7 @@ async function hydrate(force) {
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
-      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user' : '/profiles?select=id,name,email,phone,role,avatar,super_user&id=eq.' + x.uid),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
@@ -2388,7 +2413,7 @@ async function hydrate(force) {
     ]);
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: String(p.member_since || p.created_at).slice(0, 10)} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
@@ -2456,7 +2481,7 @@ document.addEventListener('submit', e => {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
     ui.pendingSignup = null; toast('Sending your code…');
-    sb.sendCode(em).then(() => codeSheet(em), err => toast(err.message));
+    sb.sendCode(em, null, true).then(() => codeSheet(em), err => { if (/signups? not allowed|not found|no user|otp/i.test(err.message || '')) noAccountSheet(em); else toast(err.message); });
     return;
   }
   if (f.id === 'sicode') {
@@ -2474,7 +2499,8 @@ document.addEventListener('submit', e => {
   if (f.id === 'signup') {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
-    const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
+    if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
+    const ph = fmtPhone(String(v.phone || '').trim()).slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
     sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
   }
@@ -2601,18 +2627,30 @@ document.addEventListener('submit', e => {
     if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
     if (S.me !== u.id) return toast('Only the client can change their own details.');
     const rawPhone = String(v.phone || '').trim();
-    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
+    if (phoneDigits(rawPhone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
+    const gender = GENDERS[v.gender] ? v.gender : '';
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
     if (isLive()) {
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
-      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph})})
+      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph, gender})})
         .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}).then(r => { ui.pendingEmail = (r && r.new_email) || email; }) : null)
-        .then(() => { u.name = name; u.phone = ph; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. Now confirm BOTH emails: the link in your old address and the one in your new address. Check spam.' : 'Saved.'); })
+        .then(() => { u.name = name; u.phone = ph; u.gender = gender; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. Now confirm BOTH emails: the link in your old address and the one in your new address. Check spam.' : 'Saved.'); })
         .catch(e => toast(e.message));
       return;
     }
-    u.name = name; u.email = email; u.phone = rawPhone ? fmtPhone(rawPhone) : ''; DB.save(); closeSheet(); render();
+    u.name = name; u.email = email; u.phone = fmtPhone(rawPhone); u.gender = gender; DB.save(); closeSheet(); render();
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
+  }
+  if (f.id === 'addmem') {
+    if (S.me !== 'coach') return;
+    const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase(), gender = GENDERS[v.gender] ? v.gender : '';
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter their name and a valid email.');
+    if (phoneDigits(v.phone).length !== 10) return toast('Enter their 10 digit phone number.');
+    if (S.users.some(u => u.email.toLowerCase() === email)) return toast('That email is already in Members.');
+    const phone = fmtPhone(v.phone);
+    if (isLive()) { closeSheet(); rpc('import_members', {p_rows: [{name, email, phone, gender}]}).then(k => { toast(Number(k) ? name + ' added to Members.' : 'That email is already in Members.'); return hydrate(true); }).catch(() => toast('Could not add them. Nothing was changed. Try again.')).then(() => render()); return; }
+    S.users.push({id: 'm' + newId(), name, email, phone, gender, role: 'client', since: today()}); DB.save(); closeSheet(); render(); toast(name + ' added to Members.');
+    return;
   }
   if (f.id === 'chform') {
     if (S.me !== 'coach') return;
@@ -2793,7 +2831,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207062533';
+const APP_VERSION = '20261207062641';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
