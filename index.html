@@ -182,6 +182,8 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .cv{font-size:14px;color:var(--mut,#A0A0A8);overflow-wrap:break-word}
 .card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
 .stack{display:flex;flex-direction:column;gap:10px}
+.gwp{display:flex;flex-direction:column;gap:10px}
+@media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
 p.mut{text-wrap:pretty;overflow-wrap:break-word}
 .row{display:flex;align-items:center;gap:12px}
 .sp{flex:1}
@@ -1203,6 +1205,7 @@ function roster(c) {
 }
 function classSheet(id) {
   const c = findCls(id); if (!c) return;
+  ui.clsId = id;
   const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
   openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div><div class="lbl sec">Booked</div>${roster(c)}${acts}`);
 }
@@ -1832,15 +1835,24 @@ function gwLoad(cid, then) {
   ui.gwAt[cid] = Date.now();
   rpc('guest_waiver_status', {p_class: cid}).then(r => { ui.gws[cid] = r || []; if (then) then(); }).catch(() => {});
 }
+/* automatic email through the send-guest-waiver function; the buttons below stay as fallbacks */
+function gwEmail(cid) {
+  if (!isLive()) return Promise.resolve(false);
+  return sb.authed('/functions/v1/send-guest-waiver', {method: 'POST', body: JSON.stringify({class_id: cid})}).then(() => true, e => { ui.gwMailErr = e.message; return false; });
+}
+function gwSendNote(cid, email) {
+  gwEmail(cid).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
+}
 function gwShareSheet(g) {
   const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
   const body = 'Hi ' + g.name + ', ' + userName(S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
   ui.gwShare = {url, body, email: g.email};
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
-    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p>
-    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Email it to ${esc(g.email)}</a>
+    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p><p id="gw-sent" class="sm mut" style="margin:0 0 12px">${isLive() ? 'Emailing the link…' : 'The email goes out automatically in the live app.'}</p>
+    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Or email it yourself (${esc(g.email)})</a>
     ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
   ui.sheetKind = 'gwshare';
+  if (isLive() && g.cls) gwSendNote(g.cls, g.email);
 }
 function gwAction(d) {
   if (d.act === 'gwcopy') { const u = ui.gwShare && ui.gwShare.url; if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied.'), () => toast(u)); }
@@ -1892,7 +1904,7 @@ function gwPage() {
   else if (st.d.signed || st.done) h = `<div class="card stack" style="text-align:center"><div class="hd" style="font-size:26px">You're all set${st.d.guest_name ? ', ' + esc(st.d.guest_name.split(' ')[0]) : ''}!</div><p class="mut" style="margin:0">Your waiver is signed. See you at ${esc(st.d.class_name || 'class')}${st.d.host ? ' with ' + esc(st.d.host) : ''}.</p></div>`;
   else {
     const d = st.d, when = d.starts_at ? ', ' + fmtDate(String(d.starts_at).slice(0, 10)) : '';
-    h = `<div class="stack"><div class="hd" style="font-size:26px">Sign your waiver</div><p class="mut" style="margin:0">Hi ${esc((d.guest_name || '').split(' ')[0])}! ${esc(d.host || 'Your host')} invited you to <b style="color:var(--ink)">${esc(d.class_name)}</b>${esc(when)} at ${esc(R('biz'))}. Please read and sign before you come.</p>
+    h = `<div class="gwp"><div class="hd" style="font-size:26px">Sign your waiver</div><p class="mut" style="margin:0">Hi ${esc((d.guest_name || '').split(' ')[0])}! ${esc(d.host || 'Your host')} invited you to <b style="color:var(--ink)">${esc(d.class_name)}</b>${esc(when)} at ${esc(R('biz'))}. Please read and sign before you come.</p>
     <form id="gwform" class="stack" novalidate><div class="lbl" style="margin:6px 0 0">${LEGAL.waiver.title}</div>
     <div class="legalbox legal" tabindex="0" role="region" aria-label="Liability waiver text">${legalText('waiver')}</div>
     <label class="chk top" for="gw-w"><input id="gw-w" name="w" type="checkbox"><span>I have read the waiver. I understand it releases ${esc(R('biz'))} from claims, <b>including claims for its own negligence</b>.</span></label>
@@ -1901,7 +1913,7 @@ function gwPage() {
     <label class="chk top" for="gw-ok"><input id="gw-ok" name="ok" type="checkbox"><span>OK to contact me about classes (optional)</span></label>
     <button class="btn" type="submit">Sign waiver</button><p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it. Coach Kwan may use your phone number to reach you about your visit.</p></form></div>`;
   }
-  mainEl.innerHTML = '<div style="max-width:560px;margin:0 auto">' + h + '</div>';
+  mainEl.innerHTML = '<div class="gwp-wrap" style="max-width:560px;margin:0 auto">' + h + '</div>';
 }
 function gwSubmit(v) {
   const st = ui.gwp || {}, nm = (v.name || '').trim().replace(/\s+/g, ' '), ph = String(v.phone || '').replace(/[^0-9+]/g, '');
@@ -2397,7 +2409,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
-    case 'toggle': gwLoad(d.id, render); classSheet(d.id); break;
+    case 'toggle': gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
@@ -3267,7 +3279,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207170000';
+const APP_VERSION = '20261207171000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
