@@ -69,6 +69,21 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .chcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:22px;padding:16px;background:linear-gradient(150deg,#3A1214,#151517 65%);border:1px solid #4A1D1F}
 .chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
 .chcard.past{opacity:.7}
+.ann{display:block;box-sizing:border-box;width:100%;overflow:hidden;border-radius:22px;background:#151517;border:1px solid #3A3A3F;margin:0 0 14px}
+.ann.promo{border-color:#4A1D1F;background:linear-gradient(160deg,#2A0F11,#151517 70%)}
+.ann img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1b1b1e}
+.ann .ab{padding:14px 16px 16px;display:grid;gap:6px}
+.ann .at{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:21px;line-height:1.15;letter-spacing:.01em;color:#fff;margin:0;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ann .atx{font-size:15px;line-height:1.35;color:#d8d8dc;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ann .abtn{all:unset;box-sizing:border-box;justify-self:start;margin-top:6px;min-height:40px;padding:0 20px;display:inline-flex;align-items:center;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer;max-width:100%}
+.ann .abtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:700px){.ann{max-width:620px}}
+.annrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#151517;border:1px solid #3A3A3F}
+.annrow img{width:72px;height:41px;object-fit:cover;border-radius:8px;flex:none;background:#1b1b1e}
+.annrow .annph{width:72px;height:41px;border-radius:8px;flex:none;background:#1b1b1e}
+.annrow .sp{min-width:0}.annrow .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.annmgr{display:grid;gap:10px}
+.annct{font-size:13px;color:var(--mut);text-align:right;margin-top:2px}
 .chcard:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chphoto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#1b1b1e}
 .chcard .chphoto{margin-bottom:12px}
@@ -136,10 +151,23 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .title{margin:16px 0 14px}
 .title small{display:block;color:var(--mut);font-size:14px;font-family:Inter,sans-serif;font-weight:400;margin-bottom:2px}
 .title h1{font-size:28px;text-wrap:balance}
+.ccard{padding:4px 8px}
+.crow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;color:var(--ink);text-decoration:none;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.crow+.crow{border-top:1px solid #202023}
+.crow:focus{outline:none}
+.crow:focus-visible{box-shadow:0 0 0 3px rgba(230,55,60,.45),0 0 14px rgba(230,55,60,.5)}
+.crow:active{opacity:.75}
+.cico{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(230,55,60,.14);border:1px solid rgba(230,55,60,.35);color:var(--red);display:flex;align-items:center;justify-content:center}
+.ctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+@media (max-height:420px) and (orientation:landscape){.cico{display:none}}
+.cl{font-weight:700;font-size:15px}
+.cv{font-size:14px;color:var(--mut,#A0A0A8);overflow-wrap:break-word}
 .card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
 .stack{display:flex;flex-direction:column;gap:10px}
 .row{display:flex;align-items:center;gap:12px}
 .sp{flex:1}
+.plancard{flex-wrap:wrap}.plancard>.sp{min-width:min(100%,170px)}
+.plancard .hd{overflow-wrap:anywhere}
 .mut{color:var(--mut)}
 .sm{font-size:13px}
 .lbl{font-size:12.5px;color:var(--mut);font-weight:600;margin:20px 0 8px}
@@ -190,6 +218,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .bar>div{height:100%;background:var(--red);border-radius:4px}
 .alert{border-color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gopt{position:relative;display:block}.gopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.gopt span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0F0F10;font-size:14px;font-weight:600}.gopt input:checked+span{border-color:var(--red);background:#2A1213;color:#fff}.gopt input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.follow .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat .big{font-size:36px}
 .stat.hot{background:var(--red);color:#0B0B0C;border-color:var(--red)}
@@ -212,6 +241,11 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .thumb.big .tc{left:14px;top:12px;font-size:13px}
 .thumb .dur{position:absolute;right:6px;bottom:5px;background:#0B0B0C;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
 .playing{aspect-ratio:16/9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.lk input,.lk select,.lk textarea{opacity:.55;cursor:not-allowed}.lk.chk{opacity:.55}.lknote{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid #3A3A3F;border-radius:12px}.lknote svg{flex:none;margin-top:2px}
+.dpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dchip{min-height:44px;padding:0;border-radius:12px;border:1px solid #3A3A3F;background:none;font-size:14px;color:inherit;cursor:pointer}
+.dchip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.dchip:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chip{flex:none;min-height:38px;padding:0 16px;border-radius:19px;border:1px solid #3A3A3F;background:none;font-size:14px;cursor:pointer}
 .chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:600}
 .vrow{all:unset;display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;cursor:pointer}
@@ -256,8 +290,14 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 #sheet .in{width:100%;max-height:calc(88% - var(--kb,0px));margin-bottom:var(--kb,0px);transition:margin-bottom .15s,max-height .15s;overflow-y:auto;overscroll-behavior:contain;background:#18181A;border-top:1px solid #3A3A3F;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
 #sheet .grab{width:40px;height:4px;border-radius:2px;background:#3A3A3F;margin:0 auto 12px}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-#toast{transform-origin:top;position:absolute;left:18px;right:18px;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#fff;color:#000;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(-10px);transition:.2s;pointer-events:none}
-#toast.on{opacity:1;transform:none}
+#toast{position:absolute;left:14px;right:14px;top:var(--ttop,calc(12px + env(safe-area-inset-top,0px)));z-index:7;display:flex;align-items:flex-start;gap:12px;padding:12px 14px 12px 12px;border-radius:16px;border:1px solid #4A1D1F;border-left:5px solid var(--tc,var(--red));background:linear-gradient(90deg,rgba(230,55,60,.14),rgba(230,55,60,0) 55%),#18181A;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 18px rgba(230,55,60,.22);opacity:0;visibility:hidden;transform:translateY(-14px) scale(.98);transition:opacity .22s ease,transform .22s ease,visibility 0s .22s;pointer-events:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#toast.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .22s ease}
+#toast.success{--tc:var(--good)}#toast.error{--tc:var(--red);box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 22px rgba(230,55,60,.4)}#toast.info{--tc:#ABABB0}
+#toast .ti{flex:none;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:var(--tc);color:#0B0B0C}
+#toast .ti svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#toast .tx{min-width:0;flex:1;padding-top:1px}
+#toast .tt{display:block;font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.1px;overflow-wrap:anywhere}
+#toast .td{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:1.35;color:#D6D6DA;overflow-wrap:anywhere}
 .login{padding-top:30px}
 .mapbox{position:relative;height:210px;border-radius:16px;overflow:hidden;border:1px solid #4A1D1F;background:#141416;margin-top:10px}
 .mapbox.tall{height:300px}
@@ -313,7 +353,9 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .testbox{margin-top:14px;padding:10px 10px 12px;border-radius:16px;border:1px solid #4A1D1F;background:linear-gradient(160deg,rgba(230,55,60,.14),rgba(230,55,60,.04))}
 .testhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}.testhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:12px;letter-spacing:.1em;color:#FF8A8D}.testhd span{font-size:11.5px;color:var(--mut)}
 .testbox .btn{min-height:40px;padding:6px 4px;font-size:13px}
-@media (max-width:520px){.followrow .soc b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.follow .soc .mut{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:359px){.follow .hd{font-size:23px!important}.follow .soc .mut{font-size:10.5px!important}}
+@media (max-width:369px){.followrow .soc b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-height:835px){.login.lg img{max-width:285px}}
 @media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
 @media (max-height:765px){.login.lg img{max-width:215px}}
@@ -431,7 +473,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   #sheet{align-items:center;justify-content:center}
   #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
   #sheet .grab{display:none}
-  #toast{max-width:420px}
+  #toast{left:auto;right:24px;width:min(440px,calc(100% - 48px))}
   .cols>div>:first-child{margin-top:0}
   main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   main .card:has(> .li),main .acard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
@@ -486,8 +528,18 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   .hcols .day{width:auto;height:88px;font-size:14px}
   .hcols .day b{font-size:24px}
   .hcols>div:last-child>.lbl{margin-top:36px}
-  .homefoot{margin:48px auto 0;padding-top:28px;border-top:1px solid #1E1E21;max-width:760px}
+  .homefoot{margin:36px auto 0;padding-top:22px;border-top:1px solid #1E1E21;max-width:860px}
   .homefoot .follow{margin-top:0}
+  .follow{padding:14px 18px 16px;border-radius:18px}
+  .follow .hd{font-size:22px!important}
+  .follow .grid3,.follow .grid4{display:flex;gap:10px;margin-top:10px!important}
+  .follow .soc{flex:1 1 0;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-content:center;align-items:center;justify-items:start;text-align:left;min-height:0;padding:10px 12px;border-radius:14px}
+  .follow .soc .sic{grid-row:1/3}
+  .follow .soc .sic{width:34px;height:34px;border-radius:17px;margin:0;flex:none}
+  .follow .soc .sic svg{width:18px;height:18px}
+  .follow .soc b,.follow .soc .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.25}
+  .follow .soc b{font-size:14px}
+  .follow .soc .mut{font-size:12px!important}
   .homefoot .legalfoot{font-size:14px;margin:22px 0 4px}
 }
 </style>
@@ -504,6 +556,17 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 /* billing history on Profile */
 .lbl.sec.dlbl{display:none}
 @media (min-width:1024px) and (min-height:561px){.lbl.sec.dlbl{display:block}.cols>div>.dlbl{margin-top:4px!important}}
+/* Shop: both columns start on one line and end on one line; same heading offset */
+@media (min-width:700px) and (min-height:561px){
+.cols.shopcols{align-items:stretch}
+.cols.shopcols>div{display:flex;flex-direction:column;min-width:0}
+.cols.shopcols>div>.lbl.sec{margin:0 0 12px!important}
+.cols.shopcols .memcard{flex:1;gap:12px}
+.cols.shopcols .memcard>.btn,.cols.shopcols .memcard>button{margin-top:auto}
+.cols.shopcols .pkstack{flex:1;gap:12px}
+.cols.shopcols .pkstack>.cls{flex:1}
+}
+@media (min-width:700px),(max-height:560px) and (orientation:landscape){.shopcols .pk .sp>.sm{white-space:normal;padding-right:6px}}
 .bill{padding:6px 16px 10px}
 .billtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 0 12px;border-bottom:1px solid #2A2124}
 .bill-row{padding:11px 0}
@@ -514,6 +577,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
+  #toast{left:112px;right:max(14px,env(safe-area-inset-right,0px));max-width:520px;margin-left:auto}
   .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   header{grid-column:2;grid-row:1;padding:calc(6px + env(safe-area-inset-top,0px)) max(18px, env(safe-area-inset-right,0px)) 6px 18px}
   .logo,.logo img{height:42px}
@@ -555,7 +619,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   <main id="main"><p class="empty">Loading BetterMe…</p></main>
   <nav id="nav" hidden></nav>
   <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 <script>
 {
@@ -574,7 +638,7 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
@@ -666,6 +730,7 @@ const ICON = {
   check:'<path d="M5 12l5 5L20 7"/>',
   share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>',
   plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',
@@ -674,6 +739,7 @@ const ICON = {
   down:'<path d="M6 9l6 6 6-6"/>',
   doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
 };
@@ -762,7 +828,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:30,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -782,14 +848,17 @@ const founderSave = () => { const d = priceOf('dropin'); return d > 0 ? Math.max
 const founderBreakEven = () => { const d = priceOf('dropin'); return d > 0 ? Math.ceil(priceOf('founder') / d) : 0; };
 function bookSheet(id) {
   const c = findCls(id), u = S.me; if (!c) return;
+  if (guestOf(c, u)) gwLoad(id, () => { if (ui.sheetKind === 'book' && ui.bookId === id) bookSheet(id); });
+  ui.bookId = id;
   const g = guestOf(c, u), full = count(c) >= c.cap, open = cancelOpen(c);
   let box;
-  if (g) box = `<div class="card row"><span style="color:var(--red)">${ico('user', 22)}</span><div class="sp"><div style="font-weight:600">Guest: ${esc(g)}</div><div class="mut sm">Free with your Founder guest pass for ${monthName(c)}.</div></div>${open ? `<button class="btn o s" data-act="rmguest" data-id="${c.id}">Remove</button>` : ''}</div>`;
+  if (g) box = `<div class="card row"><span style="color:var(--red)">${ico('user', 22)}</span><div class="sp"><div style="font-weight:600">Guest: ${esc(g)}</div><div class="mut sm">Free with your Founder guest pass for ${monthName(c)}.</div><div class="sm" style="margin-top:4px">${gwBadge(c.id, u)}</div></div>${open ? `<button class="btn o s" data-act="rmguest" data-id="${c.id}">Remove</button>` : ''}</div>${gwOf(c.id, u) && !gwOf(c.id, u).signed || !isLive() && (S.gw || []).some(x => x.cls === c.id && x.host === u && !x.at) ? `<button class="btn o full" data-act="gwshare" data-id="${c.id}" style="margin-top:10px">Send the waiver link again</button>` : ''}`;
   else if (!isFounder(u)) box = '';
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
-  else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><button class="btn" type="submit">Add guest</button></form>`;
+  else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
 const cancelOpen = c => (startsAt(c) - Date.now()) / 36e5 >= R('cutoff');
@@ -882,7 +951,7 @@ function dayStrip(n, marks) {
   }
   return h + '</div>';
 }
-const viewOnly = () => !!(me() && me().role === 'admin') || viewingAs();
+const viewOnly = () => !!(me() && me().role === 'admin' && !superReal()) || viewingAs();
 const voNote = what => viewOnly() ? `<div class="vonote" role="note">${ico('eye', 18)}<span><b>View only.</b> This is what members see. ${what} turned off for the webmaster.</span></div>` : '';
 const voBtn = (label, cls) => `<button class="btn ${cls || 's'}" disabled aria-disabled="true" style="opacity:.45">${label}</button>`;
 const titleBlock = (small, big) => `<div class="title"><small>${small}</small><h1>${big}</h1></div>`;
@@ -899,7 +968,7 @@ function planCard(u) {
     return `<div class="grid2"><div class="card stack"><div class="mut sm">${esc(pl.name)}</div><div class="hd big">${p.credits}<span class="mut" style="font-size:18px"> / ${pl.credits}</span></div><div class="bar"><div style="width:${Math.min(100, p.credits / pl.credits * 100)}%"></div></div><div class="mut sm">classes left</div></div><div class="card stack" style="align-items:center;justify-content:center;text-align:center">${p.end === NEVER ? '<div class="hd" style="font-size:22px">No expiry</div><div class="mut sm">use them any time</div>' : ring(daysBetween(t, p.end) + 1, daysBetween(p.start, p.end) + 1, 'days left') + '<div class="mut sm">days to use them</div>'}</div></div>`;
   }
   const left = daysBetween(t, p.end) + 1, total = daysBetween(p.start, p.end) + 1;
-  return `<div class="card row">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday</div><div class="mut sm" style="margin-top:2px">Renews <span style="white-space:nowrap;color:var(--tx,#fff);font-weight:600">' + fmtDate(addDays(p.end, 1)) + '</span>' + (founderPriceFor(u, addDays(p.end, 1)) < priceOf('founder') ? (x => '</div><div class="sm discln">Your price: <b>' + money(founderPriceFor(u, addDays(p.end, 1))) + '/month</b> <span class="mut">(' + discLabel(x) + (x.until === NEVER ? '' : ', ' + discUntil(x)) + ')</span>')(discOf(u)) : '') : 'Unlimited classes until ' + fmtDate(p.end)}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div style="margin-top:10px"><span class="sm" style="display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:#d8d8dc;line-height:1.3">${used ? 'Guest pass used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : 'Guest pass: <span style="white-space:nowrap">1 <b style="color:#fff">FREE</b> / month</span>'}</span></div>`; })() : ''}</div></div>`;
+  return `<div class="card row plancard">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday</div><div class="mut sm" style="margin-top:2px">Renews <span style="white-space:nowrap;color:var(--tx,#fff);font-weight:600">' + fmtDate(addDays(p.end, 1)) + '</span>' + (founderPriceFor(u, addDays(p.end, 1)) < priceOf('founder') ? (x => '</div><div class="sm discln">Your price: <b>' + money(founderPriceFor(u, addDays(p.end, 1))) + '/month</b> <span class="mut">(' + discLabel(x) + (x.until === NEVER ? '' : ', ' + discUntil(x)) + ')</span>')(discOf(u)) : '') : 'Unlimited classes until ' + fmtDate(p.end)}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div style="margin-top:10px"><span class="sm" style="display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:#d8d8dc;line-height:1.3">${used ? 'Guest pass used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : 'Guest pass: <span style="white-space:nowrap">1 <b style="color:#fff">FREE</b> / month</span>'}</span></div>`; })() : ''}</div></div>`;
 }
 
 /* ---------- client screens ---------- */
@@ -936,7 +1005,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = dueBanner() + titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
-  h += '<div class="cols hcols"><div>';
+  h += '<div class="cols hcols"><div>' + annHome();
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -977,7 +1046,7 @@ function wkBar(manage) {
 function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
   const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
-  const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-expanded="${!!ui.open[c.id]}">${ui.open[c.id] ? 'Hide' : 'Open'}</button>`
+  const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
     : past ? '' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
     : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
@@ -1007,13 +1076,13 @@ function cClasses() {
 const onTrial = u => { const p = S.plans[u]; return !!p && p.id === 'trial' && p.end >= today(); };
 function cShop() {
   let h = titleBlock('Memberships and class packages', 'Shop') + voNote('Buying is') + redeemCard();
-  h += '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Membership</div>';
+  h += '<div class="cols shopcols"><div><div class="lbl sec">Membership</div>';
   const f = PLANS[0];
-  h += `<div class="card stack" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
-  h += '</div><div><div class="lbl sec">Packages</div><div class="stack">';
+  h += `<div class="card stack memcard" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
+  h += '</div><div><div class="lbl sec">Packages</div><div class="stack pkstack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used, pc = p.credits > 1 ? packOff(p) : 0;
     return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(shopDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : viewOnly() ? voBtn('Buy', 'o s') : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
-  return h + '</div><p class="mut sm" style="margin-top:14px">Class credits are used one per class booked.</p></div></div>';
+  return h + '</div></div></div><p class="mut sm pknote" style="margin-top:14px">Class credits are used one per class booked.</p>';
 }
 const VIDS = [
   {id:'v1', t:'Full Body Strength', c:'Strength', m:32, at:2}, {id:'v2', t:'HIIT Burner', c:'HIIT', m:24, at:5},
@@ -1071,12 +1140,22 @@ function billCard(u) {
     shown.map(r => `<div class="li bill-row"><div class="sp"><div class="bn">${esc(planById(r.plan).name)}</div><div class="mut sm">${esc(new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}))}${r.method ? ' · ' + esc(r.method) : ''}</div></div>${r.gift ? '<span class="pill g">Free</span>' : `<div class="hd bamt">${money(r.amount)}</div>`}</div>`).join('') +
     (rows.length > N ? `<button class="btn o s full" data-act="billall" style="margin:10px 0 4px">${all ? 'Show fewer' : 'Show all (' + rows.length + ')'}</button>` : '') + '</div>';
 }
+/* Founder renewal = Member Since + 30 days, rolled forward in 30-day steps to the next one that is not in the past */
+function renewOf(since) { const t = today(), s0 = since || t, n = Math.max(1, Math.ceil(Math.round((parse(t) - parse(s0)) / 864e5) / 30)); return addDays(s0, 30 * n); }
+const welcomedAt = u => (S.welcome && S.welcome[String(u.email || '').toLowerCase()]) || 0;
+function welcomeBlock(u) {
+  const at = welcomedAt(u), when = at ? new Date(at).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '';
+  return `<div class="card" style="margin:12px 0"><div style="font-weight:600">Welcome email</div><div class="mut sm" style="margin:4px 0 10px">${at ? 'Sent ' + when + '. ' : 'Nothing is sent until you tap. '}It tells them how to sign in, set up their profile and book.</div><button class="btn${at ? ' o' : ''} s" data-act="welcome" data-u="${esc(u.id)}">${ico('mail', 18)}${at ? 'Send again' : 'Send welcome email'}</button></div>`;
+}
+const sinceTxt = u => u && u.since ? parse(u.since).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : '';
 function cProfile() {
   const u = me();
   let h = titleBlock('', 'Profile');
   h += `<div class="cols"><div><div class="lbl sec dlbl" style="margin-top:4px">Your details</div><div class="card detcard"><div class="row" style="gap:16px">${avPick(u)}<div class="sp"><div class="hd" style="font-size:22px;word-break:break-word">${esc(u.name)}</div>${avRemove(u)}</div><button class="btn o s" data-act="editacct" data-u="${esc(u.id)}">Edit</button></div>
     <div style="margin-top:10px"><div class="setrow emrow"><div class="mut sm">Email</div><div class="emval">${esc(u.email)}</div></div>${ui.pendingEmail && isLive() ? `<div class="pendmail" role="status"><b>Waiting for confirmation: ${esc(ui.pendingEmail)}</b><br>Open the emails we sent to both your old and new address and tap the link in each (check spam). Then come back to this app.<br><button class="addphone" data-act="refreshmail" type="button" style="margin-top:6px">I confirmed both, refresh</button></div>` : ''}
-    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Optional</span></button>`}</div></div></div>`;
+    <div class="setrow"><div class="sp mut sm">Gender</div>${u.gender && GENDERS[u.gender] ? `<div class="sm" style="font-weight:600;text-align:right">${GENDERS[u.gender]}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add</button>`}</div>
+    <div class="setrow"><div class="sp mut sm">Member since</div><div class="sm" style="font-weight:600;text-align:right">${esc(fmtSince(u.since) || 'Not available')}</div></div>
+    <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Needed</span></button>`}</div></div></div>`;
   h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id) + shareCard(u) + (S.plans[u.id] && S.plans[u.id].id === 'founder' && S.plans[u.id].end >= today() ? '<p class="mut sm" style="margin:8px 2px 0">To change or cancel your membership, contact Coach Kwan.</p>' : '');
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
@@ -1086,23 +1165,28 @@ function cProfile() {
     ['low', 'Low on classes', 'Coming soon'],
     ['renew', 'Membership renewal', 'Coming soon']]);
   h += '<p class="mut sm">Reminders and confirmations show up in your alerts, and on your phone when phone notifications are on.</p>';
-  h += `<div class="lbl sec">Questions?</div><div class="card" style="padding:12px 16px"><a class="sm" href="mailto:${esc(contactEmail())}" style="color:var(--red);font-weight:600;text-decoration:none;word-break:break-all">${esc(contactEmail())}</a></div>`;
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
+  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
 /* ---------- coach screens ---------- */
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}</div></div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div></div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
+function classSheet(id) {
+  const c = findCls(id); if (!c) return;
+  const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
+  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div><div class="lbl sec">Booked</div>${roster(c)}${acts}`);
+}
 function coachCls(c, removable) {
-  const open = ui.open[c.id];
+  const open = false;
   const done = isPast(c);
-  return `<div class="card" style="padding:12px 14px${done ? ';opacity:.6' : ''}"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap;color:${done ? 'var(--mut)' : 'var(--red)'}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '') : '') + '</div>' : ''}</div>`;
+  return `<div class="card" style="padding:12px 14px${done ? ';opacity:.6' : ''}"><button data-act="toggle" data-id="${c.id}" aria-haspopup="dialog" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap;color:${done ? 'var(--mut)' : 'var(--red)'}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">Open</span></button>
+</div>`;
 }
 /* ---------- challenges ---------- */
 const CTYPES = {
@@ -1313,26 +1397,29 @@ function chSheet(id) {
     const top = board.slice(0, 10), r = board.findIndex(b => b.uid === S.me);
     h += '<div class="card" style="padding:4px 12px">' + top.map((b, i) => `<div class="li${b.uid === S.me ? ' me' : ''}"><span class="rank${i < 3 ? ' r' + (i + 1) : ''}">${i + 1}</span>${avi(S.users.find(x => x.id === b.uid) || {name:userName(b.uid)}, 34)}<div class="sp" style="font-weight:600">${esc(userName(b.uid))}${b.uid === S.me ? ' (you)' : ''}</div><div class="sm">${esc(fmtVal(ch, b.v))}</div></div>`).join('') + (r > 9 ? `<div class="li me"><span class="rank">${r + 1}</span>${avi(me(), 34)}<div class="sp" style="font-weight:600">You</div><div class="sm">${esc(fmtVal(ch, board[r].v))}</div></div>` : '') + '</div>';
   }
-  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button>${st !== 'past' ? `<button class="btn o s" data-act="chend" data-id="${esc(ch.id)}">End now</button>` : `<button class="btn o s" data-act="chdel" data-id="${esc(ch.id)}">Delete</button>`}</div>`;
+  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button><button class="btn o s" data-act="chcm" data-id="${esc(ch.id)}">${ch.cmOff ? 'Turn comments on' : 'Turn comments off'}</button></div>${st !== 'past' ? `<button class="btn o s full" data-act="chend" data-id="${esc(ch.id)}" style="margin-top:8px">End now</button>` : ''}<button class="btn o s full" data-act="chdel" data-id="${esc(ch.id)}" style="margin-top:8px;color:var(--red);border-color:var(--red)">Delete challenge</button>`;
   else if (joined && st !== 'past') h += `<button class="btn o s full" data-act="chleave" data-id="${esc(ch.id)}" style="margin-top:12px;border:0;color:var(--mut)">Leave challenge</button>`;
-  h += viewOnly() ? cmViewHtml(ch) : cmHtml(ch);
+  h += ch.cmOff && !coach ? '<div class="lbl sec">Comments</div><div class="card empty">Comments are turned off for this challenge.</div>' : (ch.cmOff ? '<div class="card sm" style="margin-top:14px">Comments are off. Members can\'t see or add comments. You can still delete them.</div>' : '') + (viewOnly() ? cmViewHtml(ch) : ch.cmOff ? cmViewHtml(ch) : cmHtml(ch));
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:14px">Done</button>');
 }
 function chForm(id) {
   const ch = (S.challenges || []).find(x => x.id === id), t0 = today();
   ui.chPhoto = ch && ch.photo ? ch.photo : '';
   const d = ch || {id:'', title:'', type:'weight', desc:'', start:addDays(t0, 3), end:addDays(t0, 31), goal:5, unit:'', prize:'', priv:false};
+  const lk = ch ? ' lk' : '', ro = ch ? ' readonly' : '', dis = ch ? ' disabled' : '', ended = ch && chStatus(ch) === 'past';
   openSheet(`<form id="chform" class="stack" novalidate><input type="hidden" name="cid" value="${esc(d.id)}"><div class="hd" style="font-size:24px">${ch ? 'Edit challenge' : 'Post a challenge'}</div>
+    ${ch ? `<p class="mut sm lknote" style="margin:0">${ico('lock', 16)}<span>Once posted, the rules are locked so nobody can change them midway. You can still change the name and photo, extend the end date, and turn comments on or off. To end early, use End now.</span></p>` : ''}
     <label class="f" for="ch-title">Name<input id="ch-title" name="title" value="${esc(d.title)}" placeholder="New Year Shred" maxlength="40" required></label>
-    <label class="f" for="ch-type">Type<select id="ch-type" name="type">${Object.entries(CTYPES).map(([k, v]) => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    <label class="f${lk}" for="ch-type">Type<select id="ch-type" name="type"${dis}>${Object.entries(CTYPES).map(([k, v]) => `<option value="${k}" ${k === d.type ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
     <div class="f" style="position:relative"><span>Photo (optional)</span><div id="ch-photo-box">${chPhotoBox()}</div><input id="ch-photo" name="photofile" type="file" accept="image/*" style="position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none"></div>
-    <label class="f" for="ch-desc">How it works<textarea id="ch-desc" name="desc" maxlength="400" placeholder="Rules, how to log, anything members should know">${esc(d.desc)}</textarea></label>
-    <div class="grid2"><label class="f" for="ch-start">Starts<input id="ch-start" name="start" type="date" value="${esc(d.start)}" required></label><label class="f" for="ch-end">Ends<input id="ch-end" name="end" type="date" value="${esc(d.end)}" required></label></div>
-    <div class="grid2"><label class="f" for="ch-goal"><span id="ch-goal-l">${CTYPES[d.type].goalLabel}</span><input id="ch-goal" name="goal" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(d.goal)}" required></label><label class="f" for="ch-unit">Unit<input id="ch-unit" name="unit" value="${esc(d.type === 'custom' ? d.unit : CTYPES[d.type].unit)}" ${d.type === 'custom' ? '' : 'readonly'} placeholder="push-ups"></label></div>
-    <label class="f" for="ch-fee">Entry fee in dollars (optional)<input id="ch-fee" name="fee" type="number" inputmode="decimal" step="0.01" min="0" max="500" value="${d.fee ? esc(String(d.fee / 100)) : ''}" placeholder="Leave blank for free"></label>
-    <p class="mut sm" style="margin:-6px 0 0">If you set a fee, members pay it before they're enrolled. A change only affects people who join after it.</p>
-    <label class="f" for="ch-prize">Prize (optional)<input id="ch-prize" name="prize" value="${esc(d.prize)}" placeholder="Free month of membership" maxlength="60"></label>
-    <label class="chk" for="ch-priv"><input id="ch-priv" name="priv" type="checkbox" ${d.priv ? 'checked' : ''}>Keep the leaderboard private (only I see it)</label>
+    <label class="f${lk}" for="ch-desc">How it works<textarea id="ch-desc" name="desc" maxlength="400"${ro} placeholder="Rules, how to log, anything members should know">${esc(d.desc)}</textarea></label>
+    <div class="grid2"><label class="f${lk}" for="ch-start">Starts<input id="ch-start" name="start" type="date" value="${esc(d.start)}"${ro} required></label><label class="f${ended ? ' lk' : ''}" for="ch-end">Ends${ch && !ended ? ' (extend only)' : ''}<input id="ch-end" name="end" type="date" value="${esc(d.end)}" ${ch ? 'min="' + esc(d.end) + '"' : ''}${ended ? ro : ''} required></label></div>
+    <div class="grid2"><label class="f${lk}" for="ch-goal"><span id="ch-goal-l">${CTYPES[d.type].goalLabel}</span><input id="ch-goal" name="goal" type="number" inputmode="decimal" step="0.1" min="0.1" value="${esc(d.goal)}"${ro} required></label><label class="f${lk}" for="ch-unit">Unit<input id="ch-unit" name="unit" value="${esc(d.type === 'custom' ? d.unit : CTYPES[d.type].unit)}" ${d.type === 'custom' && !ch ? '' : 'readonly'} placeholder="push-ups"></label></div>
+    <label class="f${lk}" for="ch-fee">Entry fee in dollars (optional)<input id="ch-fee" name="fee" type="number" inputmode="decimal" step="0.01" min="0" max="500" value="${d.fee ? esc(String(d.fee / 100)) : ''}"${ro} placeholder="Leave blank for free"></label>
+    ${ch ? '' : '<p class="mut sm" style="margin:-6px 0 0">If you set a fee, members pay it before they\'re enrolled. It can\'t be changed after you post.</p>'}
+    <label class="f${lk}" for="ch-prize">Prize (optional)<input id="ch-prize" name="prize" value="${esc(d.prize)}"${ro} placeholder="Free month of membership" maxlength="60"></label>
+    <label class="chk${lk}" for="ch-priv"><input id="ch-priv" name="priv" type="checkbox"${dis} ${d.priv ? 'checked' : ''}>Keep the leaderboard private (only I see it)</label>
+    <label class="chk" for="ch-cmoff"><input id="ch-cmoff" name="cmoff" type="checkbox" ${d.cmOff ? 'checked' : ''}>Turn comments off</label>
     ${ch ? '' : '<label class="chk" for="ch-notify"><input id="ch-notify" name="notify" type="checkbox" checked>Notify all members</label>'}
     <button class="btn" type="submit">${ch ? 'Save changes' : 'Post challenge'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1397,6 +1484,84 @@ function kAlerts() {
   h += `<div id="alist">${alertsList()}</div>`;
   return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Full purchase records are in Sales and in Stripe.</p>';
 }
+/* ---------- announcements (promo images, ads, news on members' Home) ---------- */
+const ANN = {title:32, body:80, label:18};
+const annList = () => S.anns || [];
+const annLiveNow = a => !a.hidden && (!a.start || a.start <= today()) && (!a.end || a.end >= today());
+const annStatus = a => a.hidden ? 'Hidden' : a.start && a.start > today() ? 'Scheduled' : a.end && a.end < today() ? 'Ended' : 'Live';
+const annOk = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '');
+function annCard(a) {
+  const lk = annOk(a.url);
+  return `<div class="ann${a.img ? '' : ' promo'}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy">` : ''}<div class="ab"><h3 class="at">${esc(a.title)}</h3>${a.body ? `<p class="atx">${esc(a.body)}</p>` : ''}${lk ? `<a class="abtn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label || 'Learn more')}</a>` : ''}</div></div>`;
+}
+const annHome = () => annList().filter(annLiveNow).slice(0, 3).map(annCard).join('');
+function annMgr() {
+  const l = annList();
+  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0">Shows at the top of every member's Home. Great for promos, new offers or a business you want to share.</p>
+    <button class="btn" data-act="annnew">${ico('upload', 18)}New announcement</button>
+    ${l.length ? l.map(a => `<div class="annrow">${a.img ? `<img src="${esc(a.img)}" alt="">` : '<div class="annph"></div>'}<div class="sp"><div class="t">${esc(a.title)}</div><div class="mut sm">${annStatus(a)}</div></div><button class="btn o s" data-act="annedit" data-id="${esc(a.id)}">Edit</button></div>`).join('') : '<div class="card empty">Nothing posted yet.</div>'}
+    <button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+}
+const annPhotoBox = () => ui.annImg ? `<img class="chphoto" src="${esc(ui.annImg.url)}" alt="Picture preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ann-photo">${ico('upload', 18)}Change picture</label><button type="button" class="phbtn" data-act="annphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ann-photo" style="width:100%">${ico('upload', 18)}Add a picture</label>`;
+function annForm(id) {
+  const a = annList().find(x => x.id === id);
+  ui.annImg = a && a.img ? {url: a.img, old: true} : null;
+  const d = a || {id:'', title:'', body:'', url:'', label:'', start:'', end:''};
+  openSheet(`<form id="annform" class="stack" novalidate><input type="hidden" name="aid" value="${esc(d.id)}"><div class="hd" style="font-size:24px;padding-right:44px">${a ? 'Edit announcement' : 'New announcement'}</div>
+    <div class="f" style="position:relative"><span>Picture (optional, wide pictures look best)</span><div id="ann-photo-box">${annPhotoBox()}</div><input id="ann-photo" name="photofile" type="file" accept="image/jpeg,image/png,image/webp,image/*" style="position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none"></div>
+    <label class="f" for="ann-title">Title<input id="ann-title" name="title" value="${esc(d.title)}" maxlength="${ANN.title}" placeholder="Bring a friend week" required><span class="annct" id="ann-title-ct">${d.title.length}/${ANN.title}</span></label>
+    <label class="f" for="ann-body">Short line (optional)<input id="ann-body" name="body" value="${esc(d.body)}" maxlength="${ANN.body}" placeholder="Friends train free all week"><span class="annct" id="ann-body-ct">${d.body.length}/${ANN.body}</span></label>
+    <label class="f" for="ann-url">Link (optional, https://)<input id="ann-url" name="url" type="url" inputmode="url" value="${esc(d.url)}" maxlength="300" placeholder="https://"></label>
+    <label class="f" for="ann-label">Button text<input id="ann-label" name="label" value="${esc(d.label)}" maxlength="${ANN.label}" placeholder="Learn more"></label>
+    <div class="grid2"><label class="f" for="ann-start">Show from (optional)<input id="ann-start" name="start" type="date" value="${esc(d.start)}"></label><label class="f" for="ann-end">Hide after (optional)<input id="ann-end" name="end" type="date" value="${esc(d.end)}"></label></div>
+    ${a ? '' : '<label class="chk" for="ann-notify"><input id="ann-notify" name="notify" type="checkbox">Also notify all members</label>'}
+    <div class="lbl sec" style="margin-top:4px">Preview</div><div id="ann-prev"></div>
+    <button class="btn" type="submit">${a ? 'Save changes' : 'Post'}</button>
+    ${a ? `<div class="grid2"><button class="btn o" type="button" data-act="annhide" data-id="${esc(a.id)}">${a.hidden ? 'Show again' : 'Hide'}</button><button class="btn o" type="button" data-act="anndel" data-id="${esc(a.id)}" style="color:var(--red)">Delete</button></div>` : ''}
+    <button class="btn o" type="button" data-act="annmgr" style="border:0">Back</button></form>`);
+  annPrev();
+}
+function annPrev() {
+  const f = document.getElementById('annform'), b = document.getElementById('ann-prev'); if (!f || !b) return;
+  const g = n => f.elements[n] ? String(f.elements[n].value || '') : '';
+  const ct = (i, n) => { const e = document.getElementById(i); if (e) e.textContent = g(n).length + '/' + ANN[n === 'title' ? 'title' : 'body']; };
+  ct('ann-title-ct', 'title'); ct('ann-body-ct', 'body');
+  b.innerHTML = annCard({title: g('title').trim() || 'Your title here', body: g('body').trim(), img: ui.annImg && ui.annImg.url, url: g('url').trim(), label: g('label').trim()});
+}
+/* resize to a 16:9 JPEG, 1200 px wide, well under 1 MB; always JPEG so only safe image types ever upload */
+function shrinkAnn(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '')) return rej(new Error('Use a JPEG, PNG or WebP picture.'));
+    if (file.size > 25e6) return rej(new Error('That picture is too big. Pick one under 25 MB.'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = Math.min(1200, Math.round(Math.min(img.width, img.height * 16 / 9))), h = Math.round(w * 9 / 16);
+      const sw = Math.min(img.width, img.height * 16 / 9), sh = sw * 9 / 16, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#151517'; x.fillRect(0, 0, w, h);
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h); URL.revokeObjectURL(url);
+      const go = q => c.toBlob(b => { if (!b) return rej(new Error('Could not process that picture.')); if (b.size > 450e3 && q > 0.5) return go(q - 0.1); const fr = new FileReader(); fr.onload = () => res({blob: b, url: fr.result}); fr.readAsDataURL(b); }, 'image/jpeg', q);
+      go(0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That picture could not be opened. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+async function annUpload(blob) {
+  const t = await sb.token(), name = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '' + Math.random().toString(36).slice(2)) + '.jpg';
+  let r; try { r = await fetch(SB.url + '/storage/v1/object/announcements/' + name, {method: 'POST', headers: {apikey: SB.key, Authorization: 'Bearer ' + t, 'Content-Type': 'image/jpeg'}, body: blob}); } catch (e) { throw new Error("Can't reach the server. Check your connection."); }
+  if (!r.ok) throw new Error('Could not upload the picture. Try again.');
+  return SB.url + '/storage/v1/object/public/announcements/' + name;
+}
+const annDelImg = async url => { try { const m = /\/object\/public\/announcements\/([^/?]+)$/.exec(url || ''); if (m) { const t = await sb.token(); await fetch(SB.url + '/storage/v1/object/announcements/' + m[1], {method: 'DELETE', headers: {apikey: SB.key, Authorization: 'Bearer ' + t}}); } } catch (e) {} };
+async function annLoad() {
+  const r = await sb.rest('/announcements?select=id,title,body,image_url,link_url,link_label,starts_on,ends_on,hidden&order=created_at.desc&limit=50').catch(() => null);
+  if (Array.isArray(r)) S.anns = r.map(x => ({id: x.id, title: x.title, body: x.body || '', img: x.image_url || '', url: x.link_url || '', label: x.link_label || '', start: x.starts_on || '', end: x.ends_on || '', hidden: !!x.hidden}));
+}
+async function annLive(work, msg) {
+  try { await work(); await annLoad(); DB.save(); render(); annMgr(); if (msg) toast(msg); return true; }
+  catch (e) { toast(e.message || 'Could not save. Try again.'); return false; }
+}
+const annRow = a => ({title: a.title, body: a.body, image_url: a.img || null, link_url: a.url || null, link_label: a.label, starts_on: a.start || null, ends_on: a.end || null, hidden: !!a.hidden});
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
@@ -1406,7 +1571,8 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
-  h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
+  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; }
+  h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
   h += '</div><div><div class="lbl sec">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
@@ -1418,8 +1584,6 @@ function kSchedule() {
   let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
     h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + weekGrid(true);
-    const op = S.classes.filter(c => ui.open[c.id]).sort(byWhen);
-    if (op.length) h += '<div class="lbl sec">Open classes</div><div class="stack">' + op.map(c => coachCls(c, true)).join('') + '</div>';
     return h + '<p class="mut sm" style="margin-top:14px">Open a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
   }
   h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
@@ -1456,17 +1620,18 @@ function memberLine(u) {
   const xl = extraLeft(p);
   return [pl.name + ' · until ' + fmtDate(p.end) + (xl ? ' · +' + xl + (xl === 1 ? ' bonus class' : ' bonus classes') : ''), 'g'];
 }
+const impOnly = u => u.role === 'client' && (u.pending || (u.imported && !u.live));
 function kMembers() {
   const cl = S.users.filter(u => u.role === 'client').sort((a, b) => isDue(b.id) - isDue(a.id)), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
   const dues = cl.filter(u => isDue(u.id));
   if (S.me === 'coach' && dues.length) h += `<div class="card" style="border-color:var(--red);margin-bottom:12px" role="status"><div style="font-weight:600;color:var(--red)">${dues.length} ${dues.length === 1 ? 'member needs' : 'members need'} to pay</div><div class="mut sm">${dues.map(u => esc(u.name)).join(' and ')} can't book until paid. Tap a name below to call or message.</div></div>`;
-  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line, k] = memberLine(u); const p = S.plans[u.id]; const st = isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
-  const uns = cl.filter(u => !signed(u.id)).length;
+  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+    return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">Imported · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending || signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
+  const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
-  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>`;
+  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p><button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>${S.me === 'coach' ? `<button class="btn full" data-act="addmember" style="margin-top:10px">${ico('plus', 18)}Add a member</button>` : ''}${cl.some(impOnly) ? `<button class="btn o full" data-act="clrimp" style="margin-top:10px;color:var(--red)">Delete all imported clients (${cl.filter(impOnly).length})</button>` : ''}`;
 }
 /* ---------- Vagaro import ---------- */
 function parseCSV(text) {
@@ -1501,21 +1666,41 @@ async function readRows(file) {
   const X = await loadXLSX(), wb = X.read(new Uint8Array(buf), {type:'array'});
   return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
 }
+const normGender = v => { v = String(v || '').trim().toLowerCase(); return !v ? '' : /^(f|female|woman)$/.test(v) ? 'female' : /^(m|male|man)$/.test(v) ? 'male' : ''; };
+function parseSince(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  let y, m, d, x;
+  if ((x = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +x[1]; m = +x[2]; d = +x[3]; }
+  else if ((x = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) { m = +x[1]; d = +x[2]; y = +x[3]; if (y < 100) y += y < 70 ? 2000 : 1900; }
+  else { const t = new Date(v); if (isNaN(t)) return ''; y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); }
+  if (!(y >= 1990 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+  return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
 function mapClients(rows) {
   const norm = c => String(c || '').toLowerCase().replace(/[^a-z]/g, '');
   const hi = rows.slice(0, 15).findIndex(r => r.some(c => /email/.test(norm(c))) && r.some(c => /name/.test(norm(c))));
   if (hi < 0) return null;
   const H = rows[hi].map(norm), col = re => H.findIndex(h => re.test(h));
-  const ix = {email:col(/email/), first:col(/^first(name)?$/), last:col(/^last(name)?$/), name:col(/^(customer|client|full|member)?name$/), phone:H.findIndex(h => /mobile|cell/.test(h)) >= 0 ? H.findIndex(h => /mobile|cell/.test(h)) : col(/phone/)};
+  const ix = {email:col(/email/), first:col(/^first(name)?$/), last:col(/^last(name)?$/), name:col(/^(customer|client|full|member)?name$/), phone:H.findIndex(h => /mobile|cell/.test(h)) >= 0 ? H.findIndex(h => /mobile|cell/.test(h)) : col(/phone/), gender:col(/^(gender|sex)$/), since:col(/^(customer|member|client)?since(date)?$|^datecreated$|^joined(date)?$/), memb:col(/^(active)?memberships?(name|type)?$/)};
   const out = [], seen = new Set(); let bad = 0;
   for (const r of rows.slice(hi + 1)) {
     const g = i => i >= 0 ? String(r[i] || '').trim().replace(/\s+/g, ' ') : '';
     const name = (ix.first >= 0 ? [g(ix.first), g(ix.last)].filter(Boolean).join(' ') : '') || g(ix.name), email = g(ix.email).toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { if (r.some(c => String(c).trim())) bad++; continue; }
     if (seen.has(email)) continue; seen.add(email);
-    out.push({name:name.replace(/\b\w/g, m => m.toUpperCase()), email, phone:g(ix.phone)});
+    const mv = g(ix.memb);
+    out.push({name:name.replace(/\b\w/g, m => m.toUpperCase()), email, phone:g(ix.phone), gender:normGender(g(ix.gender)), since:parseSince(g(ix.since)), memb:mv, founder:!!mv && !/^((none|no|n\/a|na|cancel+ed|expired|inactive)\b|[-–—_.\s]+$)/i.test(mv)});
   }
   return {list:out, bad};
+}
+function addMemberSheet() {
+  openSheet(`<form id="addmem" class="stack" novalidate><div class="hd" style="font-size:24px;padding-right:44px">Add a member</div>
+    <p class="mut sm" style="margin:0">Adds them to Members. No email is sent. They sign in with this email when they're ready.</p>
+    <label class="f" for="am-name">Name<input id="am-name" name="name" autocomplete="off" required></label>
+    <label class="f" for="am-email">Email<input id="am-email" name="email" type="email" autocomplete="off" required></label>
+    <label class="f" for="am-phone">Phone number<input id="am-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(555) 123-4567" maxlength="30" required></label>
+    <div class="f"><span id="am-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="am-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"><span>${l}</span></label>`).join('')}</div></div>
+    <button class="btn" type="submit">Add member</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function importSheet() {
   const m = ui.imp;
@@ -1527,9 +1712,10 @@ function importSheet() {
   } else {
     const dup = m.list.filter(c => S.users.some(u => u.email.toLowerCase() === c.email)), fresh = m.list.filter(c => !dup.includes(c));
     h += `<div class="card stack" style="margin:12px 0"><div class="mut sm">${esc(m.file)}</div><div class="hd big">${fresh.length}</div><div class="sm">new client${fresh.length === 1 ? '' : 's'} to add</div>
+      ${fresh.some(c => c.founder) ? `<div class="sm">${fresh.filter(c => c.founder).length} with a membership get Founder when they sign in<span class="mut"> (${esc([...new Set(fresh.filter(c => c.founder).map(c => c.memb))].slice(0, 4).join(', '))})</span></div>` : ''}${fresh.some(c => c.gender) || fresh.some(c => c.since) ? `<div class="mut sm">${fresh.filter(c => c.gender).length} with gender, ${fresh.filter(c => c.since).length} with a customer-since date</div>` : ''}
       ${dup.length ? `<div class="mut sm">${dup.length} already in the app, skipped</div>` : ''}${m.bad ? `<div class="mut sm">${m.bad} row${m.bad === 1 ? '' : 's'} without a name or valid email, skipped</div>` : ''}</div>`;
     if (fresh.length) h += '<div class="lbl" style="margin-top:0">First few</div><div class="card" style="padding:4px 16px">' + fresh.slice(0, 5).map(c => `<div class="li"><div class="ini">${esc(initials(c.name))}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${esc(c.email)}</div></div></div>`).join('') + '</div>';
-    h += `<p class="mut sm">Each client signs the waiver and terms the first time they log in. When the app is live, they get an email to set up their login.</p><div class="stack">${fresh.length ? `<button class="btn" data-act="doimport">Add ${fresh.length} client${fresh.length === 1 ? '' : 's'}</button>` : ''}<button class="btn o" data-act="reimport">Choose a different file</button></div>`;
+    h += `<p class="mut sm">Clients are saved to your Members list. They are not emailed. Each signs the waiver and terms the first time they sign in with this email.</p><div class="stack">${fresh.length ? `<button class="btn" data-act="doimport">Add ${fresh.length} client${fresh.length === 1 ? '' : 's'}</button>` : ''}<button class="btn o" data-act="reimport">Choose a different file</button></div>`;
   }
   openSheet(h);
 }
@@ -1593,6 +1779,103 @@ function legalSheet(kind) {
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:22px;padding-right:44px">${LEGAL[kind].title}</div>${note}<div class="legal" style="margin-top:10px">${legalText(kind)}</div><button class="btn full" data-act="close" style="margin-top:6px">Done</button>`);
 }
 const legalLinks = () => `<div class="legalfoot"><button class="lnk" data-act="legal" data-k="terms">Terms</button><button class="lnk" data-act="legal" data-k="privacy">Privacy</button><button class="lnk" data-act="legal" data-k="waiver">Waiver</button></div>`;
+/* ---------- guest waivers: a guest signs by emailed link, no account; Coach Kwan sees guests as leads ---------- */
+const GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
+const gwUrl = t => location.origin + location.pathname.replace(/index\.html$/, '') + '#/waiver/' + t;
+const anonRpc = (name, args) => sb.call('/rest/v1/rpc/' + name, {method: 'POST', headers: {Authorization: 'Bearer ' + SB.key}, body: JSON.stringify(args || {})});
+const gwRows = cid => isLive() ? ((ui.gws = ui.gws || {})[cid] || []) : (S.gw || []).filter(g => g.cls === cid).map(g => ({id: g.id, guest_name: g.name, host_id: g.host, signed: !!g.at}));
+const gwOf = (cid, host) => gwRows(cid).find(g => g.host_id === host);
+function gwBadge(cid, host) {
+  const r = gwOf(cid, host); if (!r) return '';
+  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn">Waiver pending</span>';
+}
+function gwLoad(cid, then) {
+  if (!isLive()) return;
+  ui.gwAt = ui.gwAt || {}; ui.gws = ui.gws || {};
+  if (Date.now() - (ui.gwAt[cid] || 0) < 15000) return;
+  ui.gwAt[cid] = Date.now();
+  rpc('guest_waiver_status', {p_class: cid}).then(r => { ui.gws[cid] = r || []; if (then) then(); }).catch(() => {});
+}
+function gwShareSheet(g) {
+  const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
+  const body = 'Hi ' + g.name + ', ' + userName(S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
+  ui.gwShare = {url, body, email: g.email};
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
+    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p>
+    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Email it to ${esc(g.email)}</a>
+    ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
+  ui.sheetKind = 'gwshare';
+}
+function gwAction(d) {
+  if (d.act === 'gwcopy') { const u = ui.gwShare && ui.gwShare.url; if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied.'), () => toast(u)); }
+  if (d.act === 'gwnative') { const s = ui.gwShare; if (s) navigator.share({title: 'Your waiver', text: s.body}).catch(() => {}); }
+  if (d.act === 'gwshare') {
+    const c = findCls(d.id); if (!c) return;
+    if (isLive()) { const r = gwOf(c.id, S.me); if (!r) return toast('No waiver request found for that guest.'); rpc('guest_waiver_link', {p_id: r.id}).then(x => gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c.id})).catch(e => toast(e.message)); return; }
+    const g = (S.gw || []).find(x => x.cls === c.id && x.host === S.me); if (g) gwShareSheet(g); else toast('No waiver request found for that guest.');
+  }
+  if (d.act === 'leads') { ui.leadsAt = 0; leadsLoad(); leadsSheet(); }
+  if (d.act === 'leadst') {
+    const r = leadRows().find(x => x.id === d.id); if (!r) return;
+    if (isLive()) rpc('guest_lead_update', {p_id: d.id, p_status: d.s, p_note: r.lead_note || null}).then(() => { r.lead_status = d.s; leadsSheet(); render(); }).catch(e => toast(e.message));
+    else { const g = (S.gw || []).find(x => x.id === d.id); if (g) { g.status = d.s; DB.save(); leadsSheet(); render(); } }
+  }
+}
+function leadRows() {
+  if (isLive()) return ui.leads || [];
+  return (S.gw || []).map(g => { const c = findCls(g.cls); return {id: g.id, guest_name: g.name, guest_email: g.email, guest_phone: g.phone || '', contact_ok: !!g.ok, signed_at: g.at || null, lead_status: g.status || 'new', lead_note: '', created_at: g.created || '', host_name: userName(g.host), class_name: c ? c.name : 'a class', starts_at: c ? c.date : ''}; }).reverse();
+}
+const leadNew = () => leadRows().filter(r => r.lead_status === 'new').length;
+function leadsLoad() {
+  if (!isLive() || Date.now() - (ui.leadsAt || 0) < 60000) return;
+  ui.leadsAt = Date.now();
+  rpc('guest_leads').then(r => { const n = (ui.leads || []).length; ui.leads = r || []; if ((ui.leads.length !== n) || sheet.classList.contains('on') && ui.sheetKind === 'leads') { if (ui.sheetKind === 'leads') leadsSheet(); render(); } }).catch(() => {});
+}
+function leadsSheet() {
+  const rows = leadRows().slice().sort((a, b) => (a.lead_status === 'new' ? 0 : 1) - (b.lead_status === 'new' ? 0 : 1));
+  const lab = {new: 'New', contacted: 'Contacted', joined: 'Joined', not_interested: 'Not interested'};
+  const card = r => `<div class="card" style="${r.lead_status === 'new' ? 'border-color:var(--red)' : 'opacity:.8'}"><div class="row" style="gap:8px;align-items:flex-start"><div class="sp"><div style="font-weight:600">${esc(r.guest_name)}</div><div class="mut sm">Guest of ${esc(r.host_name)} · ${esc(r.class_name)}${r.starts_at ? ', ' + esc(String(r.starts_at).length > 10 ? fmtDate(ymd(new Date(r.starts_at))) : fmtDate(r.starts_at)) : ''}</div></div><span class="pill ${r.lead_status === 'new' ? 'k' : ''}">${lab[r.lead_status] || 'New'}</span></div>
+    <div class="sm" style="margin-top:8px;line-height:1.7">${r.guest_phone ? `<a href="tel:${esc(r.guest_phone)}" style="color:var(--red)">${esc(r.guest_phone)}</a><br>` : '<span class="warn">Hasn\'t signed yet, no phone</span><br>'}<a href="mailto:${esc(r.guest_email)}" style="color:var(--red);word-break:break-all">${esc(r.guest_email)}</a></div>
+    <div class="mut sm" style="margin-top:6px">${r.signed_at ? 'Waiver signed' : '<span class="warn">Waiver pending</span>'}${r.signed_at ? ' · ' + (r.contact_ok ? 'OK to contact about classes' : 'Did not opt in to follow-ups') : ''}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${['contacted', 'joined', 'not_interested'].filter(s => s !== r.lead_status).map(s => `<button class="btn o s" data-act="leadst" data-id="${esc(r.id)}" data-s="${s}">${s === 'contacted' ? 'Mark contacted' : s === 'joined' ? 'Joined' : 'Not interested'}</button>`).join('')}</div></div>`;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Guest leads</div><p class="mut sm" style="margin:0 0 12px">Guests of Founder Members who signed the waiver. Follow up and mark where they stand.</p><div class="stack">${rows.length ? rows.map(card).join('') : '<div class="card empty">No guests yet.</div>'}</div>`);
+  ui.sheetKind = 'leads';
+}
+function gwPage() {
+  hdr.innerHTML = '<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" alt="BetterMe Fitness and Performance"></span>'; nav.hidden = true;
+  const st = ui.gwp = ui.gwp || {};
+  const L = (S.gw || []).find(g => g.token === GW_TOK);
+  if (!st.started) {
+    st.started = 1;
+    const p = L ? Promise.resolve((c => ({guest_name: L.name, email: L.email, host: userName(L.host).split(' ')[0], class_name: c ? c.name : 'class', starts_at: c ? c.date + 'T' + c.time : '', signed: !!L.at, local: 1}))(findCls(L.cls))) : anonRpc('guest_waiver_get', {p_token: GW_TOK});
+    p.then(d => { st.d = d; render(); }).catch(e => { st.err = e.message || 'Could not load this link.'; render(); });
+  }
+  let h;
+  if (st.err) h = `<div class="card stack"><div class="hd" style="font-size:24px">Link problem</div><p class="mut" style="margin:0">${esc(st.err)}</p></div>`;
+  else if (!st.d) h = '<div class="card" style="text-align:center">Loading your waiver…</div>';
+  else if (st.d.signed || st.done) h = `<div class="card stack" style="text-align:center"><div class="hd" style="font-size:26px">You're all set${st.d.guest_name ? ', ' + esc(st.d.guest_name.split(' ')[0]) : ''}!</div><p class="mut" style="margin:0">Your waiver is signed. See you at ${esc(st.d.class_name || 'class')}${st.d.host ? ' with ' + esc(st.d.host) : ''}.</p></div>`;
+  else {
+    const d = st.d, when = d.starts_at ? ', ' + fmtDate(String(d.starts_at).slice(0, 10)) : '';
+    h = `<div class="stack"><div class="hd" style="font-size:26px">Sign your waiver</div><p class="mut" style="margin:0">Hi ${esc((d.guest_name || '').split(' ')[0])}! ${esc(d.host || 'Your host')} invited you to <b style="color:var(--ink)">${esc(d.class_name)}</b>${esc(when)} at ${esc(R('biz'))}. Please read and sign before you come.</p>
+    <form id="gwform" class="stack" novalidate><div class="lbl" style="margin:6px 0 0">${LEGAL.waiver.title}</div>
+    <div class="legalbox legal" tabindex="0" role="region" aria-label="Liability waiver text">${legalText('waiver')}</div>
+    <label class="chk top" for="gw-w"><input id="gw-w" name="w" type="checkbox"><span>I have read the waiver. I understand it releases ${esc(R('biz'))} from claims, <b>including claims for its own negligence</b>.</span></label>
+    <label class="f" for="gw-name">Type your full name to sign<input id="gw-name" name="name" autocomplete="name" maxlength="60" required></label>
+    <label class="f" for="gw-phone">Phone number<input id="gw-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
+    <label class="chk top" for="gw-ok"><input id="gw-ok" name="ok" type="checkbox"><span>OK to contact me about classes (optional)</span></label>
+    <button class="btn" type="submit">Sign waiver</button><p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it. Coach Kwan may use your phone number to reach you about your visit.</p></form></div>`;
+  }
+  mainEl.innerHTML = '<div style="max-width:560px;margin:0 auto">' + h + '</div>';
+}
+function gwSubmit(v) {
+  const st = ui.gwp || {}, nm = (v.name || '').trim().replace(/\s+/g, ' '), ph = String(v.phone || '').replace(/[^0-9+]/g, '');
+  if (!v.w) return toast('Tick the box to agree to the waiver.');
+  if (nm.length < 2) return toast('Type your full name to sign.');
+  if (ph.length < 7) return toast('Enter a phone number so Coach Kwan can reach you.');
+  const L = (S.gw || []).find(g => g.token === GW_TOK);
+  if (L) { L.at = Date.now(); L.phone = ph; L.ok = !!v.ok; L.signedName = nm; notify('coach', 'book', L.name + ' (guest of ' + userName(L.host) + ') signed the waiver. New lead.', {cls: L.cls}); DB.save(); st.done = 1; return render(); }
+  anonRpc('guest_waiver_sign', {p_token: GW_TOK, p_name: nm, p_phone: ph, p_contact_ok: !!v.ok, p_agent: (navigator.userAgent || '').slice(0, 300)}).then(() => { st.done = 1; render(); }).catch(e => toast(e.message || 'Could not save. Try again.'));
+}
 function waiverLine(uid) {
   const x = signOf(uid), w = x && x.waiver;
   if (!w) return '<span class="warn">Waiver not signed yet</span>';
@@ -1630,7 +1913,7 @@ function login() {
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
-      <label class="f" for="su-phone"><span>Phone number <span class="optional">Optional</span></span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30"></label>
+      <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
       <button class="btn" type="submit">Create account</button></form>
     <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
@@ -1649,7 +1932,7 @@ function openSheet(html, opts) {
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,select,textarea'); if (f) f.focus(); else { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); } }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.locReturn = 'manage'; ui.sheetKind = null; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.annImg = null; ui.locReturn = 'manage'; ui.sheetKind = null; }
 function chPaySheet(id) {
   const ch = S.challenges.find(x => x.id === id); if (!ch) return;
   openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
@@ -1670,8 +1953,19 @@ function checkoutSheet(id) {
     <button class="btn o" data-act="close" style="border:0">Not now</button></div>
     <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
 }
+const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function acDates(date, time, daysStr, weeks) {
+  const set = new Set(String(daysStr || '').split(',').filter(Boolean).map(Number)), out = [];
+  for (let i = 0; i < 7 * weeks; i++) { const dt = addDays(date, i); if (set.has(dow(dt)) && !isPast({date:dt, time})) out.push(dt); }
+  return out;
+}
+function acSum() {
+  const f = document.getElementById('addcls'), el = document.getElementById('ac-sum'); if (!f || !el) return;
+  const n = acDates(f.date.value, f.time.value || '00:00', f.days.value, +f.weeks.value || 1).length;
+  el.textContent = n ? n + (n === 1 ? ' class' : ' classes') + ' will be published.' : 'Pick at least one day.';
+}
 function addSheet() {
-  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, loc:'main'};
+  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', loc:'main'};
   ui.clsDraft = null;
   const ec = d.eid ? findCls(d.eid) : null, n = ec ? count(ec) : 0;
   openSheet(`<form id="addcls" class="stack" novalidate><input type="hidden" name="eid" value="${esc(ec ? ec.id : '')}"><div class="hd" style="font-size:24px">${ec ? 'Edit class' : 'Add a class'}</div>${ec && n ? `<p class="mut sm" style="margin:0">${n} ${n === 1 ? 'client is' : 'clients are'} booked. If you change the day, time or location, they get an alert.</p>` : ''}
@@ -1681,8 +1975,10 @@ function addSheet() {
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
-    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>`}
+    ${ec ? '' : (() => { const days = (d.days || String(dow(d.date))).split(',').filter(Boolean); return `<div class="f" role="group" aria-labelledby="ac-days-l"><span id="ac-days-l">Days of the week</span><input type="hidden" name="days" id="ac-days" value="${esc(days.join(','))}"><div class="dpick">${DAYN.map((n, i) => `<button type="button" class="dchip" data-act="acday" data-d="${i}" aria-pressed="${days.includes(String(i))}" aria-label="${DAYF[i]}">${n}</button>`).join('')}</div></div>
+    <label class="f" for="ac-weeks">How many weeks ahead<select id="ac-weeks" name="weeks">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${String(d.weeks || 1) === String(i + 1) ? 'selected' : ''}>${i + 1} ${i ? 'weeks' : 'week'}</option>`).join('')}</select></label><p class="mut sm" id="ac-sum" style="margin:-6px 0 0"></p>`; })()}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+  acSum();
 }
 let leafletP = null;
 function loadLeaflet() {
@@ -1801,10 +2097,14 @@ function memCard(uid) {
 }
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
+  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">Imported from Vagaro. Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${welcomeBlock(u)}
+    <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+    ${u.role === 'client' && (S.me === 'coach' || S.me === 'admin') ? welcomeBlock(u) : ''}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? memCard(uid) + discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -1813,12 +2113,24 @@ function memberHTML(uid) {
 }
 const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const fmtPhone = v => { const d = phoneDigits(v); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(v || '').trim(); };
-function editSheet(uid) {
+const GENDERS = {female: 'Female', male: 'Male'};
+/* the date they joined: the Vagaro customer-since date if imported, otherwise the day the account was created (Central time) */
+const joinISO = p => p.member_since ? String(p.member_since).slice(0, 10) : p.created_at ? new Date(p.created_at).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'}) : '';
+const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
+/* after sign-in: a client with no phone number is asked for one (Coach Kwan needs it to reach them). */
+function needPhone() { const u = me(); if (!u || u.role !== 'client' || u.phone || ui.phoneAsked) return; ui.phoneAsked = true; editSheet(u.id, true); }
+function noAccountSheet(em) {
+  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">No account found</div>
+    <p class="mut sm" style="margin:0">We couldn't find an account for <b style="color:var(--ink);word-break:break-all">${esc(em)}</b>. Check the spelling, or create a new account. It only takes a minute.</p>
+    <button class="btn" data-act="newacct" data-email="${esc(em)}">Create a new account</button><button class="btn o" data-act="close" style="border:0">Try another email</button></div>`);
+}
+function editSheet(uid, needsPhone) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
-  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">Edit your details</div>
+  openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">${needsPhone ? 'Add your phone number' : 'Edit your details'}</div>${needsPhone ? '<p class="mut sm" style="margin:0">We need a phone number on file so Coach Kwan can reach you about your classes.</p>' : ''}
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
-    <label class="f" for="ea-phone"><span>Phone number <span class="optional">Optional</span></span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}"><span class="sm">So Coach Kwan can reach you about a class if he needs to.</span></label>
+    <label class="f" for="ea-phone"><span>Phone number</span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}" required><span class="sm">Required, so Coach Kwan can reach you about a class if he needs to.</span></label>
+    <div class="f"><span id="ea-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="ea-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"${u.gender === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
     <p class="mut sm" style="margin:0">${isLive() ? 'To change your email we send a confirmation link to your old and your new address. Tap both (check spam), then reopen this app. Your email changes after both are confirmed.' : 'A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.'}</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1843,7 +2155,7 @@ function vidSheet(id) {
 function composeSheet(pre) {
   const t = today();
   const up = S.classes.filter(c => !isPast(c) && c.date <= addDays(t, 2) && c.booked.length).sort(byWhen);
-  const cl = S.users.filter(u => u.role === 'client');
+  const cl = S.users.filter(u => u.role === 'client' && !u.pending);
   openSheet(`<form id="compose" class="stack" novalidate><div class="hd" style="font-size:24px">Send a notification</div>
     <label class="f" for="cm-to">Send to<select id="cm-to" name="to">
       <option value="all">All clients (${cl.length})</option>
@@ -1985,6 +2297,7 @@ function fitMail() {
 window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 function render() {
+  if (GW_TOK) return gwPage();
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
@@ -2004,7 +2317,41 @@ function render() {
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
 const toastEl = document.getElementById('toast');
-function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600); }
+const TOAST_ICON = {success:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', error:'<path d="M12 6.5v7M12 17.5v.01"/>', info:'<path d="M12 11v6M12 7.5v.01"/>'};
+function toastType(m) {
+  if (/…$|\.\.\.$/.test(m)) return 'info';
+  if (/could not|couldn'?t|can'?t|cannot|not switched on|isn'?t available|view only|only coach|enter |must |refus|already|is full|failed|invalid|expired|slow down|blocked|wrong|did not|too (far|many)|pick |tap the map|finish both|not a|not found|no account|try again|closed|\bneeds?\b/i.test(m)) return 'error';
+  if (/^(demo only|still waiting|up to date|copy it|you can turn)/i.test(m)) return 'info';
+  return 'success';
+}
+function toastParts(m) {
+  m = String(m == null ? '' : m).trim();
+  const c = m.match(/^([^:.!?]{2,22}):\s+(\S[\s\S]*)$/); if (c) return [c[1], c[2]];
+  const p = m.match(/^([\s\S]*?[.!?])\s+(\S[\s\S]*)$/); if (p) return [p[1], p[2]];
+  return [m, ''];
+}
+function toastHide() { clearTimeout(tt); toastEl.classList.remove('on'); }
+function toast(msg, type) {
+  const t = type || toastType(String(msg)), [a, b] = toastParts(msg);
+  toastEl.className = t;
+  toastEl.innerHTML = '<span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24">' + TOAST_ICON[t] + '</svg></span><span class="tx"><span class="tt">' + esc(a) + '</span>' + (b ? '<span class="td">' + esc(b) + '</span>' : '') + '</span>';
+  toastEl.style.transform = ''; toastEl.style.transition = '';
+  const h = document.getElementById('hdr'), ap = document.getElementById('app');
+  const hb = h && h.offsetHeight ? h.getBoundingClientRect().bottom - ap.getBoundingClientRect().top : 0;
+  toastEl.style.setProperty('--ttop', (sheet.classList.contains('on') || hb < 20 ? 'calc(12px + env(safe-area-inset-top,0px))' : (hb + 6) + 'px'));
+  void toastEl.offsetWidth; toastEl.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(toastHide, Math.min(6500, 3200 + (a.length + b.length) * 25));
+}
+(() => {
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, drag = false;
+  toastEl.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; dx = dy = 0; drag = true; clearTimeout(tt); toastEl.style.transition = 'none'; try { toastEl.setPointerCapture(e.pointerId); } catch (_) {} });
+  toastEl.addEventListener('pointermove', e => { if (!drag) return; dx = e.clientX - x0; dy = Math.min(0, e.clientY - y0); toastEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; toastEl.style.opacity = String(Math.max(.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 90))); });
+  const end = () => { if (!drag) return; drag = false; toastEl.style.transition = ''; toastEl.style.opacity = '';
+    const moved = Math.abs(dx) > 8 || dy < -8;
+    if (!moved || Math.abs(dx) > 70 || dy < -30) { toastEl.style.transform = ''; toastHide(); }
+    else { toastEl.style.transform = ''; tt = setTimeout(toastHide, 2500); } };
+  toastEl.addEventListener('pointerup', end); toastEl.addEventListener('pointercancel', end);
+})();
 
 /* ---------- events ---------- */
 const findCls = id => S.classes.find(c => c.id === id);
@@ -2013,10 +2360,10 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
-    case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. View only.</p></div>`); break; }
+    case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
     case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); break; }
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
@@ -2028,7 +2375,8 @@ document.addEventListener('click', e => {
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
-    case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } delete b.guest; DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
@@ -2043,7 +2391,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
-    case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
+    case 'toggle': gwLoad(d.id, render); classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
@@ -2056,6 +2404,8 @@ document.addEventListener('click', e => {
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
+    case 'newacct': { closeSheet(); const f2 = document.getElementById('signup'); if (f2) { const e2 = f2.querySelector('[name=email]'); if (e2) e2.value = d.email || ''; const n2 = f2.querySelector('[name=name]'); if (n2) { n2.focus(); n2.scrollIntoView({block: 'center'}); } } break; }
+    case 'addmember': addMemberSheet(); break;
     case 'refreshmail': hydrate(true).then(() => toast(ui.pendingEmail ? 'Still waiting. Confirm the link in BOTH emails.' : 'Up to date.')).catch(() => toast('Could not refresh. Check your connection.')); break;
     case 'editprice': priceSheet(d.p); break;
     case 'discsheet': discSheet(d.u); break;
@@ -2064,8 +2414,24 @@ document.addEventListener('click', e => {
       delete S.discounts[d.u]; DB.save(); render(); memberSheet(d.u); toast('Discount removed. ' + userName(d.u) + ' pays ' + money(priceOf('founder')) + ' from their next payment.'); break; }
     case 'rules': rulesSheet(); break;
     case 'import': ui.imp = null; importSheet(); break;
+    case 'welcome': { const u = S.users.find(x => x.id === d.u); if (!u || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break; const em = String(u.email || '').toLowerCase(), done = at => { S.welcome = Object.assign({}, S.welcome, {[em]: at}); DB.save(); memberSheet(u.id); render(); };
+      if (!isLive()) { done(Date.now()); toast('Demo only: no email is sent in the beta.'); break; }
+      if (e.target.closest('button')) e.target.closest('button').disabled = true; toast('Sending…');
+      sb.authed('/functions/v1/send-welcome', {method: 'POST', body: JSON.stringify({email: em})}).then(r => { done(Date.parse(r && r.sent_at) || Date.now()); toast('Welcome email sent to ' + em + '.'); }).catch(err => { toast(err.message || 'Could not send. Try again.'); memberSheet(u.id); }); break; }
+    case 'clrimp': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const n = S.users.filter(impOnly).length; if (!n) break;
+      openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Delete all imported clients?</div>
+        <p class="mut sm" style="margin:0">This removes the <b style="color:var(--ink)">${n} imported client${n === 1 ? '' : 's'}</b> who have not signed in yet, so you can import the file again. Anyone who already has an account, including Kwan and you, is not touched.</p>
+        <label class="f" for="clr-txt">Type DELETE to confirm<input id="clr-txt" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+        <button class="btn" id="clr-go" data-act="doclrimp" disabled style="background:var(--red)">Delete ${n} imported client${n === 1 ? '' : 's'}</button><button class="btn o" data-act="close" style="border:0">Cancel</button></div>`); break; }
+    case 'doclrimp': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const t = document.getElementById('clr-txt'); if (!t || t.value.trim().toUpperCase() !== 'DELETE') break; closeSheet();
+      const done = () => { S.users = S.users.filter(u => !impOnly(u)); S.welcome = {}; ui.mem = null; DB.save(); render(); toast('Imported clients deleted. You can import the file again.'); };
+      if (!isLive()) { done(); break; }
+      rpc('clear_imported_members').then(k => { done(); }).catch(() => toast('Could not delete. Nothing was changed. Try again.')); break; }
+    case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break; closeSheet(); S.users = S.users.filter(x => x.id !== u.id); if (ui.mem === u.id) ui.mem = null; render(); if (isLive()) rpc('remove_imported_member', {p_email: u.email}).catch(() => { toast('Could not remove them. Try again.'); hydrate(true).then(() => render()); }); break; }
     case 'reimport': ui.imp = null; importSheet(); break;
-    case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin') break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
+    case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
+      if (isLive()) { const rows = m.list.filter(c => !S.users.some(u => u.email.toLowerCase() === c.email)).map(c => ({name: c.name, email: c.email, phone: c.phone || '', gender: c.gender || '', since: c.since || '', founder: !!c.founder})); if (!rows.length) break; ui.imp = null; closeSheet();
+        rpc('import_members', {p_rows: rows}).then(k => { toast((Number(k) || 0) + ' client' + (Number(k) === 1 ? '' : 's') + ' saved. They appear in Members.'); return hydrate(true); }).catch(() => toast('Could not save the import. Nothing was changed. Try again.')).then(() => render()); break; }
       m.list.forEach(c => { if (S.users.some(u => u.email.toLowerCase() === c.email)) return; S.users.push({id:'v' + newId(), name:c.name, email:c.email, phone:c.phone, role:'client', imported:'vagaro', importedAt:at}); n++; });
       ui.imp = null; if (n && S.me === 'admin') notify('coach', 'account', 'Your webmaster imported ' + n + ' client' + (n === 1 ? '' : 's') + ' from Vagaro.');
       DB.save(); closeSheet(); render(); toast(n + ' client' + (n === 1 ? '' : 's') + ' added to Members.'); break; }
@@ -2074,7 +2440,7 @@ document.addEventListener('click', e => {
     case 'peek': { const pk = document.getElementById('peek'); if (!pk) break; const same = pk.dataset.k === d.k && pk.innerHTML; pk.dataset.k = same ? '' : d.k; pk.innerHTML = same ? '' : `<div class="lbl" style="margin:0 0 8px">${LEGAL[d.k].title}</div><div class="legalbox legal" tabindex="0" role="region" aria-label="${LEGAL[d.k].title}">${legalText(d.k)}</div>`; break; }
     case 'addvid': vidSheet(); break;
     case 'editvid': vidSheet(d.id); break;
-    case 'vmove': { if (S.me !== 'coach' && S.me !== 'admin') break; const i = S.videos.findIndex(x => x.id === d.id), j = i + (+d.dir);
+    case 'vmove': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const i = S.videos.findIndex(x => x.id === d.id), j = i + (+d.dir);
       if (i < 0 || j < 0 || j >= S.videos.length) break;
       const row = el.closest('.cls'), y0 = row ? row.getBoundingClientRect().top : 0, st = mainEl.scrollTop;
       [S.videos[i], S.videos[j]] = [S.videos[j], S.videos[i]];
@@ -2087,6 +2453,17 @@ document.addEventListener('click', e => {
     case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
     case 'dormvid': if (isLive() && isUuid(d.id)) liveW('/videos?id=eq.' + d.id, 'DELETE'); S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
+    case 'annmgr': if (S.me !== 'coach') break; annMgr(); break;
+    case 'annnew': if (S.me !== 'coach') break; annForm(''); break;
+    case 'annedit': if (S.me !== 'coach') break; annForm(d.id); break;
+    case 'annphotorm': ui.annImg = null; { const b = document.getElementById('ann-photo-box'); if (b) b.innerHTML = annPhotoBox(); annPrev(); } break;
+    case 'annhide': { if (S.me !== 'coach') break; const a = annList().find(x => x.id === d.id); if (!a) break; const hid = !a.hidden;
+      if (isLive()) { annLive(() => sb.rest('/announcements?id=eq.' + a.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({hidden: hid})}), hid ? 'Hidden from members.' : 'Showing to members again.'); break; }
+      a.hidden = hid; DB.save(); render(); annMgr(); toast(hid ? 'Hidden from members.' : 'Showing to members again.'); break; }
+    case 'anndel': if (S.me !== 'coach') break; confirmSheet('Delete this announcement? This can\'t be undone.', 'anndel2', d.id, 'Delete'); break;
+    case 'anndel2': { if (S.me !== 'coach') break; const a = annList().find(x => x.id === d.id); if (!a) break;
+      if (isLive()) { annLive(async () => { await sb.rest('/announcements?id=eq.' + a.id, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}); annDelImg(a.img); }, 'Announcement deleted.'); break; }
+      S.anns = annList().filter(x => x.id !== a.id); DB.save(); render(); annMgr(); toast('Announcement deleted.'); break; }
     case 'pushsetup': pushSheet(); break;
     case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
     case 'setuppush': {
@@ -2112,7 +2489,12 @@ document.addEventListener('click', e => {
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
     case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch && isLive()) { const end = addDays(today(), -1); toast('Ending…'); chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({ends_on: end, starts_on: ch.start > end ? end : ch.start})}), 'Challenge ended. The final board is saved.', ch.id); break; } if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
-    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge and its leaderboard?', 'chdel2', d.id, 'Delete'); break;
+    case 'acday': { const f = document.getElementById('addcls'); if (!f) break; const b = el, set = new Set(f.days.value.split(',').filter(Boolean));
+      if (set.has(d.d)) set.delete(d.d); else set.add(d.d); b.setAttribute('aria-pressed', set.has(d.d)); f.days.value = [...set].sort().join(','); acSum(); break; }
+    case 'chcm': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (!ch) break; const off = !ch.cmOff;
+      if (isLive()) { chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({comments_off: off})}), off ? 'Comments turned off.' : 'Comments turned on.', ch.id); break; }
+      ch.cmOff = off; DB.save(); chSheet(ch.id); toast(off ? 'Comments turned off.' : 'Comments turned on.'); break; }
+    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge, its leaderboard and all its comments? This can\'t be undone.', 'chdel2', d.id, 'Delete'); break;
     case 'chdel2': if (S.me !== 'coach') break; if (isLive()) { const cid = d.id; closeSheet(); chLive(() => sb.rest('/challenges?id=eq.' + cid, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}), 'Challenge deleted.', null); break; } S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
     case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break;
       if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
@@ -2180,7 +2562,7 @@ document.addEventListener('click', e => {
     case 'endplanok': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
-    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}).then(() => toast('New code sent.'), err => toast(err.message)); break;
+    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
@@ -2205,7 +2587,7 @@ const sb = {
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
     return j;
   },
-  sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
+  sendCode(email, meta, existing) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: !existing, data: meta || {}})}); },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
@@ -2230,19 +2612,20 @@ function codeSheet(email, note) {
 }
 async function finishLogin(email) {
   const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
-  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user'); p = r && r[0]; } catch (e) {}
+  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user,gender,member_since,created_at'); p = r && r[0]; } catch (e) {}
   const pend = ui.pendingSignup && ui.pendingSignup.email.toLowerCase() === email.toLowerCase() ? ui.pendingSignup : null;
   if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); p.phone = pend.phone; } catch (e) {} }
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
   const sup = !!(p && p.super_user && role === 'admin');
   const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
-  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar;
+  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar; if (p) { u.gender = p.gender || ''; const sn = joinISO(p); if (sn) u.since = sn; }
   /* a real account starts clean: nothing from the demo carries over */
-  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
+  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.anns = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
   DB.save();
   try { await hydrate(true); } finally { render(); }
+  needPhone();
 }
 /* ---------- live data (Supabase) ---------- */
 const TZ = 'America/Chicago';
@@ -2251,14 +2634,15 @@ const liveId = (uid, role, sup) => sup ? 'super' : role === 'coach' ? 'coach' : 
 /* TEMPORARY super user (remove before launch): one account flagged profiles.super_user; sees every role's screens, view only */
 const SUPER_EMAIL = 'super@bettermefitness.app';
 const superReal = () => { const x = sb.sess(); return x ? S.users.find(u => u.super && u.live && u.uid === x.uid) || null : null; };
-const viewingAs = () => { const r = superReal(); return !!(r && S.me !== r.id); };
+/* super user has full access as webmaster or coach (the database treats the account as coach); when looking at a member's screens it stays look-only, since it cannot act as someone else */
+const viewingAs = () => { const r = superReal(), u = me(); return !!(r && u && S.me !== r.id && u.role === 'client'); };
 const chi = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute}; };
 function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q = chi(g.toISOString()); return new Date(g.getTime() - (Date.parse(q.date + 'T' + q.time + ':00Z') - g.getTime())).toISOString(); }
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
 /* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments, challenge_comments (+likes, through functions only) ---------- */
-const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch)});
+const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch), comments_off: !!ch.cmOff});
 /* a comment row from the server -> the shape the screens use. Likes arrive as a count plus 'did I like it', so the rest are placeholders. */
 function cmFromRow(m, idOf, names) {
   const by = idOf(m.user_id), likes = {}, n = Number(m.likes) || 0;
@@ -2275,7 +2659,7 @@ async function cmReload(ch) {
 async function chLoad(self, idMap) {
   const q = p => sb.rest(p).catch(() => null);
   const [rows, ents, logs, pays] = await Promise.all([
-    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents&order=starts_on.asc&limit=200'),
+    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents,comments_off&order=starts_on.asc&limit=200'),
     q('/challenge_entries?select=challenge_id,user_id,joined_at&limit=5000'),
     q('/challenge_logs?select=challenge_id,value,logged_at&user_id=eq.' + self.uid + '&order=logged_at.asc&limit=5000'),
     q('/challenge_payments?select=challenge_id,user_id&limit=5000')]);
@@ -2290,7 +2674,7 @@ async function chLoad(self, idMap) {
     arr(boards[i]).forEach(b => { const id = idOf(b.user_id); if (!entries[id]) entries[id] = {joined: 0, logs: []}; entries[id].score = Number(b.value) || 0; if (b.name) names[id] = b.name; });
     if (entries[self.id]) entries[self.id].logs = arr(logs).filter(l => l.challenge_id === r.id).map(l => ({at: Date.parse(l.logged_at), val: Number(l.value)}));
     arr(pays).forEach(p => { if (p.challenge_id === r.id) paid[idOf(p.user_id)] = 1; });
-    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
+    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, cmOff: !!r.comments_off, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
   });
   S.chNames = names;
 }
@@ -2340,26 +2724,31 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, lks, prm] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, wel, lks, prm] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
-      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user' : '/profiles?select=id,name,email,phone,role,avatar,super_user&id=eq.' + x.uid),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
       q('/signatures?select=doc,version,signed_at,signed_name&user_id=eq.' + x.uid + '&order=signed_at.asc'),
       q('/business_settings?select=rules,prices&id=eq.1'),
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
+      staff ? rpc('list_imported_members').catch(() => null) : null,
+      staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null
     ]);
+    if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
+      /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
+      if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
@@ -2387,6 +2776,7 @@ async function hydrate(force) {
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     try { await chLoad(self, idMap); } catch (e) {}
+    try { await annLoad(); } catch (e) {}
     S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, so: v.sort_order, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
     if (ui.sheetKind === 'sign' && signed(self.id)) { ui.afterSign = null; closeSheet(); }
     hyAt = Date.now(); DB.save(); render(); if (pushOn(S.me)) syncPush();
@@ -2428,7 +2818,7 @@ document.addEventListener('submit', e => {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
     ui.pendingSignup = null; toast('Sending your code…');
-    sb.sendCode(em).then(() => codeSheet(em), err => toast(err.message));
+    sb.sendCode(em, null, true).then(() => codeSheet(em), err => { if (/signups? not allowed|not found|no user|otp/i.test(err.message || '')) noAccountSheet(em); else toast(err.message); });
     return;
   }
   if (f.id === 'sicode') {
@@ -2446,7 +2836,8 @@ document.addEventListener('submit', e => {
   if (f.id === 'signup') {
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
-    const ph = String(v.phone || '').trim().slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
+    if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
+    const ph = fmtPhone(String(v.phone || '').trim()).slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
     sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
   }
@@ -2508,7 +2899,7 @@ document.addEventListener('submit', e => {
     S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
   }
   if (f.id === 'addvid') {
-    if (S.me !== 'coach' && S.me !== 'admin') return;
+    if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) return;
     const url = String(v.url || '').trim(), t = String(v.t || '').trim(), m = Math.max(1, Math.min(180, parseInt(v.m, 10) || 0));
     if (!ytId(url)) return toast('Paste a YouTube video link, like https://youtu.be/...');
     if (!t || !m) return toast('Add a title and length.');
@@ -2520,6 +2911,32 @@ document.addEventListener('submit', e => {
       else if (!ex) { const nv = S.videos[0], so = -Math.floor(Date.now() / 1000); nv.so = so; liveW('/videos', 'POST', {title:t, category:v.c, minutes:m, url, sort_order:so}).then(r => { if (r && r[0]) { nv.id = r[0].id; DB.save(); } }); }
     }
     DB.save(); closeSheet(); render(); toast(ex ? 'Workout updated.' : 'Workout posted.');
+  }
+  if (f.id === 'annform') {
+    if (S.me !== 'coach') return;
+    const title = String(v.title || '').trim().slice(0, ANN.title), body = String(v.body || '').trim().slice(0, ANN.body), url = String(v.url || '').trim(), start = v.start || '', end = v.end || '';
+    if (!title) return toast('Add a title.');
+    if (url && !annOk(url)) return toast('The link must start with https://');
+    if (start && end && end < start) return toast('Check the dates. The end must be after the start.');
+    const label = url ? String(v.label || '').trim().slice(0, ANN.label) || 'Learn more' : '';
+    const old = annList().find(x => x.id === v.aid), img = ui.annImg, a = {id: v.aid || 'an' + newId(), title, body, url, label, start, end, hidden: old ? old.hidden : false, img: img ? img.url : ''};
+    const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Saving…'; }
+    const reset = () => { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old ? 'Save changes' : 'Post'; } };
+    if (isLive()) {
+      const ids = !old && v.notify ? S.users.filter(u => u.role === 'client' && u.uid).map(u => u.uid) : [];
+      annLive(async () => {
+        const row = annRow(a); if (img && img.blob) row.image_url = await annUpload(img.blob);
+        if (old) await sb.rest('/announcements?id=eq.' + old.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(row)});
+        else await sb.rest('/announcements', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(row)});
+        if (old && old.img && old.img !== row.image_url) annDelImg(old.img);
+        if (ids.length) await rpc('coach_message', {p_users: ids, p_title: 'News from Coach Kwan', p_body: title}).catch(() => 0);
+      }, old ? 'Announcement updated.' : 'Announcement posted.').then(ok => { if (!ok) reset(); });
+      return;
+    }
+    S.anns = annList().slice(); if (old) Object.assign(old, a); else S.anns.unshift(a);
+    if (!old && v.notify) S.users.filter(u => u.role === 'client').forEach(u => notify(u.id, 'msg', 'News from Coach Kwan: ' + title));
+    DB.save(); render(); annMgr(); toast(old ? 'Announcement updated.' : 'Announcement posted.');
+    return;
   }
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
@@ -2572,16 +2989,22 @@ document.addEventListener('submit', e => {
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
+  if (f.id === 'gwform') return gwSubmit(v);
   if (f.id === 'addguest') {
     const c = findCls(v.cid), b = c && c.booked.find(x => x.u === S.me), nm = (v.gname || '').trim().replace(/\s+/g, ' ');
     if (!b) return toast('Book the class first.');
     if (!isFounder(S.me)) return toast('Guest passes are a Founder Membership perk.');
     if (!nm) return toast('Enter your guest\'s name.');
+    const em = String(v.gemail || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter your guest\'s email so we can send the waiver.');
     if (guestUsed(S.me, c)) return toast('You\'ve used your guest pass for ' + monthName(c) + '.');
     if (count(c) >= c.cap) return toast('That class is full.');
+    if (isLive()) { rpc('add_guest_with_waiver', {p_class: c.id, p_name: nm, p_email: em}).then(r => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true).then(() => { render(); gwShareSheet({token: r.token, email: em, name: nm.slice(0, 40), cls: c.id}); }); }).catch(e => toast(e.message)); return; }
     b.guest = nm.slice(0, 40);
+    const gtok = Array.from({length: 32}, () => Math.floor(Math.random() * 16).toString(16)).join(''), gent = {id: newId(), token: gtok, cls: c.id, host: S.me, name: b.guest, email: em, at: 0, created: Date.now()};
+    (S.gw = S.gw || []).push(gent);
     notify('coach', 'book', userName(S.me) + ' is bringing a guest, ' + b.guest + ', to ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(S.me)});
-    DB.save(); render(); bookSheet(c.id); return toast('Guest added: ' + b.guest + '.');
+    DB.save(); render(); gwShareSheet(gent); return toast('Guest added: ' + b.guest + '.');
   }
   if (f.id === 'discform') {
     if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
@@ -2619,21 +3042,35 @@ document.addEventListener('submit', e => {
     if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === email.toLowerCase())) return toast('Another account already uses that email.');
     if (S.me !== u.id) return toast('Only the client can change their own details.');
     const rawPhone = String(v.phone || '').trim();
-    if (rawPhone && phoneDigits(rawPhone).length !== 10) return toast('Enter a 10 digit phone number, or leave it blank.');
+    if (phoneDigits(rawPhone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
+    const gender = GENDERS[v.gender] ? v.gender : '';
     const changedEmail = email.toLowerCase() !== u.email.toLowerCase();
     if (isLive()) {
       const ph = rawPhone ? fmtPhone(rawPhone) : '';
-      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph})})
+      sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name, phone: ph, gender})})
         .then(() => changedEmail ? sb.authed('/auth/v1/user', {method: 'PUT', body: JSON.stringify({email})}).then(r => { ui.pendingEmail = (r && r.new_email) || email; }) : null)
-        .then(() => { u.name = name; u.phone = ph; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. Now confirm BOTH emails: the link in your old address and the one in your new address. Check spam.' : 'Saved.'); })
+        .then(() => { u.name = name; u.phone = ph; u.gender = gender; DB.save(); closeSheet(); render(); toast(changedEmail ? 'Saved. Now confirm BOTH emails: the link in your old address and the one in your new address. Check spam.' : 'Saved.'); })
         .catch(e => toast(e.message));
       return;
     }
-    u.name = name; u.email = email; u.phone = rawPhone ? fmtPhone(rawPhone) : ''; DB.save(); closeSheet(); render();
+    u.name = name; u.email = email; u.phone = fmtPhone(rawPhone); u.gender = gender; DB.save(); closeSheet(); render();
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
+  }
+  if (f.id === 'addmem') {
+    if (S.me !== 'coach') return;
+    const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase(), gender = GENDERS[v.gender] ? v.gender : '';
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter their name and a valid email.');
+    if (phoneDigits(v.phone).length !== 10) return toast('Enter their 10 digit phone number.');
+    if (S.users.some(u => u.email.toLowerCase() === email)) return toast('That email is already in Members.');
+    const phone = fmtPhone(v.phone);
+    if (isLive()) { closeSheet(); rpc('import_members', {p_rows: [{name, email, phone, gender}]}).then(k => { toast(Number(k) ? name + ' added to Members.' : 'That email is already in Members.'); return hydrate(true); }).catch(() => toast('Could not add them. Nothing was changed. Try again.')).then(() => render()); return; }
+    S.users.push({id: 'm' + newId(), name, email, phone, gender, role: 'client', since: today()}); DB.save(); closeSheet(); render(); toast(name + ' added to Members.');
+    return;
   }
   if (f.id === 'chform') {
     if (S.me !== 'coach') return;
+    const old = v.cid ? S.challenges.find(x => x.id === v.cid) : null;
+    if (old) { Object.assign(v, {type:old.type, desc:old.desc, start:old.start, goal:old.goal, unit:old.unit, fee:old.fee ? String(old.fee / 100) : '', prize:old.prize, priv:old.priv ? 'on' : ''}); if (chStatus(old) === 'past') v.end = old.end; if (v.end < old.end) return toast('You can only extend the end date. Use End now to finish early.'); }
     const title = String(v.title || '').trim(), goal = parseFloat(v.goal), type = CTYPES[v.type] ? v.type : 'custom';
     if (!title) return toast('Give the challenge a name.');
     if (!v.start || !v.end || v.end < v.start) return toast('Check the dates. The end must be after the start.');
@@ -2641,12 +3078,12 @@ document.addEventListener('submit', e => {
     if (type === 'custom' && !String(v.unit || '').trim()) return toast('Add a unit, like push-ups or minutes.');
     const feeIn = String(v.fee || '').trim(), feeN = feeIn === '' ? 0 : parseFloat(feeIn);
     if (!(feeN >= 0) || (feeN > 0 && feeN < 1) || feeN > 500) return toast('Entry fee must be $1 to $500, or blank for free.');
-    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv, cmOff:!!v.cmoff};
     if (isLive()) {
       const edit = isUuid(v.cid), btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = edit ? 'Saving…' : 'Posting…'; }
       const ids = !edit && v.notify ? S.users.filter(u => u.role === 'client' && u.uid).map(u => u.uid) : [];
       chLive(async () => {
-        const r = await sb.rest(edit ? '/challenges?id=eq.' + v.cid : '/challenges', {method: edit ? 'PATCH' : 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(chRow(data))});
+        const r = await sb.rest(edit ? '/challenges?id=eq.' + v.cid : '/challenges', {method: edit ? 'PATCH' : 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(edit ? {title: data.title, ends_on: data.end, photo_url: data.photo || null, comments_off: !!data.cmOff} : chRow(data))});
         const id = r && r[0] && r[0].id; if (!id) throw new Error('Could not save the challenge. Try again.');
         let sent = 0; if (ids.length) sent = Number(await rpc('coach_message', {p_users: ids, p_title: 'New challenge', p_body: title + ', ' + fmtDate(data.start) + ' to ' + fmtDate(data.end) + '. Open Challenges to join.'}).catch(() => 0)) || 0;
         return {id, sent};
@@ -2687,11 +3124,11 @@ document.addEventListener('submit', e => {
     if (id) Object.assign(S.locations.find(x => x.id === id), {name, address, lat:dft.lat, lng:dft.lng});
     else { id = 'l' + newId(); S.locations.push({id, name, address, lat:dft.lat, lng:dft.lng}); }
     DB.save(); render(); toast('Location saved.');
-    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, note:''}), loc:id}; ui.locDraft = null; addSheet(); }
+    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
     else { ui.locDraft = null; locManageSheet(); }
   }
   if (f.id === 'addcls') {
-    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
@@ -2714,18 +3151,22 @@ document.addEventListener('submit', e => {
       ui.day = ec.date; DB.save(); closeSheet(); render();
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
-    const n = v.rep ? 4 : 1;
+    const dates = acDates(v.date, v.time, v.days, parseInt(v.weeks, 10) || 1), n = dates.length;
+    if (!n) return toast(String(v.days || '') ? 'Those days have already passed. Pick later dates.' : 'Pick at least one day of the week.');
+    if (n > 100) return toast('That is too many classes at once. Try fewer weeks or days.');
+    const said = n > 1 ? 'Added ' + n + ' classes.' : 'Class published.';
     if (isLive()) {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
-      rpc('add_class', {p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: n, p_note: String(v.note || '').trim().slice(0, 120) || null})
-        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => toast(e.message));
+      const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      rpc('add_classes', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => hydrate(true)).then(() => { ui.day = dates[0]; closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { if (btn) btn.disabled = false; toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
-    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, date:dt, time:v.time, name, cap, booked:[], extra:0}));
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(dates[0]) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + n + ' classes in all.' : '.') + ' Only you can cancel it.');
+    ui.day = dates[0]; DB.save(); closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
 /* ---------- swipe left to clear an alert ---------- */
@@ -2761,8 +3202,10 @@ function endSwipe(e) {
 document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
+  if (e.target.form && e.target.form.id === 'annform') annPrev();
   if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
   if (e.target.closest && e.target.closest('#discform')) discSync();
+  if (e.target.id === 'clr-txt') { const g = document.getElementById('clr-go'); if (g) g.disabled = e.target.value.trim().toUpperCase() !== 'DELETE'; }
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', async e => {
@@ -2784,6 +3227,11 @@ document.addEventListener('change', async e => {
     shrinkAvatar(f).then(d => { const u = me(); if (!u) return; u.photo = d; delete u.avatarOff; DB.save(); render(); toast('Photo updated.'); }).catch(err => toast(err.message));
     e.target.value = '';
   }
+  if (e.target.id === 'ann-photo') {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    shrinkAnn(f).then(r => { ui.annImg = r; const b = document.getElementById('ann-photo-box'); if (b) b.innerHTML = annPhotoBox(); annPrev(); }).catch(err => toast(err.message));
+    e.target.value = '';
+  }
   if (e.target.id === 'ch-photo') {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     shrinkPhoto(f).then(u => { ui.chPhoto = u; const b = document.getElementById('ch-photo-box'); if (b) b.innerHTML = chPhotoBox(); }).catch(err => toast(err.message));
@@ -2794,9 +3242,11 @@ document.addEventListener('change', async e => {
     document.getElementById('ch-goal-l').textContent = t.goalLabel; g.value = t.goal;
     u.value = e.target.value === 'custom' ? '' : t.unit; u.readOnly = e.target.value !== 'custom';
   }
+  if (e.target.id === 'ac-date') { const f = e.target.form, old = f.days.value; if (old.split(',').filter(Boolean).length <= 1) { const nd = e.target.value ? String(dow(e.target.value)) : old; f.days.value = nd; f.querySelectorAll('.dchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === nd)); } }
+  if (['ac-date', 'ac-time', 'ac-weeks'].includes(e.target.id)) acSum();
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || '', eid:v.eid || ''};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || String(R('cap')), days:v.days || '', weeks:v.weeks || '1', loc:'main', note:v.note || '', eid:v.eid || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
@@ -2805,7 +3255,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207091000';
+const APP_VERSION = '20261207111000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
