@@ -1,3 +1,2 @@
--- Removes the temporary super user completely.
-delete from auth.users where email = 'super@bettermefitness.app';   -- cascades to the profile row
-alter table public.profiles drop column if exists super_user;
+drop trigger if exists challenges_lock_rules on public.challenges;
+drop function if exists public.lock_challenge_rules();
