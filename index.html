@@ -102,6 +102,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .quote.big{font-size:26px;margin:4px 0 14px;transform:rotate(-2deg)}
 @media (max-width:359px){.quote{font-size:14px}}
 @media (max-width:440px) and (orientation:portrait){header .quote{display:none}}
+.vasbtn{display:inline-flex!important;height:28px;padding:0 10px;font-size:12px;margin-right:6px}
 .hbeta{display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--red);color:#fff;font-family:'Russo One',Inter,sans-serif;font-size:13px;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 12px rgba(230,55,60,.5);margin-right:10px}
 .hbtns{display:flex;align-items:center;gap:10px}
 .bellbtn{position:relative;width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3F;background:var(--card2);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -211,6 +212,10 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .thumb.big .tc{left:14px;top:12px;font-size:13px}
 .thumb .dur{position:absolute;right:6px;bottom:5px;background:#0B0B0C;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
 .playing{aspect-ratio:16/9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.dpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dchip{min-height:44px;padding:0;border-radius:12px;border:1px solid #3A3A3F;background:none;font-size:14px;color:inherit;cursor:pointer}
+.dchip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.dchip:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chip{flex:none;min-height:38px;padding:0 16px;border-radius:19px;border:1px solid #3A3A3F;background:none;font-size:14px;cursor:pointer}
 .chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:600}
 .vrow{all:unset;display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;cursor:pointer}
@@ -570,7 +575,7 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
@@ -758,7 +763,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:30,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -872,7 +877,7 @@ function dayStrip(n, marks) {
   }
   return h + '</div>';
 }
-const viewOnly = () => !!(me() && me().role === 'admin');
+const viewOnly = () => !!(me() && me().role === 'admin') || viewingAs();
 const voNote = what => viewOnly() ? `<div class="vonote" role="note">${ico('eye', 18)}<span><b>View only.</b> This is what members see. ${what} turned off for the webmaster.</span></div>` : '';
 const voBtn = (label, cls) => `<button class="btn ${cls || 's'}" disabled aria-disabled="true" style="opacity:.45">${label}</button>`;
 const titleBlock = (small, big) => `<div class="title"><small>${small}</small><h1>${big}</h1></div>`;
@@ -1286,9 +1291,9 @@ function chSheet(id) {
     const top = board.slice(0, 10), r = board.findIndex(b => b.uid === S.me);
     h += '<div class="card" style="padding:4px 12px">' + top.map((b, i) => `<div class="li${b.uid === S.me ? ' me' : ''}"><span class="rank${i < 3 ? ' r' + (i + 1) : ''}">${i + 1}</span>${avi(S.users.find(x => x.id === b.uid) || {name:userName(b.uid)}, 34)}<div class="sp" style="font-weight:600">${esc(userName(b.uid))}${b.uid === S.me ? ' (you)' : ''}</div><div class="sm">${esc(fmtVal(ch, b.v))}</div></div>`).join('') + (r > 9 ? `<div class="li me"><span class="rank">${r + 1}</span>${avi(me(), 34)}<div class="sp" style="font-weight:600">You</div><div class="sm">${esc(fmtVal(ch, board[r].v))}</div></div>` : '') + '</div>';
   }
-  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button>${st !== 'past' ? `<button class="btn o s" data-act="chend" data-id="${esc(ch.id)}">End now</button>` : `<button class="btn o s" data-act="chdel" data-id="${esc(ch.id)}">Delete</button>`}</div>`;
+  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button><button class="btn o s" data-act="chcm" data-id="${esc(ch.id)}">${ch.cmOff ? 'Turn comments on' : 'Turn comments off'}</button></div>${st !== 'past' ? `<button class="btn o s full" data-act="chend" data-id="${esc(ch.id)}" style="margin-top:8px">End now</button>` : ''}<button class="btn o s full" data-act="chdel" data-id="${esc(ch.id)}" style="margin-top:8px;color:var(--red);border-color:var(--red)">Delete challenge</button>`;
   else if (joined && st !== 'past') h += `<button class="btn o s full" data-act="chleave" data-id="${esc(ch.id)}" style="margin-top:12px;border:0;color:var(--mut)">Leave challenge</button>`;
-  h += viewOnly() ? cmViewHtml(ch) : cmHtml(ch);
+  h += ch.cmOff && !coach ? '<div class="lbl sec">Comments</div><div class="card empty">Comments are turned off for this challenge.</div>' : (ch.cmOff ? '<div class="card sm" style="margin-top:14px">Comments are off. Members can\'t see or add comments. You can still delete them.</div>' : '') + (viewOnly() ? cmViewHtml(ch) : ch.cmOff ? cmViewHtml(ch) : cmHtml(ch));
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:14px">Done</button>');
 }
 function chForm(id) {
@@ -1306,6 +1311,7 @@ function chForm(id) {
     <p class="mut sm" style="margin:-6px 0 0">If you set a fee, members pay it before they're enrolled. A change only affects people who join after it.</p>
     <label class="f" for="ch-prize">Prize (optional)<input id="ch-prize" name="prize" value="${esc(d.prize)}" placeholder="Free month of membership" maxlength="60"></label>
     <label class="chk" for="ch-priv"><input id="ch-priv" name="priv" type="checkbox" ${d.priv ? 'checked' : ''}>Keep the leaderboard private (only I see it)</label>
+    <label class="chk" for="ch-cmoff"><input id="ch-cmoff" name="cmoff" type="checkbox" ${d.cmOff ? 'checked' : ''}>Turn comments off</label>
     ${ch ? '' : '<label class="chk" for="ch-notify"><input id="ch-notify" name="notify" type="checkbox" checked>Notify all members</label>'}
     <button class="btn" type="submit">${ch ? 'Save changes' : 'Post challenge'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1651,8 +1657,19 @@ function checkoutSheet(id) {
     <button class="btn o" data-act="close" style="border:0">Not now</button></div>
     <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
 }
+const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function acDates(date, time, daysStr, weeks) {
+  const set = new Set(String(daysStr || '').split(',').filter(Boolean).map(Number)), out = [];
+  for (let i = 0; i < 7 * weeks; i++) { const dt = addDays(date, i); if (set.has(dow(dt)) && !isPast({date:dt, time})) out.push(dt); }
+  return out;
+}
+function acSum() {
+  const f = document.getElementById('addcls'), el = document.getElementById('ac-sum'); if (!f || !el) return;
+  const n = acDates(f.date.value, f.time.value || '00:00', f.days.value, +f.weeks.value || 1).length;
+  el.textContent = n ? n + (n === 1 ? ' class' : ' classes') + ' will be published.' : 'Pick at least one day.';
+}
 function addSheet() {
-  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, loc:'main'};
+  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', loc:'main'};
   ui.clsDraft = null;
   const ec = d.eid ? findCls(d.eid) : null, n = ec ? count(ec) : 0;
   openSheet(`<form id="addcls" class="stack" novalidate><input type="hidden" name="eid" value="${esc(ec ? ec.id : '')}"><div class="hd" style="font-size:24px">${ec ? 'Edit class' : 'Add a class'}</div>${ec && n ? `<p class="mut sm" style="margin:0">${n} ${n === 1 ? 'client is' : 'clients are'} booked. If you change the day, time or location, they get an alert.</p>` : ''}
@@ -1662,8 +1679,10 @@ function addSheet() {
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
-    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>`}
+    ${ec ? '' : (() => { const days = (d.days || String(dow(d.date))).split(',').filter(Boolean); return `<div class="f" role="group" aria-labelledby="ac-days-l"><span id="ac-days-l">Days of the week</span><input type="hidden" name="days" id="ac-days" value="${esc(days.join(','))}"><div class="dpick">${DAYN.map((n, i) => `<button type="button" class="dchip" data-act="acday" data-d="${i}" aria-pressed="${days.includes(String(i))}" aria-label="${DAYF[i]}">${n}</button>`).join('')}</div></div>
+    <label class="f" for="ac-weeks">How many weeks ahead<select id="ac-weeks" name="weeks">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${String(d.weeks || 1) === String(i + 1) ? 'selected' : ''}>${i + 1} ${i ? 'weeks' : 'week'}</option>`).join('')}</select></label><p class="mut sm" id="ac-sum" style="margin:-6px 0 0"></p>`; })()}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+  acSum();
 }
 let leafletP = null;
 function loadLeaflet() {
@@ -1945,14 +1964,14 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
-  if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
-  if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
-  if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
+  if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
+  if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
+  if (u.role === 'coach' && !viewingAs() && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
@@ -1967,7 +1986,10 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
   if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
+    case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. View only.</p></div>`); break; }
+    case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); break; }
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
     case 'setupfile': { const b = new Blob([setupJSON()], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'betterme-setup.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); break; }
@@ -2069,7 +2091,12 @@ document.addEventListener('click', e => {
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
     case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch && isLive()) { const end = addDays(today(), -1); toast('Ending…'); chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({ends_on: end, starts_on: ch.start > end ? end : ch.start})}), 'Challenge ended. The final board is saved.', ch.id); break; } if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
-    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge and its leaderboard?', 'chdel2', d.id, 'Delete'); break;
+    case 'acday': { const f = document.getElementById('addcls'); if (!f) break; const b = el, set = new Set(f.days.value.split(',').filter(Boolean));
+      if (set.has(d.d)) set.delete(d.d); else set.add(d.d); b.setAttribute('aria-pressed', set.has(d.d)); f.days.value = [...set].sort().join(','); acSum(); break; }
+    case 'chcm': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (!ch) break; const off = !ch.cmOff;
+      if (isLive()) { chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({comments_off: off})}), off ? 'Comments turned off.' : 'Comments turned on.', ch.id); break; }
+      ch.cmOff = off; DB.save(); chSheet(ch.id); toast(off ? 'Comments turned off.' : 'Comments turned on.'); break; }
+    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge, its leaderboard and all its comments? This can\'t be undone.', 'chdel2', d.id, 'Delete'); break;
     case 'chdel2': if (S.me !== 'coach') break; if (isLive()) { const cid = d.id; closeSheet(); chLive(() => sb.rest('/challenges?id=eq.' + cid, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}), 'Challenge deleted.', null); break; } S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
     case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break;
       if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
@@ -2134,6 +2161,11 @@ const sb = {
     if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'));
     return j;
   },
+  async pwLogin(email, password) {
+    const j = await this.call('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email, password})});
+    this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
+    return j;
+  },
   sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
@@ -2159,11 +2191,12 @@ function codeSheet(email, note) {
 }
 async function finishLogin(email) {
   const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
-  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar'); p = r && r[0]; } catch (e) {}
+  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user'); p = r && r[0]; } catch (e) {}
   const pend = ui.pendingSignup && ui.pendingSignup.email.toLowerCase() === email.toLowerCase() ? ui.pendingSignup : null;
   if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); p.phone = pend.phone; } catch (e) {} }
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
-  const u = {id: liveId(x.uid, role), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true};
+  const sup = !!(p && p.super_user && role === 'admin');
+  const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
   if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar;
   /* a real account starts clean: nothing from the demo carries over */
   S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
@@ -2175,14 +2208,18 @@ async function finishLogin(email) {
 /* ---------- live data (Supabase) ---------- */
 const TZ = 'America/Chicago';
 const isLive = () => { const u = S && S.me && S.users.find(x => x.id === S.me); return !!(u && u.live); };
-const liveId = (uid, role) => role === 'coach' ? 'coach' : role === 'admin' ? 'admin' : uid;
+const liveId = (uid, role, sup) => sup ? 'super' : role === 'coach' ? 'coach' : role === 'admin' ? 'admin' : uid;
+/* TEMPORARY super user (remove before launch): one account flagged profiles.super_user; sees every role's screens, view only */
+const SUPER_EMAIL = 'super@bettermefitness.app';
+const superReal = () => { const x = sb.sess(); return x ? S.users.find(u => u.super && u.live && u.uid === x.uid) || null : null; };
+const viewingAs = () => { const r = superReal(); return !!(r && S.me !== r.id); };
 const chi = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute}; };
 function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q = chi(g.toISOString()); return new Date(g.getTime() - (Date.parse(q.date + 'T' + q.time + ':00Z') - g.getTime())).toISOString(); }
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
 /* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments, challenge_comments (+likes, through functions only) ---------- */
-const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch)});
+const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch), comments_off: !!ch.cmOff});
 /* a comment row from the server -> the shape the screens use. Likes arrive as a count plus 'did I like it', so the rest are placeholders. */
 function cmFromRow(m, idOf, names) {
   const by = idOf(m.user_id), likes = {}, n = Number(m.likes) || 0;
@@ -2199,7 +2236,7 @@ async function cmReload(ch) {
 async function chLoad(self, idMap) {
   const q = p => sb.rest(p).catch(() => null);
   const [rows, ents, logs, pays] = await Promise.all([
-    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents&order=starts_on.asc&limit=200'),
+    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents,comments_off&order=starts_on.asc&limit=200'),
     q('/challenge_entries?select=challenge_id,user_id,joined_at&limit=5000'),
     q('/challenge_logs?select=challenge_id,value,logged_at&user_id=eq.' + self.uid + '&order=logged_at.asc&limit=5000'),
     q('/challenge_payments?select=challenge_id,user_id&limit=5000')]);
@@ -2214,7 +2251,7 @@ async function chLoad(self, idMap) {
     arr(boards[i]).forEach(b => { const id = idOf(b.user_id); if (!entries[id]) entries[id] = {joined: 0, logs: []}; entries[id].score = Number(b.value) || 0; if (b.name) names[id] = b.name; });
     if (entries[self.id]) entries[self.id].logs = arr(logs).filter(l => l.challenge_id === r.id).map(l => ({at: Date.parse(l.logged_at), val: Number(l.value)}));
     arr(pays).forEach(p => { if (p.challenge_id === r.id) paid[idOf(p.user_id)] = 1; });
-    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
+    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, cmOff: !!r.comments_off, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
   });
   S.chNames = names;
 }
@@ -2254,7 +2291,7 @@ const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on i
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
 let hyBusy = false, hyAt = 0;
 async function hydrate(force) {
-  const x = sb.sess(), self = S.users.find(a => a.id === S.me);
+  const x = sb.sess(), self = superReal() || S.users.find(a => a.id === S.me);
   if (!x || !self || !self.live) return;
   if (!force && Date.now() - hyAt < 15000) return;
   for (let i = 0; hyBusy && i < 50; i++) await new Promise(r => setTimeout(r, 100));
@@ -2270,7 +2307,7 @@ async function hydrate(force) {
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
-      q(staff ? '/profiles?select=id,name,email,phone,role,avatar' : '/profiles?select=id,name,email,phone,role,avatar&id=eq.' + x.uid),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user' : '/profiles?select=id,name,email,phone,role,avatar,super_user&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
@@ -2283,7 +2320,7 @@ async function hydrate(force) {
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
@@ -2324,7 +2361,8 @@ function mailDone(title, body) {
   openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${title}</div><p class="mut" style="margin:0">${body}</p>${app ? '' : '<p class="mut sm" style="margin:0"><b style="color:var(--ink)">Using the Home Screen app?</b> Close this page and open BetterMe from your Home Screen. Your new email will already be there.</p>'}<button class="btn" type="button" data-act="close">${app ? 'Done' : 'OK'}</button></div>`);
 }
 async function hashLogin() {
-  const h = location.hash || ''; if (!/access_token=|message=|error=/.test(h)) return;
+  const h = location.hash || '';
+  if (h === '#super') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!sb.sess()) openSheet(`<form id="superlogin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Super login</div><label class="f" for="sp-pw">Password<input id="sp-pw" name="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form>`); return; } if (!/access_token=|message=|error=/.test(h)) return;
   const q = new URLSearchParams(h.replace(/^#/, ''));
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   if (!q.get('access_token') && q.get('error')) { mailDone('That link did not work', 'It may have expired or already been used. Sign in again, then request the email change from Profile.'); return; }
@@ -2342,6 +2380,12 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (['cmform', 'chlog'].includes(f.id) && viewOnly()) { toast('View only. The webmaster can\'t join or post.'); return; }
+  if (viewingAs() && f.id !== 'superlogin') { toast('View only while viewing as someone else.'); return; }
+  if (f.id === 'superlogin') {
+    const pw = String(v.pw || ''); if (!pw) return toast('Enter the password.');
+    sb.pwLogin(SUPER_EMAIL, pw).then(() => finishLogin(SUPER_EMAIL)).catch(err => { sb.out(); toast(/invalid|credentials/i.test(err.message) ? 'That did not work.' : err.message); });
+    return;
+  }
   if (f.id === 'signin') {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
@@ -2507,7 +2551,7 @@ document.addEventListener('submit', e => {
     if (type === 'custom' && !String(v.unit || '').trim()) return toast('Add a unit, like push-ups or minutes.');
     const feeIn = String(v.fee || '').trim(), feeN = feeIn === '' ? 0 : parseFloat(feeIn);
     if (!(feeN >= 0) || (feeN > 0 && feeN < 1) || feeN > 500) return toast('Entry fee must be $1 to $500, or blank for free.');
-    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv, cmOff:!!v.cmoff};
     if (isLive()) {
       const edit = isUuid(v.cid), btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = edit ? 'Saving…' : 'Posting…'; }
       const ids = !edit && v.notify ? S.users.filter(u => u.role === 'client' && u.uid).map(u => u.uid) : [];
@@ -2553,11 +2597,11 @@ document.addEventListener('submit', e => {
     if (id) Object.assign(S.locations.find(x => x.id === id), {name, address, lat:dft.lat, lng:dft.lng});
     else { id = 'l' + newId(); S.locations.push({id, name, address, lat:dft.lat, lng:dft.lng}); }
     DB.save(); render(); toast('Location saved.');
-    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, note:''}), loc:id}; ui.locDraft = null; addSheet(); }
+    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
     else { ui.locDraft = null; locManageSheet(); }
   }
   if (f.id === 'addcls') {
-    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
@@ -2580,18 +2624,22 @@ document.addEventListener('submit', e => {
       ui.day = ec.date; DB.save(); closeSheet(); render();
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
-    const n = v.rep ? 4 : 1;
+    const dates = acDates(v.date, v.time, v.days, parseInt(v.weeks, 10) || 1), n = dates.length;
+    if (!n) return toast(String(v.days || '') ? 'Those days have already passed. Pick later dates.' : 'Pick at least one day of the week.');
+    if (n > 100) return toast('That is too many classes at once. Try fewer weeks or days.');
+    const said = n > 1 ? 'Added ' + n + ' classes.' : 'Class published.';
     if (isLive()) {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
-      rpc('add_class', {p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: n, p_note: String(v.note || '').trim().slice(0, 120) || null})
-        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => toast(e.message));
+      const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      rpc('add_classes', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => hydrate(true)).then(() => { ui.day = dates[0]; closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { if (btn) btn.disabled = false; toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
-    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, date:dt, time:v.time, name, cap, booked:[], extra:0}));
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(dates[0]) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + n + ' classes in all.' : '.') + ' Only you can cancel it.');
+    ui.day = dates[0]; DB.save(); closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
 /* ---------- swipe left to clear an alert ---------- */
@@ -2660,9 +2708,11 @@ document.addEventListener('change', async e => {
     document.getElementById('ch-goal-l').textContent = t.goalLabel; g.value = t.goal;
     u.value = e.target.value === 'custom' ? '' : t.unit; u.readOnly = e.target.value !== 'custom';
   }
+  if (e.target.id === 'ac-date') { const f = e.target.form, old = f.days.value; if (old.split(',').filter(Boolean).length <= 1) { const nd = e.target.value ? String(dow(e.target.value)) : old; f.days.value = nd; f.querySelectorAll('.dchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === nd)); } }
+  if (['ac-date', 'ac-time', 'ac-weeks'].includes(e.target.id)) acSum();
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || '', eid:v.eid || ''};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || String(R('cap')), days:v.days || '', weeks:v.weeks || '1', loc:'main', note:v.note || '', eid:v.eid || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
@@ -2671,7 +2721,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207055356';
+const APP_VERSION = '20261207062000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -2743,7 +2793,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-hashLogin();
+hashLogin(); window.addEventListener('hashchange', hashLogin);
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
