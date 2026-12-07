@@ -27,7 +27,7 @@ async def main():
         check(f'{w}x{h} profile: no phone-notification toggle on desktop, details label shown',not lay['push'] and lay['dl'],lay)
         if lay['cols']=='grid': check(f'{w}x{h} profile: two top boxes line up',abs(lay['lblTop']-lay['remTop'])<=1,lay)
       else:
-        check(f'{w}x{h} profile: phone/tablet keeps phone-notification toggle, no extra label',lay['push'] and not lay['dl'],lay)
+        check(f'{w}x{h} profile: phone/tablet keeps phone-notification toggle, Your details heading shown',lay['push'] and lay['dl'],lay)
       async def probe():
         return await pg.evaluate("""(()=>{const m=document.getElementById('main'),c=document.querySelector('.bill'); if(!c) return {none:true};
           const cr=c.getBoundingClientRect(); let rowsOk=true; c.querySelectorAll('.bill-row').forEach(r=>{const a=r.querySelector('.bamt,.pill'),n=r.querySelector('.bn').getBoundingClientRect(),rr=r.getBoundingClientRect(); if(a){const ar=a.getBoundingClientRect(); if(ar.right>cr.right+1||ar.left<n.right-1&&ar.top<n.bottom) rowsOk=false; if(ar.height>40) rowsOk=false}});
