@@ -47,16 +47,28 @@ with sync_playwright() as p:
     check('no JS errors',not errs,errs)
     pg.close()
     # layouts
-    for (w,h,m,tag) in [(320,640,True,'320'),(360,740,True,'360'),(375,780,True,'375'),(390,844,True,'390'),(430,900,True,'430'),(820,1100,True,'tablet'),(1440,900,False,'desk'),(844,390,True,'land')]:
+    IMG="""(()=>{const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');x.fillStyle='#c81e28';x.fillRect(0,0,1200,675);x.fillStyle='#fff';x.font='bold 120px sans-serif';x.fillText('PROMO',400,380);return c.toDataURL('image/jpeg',.8)})()"""
+    A=[{'id':'a','title':'FRIEND WEEK: TRAIN FREE W BUDDY','body':'Bring a friend to any class this week and they train on us.','url':'https://example.com','label':'Claim your pass'},
+       {'id':'b','title':'New Pure Barre Studio','body':'First class free for members','url':'','label':''},
+       {'id':'c','title':'Holiday hours','body':'No classes Dec 24-25','url':'','label':''}]
+    sizes=[(320,640,True,'320'),(360,740,True,'360'),(375,780,True,'375'),(390,844,True,'390'),(430,900,True,'430'),(820,1100,True,'tablet'),(1024,768,False,'1024'),(1280,800,False,'1280'),(1440,900,False,'1440'),(1920,1080,False,'1920'),(844,390,True,'land')]
+    for (w,h,m,tag) in sizes:
         pg,errs=mk(b,w,h,m)
-        pg.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.me='u1'; ui.tab='home'; S.anns=[{id:'a',title:'FRIEND WEEK: TRAIN FREE W BUDDY',body:'Bring a friend to any class this week and they train on us.',img:'',url:'https://example.com',label:'Claim your pass',start:'',end:'',hidden:false},{id:'b',title:'New Pure Barre Studio',body:'First class free for members',img:'',url:'',label:'',start:'',end:'',hidden:false}]; render()")
-        pg.set_input_files('input[type=file]','/tmp/promo.jpg') if False else None
-        # add image via canvas data url
-        pg.evaluate("""(()=>{const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');x.fillStyle='#c81e28';x.fillRect(0,0,1200,675);x.fillStyle='#fff';x.font='bold 120px sans-serif';x.fillText('PROMO',400,380);S.anns[0].img=c.toDataURL('image/jpeg',.8);render()})()""")
-        pg.wait_for_timeout(300)
-        ov=pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth")
-        check(tag+' no sideways scroll',not ov); check(tag+' no errors',not errs,errs)
-        bt=pg.evaluate("(()=>{const a=document.querySelector('.ann .abtn').getBoundingClientRect();return a.height>=36})()"); check(tag+' button tappable',bt)
-        pg.screenshot(path=f'{SHOTS}/home_{tag}.png'); pg.close()
+        img=pg.evaluate(IMG)
+        for n in (0,1,2,3):
+            anns=[dict(x,img=(img if i!=1 else ''),start='',end='',hidden=False) for i,x in enumerate(A[:n])]
+            pg.evaluate("a=>{S.guideSeen={coach:true,admin:true,u1:true}; S.me='u1'; ui.tab='home'; S.anns=a; render(); document.getElementById('main').scrollTop=0}",anns); pg.wait_for_timeout(200)
+            t=f'{tag} n{n}'
+            if n==0: check(t+' no section when empty', pg.locator('.annsec').count()==0 and 'Announcements' not in pg.inner_text('#main')); continue
+            check(t+' section title', pg.locator('.annsec .lbl').inner_text().strip()=='Announcements')
+            order=pg.evaluate("""(()=>{const m=document.getElementById('main');const h=[...m.querySelectorAll('*')];const ti=h.findIndex(e=>/locked in|Ready to/.test(e.textContent)&&e.children.length<3);const card=m.querySelector('.hcols .card');const sec=m.querySelector('.annsec');const tb=[...m.querySelectorAll('h1,.ttl,.hd')].find(e=>/locked in|Ready to/.test(e.textContent));return tb&&card&&sec?[tb.getBoundingClientRect().bottom<=card.getBoundingClientRect().top+1, card.getBoundingClientRect().bottom<=sec.getBoundingClientRect().top+1, (card.compareDocumentPosition(sec)&4)>0]:null})()""")
+            check(t+' heading above class box, announcements below', order and all(order), order)
+            check(t+' no sideways scroll', not pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth"))
+            ih=pg.evaluate("Math.max(0,...[...document.querySelectorAll('.ann img')].map(i=>i.getBoundingClientRect().height))")
+            check(t+' image not oversized', ih<=max(300,h*0.5), ih)
+            if n==1: check(t+' button tappable', pg.evaluate("document.querySelector('.ann .abtn').getBoundingClientRect().height>=36"))
+            pg.evaluate("(()=>{const s=document.querySelector('.annsec');const m=document.getElementById('main');m.scrollTop=Math.max(0,s.offsetTop-m.offsetTop-260);window.scrollTo(0,Math.max(0,s.getBoundingClientRect().top+scrollY-260))})()")
+            pg.wait_for_timeout(100); pg.screenshot(path=f'{SHOTS}/home_{tag}_n{n}.png')
+        check(tag+' no errors',not errs,errs); pg.close()
     b.close()
 print('ALL PASS' if all(res) else 'FAILURES', sum(res),'/',len(res)); sys.exit(0 if all(res) else 1)

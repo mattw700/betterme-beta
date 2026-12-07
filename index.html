@@ -77,7 +77,18 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .ann .atx{font-size:15px;line-height:1.35;color:#d8d8dc;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ann .abtn{all:unset;box-sizing:border-box;justify-self:start;margin-top:6px;min-height:40px;padding:0 20px;display:inline-flex;align-items:center;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer;max-width:100%}
 .ann .abtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (min-width:700px){.ann{max-width:620px}}
+.annsec .ann{margin:0}
+.anngrid{display:grid;gap:14px}
+@media (min-width:1024px) and (min-height:561px){
+  .annsec>.lbl{margin-top:36px}
+  .anngrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .anngrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .anngrid.n1 .ann{display:grid;grid-template-columns:minmax(0,min(48%,440px)) minmax(0,1fr);align-items:center}
+  .anngrid.n1 .ann:not(:has(img)){grid-template-columns:1fr}
+  .anngrid.n1 .ann .ab{padding:20px 24px}
+  .anngrid.n1 .ann .at,.anngrid.n2 .ann .at{font-size:clamp(22px,1.7vw,28px)}
+  .anngrid.n1 .ann .atx{font-size:16px}
+}
 .annrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#151517;border:1px solid #3A3A3F}
 .annrow img{width:72px;height:41px;object-fit:cover;border-radius:8px;flex:none;background:#1b1b1e}
 .annrow .annph{width:72px;height:41px;border-radius:8px;flex:none;background:#1b1b1e}
@@ -930,7 +941,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
-  h += '<div class="cols hcols"><div>' + annHome();
+  h += '<div class="cols hcols"><div>';
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -938,6 +949,7 @@ function cHome() {
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
   }
+  h += annHome();
   h += '</div><div>';
   h += `<div class="sechd"><div class="lbl sec">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
   const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
@@ -1419,7 +1431,7 @@ function annCard(a) {
   const lk = annOk(a.url);
   return `<div class="ann${a.img ? '' : ' promo'}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy">` : ''}<div class="ab"><h3 class="at">${esc(a.title)}</h3>${a.body ? `<p class="atx">${esc(a.body)}</p>` : ''}${lk ? `<a class="abtn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label || 'Learn more')}</a>` : ''}</div></div>`;
 }
-const annHome = () => annList().filter(annLiveNow).slice(0, 3).map(annCard).join('');
+const annHome = () => { const l = annList().filter(annLiveNow).slice(0, 3); return l.length ? `<section class="annsec" aria-label="Announcements"><div class="lbl sec">Announcements</div><div class="anngrid n${l.length}">${l.map(annCard).join('')}</div></section>` : ''; };
 function annMgr() {
   const l = annList();
   openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0">Shows at the top of every member's Home. Great for promos, new offers or a business you want to share.</p>
@@ -2957,7 +2969,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207081500';
+const APP_VERSION = '20261207083000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
