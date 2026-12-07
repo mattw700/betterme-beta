@@ -17,6 +17,7 @@ def mk(role):
         if '/rest/v1/plans' in u: return await J([{'user_id':UID,'plan_id':'founder','starts_on':'2026-12-01','ends_on':'2027-01-01','credits':None}])
         if '/rest/v1/signatures' in u:
             if m=='POST': st['signed']=True; return await r.fulfill(status=201,body='')
+            if role=='coach' and 'user_id=eq.' not in u: return await J([{'user_id':UID,'doc':d,'version':'1.0','signed_at':'2026-12-05T10:00:00+00:00','signed_name':'Pat Client'} for d in ('waiver','terms','privacy')])
             return await J([{'doc':d,'version':'1.0','signed_at':'2026-12-05T10:00:00+00:00','signed_name':'Pat Client'} for d in ('waiver','terms','privacy')] if st['signed'] else [])
         if '/rest/v1/business_settings' in u: return await J([{'rules':{'cap':10,'ahead':60,'cutoff':0,'credit':'vagaro','trialOnce':True,'founderOff':25,'biz':'BetterMe Fitness','email':'','phone':''},'prices':{'founder':9900,'pack12':9500}}])
         if '/rest/v1/notices' in u or '/rest/v1/videos' in u: return await J([])
@@ -27,7 +28,7 @@ async def main():
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, '' if c else str(x)[:300])
   async with async_playwright() as p:
     b=await p.chromium.launch(); 
-    src=open('/home/claude/betterme-beta/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open('/home/user/betterme-beta/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     for role in ('client','coach'):
       pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -59,6 +60,7 @@ async def main():
         await pg.evaluate("document.dispatchEvent(new Event('x'))")
       else:
         check('coach: sees the client in roster data', await pg.evaluate("S.users.some(u=>u.name==='Pat Client')"))
+        check('coach: members list knows the client signed the waiver', await pg.evaluate("signed(%r)"%UID) and 'Waiver not signed' not in await pg.evaluate("kMembers()"))
       check(role+': no page errors', not errs, errs)
       await pg.evaluate("document.querySelector('[data-act=signout]') ? 0 : 0")
       await pg.close()
