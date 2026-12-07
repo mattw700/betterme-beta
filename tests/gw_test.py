@@ -44,6 +44,10 @@ async def demo(b,w,h,tag):
     check(tag+'host sees Waiver signed', 'Waiver signed' in await pg.inner_text('#sheetIn'))
     await pg.evaluate("closeSheet(); S.me='coach'; ui.tab='today'; render()"); await pg.wait_for_timeout(250)
     t=await pg.inner_text('#main'); check(tag+'coach Today has leads button', 'Guest leads · 1 new' in t, t[:300])
+    await pg.evaluate("ui.open[S.gw[0].cls]=true; render()"); await pg.wait_for_timeout(250)
+    check(tag+'coach roster shows guest + Waiver signed', 'Waiver signed' in await pg.inner_text('#main'))
+    await shot(pg,f'{tag}roster')
+    await pg.evaluate("ui.open[S.gw[0].cls]=false; render()")
     await pg.click('[data-act=leads]'); await pg.wait_for_timeout(250)
     t=await pg.inner_text('#sheetIn'); check(tag+'lead shows contact + consent', 'Jamie Fox' in t and '5125550100' in t and 'jamie@example.com' in t and 'OK to contact about classes' in t, t)
     await shot(pg,f'{tag}leads')
@@ -90,7 +94,7 @@ async def autoemail(b):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
-        for w,h in [(320,640),(360,740),(375,812),(390,844),(430,932),(768,1024),(1280,800),(844,390)]: await demo(b,w,h,f'{w}x{h}: ')
+        for w,h in [(320,640),(360,740),(375,812),(390,844),(430,932),(768,1024),(1024,768),(1280,800),(1440,900),(1920,1080),(844,390)]: await demo(b,w,h,f'{w}x{h}: ')
         await live(b); await autoemail(b); await b.close()
     print('RESULT','PASS' if all(res) else 'FAIL',f'{sum(res)}/{len(res)}')
 asyncio.run(main()); srv.terminate()
