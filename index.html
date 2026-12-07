@@ -782,14 +782,17 @@ const founderSave = () => { const d = priceOf('dropin'); return d > 0 ? Math.max
 const founderBreakEven = () => { const d = priceOf('dropin'); return d > 0 ? Math.ceil(priceOf('founder') / d) : 0; };
 function bookSheet(id) {
   const c = findCls(id), u = S.me; if (!c) return;
+  if (guestOf(c, u)) gwLoad(id, () => { if (ui.sheetKind === 'book' && ui.bookId === id) bookSheet(id); });
+  ui.bookId = id;
   const g = guestOf(c, u), full = count(c) >= c.cap, open = cancelOpen(c);
   let box;
-  if (g) box = `<div class="card row"><span style="color:var(--red)">${ico('user', 22)}</span><div class="sp"><div style="font-weight:600">Guest: ${esc(g)}</div><div class="mut sm">Free with your Founder guest pass for ${monthName(c)}.</div></div>${open ? `<button class="btn o s" data-act="rmguest" data-id="${c.id}">Remove</button>` : ''}</div>`;
+  if (g) box = `<div class="card row"><span style="color:var(--red)">${ico('user', 22)}</span><div class="sp"><div style="font-weight:600">Guest: ${esc(g)}</div><div class="mut sm">Free with your Founder guest pass for ${monthName(c)}.</div><div class="sm" style="margin-top:4px">${gwBadge(c.id, u)}</div></div>${open ? `<button class="btn o s" data-act="rmguest" data-id="${c.id}">Remove</button>` : ''}</div>${gwOf(c.id, u) && !gwOf(c.id, u).signed || !isLive() && (S.gw || []).some(x => x.cls === c.id && x.host === u && !x.at) ? `<button class="btn o full" data-act="gwshare" data-id="${c.id}" style="margin-top:10px">Send the waiver link again</button>` : ''}`;
   else if (!isFounder(u)) box = '';
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
-  else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><button class="btn" type="submit">Add guest</button></form>`;
+  else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
 const cancelOpen = c => (startsAt(c) - Date.now()) / 36e5 >= R('cutoff');
@@ -1063,7 +1066,7 @@ function cProfile() {
 
 /* ---------- coach screens ---------- */
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}</div></div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div></div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 function coachCls(c, removable) {
@@ -1375,6 +1378,7 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
+  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; }
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -1558,6 +1562,103 @@ function legalSheet(kind) {
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:22px;padding-right:44px">${LEGAL[kind].title}</div>${note}<div class="legal" style="margin-top:10px">${legalText(kind)}</div><button class="btn full" data-act="close" style="margin-top:6px">Done</button>`);
 }
 const legalLinks = () => `<div class="legalfoot"><button class="lnk" data-act="legal" data-k="terms">Terms</button><button class="lnk" data-act="legal" data-k="privacy">Privacy</button><button class="lnk" data-act="legal" data-k="waiver">Waiver</button></div>`;
+/* ---------- guest waivers: a guest signs by emailed link, no account; Coach Kwan sees guests as leads ---------- */
+const GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
+const gwUrl = t => location.origin + location.pathname.replace(/index\.html$/, '') + '#/waiver/' + t;
+const anonRpc = (name, args) => sb.call('/rest/v1/rpc/' + name, {method: 'POST', headers: {Authorization: 'Bearer ' + SB.key}, body: JSON.stringify(args || {})});
+const gwRows = cid => isLive() ? ((ui.gws = ui.gws || {})[cid] || []) : (S.gw || []).filter(g => g.cls === cid).map(g => ({id: g.id, guest_name: g.name, host_id: g.host, signed: !!g.at}));
+const gwOf = (cid, host) => gwRows(cid).find(g => g.host_id === host);
+function gwBadge(cid, host) {
+  const r = gwOf(cid, host); if (!r) return '';
+  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn">Waiver pending</span>';
+}
+function gwLoad(cid, then) {
+  if (!isLive()) return;
+  ui.gwAt = ui.gwAt || {}; ui.gws = ui.gws || {};
+  if (Date.now() - (ui.gwAt[cid] || 0) < 15000) return;
+  ui.gwAt[cid] = Date.now();
+  rpc('guest_waiver_status', {p_class: cid}).then(r => { ui.gws[cid] = r || []; if (then) then(); }).catch(() => {});
+}
+function gwShareSheet(g) {
+  const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
+  const body = 'Hi ' + g.name + ', ' + userName(S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
+  ui.gwShare = {url, body, email: g.email};
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
+    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p>
+    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Email it to ${esc(g.email)}</a>
+    ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
+  ui.sheetKind = 'gwshare';
+}
+function gwAction(d) {
+  if (d.act === 'gwcopy') { const u = ui.gwShare && ui.gwShare.url; if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied.'), () => toast(u)); }
+  if (d.act === 'gwnative') { const s = ui.gwShare; if (s) navigator.share({title: 'Your waiver', text: s.body}).catch(() => {}); }
+  if (d.act === 'gwshare') {
+    const c = findCls(d.id); if (!c) return;
+    if (isLive()) { const r = gwOf(c.id, S.me); if (!r) return toast('No waiver request found for that guest.'); rpc('guest_waiver_link', {p_id: r.id}).then(x => gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c.id})).catch(e => toast(e.message)); return; }
+    const g = (S.gw || []).find(x => x.cls === c.id && x.host === S.me); if (g) gwShareSheet(g); else toast('No waiver request found for that guest.');
+  }
+  if (d.act === 'leads') { ui.leadsAt = 0; leadsLoad(); leadsSheet(); }
+  if (d.act === 'leadst') {
+    const r = leadRows().find(x => x.id === d.id); if (!r) return;
+    if (isLive()) rpc('guest_lead_update', {p_id: d.id, p_status: d.s, p_note: r.lead_note || null}).then(() => { r.lead_status = d.s; leadsSheet(); render(); }).catch(e => toast(e.message));
+    else { const g = (S.gw || []).find(x => x.id === d.id); if (g) { g.status = d.s; DB.save(); leadsSheet(); render(); } }
+  }
+}
+function leadRows() {
+  if (isLive()) return ui.leads || [];
+  return (S.gw || []).map(g => { const c = findCls(g.cls); return {id: g.id, guest_name: g.name, guest_email: g.email, guest_phone: g.phone || '', contact_ok: !!g.ok, signed_at: g.at || null, lead_status: g.status || 'new', lead_note: '', created_at: g.created || '', host_name: userName(g.host), class_name: c ? c.name : 'a class', starts_at: c ? c.date : ''}; }).reverse();
+}
+const leadNew = () => leadRows().filter(r => r.lead_status === 'new').length;
+function leadsLoad() {
+  if (!isLive() || Date.now() - (ui.leadsAt || 0) < 60000) return;
+  ui.leadsAt = Date.now();
+  rpc('guest_leads').then(r => { const n = (ui.leads || []).length; ui.leads = r || []; if ((ui.leads.length !== n) || sheet.classList.contains('on') && ui.sheetKind === 'leads') { if (ui.sheetKind === 'leads') leadsSheet(); render(); } }).catch(() => {});
+}
+function leadsSheet() {
+  const rows = leadRows().slice().sort((a, b) => (a.lead_status === 'new' ? 0 : 1) - (b.lead_status === 'new' ? 0 : 1));
+  const lab = {new: 'New', contacted: 'Contacted', joined: 'Joined', not_interested: 'Not interested'};
+  const card = r => `<div class="card" style="${r.lead_status === 'new' ? 'border-color:var(--red)' : 'opacity:.8'}"><div class="row" style="gap:8px;align-items:flex-start"><div class="sp"><div style="font-weight:600">${esc(r.guest_name)}</div><div class="mut sm">Guest of ${esc(r.host_name)} · ${esc(r.class_name)}${r.starts_at ? ', ' + esc(String(r.starts_at).length > 10 ? fmtDate(ymd(new Date(r.starts_at))) : fmtDate(r.starts_at)) : ''}</div></div><span class="pill ${r.lead_status === 'new' ? 'k' : ''}">${lab[r.lead_status] || 'New'}</span></div>
+    <div class="sm" style="margin-top:8px;line-height:1.7">${r.guest_phone ? `<a href="tel:${esc(r.guest_phone)}" style="color:var(--red)">${esc(r.guest_phone)}</a><br>` : '<span class="warn">Hasn\'t signed yet, no phone</span><br>'}<a href="mailto:${esc(r.guest_email)}" style="color:var(--red);word-break:break-all">${esc(r.guest_email)}</a></div>
+    <div class="mut sm" style="margin-top:6px">${r.signed_at ? 'Waiver signed' : '<span class="warn">Waiver pending</span>'}${r.signed_at ? ' · ' + (r.contact_ok ? 'OK to contact about classes' : 'Did not opt in to follow-ups') : ''}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${['contacted', 'joined', 'not_interested'].filter(s => s !== r.lead_status).map(s => `<button class="btn o s" data-act="leadst" data-id="${esc(r.id)}" data-s="${s}">${s === 'contacted' ? 'Mark contacted' : s === 'joined' ? 'Joined' : 'Not interested'}</button>`).join('')}</div></div>`;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Guest leads</div><p class="mut sm" style="margin:0 0 12px">Guests of Founder Members who signed the waiver. Follow up and mark where they stand.</p><div class="stack">${rows.length ? rows.map(card).join('') : '<div class="card empty">No guests yet.</div>'}</div>`);
+  ui.sheetKind = 'leads';
+}
+function gwPage() {
+  hdr.innerHTML = '<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" alt="BetterMe Fitness and Performance"></span>'; nav.hidden = true;
+  const st = ui.gwp = ui.gwp || {};
+  const L = (S.gw || []).find(g => g.token === GW_TOK);
+  if (!st.started) {
+    st.started = 1;
+    const p = L ? Promise.resolve((c => ({guest_name: L.name, email: L.email, host: userName(L.host).split(' ')[0], class_name: c ? c.name : 'class', starts_at: c ? c.date + 'T' + c.time : '', signed: !!L.at, local: 1}))(findCls(L.cls))) : anonRpc('guest_waiver_get', {p_token: GW_TOK});
+    p.then(d => { st.d = d; render(); }).catch(e => { st.err = e.message || 'Could not load this link.'; render(); });
+  }
+  let h;
+  if (st.err) h = `<div class="card stack"><div class="hd" style="font-size:24px">Link problem</div><p class="mut" style="margin:0">${esc(st.err)}</p></div>`;
+  else if (!st.d) h = '<div class="card" style="text-align:center">Loading your waiver…</div>';
+  else if (st.d.signed || st.done) h = `<div class="card stack" style="text-align:center"><div class="hd" style="font-size:26px">You're all set${st.d.guest_name ? ', ' + esc(st.d.guest_name.split(' ')[0]) : ''}!</div><p class="mut" style="margin:0">Your waiver is signed. See you at ${esc(st.d.class_name || 'class')}${st.d.host ? ' with ' + esc(st.d.host) : ''}.</p></div>`;
+  else {
+    const d = st.d, when = d.starts_at ? ', ' + fmtDate(String(d.starts_at).slice(0, 10)) : '';
+    h = `<div class="stack"><div class="hd" style="font-size:26px">Sign your waiver</div><p class="mut" style="margin:0">Hi ${esc((d.guest_name || '').split(' ')[0])}! ${esc(d.host || 'Your host')} invited you to <b style="color:var(--ink)">${esc(d.class_name)}</b>${esc(when)} at ${esc(R('biz'))}. Please read and sign before you come.</p>
+    <form id="gwform" class="stack" novalidate><div class="lbl" style="margin:6px 0 0">${LEGAL.waiver.title}</div>
+    <div class="legalbox legal" tabindex="0" role="region" aria-label="Liability waiver text">${legalText('waiver')}</div>
+    <label class="chk top" for="gw-w"><input id="gw-w" name="w" type="checkbox"><span>I have read the waiver. I understand it releases ${esc(R('biz'))} from claims, <b>including claims for its own negligence</b>.</span></label>
+    <label class="f" for="gw-name">Type your full name to sign<input id="gw-name" name="name" autocomplete="name" maxlength="60" required></label>
+    <label class="f" for="gw-phone">Phone number<input id="gw-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
+    <label class="chk top" for="gw-ok"><input id="gw-ok" name="ok" type="checkbox"><span>OK to contact me about classes (optional)</span></label>
+    <button class="btn" type="submit">Sign waiver</button><p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it. Coach Kwan may use your phone number to reach you about your visit.</p></form></div>`;
+  }
+  mainEl.innerHTML = '<div style="max-width:560px;margin:0 auto">' + h + '</div>';
+}
+function gwSubmit(v) {
+  const st = ui.gwp || {}, nm = (v.name || '').trim().replace(/\s+/g, ' '), ph = String(v.phone || '').replace(/[^0-9+]/g, '');
+  if (!v.w) return toast('Tick the box to agree to the waiver.');
+  if (nm.length < 2) return toast('Type your full name to sign.');
+  if (ph.length < 7) return toast('Enter a phone number so Coach Kwan can reach you.');
+  const L = (S.gw || []).find(g => g.token === GW_TOK);
+  if (L) { L.at = Date.now(); L.phone = ph; L.ok = !!v.ok; L.signedName = nm; notify('coach', 'book', L.name + ' (guest of ' + userName(L.host) + ') signed the waiver. New lead.', {cls: L.cls}); DB.save(); st.done = 1; return render(); }
+  anonRpc('guest_waiver_sign', {p_token: GW_TOK, p_name: nm, p_phone: ph, p_contact_ok: !!v.ok, p_agent: (navigator.userAgent || '').slice(0, 300)}).then(() => { st.done = 1; render(); }).catch(e => toast(e.message || 'Could not save. Try again.'));
+}
 function waiverLine(uid) {
   const x = signOf(uid), w = x && x.waiver;
   if (!w) return '<span class="warn">Waiver not signed yet</span>';
@@ -1932,6 +2033,7 @@ function fitMail() {
 window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 function render() {
+  if (GW_TOK) return gwPage();
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
@@ -1974,7 +2076,8 @@ document.addEventListener('click', e => {
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
-    case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } delete b.guest; DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
@@ -1989,7 +2092,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
-    case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
+    case 'toggle': ui.open[d.id] = !ui.open[d.id]; if (ui.open[d.id]) gwLoad(d.id, render); render(); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
@@ -2445,16 +2548,22 @@ document.addEventListener('submit', e => {
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
+  if (f.id === 'gwform') return gwSubmit(v);
   if (f.id === 'addguest') {
     const c = findCls(v.cid), b = c && c.booked.find(x => x.u === S.me), nm = (v.gname || '').trim().replace(/\s+/g, ' ');
     if (!b) return toast('Book the class first.');
     if (!isFounder(S.me)) return toast('Guest passes are a Founder Membership perk.');
     if (!nm) return toast('Enter your guest\'s name.');
+    const em = String(v.gemail || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter your guest\'s email so we can send the waiver.');
     if (guestUsed(S.me, c)) return toast('You\'ve used your guest pass for ' + monthName(c) + '.');
     if (count(c) >= c.cap) return toast('That class is full.');
+    if (isLive()) { rpc('add_guest_with_waiver', {p_class: c.id, p_name: nm, p_email: em}).then(r => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true).then(() => { render(); gwShareSheet({token: r.token, email: em, name: nm.slice(0, 40), cls: c.id}); }); }).catch(e => toast(e.message)); return; }
     b.guest = nm.slice(0, 40);
+    const gtok = Array.from({length: 32}, () => Math.floor(Math.random() * 16).toString(16)).join(''), gent = {id: newId(), token: gtok, cls: c.id, host: S.me, name: b.guest, email: em, at: 0, created: Date.now()};
+    (S.gw = S.gw || []).push(gent);
     notify('coach', 'book', userName(S.me) + ' is bringing a guest, ' + b.guest + ', to ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(S.me)});
-    DB.save(); render(); bookSheet(c.id); return toast('Guest added: ' + b.guest + '.');
+    DB.save(); render(); gwShareSheet(gent); return toast('Guest added: ' + b.guest + '.');
   }
   if (f.id === 'discform') {
     if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
@@ -2684,7 +2793,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207061500';
+const APP_VERSION = '20261207062533';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
