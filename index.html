@@ -488,7 +488,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   #sheet{align-items:center;justify-content:center}
   #sheet .in{max-width:560px;border-radius:24px;border:1px solid #3A3A3F;max-height:88%}
   #sheet .grab{display:none}
-  #toast{left:auto;right:24px;width:min(440px,calc(100% - 48px))}
+  #toast{left:50%;right:auto;width:min(460px,calc(100% - 48px));margin-left:max(-230px,calc(-50% + 24px))}
   .cols>div>:first-child{margin-top:0}
   main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   main .card:has(> .li),main .acard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
@@ -591,7 +591,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 <style>
 /* ---------- phone turned sideways: side rail for tabs, content uses the width ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
-  #toast{left:112px;right:max(14px,env(safe-area-inset-right,0px));max-width:520px;margin-left:auto}
+  #toast{left:112px;right:auto;width:min(480px,calc(100% - 140px))}
   .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   header{grid-column:2;grid-row:1;padding:calc(6px + env(safe-area-inset-top,0px)) max(18px, env(safe-area-inset-right,0px)) 6px 18px}
   .logo,.logo img{height:42px}
@@ -2160,7 +2160,7 @@ function toast(msg, type) {
   toastEl.style.transform = ''; toastEl.style.transition = '';
   const h = document.getElementById('hdr'), ap = document.getElementById('app');
   const hb = h && h.offsetHeight ? h.getBoundingClientRect().bottom - ap.getBoundingClientRect().top : 0;
-  toastEl.style.setProperty('--ttop', (sheet.classList.contains('on') || hb < 20 ? 'calc(12px + env(safe-area-inset-top,0px))' : (hb + 6) + 'px'));
+  toastEl.style.setProperty('--ttop', (hb < 20 ? 'calc(12px + env(safe-area-inset-top,0px))' : (hb + 6) + 'px'));
   void toastEl.offsetWidth; toastEl.classList.add('on');
   clearTimeout(tt); tt = setTimeout(toastHide, Math.min(6500, 3200 + (a.length + b.length) * 25));
 }
@@ -2993,7 +2993,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207123000';
+const APP_VERSION = '20261207133000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
