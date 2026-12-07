@@ -2754,7 +2754,7 @@ async function hydrate(force) {
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
-      q('/signatures?select=doc,version,signed_at,signed_name&user_id=eq.' + x.uid + '&order=signed_at.asc'),
+      q('/signatures?select=user_id,doc,version,signed_at,signed_name&' + (staff ? 'limit=10000&' : 'user_id=eq.' + x.uid + '&') + 'order=signed_at.asc'),   /* staff read everyone's signatures so the members list shows who has signed */
       q('/business_settings?select=rules,prices&id=eq.1'),
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
       staff ? rpc('list_imported_members').catch(() => null) : null,
@@ -2794,7 +2794,7 @@ async function hydrate(force) {
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
     if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm});
-    if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
+    if (sg) { const all = {}; sg.forEach(r => { const id = staff && r.user_id ? (idMap[r.user_id] || r.user_id) : self.id, o = all[id] = all[id] || {}; o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, all); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     try { await chLoad(self, idMap); } catch (e) {}
     try { await annLoad(); } catch (e) {}
@@ -3297,7 +3297,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207173000';
+const APP_VERSION = '20261207174000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
