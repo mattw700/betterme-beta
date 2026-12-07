@@ -38,15 +38,15 @@ const render = (first: string, email: string) => `<!DOCTYPE html>
     <tr><td class="px btn" bgcolor="#151517" align="center" style="background:#151517;border-left:1px solid #2A2A2E;border-right:1px solid #2A2A2E;padding:24px 40px 8px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
         <td align="center" bgcolor="#E6373C" style="background:#E6373C;border-radius:14px;">
-          <a href="${APP}" style="display:inline-block;padding:16px 36px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:700;color:#FFFFFF;text-decoration:none;">Open BetterMe</a>
+          <a href="${APP}/?email=${encodeURIComponent(email)}" style="display:inline-block;padding:16px 36px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:700;color:#FFFFFF;text-decoration:none;">Open BetterMe</a>
         </td>
       </tr></table>
     </td></tr>
     <tr><td class="px" bgcolor="#151517" style="background:#151517;border-left:1px solid #2A2A2E;border-right:1px solid #2A2A2E;padding:20px 40px 8px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#FFFFFF;">
       <p style="margin:0 0 10px;font-family:'Russo One',Impact,'Arial Black',Arial,sans-serif;font-size:16px;color:#FFFFFF;text-align:center;">Get started in 4 steps</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr><td width="36" valign="top" style="padding:8px 0;font-family:'Russo One',Impact,Arial,sans-serif;font-size:18px;color:#E6373C;">1</td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:#FFFFFF;">Open <b>bettermefitness.app</b> and enter this email: <b>${esc(email)}</b>. Use this exact address so your membership is linked.</td></tr>
-        <tr><td width="36" valign="top" style="padding:8px 0;font-family:'Russo One',Impact,Arial,sans-serif;font-size:18px;color:#E6373C;">2</td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:#FFFFFF;">We email you a 6-digit code. Type it in. New here? Choose <b>Create account</b> with the same email.</td></tr>
+        <tr><td width="36" valign="top" style="padding:8px 0;font-family:'Russo One',Impact,Arial,sans-serif;font-size:18px;color:#E6373C;">1</td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:#FFFFFF;">Tap <b>Open BetterMe</b> above. Your email, <b>${esc(email)}</b>, is already filled in. Tap <b>Send me a code</b>.</td></tr>
+        <tr><td width="36" valign="top" style="padding:8px 0;font-family:'Russo One',Impact,Arial,sans-serif;font-size:18px;color:#E6373C;">2</td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:#FFFFFF;">We email you a 6-digit code. Type it in and you are signed in. Check spam if it takes a minute.</td></tr>
         <tr><td width="36" valign="top" style="padding:8px 0;font-family:'Russo One',Impact,Arial,sans-serif;font-size:18px;color:#E6373C;">3</td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:#FFFFFF;">Sign the waiver and set up your profile, including your phone number.</td></tr>
         <tr><td width="36" valign="top" style="padding:8px 0;font-family:'Russo One',Impact,Arial,sans-serif;font-size:18px;color:#E6373C;">4</td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:#FFFFFF;">Pick or renew your membership, then book your first class.</td></tr>
       </table>
