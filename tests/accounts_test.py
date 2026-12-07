@@ -52,7 +52,7 @@ async def run(b, w, h):
     check(t + 'profile shows Gender prompt and Member since', 'Gender' in tx and 'Member since' in tx and 'December 2026' in tx and 'Needed' in tx.title() or 'NEEDED' in tx.upper(), tx[:400])
     await shot(pg, f'profile_{w}')
     await pg.evaluate("editSheet('u1')"); await pg.wait_for_timeout(250)
-    check(t + 'edit has gender picker, phone required', await pg.locator('.gopt').count() == 4 and await pg.locator('#ea-phone[required]').count() == 1)
+    check(t + 'edit has gender picker, phone required', await pg.locator('.gopt').count() == 2 and await pg.locator('#ea-phone[required]').count() == 1)
     await shot(pg, f'edit_{w}')
     await pg.click('#editacct button[type=submit]'); await pg.wait_for_timeout(200)
     check(t + 'saving without phone is refused', 'phone' in (await pg.inner_text('#toast')).lower() and await pg.evaluate("!S.users.find(u=>u.id==='u1').phone"))

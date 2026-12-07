@@ -1580,7 +1580,7 @@ async function readRows(file) {
   const X = await loadXLSX(), wb = X.read(new Uint8Array(buf), {type:'array'});
   return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
 }
-const normGender = v => { v = String(v || '').trim().toLowerCase(); return !v ? '' : /^(f|female|woman)$/.test(v) ? 'female' : /^(m|male|man)$/.test(v) ? 'male' : /^(unknown|unspecified|not specified|n\/a|na|none|-+)$/.test(v) ? '' : 'nonbinary'; };
+const normGender = v => { v = String(v || '').trim().toLowerCase(); return !v ? '' : /^(f|female|woman)$/.test(v) ? 'female' : /^(m|male|man)$/.test(v) ? 'male' : ''; };
 function parseSince(v) {
   v = String(v || '').trim(); if (!v) return '';
   let y, m, d, x;
@@ -1613,7 +1613,7 @@ function addMemberSheet() {
     <label class="f" for="am-name">Name<input id="am-name" name="name" autocomplete="off" required></label>
     <label class="f" for="am-email">Email<input id="am-email" name="email" type="email" autocomplete="off" required></label>
     <label class="f" for="am-phone">Phone number<input id="am-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(555) 123-4567" maxlength="30" required></label>
-    <div class="f"><span id="am-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="am-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"><span>${l}</span></label>`).join('')}<label class="gopt"><input type="radio" name="gender" value="" checked><span>Skip</span></label></div></div>
+    <div class="f"><span id="am-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="am-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"><span>${l}</span></label>`).join('')}</div></div>
     <button class="btn" type="submit">Add member</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function importSheet() {
@@ -1901,7 +1901,7 @@ function memberHTML(uid) {
 }
 const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const fmtPhone = v => { const d = phoneDigits(v); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(v || '').trim(); };
-const GENDERS = {female: 'Female', male: 'Male', nonbinary: 'Non-binary'};
+const GENDERS = {female: 'Female', male: 'Male'};
 const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'}) : ''; };
 /* after sign-in: a client with no phone number is asked for one (Coach Kwan needs it to reach them). */
 function needPhone() { const u = me(); if (!u || u.role !== 'client' || u.phone || ui.phoneAsked) return; ui.phoneAsked = true; editSheet(u.id, true); }
@@ -1916,7 +1916,7 @@ function editSheet(uid, needsPhone) {
     <label class="f" for="ea-name">Name<input id="ea-name" name="name" autocomplete="name" value="${esc(u.name)}" required></label>
     <label class="f" for="ea-email">Email<input id="ea-email" name="email" type="email" autocomplete="email" value="${esc(u.email)}" required></label>
     <label class="f" for="ea-phone"><span>Phone number</span><input id="ea-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(fmtPhone(u.phone))}" required><span class="sm">Required, so Coach Kwan can reach you about a class if he needs to.</span></label>
-    <div class="f"><span id="ea-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="ea-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"${u.gender === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}<label class="gopt"><input type="radio" name="gender" value=""${!u.gender ? ' checked' : ''}><span>Skip</span></label></div></div>
+    <div class="f"><span id="ea-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="ea-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"${u.gender === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
     <p class="mut sm" style="margin:0">${isLive() ? 'To change your email we send a confirmation link to your old and your new address. Tap both (check spam), then reopen this app. Your email changes after both are confirmed.' : 'A new email takes effect once the confirmation link sent to it is clicked. In this beta it saves straight away.'}</p>
     <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -2916,7 +2916,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207074501';
+const APP_VERSION = '20261207080000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
