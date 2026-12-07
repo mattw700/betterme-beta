@@ -102,6 +102,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .quote.big{font-size:26px;margin:4px 0 14px;transform:rotate(-2deg)}
 @media (max-width:359px){.quote{font-size:14px}}
 @media (max-width:440px) and (orientation:portrait){header .quote{display:none}}
+.vasbtn{display:inline-flex!important;height:28px;padding:0 10px;font-size:12px;margin-right:6px}
 .hbeta{display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--red);color:#fff;font-family:'Russo One',Inter,sans-serif;font-size:13px;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 12px rgba(230,55,60,.5);margin-right:10px}
 .hbtns{display:flex;align-items:center;gap:10px}
 .bellbtn{position:relative;width:44px;height:44px;border-radius:22px;border:1px solid #3A3A3F;background:var(--card2);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -871,7 +872,7 @@ function dayStrip(n, marks) {
   }
   return h + '</div>';
 }
-const viewOnly = () => !!(me() && me().role === 'admin');
+const viewOnly = () => !!(me() && me().role === 'admin') || viewingAs();
 const voNote = what => viewOnly() ? `<div class="vonote" role="note">${ico('eye', 18)}<span><b>View only.</b> This is what members see. ${what} turned off for the webmaster.</span></div>` : '';
 const voBtn = (label, cls) => `<button class="btn ${cls || 's'}" disabled aria-disabled="true" style="opacity:.45">${label}</button>`;
 const titleBlock = (small, big) => `<div class="title"><small>${small}</small><h1>${big}</h1></div>`;
@@ -1919,14 +1920,14 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
-  if (u.role === 'client' && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
-  if (u.role === 'client' && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
-  if (u.role === 'coach' && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
+  if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
+  if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
+  if (u.role === 'coach' && !viewingAs() && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
@@ -1941,7 +1942,10 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
   if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach') { toast('Only Coach Kwan can do that.'); return; }
+  if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
+    case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. View only.</p></div>`); break; }
+    case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); break; }
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
     case 'setupfile': { const b = new Blob([setupJSON()], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'betterme-setup.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); break; }
@@ -2101,6 +2105,11 @@ const sb = {
     if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'));
     return j;
   },
+  async pwLogin(email, password) {
+    const j = await this.call('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email, password})});
+    this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
+    return j;
+  },
   sendCode(email, meta) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: true, data: meta || {}})}); },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
@@ -2126,11 +2135,12 @@ function codeSheet(email, note) {
 }
 async function finishLogin(email) {
   const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
-  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar'); p = r && r[0]; } catch (e) {}
+  let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user'); p = r && r[0]; } catch (e) {}
   const pend = ui.pendingSignup && ui.pendingSignup.email.toLowerCase() === email.toLowerCase() ? ui.pendingSignup : null;
   if (pend && p && !p.phone && pend.phone) { try { await sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', body: JSON.stringify({phone: pend.phone})}); p.phone = pend.phone; } catch (e) {} }
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
-  const u = {id: liveId(x.uid, role), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true};
+  const sup = !!(p && p.super_user && role === 'admin');
+  const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
   if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar;
   /* a real account starts clean: nothing from the demo carries over */
   S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
@@ -2142,7 +2152,11 @@ async function finishLogin(email) {
 /* ---------- live data (Supabase) ---------- */
 const TZ = 'America/Chicago';
 const isLive = () => { const u = S && S.me && S.users.find(x => x.id === S.me); return !!(u && u.live); };
-const liveId = (uid, role) => role === 'coach' ? 'coach' : role === 'admin' ? 'admin' : uid;
+const liveId = (uid, role, sup) => sup ? 'super' : role === 'coach' ? 'coach' : role === 'admin' ? 'admin' : uid;
+/* TEMPORARY super user (remove before launch): one account flagged profiles.super_user; sees every role's screens, view only */
+const SUPER_EMAIL = 'super@bettermefitness.app';
+const superReal = () => { const x = sb.sess(); return x ? S.users.find(u => u.super && u.live && u.uid === x.uid) || null : null; };
+const viewingAs = () => { const r = superReal(); return !!(r && S.me !== r.id); };
 const chi = iso => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(iso)).map(x => [x.type, x.value])); return {date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute}; };
 function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q = chi(g.toISOString()); return new Date(g.getTime() - (Date.parse(q.date + 'T' + q.time + ':00Z') - g.getTime())).toISOString(); }
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
@@ -2221,7 +2235,7 @@ const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on i
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
 let hyBusy = false, hyAt = 0;
 async function hydrate(force) {
-  const x = sb.sess(), self = S.users.find(a => a.id === S.me);
+  const x = sb.sess(), self = superReal() || S.users.find(a => a.id === S.me);
   if (!x || !self || !self.live) return;
   if (!force && Date.now() - hyAt < 15000) return;
   for (let i = 0; hyBusy && i < 50; i++) await new Promise(r => setTimeout(r, 100));
@@ -2237,7 +2251,7 @@ async function hydrate(force) {
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
-      q(staff ? '/profiles?select=id,name,email,phone,role,avatar' : '/profiles?select=id,name,email,phone,role,avatar&id=eq.' + x.uid),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user' : '/profiles?select=id,name,email,phone,role,avatar,super_user&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
@@ -2247,7 +2261,7 @@ async function hydrate(force) {
     ]);
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}); });
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
@@ -2286,7 +2300,8 @@ function mailDone(title, body) {
   openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${title}</div><p class="mut" style="margin:0">${body}</p>${app ? '' : '<p class="mut sm" style="margin:0"><b style="color:var(--ink)">Using the Home Screen app?</b> Close this page and open BetterMe from your Home Screen. Your new email will already be there.</p>'}<button class="btn" type="button" data-act="close">${app ? 'Done' : 'OK'}</button></div>`);
 }
 async function hashLogin() {
-  const h = location.hash || ''; if (!/access_token=|message=|error=/.test(h)) return;
+  const h = location.hash || '';
+  if (h === '#super') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!sb.sess()) openSheet(`<form id="superlogin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Super login</div><label class="f" for="sp-pw">Password<input id="sp-pw" name="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form>`); return; } if (!/access_token=|message=|error=/.test(h)) return;
   const q = new URLSearchParams(h.replace(/^#/, ''));
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   if (!q.get('access_token') && q.get('error')) { mailDone('That link did not work', 'It may have expired or already been used. Sign in again, then request the email change from Profile.'); return; }
@@ -2304,6 +2319,12 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (['cmform', 'chlog'].includes(f.id) && viewOnly()) { toast('View only. The webmaster can\'t join or post.'); return; }
+  if (viewingAs() && f.id !== 'superlogin') { toast('View only while viewing as someone else.'); return; }
+  if (f.id === 'superlogin') {
+    const pw = String(v.pw || ''); if (!pw) return toast('Enter the password.');
+    sb.pwLogin(SUPER_EMAIL, pw).then(() => finishLogin(SUPER_EMAIL)).catch(err => { sb.out(); toast(/invalid|credentials/i.test(err.message) ? 'That did not work.' : err.message); });
+    return;
+  }
   if (f.id === 'signin') {
     const em = String(v.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
@@ -2633,7 +2654,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261206121500';
+const APP_VERSION = '20261207060000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -2705,7 +2726,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-hashLogin();
+hashLogin(); window.addEventListener('hashchange', hashLogin);
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
