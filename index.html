@@ -436,7 +436,10 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .wkc.mine{border-color:var(--red)}
 .wkc.past{opacity:.55}
 .wkt{font-size:15px}
-.wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.5em}
+.wkc>.sm{line-height:19px;height:19px;overflow:hidden;white-space:nowrap}
+.wkb{display:block;height:36px;margin-top:4px}
+.wkc .btn,.wkc .pill{height:36px;min-height:0;box-sizing:border-box}
 .wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
 .wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
 .memcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
@@ -514,6 +517,10 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   .wkt{font-size:17px}.wkn{font-size:15px}
   nav{width:260px}
   .app{grid-template-columns:260px minmax(0,1fr)}
+}
+@media (min-width:1024px) and (max-width:1279px) and (min-height:561px) {
+  .wkc{padding:10px 7px}
+  .wkn{font-size:13px}
 }
 @media (min-width:1280px) and (min-height:561px) {
   .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -1073,9 +1080,9 @@ function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
   const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
   const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
-    : past ? '' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : past ? '<span class="wkb"></span>' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
     : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
+  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
 }
 function weekGrid(manage) {
   const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
@@ -3297,7 +3304,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207174000';
+const APP_VERSION = '20261207180000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
