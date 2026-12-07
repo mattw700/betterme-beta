@@ -243,8 +243,6 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 .f input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:1}
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
-.dayrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.dayrow label{position:relative;display:block}.dayrow input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dayrow span{display:grid;place-items:center;min-height:44px;border-radius:12px;border:1.5px solid #3A3A3F;background:var(--bg);font-size:14px;font-weight:600;color:var(--mut)}.dayrow input:checked+span{background:var(--red);border-color:var(--red);color:#fff}.dayrow input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
-.repopts{display:none}#addcls:has(#ac-rep:checked) .repopts{display:grid;gap:10px}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
 .chk input:checked{background:var(--red);border-color:var(--red)}
@@ -572,7 +570,7 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
@@ -760,7 +758,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:30,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -1643,9 +1641,7 @@ function addSheet() {
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
-    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat every week</label>
-    <div class="repopts"><div class="mut sm">On these days (the date you pick is always included)</div><div class="dayrow" role="group" aria-label="Days of the week">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((l, i) => `<label><input type="checkbox" name="dow${i}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}" ${(d.dows || [parse(d.date).getDay()]).includes(i) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
-    <label class="f" for="ac-weeks">For how many weeks<input id="ac-weeks" name="weeks" type="number" inputmode="numeric" min="1" max="12" value="${esc(d.weeks || '4')}"></label></div>`}
+    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>`}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 let leafletP = null;
@@ -2316,9 +2312,6 @@ async function hashLogin() {
     if (was) mailDone('Email confirmed', 'Your email is now <b>' + esc(u.email) + '</b>. Return to the BetterMe app on your Home Screen. It will show the new email.');
   } catch (e) { toast(e.message || 'That sign-in link did not work. Request a new one.'); }
 }
-document.addEventListener('change', e => {
-  if (e.target && e.target.id === 'ac-date' && e.target.value) { const i = parse(e.target.value).getDay(); document.querySelectorAll('#addcls .dayrow input').forEach(c => { c.checked = +c.name.slice(3) === i; }); }
-});
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
@@ -2540,7 +2533,7 @@ document.addEventListener('submit', e => {
     else { ui.locDraft = null; locManageSheet(); }
   }
   if (f.id === 'addcls') {
-    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
@@ -2563,22 +2556,18 @@ document.addEventListener('submit', e => {
       ui.day = ec.date; DB.save(); closeSheet(); render();
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
-    const weeks = v.rep ? Math.max(1, Math.min(12, parseInt(v.weeks, 10) || 1)) : 1;
-    const dowOf = d0 => parse(d0).getDay(), first = dowOf(v.date);
-    const days = v.rep ? [0, 1, 2, 3, 4, 5, 6].filter(i => v['dow' + i] || i === first) : [first];
-    const starts = days.map(i => addDays(v.date, (i - first + 7) % 7)).sort();   /* first date for each chosen weekday, on or after the picked date */
-    const n = weeks * starts.length, msg = n > 1 ? 'Added ' + n + ' classes (' + starts.length + (starts.length > 1 ? ' days' : ' day') + ' a week for ' + weeks + (weeks > 1 ? ' weeks' : ' week') + ').' : 'Class published.';
+    const n = v.rep ? 4 : 1;
     if (isLive()) {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
-      (async () => { for (const d0 of starts) await rpc('add_class', {p_name: name, p_starts: chiISO(d0, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: weeks, p_note: String(v.note || '').trim().slice(0, 120) || null}); })()
-        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(msg + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { hydrate(true).then(() => render()); toast(e.message); });
+      rpc('add_class', {p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: n, p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => toast(e.message));
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    for (const d0 of starts) for (let i = 0; i < weeks; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(d0, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + starts.length + (starts.length > 1 ? ' days' : ' day') + ' a week for ' + weeks + ' weeks.' : '.') + ' Only you can cancel it.');
-    ui.day = v.date; DB.save(); closeSheet(); render(); toast(msg + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
+    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
 /* ---------- swipe left to clear an alert ---------- */
@@ -2649,7 +2638,7 @@ document.addEventListener('change', async e => {
   }
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '30', rep:!!v.rep, weeks:v.weeks || '4', dows:[0,1,2,3,4,5,6].filter(i => v['dow' + i]), loc:'main', note:v.note || '', eid:v.eid || ''};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || '', eid:v.eid || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });

@@ -49,7 +49,7 @@ create trigger on_auth_user_created after insert on auth.users
 -- Kwan's business rules and prices (coach only).
 create table public.business_settings (
   id int primary key default 1 check (id = 1),
-  rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"founderOff":25,"ahead":14,"cap":30,"biz":"BetterMe Fitness","email":"","phone":""}',
+  rules jsonb not null default '{"cutoff":0,"credit":"vagaro","trialOnce":true,"founderOff":25,"ahead":14,"cap":10,"biz":"BetterMe Fitness","email":"","phone":""}',
   prices jsonb not null default '{"founder":9900,"trial":1999,"dropin":1000,"pack8":7000,"pack12":9500}',
   legal jsonb not null default '{"waiver":"1.0","terms":"1.0","privacy":"1.0"}',
   updated_at timestamptz not null default now()
