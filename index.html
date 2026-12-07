@@ -962,7 +962,7 @@ function wkBar(manage) {
 function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
   const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
-  const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-expanded="${!!ui.open[c.id]}">${ui.open[c.id] ? 'Hide' : 'Open'}</button>`
+  const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
     : past ? '' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
     : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
@@ -1093,11 +1093,16 @@ function roster(c) {
   const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}</div></div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
+function classSheet(id) {
+  const c = findCls(id); if (!c) return;
+  const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
+  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div><div class="lbl sec">Booked</div>${roster(c)}${acts}`);
+}
 function coachCls(c, removable) {
-  const open = ui.open[c.id];
+  const open = false;
   const done = isPast(c);
-  return `<div class="card" style="padding:12px 14px${done ? ';opacity:.6' : ''}"><button data-act="toggle" data-id="${c.id}" aria-expanded="${!!open}" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap;color:${done ? 'var(--mut)' : 'var(--red)'}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">${open ? 'Hide' : 'Roster'}</span></button>
-    ${open ? '<div style="margin-top:8px">' + locBtn(c) + roster(c) + (removable && !isPast(c) ? (S.me === 'coach' ? `<div class="grid3" style="margin-top:10px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '') : '') + '</div>' : ''}</div>`;
+  return `<div class="card" style="padding:12px 14px${done ? ';opacity:.6' : ''}"><button data-act="toggle" data-id="${c.id}" aria-haspopup="dialog" style="all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><div class="t hd" style="width:96px;flex:none;font-size:18px;white-space:nowrap;color:${done ? 'var(--mut)' : 'var(--red)'}">${fmtTime(c.time)}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} / ${c.cap} booked</div><div class="mut sm" style="display:flex;align-items:center;gap:4px">${ico('pin', 13)}${esc(locOf(c).name)}</div></div><span class="mut sm">Open</span></button>
+</div>`;
 }
 /* ---------- challenges ---------- */
 const CTYPES = {
@@ -1492,8 +1497,6 @@ function kSchedule() {
   let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
     h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + weekGrid(true);
-    const op = S.classes.filter(c => ui.open[c.id]).sort(byWhen);
-    if (op.length) h += '<div class="lbl sec">Open classes</div><div class="stack">' + op.map(c => coachCls(c, true)).join('') + '</div>';
     return h + '<p class="mut sm" style="margin-top:14px">Open a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
   }
   h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
@@ -2130,7 +2133,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
-    case 'toggle': ui.open[d.id] = !ui.open[d.id]; render(); break;
+    case 'toggle': classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
@@ -2907,7 +2910,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207073000';
+const APP_VERSION = '20261207074500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
