@@ -69,6 +69,21 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .chcard{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:22px;padding:16px;background:linear-gradient(150deg,#3A1214,#151517 65%);border:1px solid #4A1D1F}
 .chcard.live{border-color:var(--red);box-shadow:0 0 18px rgba(230,55,60,.25)}
 .chcard.past{opacity:.7}
+.ann{display:block;box-sizing:border-box;width:100%;overflow:hidden;border-radius:22px;background:#151517;border:1px solid #3A3A3F;margin:0 0 14px}
+.ann.promo{border-color:#4A1D1F;background:linear-gradient(160deg,#2A0F11,#151517 70%)}
+.ann img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1b1b1e}
+.ann .ab{padding:14px 16px 16px;display:grid;gap:6px}
+.ann .at{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:21px;line-height:1.15;letter-spacing:.01em;color:#fff;margin:0;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ann .atx{font-size:15px;line-height:1.35;color:#d8d8dc;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ann .abtn{all:unset;box-sizing:border-box;justify-self:start;margin-top:6px;min-height:40px;padding:0 20px;display:inline-flex;align-items:center;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer;max-width:100%}
+.ann .abtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:700px){.ann{max-width:620px}}
+.annrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#151517;border:1px solid #3A3A3F}
+.annrow img{width:72px;height:41px;object-fit:cover;border-radius:8px;flex:none;background:#1b1b1e}
+.annrow .annph{width:72px;height:41px;border-radius:8px;flex:none;background:#1b1b1e}
+.annrow .sp{min-width:0}.annrow .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.annmgr{display:grid;gap:10px}
+.annct{font-size:13px;color:var(--mut);text-align:right;margin-top:2px}
 .chcard:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chphoto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#1b1b1e}
 .chcard .chphoto{margin-bottom:12px}
@@ -906,7 +921,7 @@ function cHome() {
   const hr = new Date().getHours();
   let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
-  h += '<div class="cols hcols"><div>';
+  h += '<div class="cols hcols"><div>' + annHome();
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
       <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
@@ -1378,6 +1393,84 @@ function kAlerts() {
   h += `<div id="alist">${alertsList()}</div>`;
   return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Full purchase records are in Sales and in Stripe.</p>';
 }
+/* ---------- announcements (promo images, ads, news on members' Home) ---------- */
+const ANN = {title:32, body:80, label:18};
+const annList = () => S.anns || [];
+const annLiveNow = a => !a.hidden && (!a.start || a.start <= today()) && (!a.end || a.end >= today());
+const annStatus = a => a.hidden ? 'Hidden' : a.start && a.start > today() ? 'Scheduled' : a.end && a.end < today() ? 'Ended' : 'Live';
+const annOk = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '');
+function annCard(a) {
+  const lk = annOk(a.url);
+  return `<div class="ann${a.img ? '' : ' promo'}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy">` : ''}<div class="ab"><h3 class="at">${esc(a.title)}</h3>${a.body ? `<p class="atx">${esc(a.body)}</p>` : ''}${lk ? `<a class="abtn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label || 'Learn more')}</a>` : ''}</div></div>`;
+}
+const annHome = () => annList().filter(annLiveNow).slice(0, 3).map(annCard).join('');
+function annMgr() {
+  const l = annList();
+  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0">Shows at the top of every member's Home. Great for promos, new offers or a business you want to share.</p>
+    <button class="btn" data-act="annnew">${ico('upload', 18)}New announcement</button>
+    ${l.length ? l.map(a => `<div class="annrow">${a.img ? `<img src="${esc(a.img)}" alt="">` : '<div class="annph"></div>'}<div class="sp"><div class="t">${esc(a.title)}</div><div class="mut sm">${annStatus(a)}</div></div><button class="btn o s" data-act="annedit" data-id="${esc(a.id)}">Edit</button></div>`).join('') : '<div class="card empty">Nothing posted yet.</div>'}
+    <button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+}
+const annPhotoBox = () => ui.annImg ? `<img class="chphoto" src="${esc(ui.annImg.url)}" alt="Picture preview"><div class="phrow" style="margin-top:8px"><label class="phbtn" for="ann-photo">${ico('upload', 18)}Change picture</label><button type="button" class="phbtn" data-act="annphotorm" style="flex:none;padding:0 18px">Remove</button></div>` : `<label class="phbtn" for="ann-photo" style="width:100%">${ico('upload', 18)}Add a picture</label>`;
+function annForm(id) {
+  const a = annList().find(x => x.id === id);
+  ui.annImg = a && a.img ? {url: a.img, old: true} : null;
+  const d = a || {id:'', title:'', body:'', url:'', label:'', start:'', end:''};
+  openSheet(`<form id="annform" class="stack" novalidate><input type="hidden" name="aid" value="${esc(d.id)}"><div class="hd" style="font-size:24px;padding-right:44px">${a ? 'Edit announcement' : 'New announcement'}</div>
+    <div class="f" style="position:relative"><span>Picture (optional, wide pictures look best)</span><div id="ann-photo-box">${annPhotoBox()}</div><input id="ann-photo" name="photofile" type="file" accept="image/jpeg,image/png,image/webp,image/*" style="position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none"></div>
+    <label class="f" for="ann-title">Title<input id="ann-title" name="title" value="${esc(d.title)}" maxlength="${ANN.title}" placeholder="Bring a friend week" required><span class="annct" id="ann-title-ct">${d.title.length}/${ANN.title}</span></label>
+    <label class="f" for="ann-body">Short line (optional)<input id="ann-body" name="body" value="${esc(d.body)}" maxlength="${ANN.body}" placeholder="Friends train free all week"><span class="annct" id="ann-body-ct">${d.body.length}/${ANN.body}</span></label>
+    <label class="f" for="ann-url">Link (optional, https://)<input id="ann-url" name="url" type="url" inputmode="url" value="${esc(d.url)}" maxlength="300" placeholder="https://"></label>
+    <label class="f" for="ann-label">Button text<input id="ann-label" name="label" value="${esc(d.label)}" maxlength="${ANN.label}" placeholder="Learn more"></label>
+    <div class="grid2"><label class="f" for="ann-start">Show from (optional)<input id="ann-start" name="start" type="date" value="${esc(d.start)}"></label><label class="f" for="ann-end">Hide after (optional)<input id="ann-end" name="end" type="date" value="${esc(d.end)}"></label></div>
+    ${a ? '' : '<label class="chk" for="ann-notify"><input id="ann-notify" name="notify" type="checkbox">Also notify all members</label>'}
+    <div class="lbl sec" style="margin-top:4px">Preview</div><div id="ann-prev"></div>
+    <button class="btn" type="submit">${a ? 'Save changes' : 'Post'}</button>
+    ${a ? `<div class="grid2"><button class="btn o" type="button" data-act="annhide" data-id="${esc(a.id)}">${a.hidden ? 'Show again' : 'Hide'}</button><button class="btn o" type="button" data-act="anndel" data-id="${esc(a.id)}" style="color:var(--red)">Delete</button></div>` : ''}
+    <button class="btn o" type="button" data-act="annmgr" style="border:0">Back</button></form>`);
+  annPrev();
+}
+function annPrev() {
+  const f = document.getElementById('annform'), b = document.getElementById('ann-prev'); if (!f || !b) return;
+  const g = n => f.elements[n] ? String(f.elements[n].value || '') : '';
+  const ct = (i, n) => { const e = document.getElementById(i); if (e) e.textContent = g(n).length + '/' + ANN[n === 'title' ? 'title' : 'body']; };
+  ct('ann-title-ct', 'title'); ct('ann-body-ct', 'body');
+  b.innerHTML = annCard({title: g('title').trim() || 'Your title here', body: g('body').trim(), img: ui.annImg && ui.annImg.url, url: g('url').trim(), label: g('label').trim()});
+}
+/* resize to a 16:9 JPEG, 1200 px wide, well under 1 MB; always JPEG so only safe image types ever upload */
+function shrinkAnn(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '')) return rej(new Error('Use a JPEG, PNG or WebP picture.'));
+    if (file.size > 25e6) return rej(new Error('That picture is too big. Pick one under 25 MB.'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = Math.min(1200, Math.round(Math.min(img.width, img.height * 16 / 9))), h = Math.round(w * 9 / 16);
+      const sw = Math.min(img.width, img.height * 16 / 9), sh = sw * 9 / 16, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#151517'; x.fillRect(0, 0, w, h);
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h); URL.revokeObjectURL(url);
+      const go = q => c.toBlob(b => { if (!b) return rej(new Error('Could not process that picture.')); if (b.size > 450e3 && q > 0.5) return go(q - 0.1); const fr = new FileReader(); fr.onload = () => res({blob: b, url: fr.result}); fr.readAsDataURL(b); }, 'image/jpeg', q);
+      go(0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That picture could not be opened. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+async function annUpload(blob) {
+  const t = await sb.token(), name = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '' + Math.random().toString(36).slice(2)) + '.jpg';
+  let r; try { r = await fetch(SB.url + '/storage/v1/object/announcements/' + name, {method: 'POST', headers: {apikey: SB.key, Authorization: 'Bearer ' + t, 'Content-Type': 'image/jpeg'}, body: blob}); } catch (e) { throw new Error("Can't reach the server. Check your connection."); }
+  if (!r.ok) throw new Error('Could not upload the picture. Try again.');
+  return SB.url + '/storage/v1/object/public/announcements/' + name;
+}
+const annDelImg = async url => { try { const m = /\/object\/public\/announcements\/([^/?]+)$/.exec(url || ''); if (m) { const t = await sb.token(); await fetch(SB.url + '/storage/v1/object/announcements/' + m[1], {method: 'DELETE', headers: {apikey: SB.key, Authorization: 'Bearer ' + t}}); } } catch (e) {} };
+async function annLoad() {
+  const r = await sb.rest('/announcements?select=id,title,body,image_url,link_url,link_label,starts_on,ends_on,hidden&order=created_at.desc&limit=50').catch(() => null);
+  if (Array.isArray(r)) S.anns = r.map(x => ({id: x.id, title: x.title, body: x.body || '', img: x.image_url || '', url: x.link_url || '', label: x.link_label || '', start: x.starts_on || '', end: x.ends_on || '', hidden: !!x.hidden}));
+}
+async function annLive(work, msg) {
+  try { await work(); await annLoad(); DB.save(); render(); annMgr(); if (msg) toast(msg); return true; }
+  catch (e) { toast(e.message || 'Could not save. Try again.'); return false; }
+}
+const annRow = a => ({title: a.title, body: a.body, image_url: a.img || null, link_url: a.url || null, link_label: a.label, starts_on: a.start || null, ends_on: a.end || null, hidden: !!a.hidden});
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
@@ -1387,7 +1480,7 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
-  h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button>`;
+  h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
   h += '</div><div><div class="lbl sec">Today\'s classes</div><div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes today.</div>') + '</div>';
@@ -1648,7 +1741,7 @@ function openSheet(html, opts) {
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,select,textarea'); if (f) f.focus(); else { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); } }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.locReturn = 'manage'; ui.sheetKind = null; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.annImg = null; ui.locReturn = 'manage'; ui.sheetKind = null; }
 function chPaySheet(id) {
   const ch = S.challenges.find(x => x.id === id); if (!ch) return;
   openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
@@ -2099,6 +2192,17 @@ document.addEventListener('click', e => {
     case 'askrmvid': { const v = S.videos.find(x => x.id === d.id); if (v) confirmSheet('Remove ' + esc(v.t) + ' from the app? It stays on YouTube.', 'dormvid', v.id, 'Remove'); break; }
     case 'dormvid': if (isLive() && isUuid(d.id)) liveW('/videos?id=eq.' + d.id, 'DELETE'); S.videos = S.videos.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Workout removed.'); break;
     case 'compose': composeSheet(d.id); break;
+    case 'annmgr': if (S.me !== 'coach') break; annMgr(); break;
+    case 'annnew': if (S.me !== 'coach') break; annForm(''); break;
+    case 'annedit': if (S.me !== 'coach') break; annForm(d.id); break;
+    case 'annphotorm': ui.annImg = null; { const b = document.getElementById('ann-photo-box'); if (b) b.innerHTML = annPhotoBox(); annPrev(); } break;
+    case 'annhide': { if (S.me !== 'coach') break; const a = annList().find(x => x.id === d.id); if (!a) break; const hid = !a.hidden;
+      if (isLive()) { annLive(() => sb.rest('/announcements?id=eq.' + a.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({hidden: hid})}), hid ? 'Hidden from members.' : 'Showing to members again.'); break; }
+      a.hidden = hid; DB.save(); render(); annMgr(); toast(hid ? 'Hidden from members.' : 'Showing to members again.'); break; }
+    case 'anndel': if (S.me !== 'coach') break; confirmSheet('Delete this announcement? This can\'t be undone.', 'anndel2', d.id, 'Delete'); break;
+    case 'anndel2': { if (S.me !== 'coach') break; const a = annList().find(x => x.id === d.id); if (!a) break;
+      if (isLive()) { annLive(async () => { await sb.rest('/announcements?id=eq.' + a.id, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}); annDelImg(a.img); }, 'Announcement deleted.'); break; }
+      S.anns = annList().filter(x => x.id !== a.id); DB.save(); render(); annMgr(); toast('Announcement deleted.'); break; }
     case 'pushsetup': pushSheet(); break;
     case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
     case 'setuppush': {
@@ -2232,7 +2336,7 @@ async function finishLogin(email) {
   const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
   if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar; if (p) { u.gender = p.gender || ''; const sn = p.member_since || p.created_at; if (sn) u.since = String(sn).slice(0, 10); }
   /* a real account starts clean: nothing from the demo carries over */
-  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
+  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.anns = []; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
   DB.save();
@@ -2384,6 +2488,7 @@ async function hydrate(force) {
     if (sg) { const o = {}; sg.forEach(r => { o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, {[self.id]: o}); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     try { await chLoad(self, idMap); } catch (e) {}
+    try { await annLoad(); } catch (e) {}
     S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, so: v.sort_order, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
     if (ui.sheetKind === 'sign' && signed(self.id)) { ui.afterSign = null; closeSheet(); }
     hyAt = Date.now(); DB.save(); render(); if (pushOn(S.me)) syncPush();
@@ -2466,6 +2571,32 @@ document.addEventListener('submit', e => {
       else if (!ex) { const nv = S.videos[0], so = -Math.floor(Date.now() / 1000); nv.so = so; liveW('/videos', 'POST', {title:t, category:v.c, minutes:m, url, sort_order:so}).then(r => { if (r && r[0]) { nv.id = r[0].id; DB.save(); } }); }
     }
     DB.save(); closeSheet(); render(); toast(ex ? 'Workout updated.' : 'Workout posted.');
+  }
+  if (f.id === 'annform') {
+    if (S.me !== 'coach') return;
+    const title = String(v.title || '').trim().slice(0, ANN.title), body = String(v.body || '').trim().slice(0, ANN.body), url = String(v.url || '').trim(), start = v.start || '', end = v.end || '';
+    if (!title) return toast('Add a title.');
+    if (url && !annOk(url)) return toast('The link must start with https://');
+    if (start && end && end < start) return toast('Check the dates. The end must be after the start.');
+    const label = url ? String(v.label || '').trim().slice(0, ANN.label) || 'Learn more' : '';
+    const old = annList().find(x => x.id === v.aid), img = ui.annImg, a = {id: v.aid || 'an' + newId(), title, body, url, label, start, end, hidden: old ? old.hidden : false, img: img ? img.url : ''};
+    const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Saving…'; }
+    const reset = () => { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old ? 'Save changes' : 'Post'; } };
+    if (isLive()) {
+      const ids = !old && v.notify ? S.users.filter(u => u.role === 'client' && u.uid).map(u => u.uid) : [];
+      annLive(async () => {
+        const row = annRow(a); if (img && img.blob) row.image_url = await annUpload(img.blob);
+        if (old) await sb.rest('/announcements?id=eq.' + old.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(row)});
+        else await sb.rest('/announcements', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(row)});
+        if (old && old.img && old.img !== row.image_url) annDelImg(old.img);
+        if (ids.length) await rpc('coach_message', {p_users: ids, p_title: 'News from Coach Kwan', p_body: title}).catch(() => 0);
+      }, old ? 'Announcement updated.' : 'Announcement posted.').then(ok => { if (!ok) reset(); });
+      return;
+    }
+    S.anns = annList().slice(); if (old) Object.assign(old, a); else S.anns.unshift(a);
+    if (!old && v.notify) S.users.filter(u => u.role === 'client').forEach(u => notify(u.id, 'msg', 'News from Coach Kwan: ' + title));
+    DB.save(); render(); annMgr(); toast(old ? 'Announcement updated.' : 'Announcement posted.');
+    return;
   }
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
@@ -2723,6 +2854,7 @@ function endSwipe(e) {
 document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
+  if (e.target.form && e.target.form.id === 'annform') annPrev();
   if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
   if (e.target.closest && e.target.closest('#discform')) discSync();
   if (e.target.id === 'clr-txt') { const g = document.getElementById('clr-go'); if (g) g.disabled = e.target.value.trim().toUpperCase() !== 'DELETE'; }
@@ -2745,6 +2877,11 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'av-file') {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     shrinkAvatar(f).then(d => { const u = me(); if (!u) return; u.photo = d; delete u.avatarOff; DB.save(); render(); toast('Photo updated.'); }).catch(err => toast(err.message));
+    e.target.value = '';
+  }
+  if (e.target.id === 'ann-photo') {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    shrinkAnn(f).then(r => { ui.annImg = r; const b = document.getElementById('ann-photo-box'); if (b) b.innerHTML = annPhotoBox(); annPrev(); }).catch(err => toast(err.message));
     e.target.value = '';
   }
   if (e.target.id === 'ch-photo') {
@@ -2770,7 +2907,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207064000';
+const APP_VERSION = '20261207073000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
