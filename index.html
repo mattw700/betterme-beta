@@ -212,6 +212,10 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .thumb.big .tc{left:14px;top:12px;font-size:13px}
 .thumb .dur{position:absolute;right:6px;bottom:5px;background:#0B0B0C;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
 .playing{aspect-ratio:16/9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.dpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dchip{min-height:44px;padding:0;border-radius:12px;border:1px solid #3A3A3F;background:none;font-size:14px;color:inherit;cursor:pointer}
+.dchip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.dchip:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chip{flex:none;min-height:38px;padding:0 16px;border-radius:19px;border:1px solid #3A3A3F;background:none;font-size:14px;cursor:pointer}
 .chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:600}
 .vrow{all:unset;display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;cursor:pointer}
@@ -571,7 +575,7 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:10, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
@@ -758,7 +762,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:10,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:30,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -1277,9 +1281,9 @@ function chSheet(id) {
     const top = board.slice(0, 10), r = board.findIndex(b => b.uid === S.me);
     h += '<div class="card" style="padding:4px 12px">' + top.map((b, i) => `<div class="li${b.uid === S.me ? ' me' : ''}"><span class="rank${i < 3 ? ' r' + (i + 1) : ''}">${i + 1}</span>${avi(S.users.find(x => x.id === b.uid) || {name:userName(b.uid)}, 34)}<div class="sp" style="font-weight:600">${esc(userName(b.uid))}${b.uid === S.me ? ' (you)' : ''}</div><div class="sm">${esc(fmtVal(ch, b.v))}</div></div>`).join('') + (r > 9 ? `<div class="li me"><span class="rank">${r + 1}</span>${avi(me(), 34)}<div class="sp" style="font-weight:600">You</div><div class="sm">${esc(fmtVal(ch, board[r].v))}</div></div>` : '') + '</div>';
   }
-  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button>${st !== 'past' ? `<button class="btn o s" data-act="chend" data-id="${esc(ch.id)}">End now</button>` : `<button class="btn o s" data-act="chdel" data-id="${esc(ch.id)}">Delete</button>`}</div>`;
+  if (coach) h += `<div class="grid2" style="margin-top:14px"><button class="btn o s" data-act="chedit" data-id="${esc(ch.id)}">Edit</button><button class="btn o s" data-act="chcm" data-id="${esc(ch.id)}">${ch.cmOff ? 'Turn comments on' : 'Turn comments off'}</button></div>${st !== 'past' ? `<button class="btn o s full" data-act="chend" data-id="${esc(ch.id)}" style="margin-top:8px">End now</button>` : ''}<button class="btn o s full" data-act="chdel" data-id="${esc(ch.id)}" style="margin-top:8px;color:var(--red);border-color:var(--red)">Delete challenge</button>`;
   else if (joined && st !== 'past') h += `<button class="btn o s full" data-act="chleave" data-id="${esc(ch.id)}" style="margin-top:12px;border:0;color:var(--mut)">Leave challenge</button>`;
-  h += viewOnly() ? cmViewHtml(ch) : cmHtml(ch);
+  h += ch.cmOff && !coach ? '<div class="lbl sec">Comments</div><div class="card empty">Comments are turned off for this challenge.</div>' : (ch.cmOff ? '<div class="card sm" style="margin-top:14px">Comments are off. Members can\'t see or add comments. You can still delete them.</div>' : '') + (viewOnly() ? cmViewHtml(ch) : ch.cmOff ? cmViewHtml(ch) : cmHtml(ch));
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:14px">Done</button>');
 }
 function chForm(id) {
@@ -1297,6 +1301,7 @@ function chForm(id) {
     <p class="mut sm" style="margin:-6px 0 0">If you set a fee, members pay it before they're enrolled. A change only affects people who join after it.</p>
     <label class="f" for="ch-prize">Prize (optional)<input id="ch-prize" name="prize" value="${esc(d.prize)}" placeholder="Free month of membership" maxlength="60"></label>
     <label class="chk" for="ch-priv"><input id="ch-priv" name="priv" type="checkbox" ${d.priv ? 'checked' : ''}>Keep the leaderboard private (only I see it)</label>
+    <label class="chk" for="ch-cmoff"><input id="ch-cmoff" name="cmoff" type="checkbox" ${d.cmOff ? 'checked' : ''}>Turn comments off</label>
     ${ch ? '' : '<label class="chk" for="ch-notify"><input id="ch-notify" name="notify" type="checkbox" checked>Notify all members</label>'}
     <button class="btn" type="submit">${ch ? 'Save changes' : 'Post challenge'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
@@ -1630,8 +1635,19 @@ function checkoutSheet(id) {
     <button class="btn o" data-act="close" style="border:0">Not now</button></div>
     <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
 }
+const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function acDates(date, time, daysStr, weeks) {
+  const set = new Set(String(daysStr || '').split(',').filter(Boolean).map(Number)), out = [];
+  for (let i = 0; i < 7 * weeks; i++) { const dt = addDays(date, i); if (set.has(dow(dt)) && !isPast({date:dt, time})) out.push(dt); }
+  return out;
+}
+function acSum() {
+  const f = document.getElementById('addcls'), el = document.getElementById('ac-sum'); if (!f || !el) return;
+  const n = acDates(f.date.value, f.time.value || '00:00', f.days.value, +f.weeks.value || 1).length;
+  el.textContent = n ? n + (n === 1 ? ' class' : ' classes') + ' will be published.' : 'Pick at least one day.';
+}
 function addSheet() {
-  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, loc:'main'};
+  const d = ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', loc:'main'};
   ui.clsDraft = null;
   const ec = d.eid ? findCls(d.eid) : null, n = ec ? count(ec) : 0;
   openSheet(`<form id="addcls" class="stack" novalidate><input type="hidden" name="eid" value="${esc(ec ? ec.id : '')}"><div class="hd" style="font-size:24px">${ec ? 'Edit class' : 'Add a class'}</div>${ec && n ? `<p class="mut sm" style="margin:0">${n} ${n === 1 ? 'client is' : 'clients are'} booked. If you change the day, time or location, they get an alert.</p>` : ''}
@@ -1641,8 +1657,10 @@ function addSheet() {
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
-    ${ec ? '' : `<label class="chk" for="ac-rep"><input id="ac-rep" name="rep" type="checkbox" ${d.rep ? 'checked' : ''}>Repeat weekly for 4 weeks</label>`}
+    ${ec ? '' : (() => { const days = (d.days || String(dow(d.date))).split(',').filter(Boolean); return `<div class="f" role="group" aria-labelledby="ac-days-l"><span id="ac-days-l">Days of the week</span><input type="hidden" name="days" id="ac-days" value="${esc(days.join(','))}"><div class="dpick">${DAYN.map((n, i) => `<button type="button" class="dchip" data-act="acday" data-d="${i}" aria-pressed="${days.includes(String(i))}" aria-label="${DAYF[i]}">${n}</button>`).join('')}</div></div>
+    <label class="f" for="ac-weeks">How many weeks ahead<select id="ac-weeks" name="weeks">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${String(d.weeks || 1) === String(i + 1) ? 'selected' : ''}>${i + 1} ${i ? 'weeks' : 'week'}</option>`).join('')}</select></label><p class="mut sm" id="ac-sum" style="margin:-6px 0 0"></p>`; })()}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+  acSum();
 }
 let leafletP = null;
 function loadLeaflet() {
@@ -2040,7 +2058,12 @@ document.addEventListener('click', e => {
     case 'chnew': if (S.me !== 'coach') break; chForm(''); break;
     case 'chedit': if (S.me !== 'coach') break; chForm(d.id); break;
     case 'chend': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (ch && isLive()) { const end = addDays(today(), -1); toast('Ending…'); chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({ends_on: end, starts_on: ch.start > end ? end : ch.start})}), 'Challenge ended. The final board is saved.', ch.id); break; } if (ch) { ch.end = addDays(today(), -1); if (ch.start > ch.end) ch.start = ch.end; DB.save(); render(); chSheet(ch.id); toast('Challenge ended. The final board is saved.'); } break; }
-    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge and its leaderboard?', 'chdel2', d.id, 'Delete'); break;
+    case 'acday': { const f = document.getElementById('addcls'); if (!f) break; const b = el, set = new Set(f.days.value.split(',').filter(Boolean));
+      if (set.has(d.d)) set.delete(d.d); else set.add(d.d); b.setAttribute('aria-pressed', set.has(d.d)); f.days.value = [...set].sort().join(','); acSum(); break; }
+    case 'chcm': { if (S.me !== 'coach') break; const ch = S.challenges.find(x => x.id === d.id); if (!ch) break; const off = !ch.cmOff;
+      if (isLive()) { chLive(() => sb.rest('/challenges?id=eq.' + ch.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({comments_off: off})}), off ? 'Comments turned off.' : 'Comments turned on.', ch.id); break; }
+      ch.cmOff = off; DB.save(); chSheet(ch.id); toast(off ? 'Comments turned off.' : 'Comments turned on.'); break; }
+    case 'chdel': if (S.me !== 'coach') break; confirmSheet('Delete this challenge, its leaderboard and all its comments? This can\'t be undone.', 'chdel2', d.id, 'Delete'); break;
     case 'chdel2': if (S.me !== 'coach') break; if (isLive()) { const cid = d.id; closeSheet(); chLive(() => sb.rest('/challenges?id=eq.' + cid, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}), 'Challenge deleted.', null); break; } S.challenges = S.challenges.filter(x => x.id !== d.id); DB.save(); closeSheet(); render(); toast('Challenge deleted.'); break;
     case 'chjoin': { const ch = S.challenges.find(x => x.id === d.id); if (!ch || ch.entries[S.me]) break;
       if (chFee(ch) && !chPaid(ch, S.me)) { const cid = ch.id; if (needSign(() => chPaySheet(cid))) break; chPaySheet(ch.id); break; }
@@ -2163,7 +2186,7 @@ const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
 /* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments, challenge_comments (+likes, through functions only) ---------- */
-const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch)});
+const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch), comments_off: !!ch.cmOff});
 /* a comment row from the server -> the shape the screens use. Likes arrive as a count plus 'did I like it', so the rest are placeholders. */
 function cmFromRow(m, idOf, names) {
   const by = idOf(m.user_id), likes = {}, n = Number(m.likes) || 0;
@@ -2180,7 +2203,7 @@ async function cmReload(ch) {
 async function chLoad(self, idMap) {
   const q = p => sb.rest(p).catch(() => null);
   const [rows, ents, logs, pays] = await Promise.all([
-    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents&order=starts_on.asc&limit=200'),
+    q('/challenges?select=id,title,type,description,starts_on,ends_on,goal,unit,prize,private,photo_url,entry_fee_cents,comments_off&order=starts_on.asc&limit=200'),
     q('/challenge_entries?select=challenge_id,user_id,joined_at&limit=5000'),
     q('/challenge_logs?select=challenge_id,value,logged_at&user_id=eq.' + self.uid + '&order=logged_at.asc&limit=5000'),
     q('/challenge_payments?select=challenge_id,user_id&limit=5000')]);
@@ -2195,7 +2218,7 @@ async function chLoad(self, idMap) {
     arr(boards[i]).forEach(b => { const id = idOf(b.user_id); if (!entries[id]) entries[id] = {joined: 0, logs: []}; entries[id].score = Number(b.value) || 0; if (b.name) names[id] = b.name; });
     if (entries[self.id]) entries[self.id].logs = arr(logs).filter(l => l.challenge_id === r.id).map(l => ({at: Date.parse(l.logged_at), val: Number(l.value)}));
     arr(pays).forEach(p => { if (p.challenge_id === r.id) paid[idOf(p.user_id)] = 1; });
-    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
+    return {id: r.id, title: r.title, type: CTYPES[r.type] ? r.type : 'custom', desc: r.description || '', start: r.starts_on, end: r.ends_on, goal: Number(r.goal), unit: r.unit || '', prize: r.prize || '', priv: !!r.private, photo: r.photo_url || '', fee: r.entry_fee_cents || 0, cmOff: !!r.comments_off, entries, paid, comments: Array.isArray(cmts[i]) ? cmts[i].map(m => cmFromRow(m, idOf, names)) : (prev.comments || [])};
   });
   S.chNames = names;
 }
@@ -2490,7 +2513,7 @@ document.addEventListener('submit', e => {
     if (type === 'custom' && !String(v.unit || '').trim()) return toast('Add a unit, like push-ups or minutes.');
     const feeIn = String(v.fee || '').trim(), feeN = feeIn === '' ? 0 : parseFloat(feeIn);
     if (!(feeN >= 0) || (feeN > 0 && feeN < 1) || feeN > 500) return toast('Entry fee must be $1 to $500, or blank for free.');
-    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv};
+    const data = {photo:ui.chPhoto || '', fee:Math.round(feeN * 100), title, type, desc:String(v.desc || '').trim(), start:v.start, end:v.end, goal, unit:type === 'custom' ? String(v.unit).trim() : '', prize:String(v.prize || '').trim(), priv:!!v.priv, cmOff:!!v.cmoff};
     if (isLive()) {
       const edit = isUuid(v.cid), btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = edit ? 'Saving…' : 'Posting…'; }
       const ids = !edit && v.notify ? S.users.filter(u => u.role === 'client' && u.uid).map(u => u.uid) : [];
@@ -2536,11 +2559,11 @@ document.addEventListener('submit', e => {
     if (id) Object.assign(S.locations.find(x => x.id === id), {name, address, lat:dft.lat, lng:dft.lng});
     else { id = 'l' + newId(); S.locations.push({id, name, address, lat:dft.lat, lng:dft.lng}); }
     DB.save(); render(); toast('Location saved.');
-    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), rep:false, note:''}), loc:id}; ui.locDraft = null; addSheet(); }
+    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
     else { ui.locDraft = null; locManageSheet(); }
   }
   if (f.id === 'addcls') {
-    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 10));
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
@@ -2563,18 +2586,22 @@ document.addEventListener('submit', e => {
       ui.day = ec.date; DB.save(); closeSheet(); render();
       return toast('Class updated.' + (moved && ec.booked.length ? ' Booked clients were alerted.' : '') + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
     }
-    const n = v.rep ? 4 : 1;
+    const dates = acDates(v.date, v.time, v.days, parseInt(v.weeks, 10) || 1), n = dates.length;
+    if (!n) return toast(String(v.days || '') ? 'Those days have already passed. Pick later dates.' : 'Pick at least one day of the week.');
+    if (n > 100) return toast('That is too many classes at once. Try fewer weeks or days.');
+    const said = n > 1 ? 'Added ' + n + ' classes.' : 'Class published.';
     if (isLive()) {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
-      rpc('add_class', {p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_weeks: n, p_note: String(v.note || '').trim().slice(0, 120) || null})
-        .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => toast(e.message));
+      const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      rpc('add_classes', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => hydrate(true)).then(() => { ui.day = dates[0]; closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { if (btn) btn.disabled = false; toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    for (let i = 0; i < n; i++) S.classes.push({id:newId(), key:null, loc, note, date:addDays(v.date, 7 * i), time:v.time, name, cap, booked:[], extra:0});
-    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(v.date) + ' at ' + fmtTime(v.time) + (n > 1 ? ', weekly for 4 weeks.' : '.') + ' Only you can cancel it.');
-    ui.day = v.date; DB.save(); closeSheet(); render(); toast(n > 1 ? 'Added 4 weekly classes.' : 'Class published.' + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
+    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, date:dt, time:v.time, name, cap, booked:[], extra:0}));
+    if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(dates[0]) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + n + ' classes in all.' : '.') + ' Only you can cancel it.');
+    ui.day = dates[0]; DB.save(); closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
 });
 /* ---------- swipe left to clear an alert ---------- */
@@ -2643,9 +2670,11 @@ document.addEventListener('change', async e => {
     document.getElementById('ch-goal-l').textContent = t.goalLabel; g.value = t.goal;
     u.value = e.target.value === 'custom' ? '' : t.unit; u.readOnly = e.target.value !== 'custom';
   }
+  if (e.target.id === 'ac-date') { const f = e.target.form, old = f.days.value; if (old.split(',').filter(Boolean).length <= 1) { const nd = e.target.value ? String(dow(e.target.value)) : old; f.days.value = nd; f.querySelectorAll('.dchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === nd)); } }
+  if (['ac-date', 'ac-time', 'ac-weeks'].includes(e.target.id)) acSum();
   if (e.target.id === 'ac-loc' && e.target.value === '__new') {
     const f = e.target.form, v = Object.fromEntries(new FormData(f));
-    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || '10', rep:!!v.rep, loc:'main', note:v.note || '', eid:v.eid || ''};
+    ui.clsDraft = {name:v.name || '', date:v.date || ui.day, time:v.time || '09:00', cap:v.cap || String(R('cap')), days:v.days || '', weeks:v.weeks || '1', loc:'main', note:v.note || '', eid:v.eid || ''};
     ui.locDraft = {id:'', name:'', address:'', lat:null, lng:null}; ui.locReturn = 'addcls'; locEditSheet();
   }
 });
