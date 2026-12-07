@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
   const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   // only people already in the app: an account or an imported client
   const [{ data: prof }, { data: imp }] = await Promise.all([
-    db.from("profiles").select("id, name, role").ilike("email", email).limit(1),
+    db.from("profiles").select("id, name, role").ilike("email", email.replace(/[\\%_]/g, "\\$&")).limit(1),
     db.from("imported_members").select("name").eq("email", email).limit(1),
   ]);
   const name = prof?.[0]?.name || imp?.[0]?.name || "";
