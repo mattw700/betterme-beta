@@ -301,6 +301,7 @@ input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
 .amdate{display:grid}#applymem:has(#am-due:checked) .amdate{display:none}
+.nmx{display:grid;gap:12px}#addmem:has(#nm-mem option[value='']:checked) .nmx,#addmem:has(#nm-due:checked) .nmdate{display:none}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
 .chk input:checked{background:var(--red);border-color:var(--red)}
@@ -1730,6 +1731,10 @@ function addMemberSheet() {
     <label class="f" for="am-email">Email<input id="am-email" name="email" type="email" autocomplete="off" required></label>
     <label class="f" for="am-phone">Phone number<input id="am-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(555) 123-4567" maxlength="30" required></label>
     <div class="f"><span id="am-g-l">Gender <span class="optional">Optional</span></span><div class="gpick" role="radiogroup" aria-labelledby="am-g-l">${Object.entries(GENDERS).map(([k, l]) => `<label class="gopt"><input type="radio" name="gender" value="${k}"><span>${l}</span></label>`).join('')}</div></div>
+    <label class="f" for="nm-mem">Membership<select id="nm-mem" name="mem"><option value="">None for now</option><option value="founder">Founder Membership</option></select></label>
+    <div class="nmx"><label class="chk" for="nm-due"><input id="nm-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
+    <label class="f nmdate" for="nm-date">Paid through (last day they can book)<input id="nm-date" name="through" type="date" min="${today()}" max="${addDays(today(), 62)}" value="${addDays(today(), 30)}"></label>
+    <p class="mut sm" style="margin:0">The membership starts when they first sign in with this email.</p></div>
     <button class="btn" type="submit">Add member</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function importSheet() {
@@ -3063,9 +3068,12 @@ document.addEventListener('submit', e => {
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter their name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter their 10 digit phone number.');
     if (S.users.some(u => u.email.toLowerCase() === email)) return toast('That email is already in Members.');
-    const phone = fmtPhone(v.phone);
-    if (isLive()) { closeSheet(); rpc('import_members', {p_rows: [{name, email, phone, gender}]}).then(k => { toast(Number(k) ? name + ' added to Members.' : 'That email is already in Members.'); return hydrate(true); }).catch(() => toast('Could not add them. Nothing was changed. Try again.')).then(() => render()); return; }
-    S.users.push({id: 'm' + newId(), name, email, phone, gender, role: 'client', since: today()}); DB.save(); closeSheet(); render(); toast(name + ' added to Members.');
+    const phone = fmtPhone(v.phone), mem = v.mem === 'founder', due = mem && !!v.due, through = String(v.through || ''), t = today();
+    if (mem && !due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
+    if (isLive()) { closeSheet(); rpc('import_members', {p_rows: [{name, email, phone, gender, ...(mem ? (due ? {due: true} : {through}) : {})}]}).then(k => { toast(Number(k) ? name + ' added to Members.' : 'That email is already in Members.'); return hydrate(true); }).catch(() => toast('Could not add them. Nothing was changed. Try again.')).then(() => render()); return; }
+    const nid = 'm' + newId(); S.users.push({id: nid, name, email, phone, gender, role: 'client', since: today()});
+    if (mem) S.plans[nid] = {id: 'founder', start: t, end: due ? addDays(t, -1) : through, man: true};
+    DB.save(); closeSheet(); render(); toast(name + ' added to Members' + (mem ? (due ? '. Payment is due.' : ', paid through ' + fmtDate(through) + '.') : '.'));
     return;
   }
   if (f.id === 'chform') {
@@ -3257,7 +3265,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207152000';
+const APP_VERSION = '20261207153000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
