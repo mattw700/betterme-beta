@@ -237,7 +237,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .alert{border-color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gopt{position:relative;display:block}.gopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.gopt span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0F0F10;font-size:14px;font-weight:600}.gopt input:checked+span{border-color:var(--red);background:#2A1213;color:#fff}.gopt input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.follow .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat .big{font-size:36px}
 .stat.hot{background:var(--red);color:#0B0B0C;border-color:var(--red)}
 .stat.hot .mut{color:#0B0B0C}
@@ -296,6 +296,7 @@ label.f,div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:va
 .f input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:1}
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
+.amdate{display:grid}#applymem:has(#am-due:checked) .amdate{display:none}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
 .chk input:checked{background:var(--red);border-color:var(--red)}
@@ -458,6 +459,8 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   main{padding-left:28px;padding-right:28px}
   .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   .cols>div>:first-child{margin-top:0}
+  .cols.pcols{display:block}
+  .cols.pcols>div+div{margin-top:8px}
   main .stack:not(.card):not(form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cols .stack:not(.card):not(form){grid-template-columns:minmax(0,1fr)}
   #sheet{align-items:center;justify-content:center}
@@ -647,7 +650,7 @@ const PLANS = [
   {id:'pack8', name:'8 Class Package', price:70, desc:'8 classes, valid for one month from purchase', credits:8},
   {id:'pack12', name:'12 Class Package', price:95, desc:'12 classes, valid for one month from purchase', credits:12}
 ];
-const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme'};
+const LINK0 = {ig:'https://www.instagram.com/betterme_fp', fb:'https://www.facebook.com/share/1JhGfXsvjD/', yt:'https://youtube.com/@mr_betterme', tt:'https://www.tiktok.com/@betterme_fp'};
 const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK0[k]});
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
@@ -695,7 +698,7 @@ function legalText(kind) {
     `<p>These terms are an agreement between you and ${B}, owned by Kwan Sadler, ${esc(MAIN_ADDR)}. They cover this app and every class, package and membership you buy.</p>` +
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' Active Founder Members also get 1 free guest pass each calendar month; a guest takes one spot in the class.' + (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
-    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. Cancel any time in the app, by email at ${mail}, or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
+    P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. To change or cancel, contact Coach Kwan by email at ${mail} or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
     P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
@@ -732,6 +735,7 @@ const ICON = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',
   ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+  tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/>',
   fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
   pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a4 4 0 0 1-4 4M7 5H4v2a4 4 0 0 0 4 4"/>',
@@ -861,14 +865,17 @@ const founderSave = () => { const d = priceOf('dropin'); return d > 0 ? Math.max
 const founderBreakEven = () => { const d = priceOf('dropin'); return d > 0 ? Math.ceil(priceOf('founder') / d) : 0; };
 function bookSheet(id) {
   const c = findCls(id), u = S.me; if (!c) return;
+  if (guestOf(c, u)) gwLoad(id, () => { if (ui.sheetKind === 'book' && ui.bookId === id) bookSheet(id); });
+  ui.bookId = id;
   const g = guestOf(c, u), full = count(c) >= c.cap, open = cancelOpen(c);
   let box;
-  if (g) box = `<div class="card row"><span style="color:var(--red)">${ico('user', 22)}</span><div class="sp"><div style="font-weight:600">Guest: ${esc(g)}</div><div class="mut sm">Free with your Founder guest pass for ${monthName(c)}.</div></div>${open ? `<button class="btn o s" data-act="rmguest" data-id="${c.id}">Remove</button>` : ''}</div>`;
+  if (g) box = `<div class="card row"><span style="color:var(--red)">${ico('user', 22)}</span><div class="sp"><div style="font-weight:600">Guest: ${esc(g)}</div><div class="mut sm">Free with your Founder guest pass for ${monthName(c)}.</div><div class="sm" style="margin-top:4px">${gwBadge(c.id, u)}</div></div>${open ? `<button class="btn o s" data-act="rmguest" data-id="${c.id}">Remove</button>` : ''}</div>${gwOf(c.id, u) && !gwOf(c.id, u).signed || !isLive() && (S.gw || []).some(x => x.cls === c.id && x.host === u && !x.at) ? `<button class="btn o full" data-act="gwshare" data-id="${c.id}" style="margin-top:10px">Send the waiver link again</button>` : ''}`;
   else if (!isFounder(u)) box = '';
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
-  else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><button class="btn" type="submit">Add guest</button></form>`;
+  else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
 const cancelOpen = c => (startsAt(c) - Date.now()) / 36e5 >= R('cutoff');
@@ -883,8 +890,14 @@ const pref = (u, k) => { const p = S.prefs[u] || {}; return k in p ? p[k] : k !=
 const extraLeft = (p, d) => p && p.extra && p.extra.n > 0 && p.extra.end >= (d || today()) ? p.extra.n : 0;
 function useCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits--; else if (p.extra) p.extra.n--; }
 function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits++; else if (p.extra) p.extra.n++; }
+const isDue = u => { const p = S.plans[u]; return !!(p && p.man && p.end < today()); };
+const dueMsg = 'Your membership payment is due. Open the Shop to pay, then you can book again.';
+/* shared credits: a member with no credits of their own draws from the member Kwan linked them to */
+function sharedOwner(u, c) { const x = (S.shares || []).find(h => { const p = S.plans[h.owner]; return h.friend === u && p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial'; }); return x ? x.owner : null; }
 function cover(u, c) {
   const p = S.plans[u];
+  if (isDue(u)) return {ok:false, why:dueMsg};
+  if (!p || (p.credits !== undefined && p.credits <= 0 && p.id !== 'founder' && p.id !== 'trial')) { const o = sharedOwner(u, c); if (o) return {ok:true, via:'credit', from:o}; }
   if (!p) return {ok:false, why:'Get a membership or class package to book.'};
   const pl = planById(p.id);
   if (c.date < p.start) return {ok:false, why:'Your ' + pl.name + ' starts ' + fmtDate(p.start) + '.'};
@@ -900,13 +913,13 @@ function book(c) {
   if (tooFar(c)) return toast('Classes open for booking ' + R('ahead') + ' days ahead.');
   if (needSign(() => book(c))) return;
   if (isLive()) {
-    rpc('book_class', {p_class: c.id}).then(() => hydrate(true)).then(() => toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.')).catch(e => { toast(e.message); if (/membership|package|classes left/i.test(e.message)) { ui.tab = 'shop'; render(); } });
+    rpc('book_class', {p_class: c.id}).then(() => hydrate(true)).then(() => toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.')).catch(e => { toast(e.message); if (/membership|package|classes left|payment is due/i.test(e.message)) { ui.tab = 'shop'; render(); } });
     return;
   }
   const r = cover(u, c);
   if (!r.ok) { toast(r.why); ui.tab = 'shop'; return render(); }
-  c.booked.push({u, via:r.via});
-  if (r.via === 'credit') useCredit(u);
+  c.booked.push(Object.assign({u, via:r.via}, r.from ? {from:r.from} : {}));
+  if (r.via === 'credit') useCredit(r.from || u);
   notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(u)});
   DB.save(); render(); toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.');
 }
@@ -916,7 +929,7 @@ function cancel(c) {
   if (!cancelOpen(c)) { closeSheet(); return toast(closedText()); }
   if (isLive()) { rpc('cancel_booking', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Cancelled. Coach Kwan has been notified.'); }).catch(e => toast(e.message)); return; }
   c.booked = c.booked.filter(x => x.u !== u);
-  if (b.via === 'credit') refundCredit(u);
+  if (b.via === 'credit') refundCredit(b.from || u);
   notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
   DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
 }
@@ -976,12 +989,38 @@ function planCard(u) {
 }
 
 /* ---------- client screens ---------- */
+function dueBanner() {
+  const u = me(); if (!u || u.role !== 'client' || !isDue(u.id)) return '';
+  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px" role="status"><div class="sp"><div style="font-weight:600;color:var(--red)">Payment due</div><div class="mut sm">Pay to keep booking.</div></div><button class="btn s" data-act="checkout" data-p="founder">Pay now</button></div>`;
+}
+function redeemCard() {
+  const u = me(); if (!u || u.role !== 'client' || ui.tab === 'shopprev') return '';
+  return `<form id="redeem" class="card row" novalidate style="gap:10px;align-items:flex-end;margin-bottom:12px"><label class="f sp" for="rd-code" style="margin:0">Have a promo code?<input id="rd-code" name="code" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Enter code" style="text-transform:uppercase;letter-spacing:.06em"></label><button class="btn s" type="submit">Redeem</button></form>`;
+}
+function sharesOf(u) {
+  if (isLive() && S.myShares) return S.myShares;
+  const sh = S.shares || [], nm = id => userName(id);
+  return {out: sh.filter(x => x.owner === u).map(x => ({id: x.friend, name: nm(x.friend), email: (S.users.find(a => a.id === x.friend) || {}).email || ''})),
+          in: sh.filter(x => x.friend === u).map(x => ({id: x.owner, name: nm(x.owner), credits: (S.plans[x.owner] || {}).credits || 0}))};
+}
+function shareCard(u) {
+  const p = S.plans[u.id], has = !!(p && p.credits > 0 && p.end >= today() && p.id !== 'trial'), sh = sharesOf(u.id);
+  if (!has && !sh.out.length && !sh.in.length) return '';
+  let h = '<div class="lbl sec" style="margin-top:18px">Share your classes</div><div class="card stack">';
+  sh.in.forEach(x => { h += `<div class="sm"><b>${esc(x.name)}</b> shares their classes with you (${x.credits} left). They are used when you book.</div>`; });
+  if (has || sh.out.length) {
+    h += '<p class="mut sm" style="margin:0">Friends with an account can book using your package classes. Each class they book uses one of yours.</p>';
+    sh.out.forEach(x => { h += `<div class="row" style="gap:10px"><div class="sp"><div style="font-weight:600">${esc(x.name)}</div><div class="mut sm">${esc(x.email)}</div></div><button class="btn o s" data-act="unsharecr" data-u="${esc(x.id)}">Stop</button></div>`; });
+    if (has) h += '<form id="sharecr" class="stack" novalidate><label class="f" for="sc-email">Friend\'s email<input id="sc-email" name="email" type="email" inputmode="email" autocomplete="off" placeholder="friend@email.com" required></label><button class="btn s" type="submit">Share my classes</button><p class="mut sm" style="margin:0">They need a BetterMe account (and a signed waiver) before they can book.</p></form>';
+  }
+  return h + '</div>';
+}
 function cHome() {
   const u = me(), t = today();
   const mine = S.classes.filter(c => c.booked.some(b => b.u === u.id) && !isPast(c)).sort(byWhen);
   const next = mine[0];
   const hr = new Date().getHours();
-  let h = titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
+  let h = dueBanner() + titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
   h += '<div class="cols hcols"><div>';
   if (next) {
@@ -1042,7 +1081,7 @@ function weekGrid(manage) {
 function cClasses() {
   const u = S.me;
   const day = S.classes.filter(c => c.date === ui.day).sort(byWhen);
-  let h = viewOnly() ? '' : titleBlock('With Coach Kwan Sadler', 'Book a class');
+  let h = viewOnly() ? '' : dueBanner() + titleBlock('With Coach Kwan Sadler', 'Book a class');
   h += voNote('Booking is');
   if (ui.day >= addDays(today(), R('ahead'))) ui.day = today();
   if (isDesk()) return h + weekGrid(false) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
@@ -1054,7 +1093,7 @@ function cClasses() {
 }
 const onTrial = u => { const p = S.plans[u]; return !!p && p.id === 'trial' && p.end >= today(); };
 function cShop() {
-  let h = titleBlock('Memberships and class packages', 'Shop') + voNote('Buying is');
+  let h = titleBlock('Memberships and class packages', 'Shop') + voNote('Buying is') + redeemCard();
   h += '<div class="cols shopcols"><div><div class="lbl sec">Membership</div>';
   const f = PLANS[0];
   h += `<div class="card stack memcard" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
@@ -1101,8 +1140,8 @@ function cVideos() {
   return h;
 }
 function socials() {
-  return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid3" style="margin-top:12px">` +
-    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
+  return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid4" style="margin-top:12px">` +
+    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 function toggles(list) {
   return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
@@ -1135,7 +1174,7 @@ function cProfile() {
     <div class="setrow"><div class="sp mut sm">Gender</div>${u.gender && GENDERS[u.gender] ? `<div class="sm" style="font-weight:600;text-align:right">${GENDERS[u.gender]}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add</button>`}</div>
     <div class="setrow"><div class="sp mut sm">Member since</div><div class="sm" style="font-weight:600;text-align:right">${esc(fmtSince(u.since) || 'Not available')}</div></div>
     <div class="setrow"><div class="sp mut sm">Phone</div>${u.phone ? `<div class="sm" style="font-weight:600;text-align:right">${esc(fmtPhone(u.phone))}</div>` : `<button class="addphone" data-act="editacct" data-u="${esc(u.id)}">${ico('plus', 15)} Add a number <span class="optional">Needed</span></button>`}</div></div></div>`;
-  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id);
+  h += '<div class="lbl sec" style="margin-top:18px">Your plan</div>' + planCard(u.id) + shareCard(u) + (S.plans[u.id] && S.plans[u.id].id === 'founder' && S.plans[u.id].end >= today() ? '<p class="mut sm" style="margin:8px 2px 0">To change or cancel your membership, contact Coach Kwan.</p>' : '');
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
@@ -1153,7 +1192,7 @@ function cProfile() {
 
 /* ---------- coach screens ---------- */
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}</div></div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div></div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 function classSheet(id) {
@@ -1558,6 +1597,7 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
+  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; }
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -1588,7 +1628,7 @@ function kVideos() {
 function kSite() {
   let h = titleBlock('Webmaster', 'Site settings') + photoCard(me());
   h += '<div class="cols"><div><div class="lbl sec" style="margin-top:4px">Social links on Home</div><form id="links" class="card stack" novalidate>' +
-    [['ig', 'Instagram'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
+    [['ig', 'Instagram'], ['tt', 'TikTok'], ['fb', 'Facebook'], ['yt', 'YouTube channel']].map(([k, l]) => `<label class="f" for="ln-${k}">${l}<input id="ln-${k}" name="${k}" type="url" inputmode="url" value="${esc(LINKS[k])}"></label>`).join('') +
     '<button class="btn" type="submit">Save links</button></form>';
   h += `</div><div><div class="lbl sec" style="margin-top:4px">Your access</div><div class="card stack sm">
     <div><b style="font-weight:600">You can</b> add classes and manage workout videos and social links. Coach Kwan is notified of every class you add.</div>
@@ -1600,6 +1640,7 @@ function memberLine(u) {
   const p = S.plans[u.id], t = today();
   if (!p) return ['No plan', 'q'];
   const pl = planById(p.id);
+  if (isDue(u.id)) return ['Due since ' + parse(addDays(p.end, 1)).toLocaleDateString('en-US', {month:'short', day:'numeric'}).replace(' ', '\u00a0'), ''];
   if (p.end < t) return [pl.name + ' · ended ' + fmtDate(p.end), 'q'];
   if (p.credits !== undefined) return [pl.name + ' · ' + p.credits + ' left', p.credits <= 1 ? '' : 'g'];
   const xl = extraLeft(p);
@@ -1607,10 +1648,12 @@ function memberLine(u) {
 }
 const impOnly = u => u.role === 'client' && (u.pending || (u.imported && !u.live));
 function kMembers() {
-  const cl = S.users.filter(u => u.role === 'client'), dk = isDesk();
+  const cl = S.users.filter(u => u.role === 'client').sort((a, b) => isDue(b.id) - isDue(a.id)), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
-  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+  const dues = cl.filter(u => isDue(u.id));
+  if (S.me === 'coach' && dues.length) h += `<div class="card" style="border-color:var(--red);margin-bottom:12px" role="status"><div style="font-weight:600;color:var(--red)">${dues.length} ${dues.length === 1 ? 'member needs' : 'members need'} to pay</div><div class="mut sm">${dues.map(u => esc(u.name)).join(' and ')} can't book until paid. Tap a name below to call or message.</div></div>`;
+  h += cl.length ? `<div class="card" style="padding:4px ${dk ? 6 : 16}px">` + cl.map(u => { const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? 'Imported' : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">Imported · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending || signed(u.id) ? '' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
@@ -1724,11 +1767,12 @@ function kSales() {
   A += '<div class="lbl sec">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
   const gl = S.gifts || [];
   A += `<div class="sechd"><div class="lbl sec">Gifts given</div><span class="mut sm">${gl.length} in all</span></div><div class="card" style="padding:4px 16px">` + (gl.length ? gl.slice(0, 25).map(g => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(g.u))}</div><div class="mut sm">${esc(planById(g.plan).name)} · given by ${esc(g.by)}</div>${g.note ? `<div class="sm" style="margin-top:2px">Note: ${esc(g.note)}</div>` : ''}</div><div class="mut sm" style="text-align:right;white-space:nowrap">${fmtDate(ymd(new Date(g.at)))}<br>${fmtTime(new Date(g.at).toTimeString().slice(0, 5))}</div></div>`).join('') + (gl.length > 25 ? `<div class="mut sm" style="padding:10px 0">Showing the 25 most recent.</div>` : '') : '<div class="empty">No gifts yet. Classes or plans you give a member at no charge are listed here.</div>') + '</div><p class="mut sm" style="margin-top:6px">A record of everything given at no charge. Gifts are not counted in sales.</p>';
-  let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p>';
+  let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p><button class="btn o" data-act="tab" data-t="shopprev">Preview the Shop</button>';
+  B += promoCard();
   const C = rulesCard();
   const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
-  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
+  return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols pcols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
 
 /* ---------- waiver and terms ---------- */
@@ -1761,6 +1805,103 @@ function legalSheet(kind) {
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:22px;padding-right:44px">${LEGAL[kind].title}</div>${note}<div class="legal" style="margin-top:10px">${legalText(kind)}</div><button class="btn full" data-act="close" style="margin-top:6px">Done</button>`);
 }
 const legalLinks = () => `<div class="legalfoot"><button class="lnk" data-act="legal" data-k="terms">Terms</button><button class="lnk" data-act="legal" data-k="privacy">Privacy</button><button class="lnk" data-act="legal" data-k="waiver">Waiver</button></div>`;
+/* ---------- guest waivers: a guest signs by emailed link, no account; Coach Kwan sees guests as leads ---------- */
+const GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
+const gwUrl = t => location.origin + location.pathname.replace(/index\.html$/, '') + '#/waiver/' + t;
+const anonRpc = (name, args) => sb.call('/rest/v1/rpc/' + name, {method: 'POST', headers: {Authorization: 'Bearer ' + SB.key}, body: JSON.stringify(args || {})});
+const gwRows = cid => isLive() ? ((ui.gws = ui.gws || {})[cid] || []) : (S.gw || []).filter(g => g.cls === cid).map(g => ({id: g.id, guest_name: g.name, host_id: g.host, signed: !!g.at}));
+const gwOf = (cid, host) => gwRows(cid).find(g => g.host_id === host);
+function gwBadge(cid, host) {
+  const r = gwOf(cid, host); if (!r) return '';
+  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn">Waiver pending</span>';
+}
+function gwLoad(cid, then) {
+  if (!isLive()) return;
+  ui.gwAt = ui.gwAt || {}; ui.gws = ui.gws || {};
+  if (Date.now() - (ui.gwAt[cid] || 0) < 15000) return;
+  ui.gwAt[cid] = Date.now();
+  rpc('guest_waiver_status', {p_class: cid}).then(r => { ui.gws[cid] = r || []; if (then) then(); }).catch(() => {});
+}
+function gwShareSheet(g) {
+  const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
+  const body = 'Hi ' + g.name + ', ' + userName(S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
+  ui.gwShare = {url, body, email: g.email};
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
+    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p>
+    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Email it to ${esc(g.email)}</a>
+    ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
+  ui.sheetKind = 'gwshare';
+}
+function gwAction(d) {
+  if (d.act === 'gwcopy') { const u = ui.gwShare && ui.gwShare.url; if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied.'), () => toast(u)); }
+  if (d.act === 'gwnative') { const s = ui.gwShare; if (s) navigator.share({title: 'Your waiver', text: s.body}).catch(() => {}); }
+  if (d.act === 'gwshare') {
+    const c = findCls(d.id); if (!c) return;
+    if (isLive()) { const r = gwOf(c.id, S.me); if (!r) return toast('No waiver request found for that guest.'); rpc('guest_waiver_link', {p_id: r.id}).then(x => gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c.id})).catch(e => toast(e.message)); return; }
+    const g = (S.gw || []).find(x => x.cls === c.id && x.host === S.me); if (g) gwShareSheet(g); else toast('No waiver request found for that guest.');
+  }
+  if (d.act === 'leads') { ui.leadsAt = 0; leadsLoad(); leadsSheet(); }
+  if (d.act === 'leadst') {
+    const r = leadRows().find(x => x.id === d.id); if (!r) return;
+    if (isLive()) rpc('guest_lead_update', {p_id: d.id, p_status: d.s, p_note: r.lead_note || null}).then(() => { r.lead_status = d.s; leadsSheet(); render(); }).catch(e => toast(e.message));
+    else { const g = (S.gw || []).find(x => x.id === d.id); if (g) { g.status = d.s; DB.save(); leadsSheet(); render(); } }
+  }
+}
+function leadRows() {
+  if (isLive()) return ui.leads || [];
+  return (S.gw || []).map(g => { const c = findCls(g.cls); return {id: g.id, guest_name: g.name, guest_email: g.email, guest_phone: g.phone || '', contact_ok: !!g.ok, signed_at: g.at || null, lead_status: g.status || 'new', lead_note: '', created_at: g.created || '', host_name: userName(g.host), class_name: c ? c.name : 'a class', starts_at: c ? c.date : ''}; }).reverse();
+}
+const leadNew = () => leadRows().filter(r => r.lead_status === 'new').length;
+function leadsLoad() {
+  if (!isLive() || Date.now() - (ui.leadsAt || 0) < 60000) return;
+  ui.leadsAt = Date.now();
+  rpc('guest_leads').then(r => { const n = (ui.leads || []).length; ui.leads = r || []; if ((ui.leads.length !== n) || sheet.classList.contains('on') && ui.sheetKind === 'leads') { if (ui.sheetKind === 'leads') leadsSheet(); render(); } }).catch(() => {});
+}
+function leadsSheet() {
+  const rows = leadRows().slice().sort((a, b) => (a.lead_status === 'new' ? 0 : 1) - (b.lead_status === 'new' ? 0 : 1));
+  const lab = {new: 'New', contacted: 'Contacted', joined: 'Joined', not_interested: 'Not interested'};
+  const card = r => `<div class="card" style="${r.lead_status === 'new' ? 'border-color:var(--red)' : 'opacity:.8'}"><div class="row" style="gap:8px;align-items:flex-start"><div class="sp"><div style="font-weight:600">${esc(r.guest_name)}</div><div class="mut sm">Guest of ${esc(r.host_name)} · ${esc(r.class_name)}${r.starts_at ? ', ' + esc(String(r.starts_at).length > 10 ? fmtDate(ymd(new Date(r.starts_at))) : fmtDate(r.starts_at)) : ''}</div></div><span class="pill ${r.lead_status === 'new' ? 'k' : ''}">${lab[r.lead_status] || 'New'}</span></div>
+    <div class="sm" style="margin-top:8px;line-height:1.7">${r.guest_phone ? `<a href="tel:${esc(r.guest_phone)}" style="color:var(--red)">${esc(r.guest_phone)}</a><br>` : '<span class="warn">Hasn\'t signed yet, no phone</span><br>'}<a href="mailto:${esc(r.guest_email)}" style="color:var(--red);word-break:break-all">${esc(r.guest_email)}</a></div>
+    <div class="mut sm" style="margin-top:6px">${r.signed_at ? 'Waiver signed' : '<span class="warn">Waiver pending</span>'}${r.signed_at ? ' · ' + (r.contact_ok ? 'OK to contact about classes' : 'Did not opt in to follow-ups') : ''}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${['contacted', 'joined', 'not_interested'].filter(s => s !== r.lead_status).map(s => `<button class="btn o s" data-act="leadst" data-id="${esc(r.id)}" data-s="${s}">${s === 'contacted' ? 'Mark contacted' : s === 'joined' ? 'Joined' : 'Not interested'}</button>`).join('')}</div></div>`;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Guest leads</div><p class="mut sm" style="margin:0 0 12px">Guests of Founder Members who signed the waiver. Follow up and mark where they stand.</p><div class="stack">${rows.length ? rows.map(card).join('') : '<div class="card empty">No guests yet.</div>'}</div>`);
+  ui.sheetKind = 'leads';
+}
+function gwPage() {
+  hdr.innerHTML = '<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" alt="BetterMe Fitness and Performance"></span>'; nav.hidden = true;
+  const st = ui.gwp = ui.gwp || {};
+  const L = (S.gw || []).find(g => g.token === GW_TOK);
+  if (!st.started) {
+    st.started = 1;
+    const p = L ? Promise.resolve((c => ({guest_name: L.name, email: L.email, host: userName(L.host).split(' ')[0], class_name: c ? c.name : 'class', starts_at: c ? c.date + 'T' + c.time : '', signed: !!L.at, local: 1}))(findCls(L.cls))) : anonRpc('guest_waiver_get', {p_token: GW_TOK});
+    p.then(d => { st.d = d; render(); }).catch(e => { st.err = e.message || 'Could not load this link.'; render(); });
+  }
+  let h;
+  if (st.err) h = `<div class="card stack"><div class="hd" style="font-size:24px">Link problem</div><p class="mut" style="margin:0">${esc(st.err)}</p></div>`;
+  else if (!st.d) h = '<div class="card" style="text-align:center">Loading your waiver…</div>';
+  else if (st.d.signed || st.done) h = `<div class="card stack" style="text-align:center"><div class="hd" style="font-size:26px">You're all set${st.d.guest_name ? ', ' + esc(st.d.guest_name.split(' ')[0]) : ''}!</div><p class="mut" style="margin:0">Your waiver is signed. See you at ${esc(st.d.class_name || 'class')}${st.d.host ? ' with ' + esc(st.d.host) : ''}.</p></div>`;
+  else {
+    const d = st.d, when = d.starts_at ? ', ' + fmtDate(String(d.starts_at).slice(0, 10)) : '';
+    h = `<div class="stack"><div class="hd" style="font-size:26px">Sign your waiver</div><p class="mut" style="margin:0">Hi ${esc((d.guest_name || '').split(' ')[0])}! ${esc(d.host || 'Your host')} invited you to <b style="color:var(--ink)">${esc(d.class_name)}</b>${esc(when)} at ${esc(R('biz'))}. Please read and sign before you come.</p>
+    <form id="gwform" class="stack" novalidate><div class="lbl" style="margin:6px 0 0">${LEGAL.waiver.title}</div>
+    <div class="legalbox legal" tabindex="0" role="region" aria-label="Liability waiver text">${legalText('waiver')}</div>
+    <label class="chk top" for="gw-w"><input id="gw-w" name="w" type="checkbox"><span>I have read the waiver. I understand it releases ${esc(R('biz'))} from claims, <b>including claims for its own negligence</b>.</span></label>
+    <label class="f" for="gw-name">Type your full name to sign<input id="gw-name" name="name" autocomplete="name" maxlength="60" required></label>
+    <label class="f" for="gw-phone">Phone number<input id="gw-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
+    <label class="chk top" for="gw-ok"><input id="gw-ok" name="ok" type="checkbox"><span>OK to contact me about classes (optional)</span></label>
+    <button class="btn" type="submit">Sign waiver</button><p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it. Coach Kwan may use your phone number to reach you about your visit.</p></form></div>`;
+  }
+  mainEl.innerHTML = '<div style="max-width:560px;margin:0 auto">' + h + '</div>';
+}
+function gwSubmit(v) {
+  const st = ui.gwp || {}, nm = (v.name || '').trim().replace(/\s+/g, ' '), ph = String(v.phone || '').replace(/[^0-9+]/g, '');
+  if (!v.w) return toast('Tick the box to agree to the waiver.');
+  if (nm.length < 2) return toast('Type your full name to sign.');
+  if (ph.length < 7) return toast('Enter a phone number so Coach Kwan can reach you.');
+  const L = (S.gw || []).find(g => g.token === GW_TOK);
+  if (L) { L.at = Date.now(); L.phone = ph; L.ok = !!v.ok; L.signedName = nm; notify('coach', 'book', L.name + ' (guest of ' + userName(L.host) + ') signed the waiver. New lead.', {cls: L.cls}); DB.save(); st.done = 1; return render(); }
+  anonRpc('guest_waiver_sign', {p_token: GW_TOK, p_name: nm, p_phone: ph, p_contact_ok: !!v.ok, p_agent: (navigator.userAgent || '').slice(0, 300)}).then(() => { st.done = 1; render(); }).catch(e => toast(e.message || 'Could not save. Try again.'));
+}
 function waiverLine(uid) {
   const x = signOf(uid), w = x && x.waiver;
   if (!w) return '<span class="warn">Waiver not signed yet</span>';
@@ -1791,7 +1932,7 @@ function rulesSheet() {
 
 /* ---------- sign in ---------- */
 function login() {
-  const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
+  const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['tt', 'TikTok', LINKS.tt], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
   return `<div class="login lg"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
@@ -1800,7 +1941,7 @@ function login() {
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
       <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
       <button class="btn" type="submit">Create account</button></form>
-    <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid3">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
+    <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
     <div class="testbox"><div class="testhd"><b>TESTING ONLY</b><span>Remove before launch</span></div><div class="grid3"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button><button class="btn o" data-act="as" data-u="u1">Test client</button></div></div></div>`;
 }
@@ -1952,6 +2093,34 @@ function memberSheet(uid) {
   if (isDesk() && ui.tab === 'members') { ui.mem = uid; closeSheet(); render(); return; }
   openSheet(memberHTML(uid));
 }
+const promoLabel = p => p.cr != null ? p.cr + ' free ' + (p.cr === 1 ? 'class' : 'classes') : p.pct != null ? p.pct + '% off' : money(p.amt) + ' off';
+function promoCard() {
+  const list = S.promos || [];
+  return `<div class="sechd"><div class="lbl sec">Promo codes</div><button class="btn o s" data-act="promo" data-id="">Add code</button></div><div class="card" style="padding:4px 16px">` + (list.length ? list.map(p => {
+    const bits = [promoLabel(p), p.exp ? 'until ' + fmtDate(p.exp) : '', p.max ? p.uses + ' of ' + p.max + ' used' : p.uses + ' used'].filter(Boolean).join(' · ');
+    return `<div class="li"><div class="sp"><div style="font-weight:600;letter-spacing:.06em">${esc(p.code)}${p.on ? '' : ' <span class="pill q">Off</span>'}</div><div class="mut sm">${esc(bits)}</div></div><button class="btn o s" data-act="promo" data-id="${esc(p.id)}">Edit</button></div>`; }).join('') : '<div class="mut sm" style="padding:14px 0">No codes yet. Add one to give members a discount at checkout.</div>') + '</div>';
+}
+function promoSheet(id) {
+  const p = (S.promos || []).find(x => x.id === id) || {code:'', pct:10, amt:null, cr:null, exp:'', max:'', on:true}, dollars = p.amt != null, cls = p.cr != null;
+  openSheet(`<form id="promoform" class="stack" novalidate><input type="hidden" name="pid" value="${esc(id || '')}"><div class="hd" style="font-size:24px;padding-right:44px">${id ? 'Edit promo code' : 'New promo code'}</div>
+    <label class="f" for="pm-code">Code (letters and numbers)<input id="pm-code" name="code" value="${esc(p.code)}" maxlength="20" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.06em" required></label>
+    <div class="grid2"><label class="f" for="pm-kind">Discount<select id="pm-kind" name="kind"><option value="pct" ${dollars || cls ? '' : 'selected'}>Percent off</option><option value="amt" ${dollars ? 'selected' : ''}>Dollars off</option><option value="cr" ${cls ? 'selected' : ''}>Free classes</option></select></label>
+    <label class="f" for="pm-val">Amount<input id="pm-val" name="val" type="number" inputmode="decimal" min="1" step="any" value="${cls ? p.cr : dollars ? p.amt : p.pct}" required></label></div>
+    <p class="mut sm" style="margin:-4px 0 0">Percent and dollar codes apply at checkout. Free classes are added to a member's account when they enter the code in the Shop.</p>
+    <div class="grid2"><label class="f" for="pm-exp">Ends (optional)<input id="pm-exp" name="exp" type="date" value="${esc(p.exp || '')}"></label>
+    <label class="f" for="pm-max">Max uses (optional)<input id="pm-max" name="max" type="number" inputmode="numeric" min="1" value="${p.max || ''}"></label></div>
+    <label class="chk" for="pm-on"><input id="pm-on" name="on" type="checkbox" ${p.on ? 'checked' : ''}>Code is active</label>
+    <button class="btn" type="submit">${id ? 'Save code' : 'Add code'}</button>${id ? `<button class="btn o" type="button" data-act="promodel" data-id="${esc(id)}" style="color:var(--red)">Delete code</button>` : ''}<button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function memCard(uid) {
+  const t = today(), due = isDue(uid);
+  return `<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
+    ${due ? '<div class="sm" style="color:var(--red);font-weight:600">Payment is due. They can\'t book until they pay or you set a new date.</div>' : ''}
+    <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
+    <label class="f amdate" for="am-date">Paid through (last day they can book)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${addDays(t, 30)}"></label>
+    <button class="btn s" type="submit">Apply Founder Membership</button>
+    <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
+}
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
@@ -1964,8 +2133,8 @@ function memberHTML(uid) {
     ${u.role === 'client' && (S.me === 'coach' || S.me === 'admin') ? welcomeBlock(u) : ''}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     <div class="lbl">Upcoming</div>${booked.length ? booked.slice(0, 4).map(c => `<div class="sm" style="padding:4px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('') : '<div class="mut sm">No upcoming bookings.</div>'}
-    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
-    ${p ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : ''}
+    ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? memCard(uid) + discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
+    ${p && p.end >= today() ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : `<div class="card" style="text-align:center"><div style="font-weight:600">No active plan</div><div class="mut sm">Give a plan or apply a membership above.</div></div>`}
     <button class="btn s" data-act="close">Done</button></div>`}`);
 }
 const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
@@ -2103,7 +2272,10 @@ const mainEl = document.getElementById('main'), nav = document.getElementById('n
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['chal','Challenges','trophy'],['profile','Profile','user']],
   coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['kvideos','Workouts','play'],['chal','Challenges','trophy'],['site','Site','gear']]};
-const VIEWS = {home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
+function shopPreview() {
+  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px"><div class="sp"><div style="font-weight:600">Preview: this is what members see</div><div class="mut sm">Buttons are turned off here. Change prices in Sales.</div></div><button class="btn o s" data-act="tab" data-t="sales">Back</button></div>` + cShop();
+}
+const VIEWS = {shopprev:shopPreview, home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
 /* one-line email: shrink font down to 11px, then middle ellipsis (full address stays in title) */
 function fitMail() {
   document.querySelectorAll('.phmail[data-full]').forEach(el => {
@@ -2122,10 +2294,11 @@ function fitMail() {
 window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 function render() {
+  if (GW_TOK) return gwPage();
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
-  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
+  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab))) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
   hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
@@ -2135,6 +2308,7 @@ function render() {
   upgradeThumbs(); fitMail();
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
+  if (u.role === 'client' && !viewingAs() && isDue(u.id) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Membership payment due</div><p class="mut" style="margin:0">Your Founder Membership payment was due ${fmtDate(addDays(S.plans[u.id].end, 1))}. Pay now to keep booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="founder">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
@@ -2197,10 +2371,11 @@ document.addEventListener('click', e => {
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
-    case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } delete b.guest; DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
-    case 'checkout': if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
+    case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
@@ -2212,7 +2387,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
-    case 'toggle': classSheet(d.id); break;
+    case 'toggle': gwLoad(d.id, render); classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
@@ -2356,9 +2531,32 @@ document.addEventListener('click', e => {
     case 'pushskip': S.pushSkip = S.pushSkip || {}; S.pushSkip[S.me] = true; DB.save(); closeSheet(); render(); toast('You can turn them on any time in Profile.'); break;
     case 'give': { const el = document.getElementById('gv-plan'); if (!el) break; d.p = el.value; }
     // falls through
-    case 'comp': { const nf = document.getElementById('gv-note'); grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
-    case 'credit': if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
-    case 'endplan': if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
+    case 'comp': { const nf = document.getElementById('gv-note'); if (isLive() && isUuid(d.u)) { rpc('coach_give_plan', {p_user: d.u, p_plan: d.p, p_note: nf ? nf.value : ''}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); }).catch(e => toast(e.message)); break; } grant(d.u, d.p, 'Coach', 0, nf ? nf.value : ''); } DB.save(); render(); memberSheet(d.u); toast(planById(d.p).name + ' given to ' + userName(d.u) + '.'); break;
+    case 'promo': promoSheet(d.id); break;
+    case 'promodel': {
+      if (isLive() && isUuid(d.id)) { rpc('coach_delete_promo', {p_id: d.id}).then(r => hydrate(true).then(() => { closeSheet(); toast(r === 'deactivated' ? 'That code was used, so it is switched off instead.' : 'Code deleted.'); })).catch(e => toast(e.message)); break; }
+      const pr = (S.promos || []).find(x => x.id === d.id); if (!pr) break;
+      if (pr.uses > 0) { pr.on = false; toast('That code was used, so it is switched off instead.'); } else { S.promos = S.promos.filter(x => x.id !== d.id); toast('Code deleted.'); }
+      DB.save(); closeSheet(); render(); break; }
+    case 'unsharecr':
+      if (isLive()) { rpc('unshare_credits', {p_friend: d.u}).then(() => hydrate(true)).then(() => { toast('Stopped sharing.'); }).catch(e => toast(e.message)); break; }
+      S.shares = (S.shares || []).filter(x => !(x.owner === S.me && x.friend === d.u)); DB.save(); render(); toast('Stopped sharing.'); break;
+    case 'credit': if (isLive() && isUuid(d.u)) { rpc('coach_add_credit', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('1 class added.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
+    case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
+      const up = S.classes.filter(c => c.booked.some(b => b.u === d.u) && !isPast(c)).sort(byWhen), n = up.length;
+      openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book new classes from today. You can give or apply a plan again later.</p>
+        ${n ? `<div class="card" style="margin:0"><div style="font-weight:600">${n} upcoming ${n === 1 ? 'class is' : 'classes are'} booked</div>${up.slice(0, 5).map(c => `<div class="mut sm">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${n > 5 ? `<div class="mut sm">and ${n - 5} more</div>` : ''}</div>
+        <button class="btn o" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="0">End plan, keep their classes</button><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="1" style="background:#8E1B1F">End plan and cancel their classes</button>` : `<button class="btn" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="0" style="background:#8E1B1F">Yes, end plan</button>`}<button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
+    case 'endplanok': { const cn = d.cancel === '1', done = () => { memberSheet(d.u); toast('Plan ended.' + (cn ? ' Their upcoming classes were cancelled.' : '')); };
+      if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u, p_cancel_future: cn}).then(() => hydrate(true)).then(done).catch(e => toast(e.message)); break; }
+      if (S.plans[d.u]) S.plans[d.u].end = addDays(today(), -1);
+      if (cn) { const gone = []; S.classes.forEach(c => { const b = c.booked.find(x => x.u === d.u); if (b && !isPast(c)) { c.booked = c.booked.filter(x => x !== b); if (b.via === 'credit') refundCredit(b.from || d.u); gone.push(c.name + ' ' + fmtDate(c.date) + ' ' + fmtTime(c.time)); } });
+        if (gone.length) notify(d.u, 'classmove', 'Coach Kwan cancelled your upcoming ' + (gone.length === 1 ? 'class' : 'classes') + ' because your plan ended: ' + gone.join(', ') + '.'); }
+      DB.save(); render(); done(); break; }
+    case 'credit': if (isLive() && isUuid(d.u)) { rpc('coach_add_credit', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('1 class added.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
+    case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
+      openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book with it from today. You can give or apply a plan again later.</p><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" style="background:#8E1B1F">Yes, end plan</button><button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
+    case 'endplanok': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Sign in</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" type="submit">Email me a code</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
@@ -2523,11 +2721,11 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, wel] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, wel, lks, prm] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
-      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits&order=created_at.desc&limit=2000'),
+      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
@@ -2537,7 +2735,9 @@ async function hydrate(force) {
       q('/business_settings?select=rules,prices&id=eq.1'),
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
       staff ? rpc('list_imported_members').catch(() => null) : null,
-      staff ? rpc('welcome_status').catch(() => null) : null
+      staff ? rpc('welcome_status').catch(() => null) : null,
+      rpc('my_credit_shares').catch(() => null),
+      self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null
     ]);
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
@@ -2561,10 +2761,12 @@ async function hydrate(force) {
     }
     if (pls) {
       const t = today(), best = {};
-      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
+      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.billing === 'manual') row.man = true; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
         const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
       S.plans = best;
     }
+    if (Array.isArray(lks)) S.myShares = {out: lks.filter(r => r.dir === 'out').map(r => ({id: r.other_id, name: r.other_name, email: r.other_email})), in: lks.filter(r => r.dir === 'in').map(r => ({id: r.other_id, name: r.other_name, credits: r.credits}))};
+    if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, cr: r.credits_off, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
     if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm});
@@ -2636,9 +2838,61 @@ document.addEventListener('submit', e => {
     sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
   }
+  if (f.id === 'promoform') {
+    if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
+    const code = String(v.code || '').trim().toUpperCase(), amt = v.kind === 'amt', crd = v.kind === 'cr', val = parseFloat(v.val), mx = parseInt(v.max, 10) || null, exp = String(v.exp || '');
+    if (!/^[A-Z0-9]{3,20}$/.test(code)) return toast('Codes are 3 to 20 letters or numbers.');
+    if (crd ? !(Number.isInteger(val) && val >= 1 && val <= 50) : (!(val > 0) || (!amt && val > 100))) return toast(crd ? 'Free classes: a whole number from 1 to 50.' : amt ? 'Enter a dollar amount over $0.' : 'Percent off is 1 to 100.');
+    if (exp && exp < today()) return toast('Pick an end date that has not passed.');
+    const on = !!v.on;
+    if (isLive()) { rpc('coach_save_promo', {p_id: v.pid || null, p_code: code, p_percent: amt || crd ? null : Math.round(val), p_amount_cents: amt ? Math.round(val * 100) : null, p_credits: crd ? val : null, p_expires: exp || null, p_max_uses: mx, p_active: on}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Code saved.'); }).catch(e => toast(e.message)); return; }
+    S.promos = S.promos || [];
+    if (S.promos.some(x => x.code === code && x.id !== v.pid)) return toast('That code already exists.');
+    const row = {code, pct:amt || crd ? null : Math.round(val), amt:amt ? Math.round(val * 100) / 100 : null, cr:crd ? val : null, exp, max:mx, on};
+    const ex = v.pid && S.promos.find(x => x.id === v.pid); if (ex) Object.assign(ex, row); else S.promos.unshift(Object.assign({id:newId(), uses:0}, row));
+    DB.save(); closeSheet(); render(); toast('Code saved.'); return;
+  }
+  if (f.id === 'redeem') {
+    const u = me(), code = String(v.code || '').trim().toUpperCase();
+    if (!code) return toast('Enter your code.');
+    if (isLive()) { rpc('redeem_credit_code', {p_code: code}).then(r => hydrate(true).then(() => toast((r && r.credits) + ' free classes added.'))).catch(e => toast(e.message)); return; }
+    const pr = (S.promos || []).find(x => x.code === code);
+    if (!pr || !pr.on) return toast('That code isn\'t valid.');
+    if (pr.cr == null) return toast('That code is applied at checkout when you buy.');
+    if (pr.exp && pr.exp < today()) return toast('That code has expired.');
+    if (pr.max && pr.uses >= pr.max) return toast('That code has been used up.');
+    S.redeemed = S.redeemed || {}; const L = S.redeemed[pr.id] = S.redeemed[pr.id] || []; if (L.includes(u.id)) return toast('You already used that code.');
+    L.push(u.id); pr.uses++;
+    const cur = S.plans[u.id];
+    if (cur && cur.credits > 0 && cur.end >= today()) cur.credits += pr.cr; else S.plans[u.id] = {id:'dropin', start:today(), end:addDays(today(), 30), credits:pr.cr};
+    notify('coach', 'sale', u.name + ' redeemed promo ' + pr.code + ' (' + pr.cr + ' free classes).');
+    DB.save(); render(); toast(pr.cr + ' free ' + (pr.cr === 1 ? 'class' : 'classes') + ' added.'); return;
+  }
+  if (f.id === 'sharecr') {
+    const em = String(v.email || '').trim().toLowerCase(), u = me();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter your friend\'s email.');
+    if (isLive()) { rpc('share_credits', {p_email: em}).then(n => hydrate(true).then(() => toast('Shared with ' + String(n).replace(/\.$/, '') + '.'))).catch(e => toast(e.message)); return; }
+    const fr = S.users.find(x => x.role === 'client' && x.email.toLowerCase() === em);
+    if (!fr) return toast('We don\'t see an account for that email. Ask your friend to create an account first, then add them.');
+    if (fr.id === u.id) return toast('That\'s your own email.');
+    S.shares = S.shares || []; if (!S.shares.some(x => x.owner === u.id && x.friend === fr.id)) S.shares.push({owner:u.id, friend:fr.id});
+    notify(fr.id, 'share', u.name + ' shared their class credits with you. Book a class to use them.');
+    DB.save(); render(); toast('Shared with ' + fr.name.replace(/\.$/, '') + '.'); return;
+  }
+  if (f.id === 'applymem') {
+    if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
+    const uid = v.uid, due = !!v.due, through = String(v.through || ''), t = today();
+    if (!due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
+    if (isLive() && isUuid(uid)) { rpc('coach_apply_membership', {p_user: uid, p_paid_through: due ? null : through, p_due_now: due}).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Membership added. Payment is due.' : 'Membership added through ' + fmtDate(through) + '.'); }).catch(e => toast(e.message)); return; }
+    const cur = S.plans[uid]; if (cur && cur.id === 'founder' && cur.end >= t && !due) return toast('They already have an active membership. End it first to change the date.');
+    S.plans[uid] = {id:'founder', start:t, end:due ? addDays(t, -1) : through, man:true};
+    notify(uid, 'plan', due ? 'Coach Kwan set up your Founder Membership. Pay in the Shop to start booking classes.' : 'Coach Kwan set up your Founder Membership. You can book classes through ' + fmtDate(through) + '. Payment is due after that.');
+    if (due) notify('coach', 'due', userName(uid) + ' needs to pay for their membership. They can\'t book until they do. Follow up with them.', {who:userName(uid)});
+    DB.save(); render(); memberSheet(uid); toast(due ? 'Membership added. Payment is due.' : 'Membership added through ' + fmtDate(through) + '.'); return;
+  }
   if (f.id === 'links') {
     const out = {};
-    for (const k of ['ig', 'fb', 'yt']) { const u = String(v[k] || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('Links must start with https://'); if (u) out[k] = u; }
+    for (const k of ['ig', 'tt', 'fb', 'yt']) { const u = String(v[k] || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('Links must start with https://'); if (u) out[k] = u; }
     S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
   }
   if (f.id === 'addvid') {
@@ -2732,16 +2986,22 @@ document.addEventListener('submit', e => {
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
+  if (f.id === 'gwform') return gwSubmit(v);
   if (f.id === 'addguest') {
     const c = findCls(v.cid), b = c && c.booked.find(x => x.u === S.me), nm = (v.gname || '').trim().replace(/\s+/g, ' ');
     if (!b) return toast('Book the class first.');
     if (!isFounder(S.me)) return toast('Guest passes are a Founder Membership perk.');
     if (!nm) return toast('Enter your guest\'s name.');
+    const em = String(v.gemail || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter your guest\'s email so we can send the waiver.');
     if (guestUsed(S.me, c)) return toast('You\'ve used your guest pass for ' + monthName(c) + '.');
     if (count(c) >= c.cap) return toast('That class is full.');
+    if (isLive()) { rpc('add_guest_with_waiver', {p_class: c.id, p_name: nm, p_email: em}).then(r => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true).then(() => { render(); gwShareSheet({token: r.token, email: em, name: nm.slice(0, 40), cls: c.id}); }); }).catch(e => toast(e.message)); return; }
     b.guest = nm.slice(0, 40);
+    const gtok = Array.from({length: 32}, () => Math.floor(Math.random() * 16).toString(16)).join(''), gent = {id: newId(), token: gtok, cls: c.id, host: S.me, name: b.guest, email: em, at: 0, created: Date.now()};
+    (S.gw = S.gw || []).push(gent);
     notify('coach', 'book', userName(S.me) + ' is bringing a guest, ' + b.guest + ', to ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(S.me)});
-    DB.save(); render(); bookSheet(c.id); return toast('Guest added: ' + b.guest + '.');
+    DB.save(); render(); gwShareSheet(gent); return toast('Guest added: ' + b.guest + '.');
   }
   if (f.id === 'discform') {
     if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
@@ -2993,7 +3253,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207140000';
+const APP_VERSION = '20261207141000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
