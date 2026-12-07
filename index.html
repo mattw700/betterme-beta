@@ -2068,35 +2068,6 @@ function bookingsSheet() {
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
-const GUIDE = {
-  coach: ['Everyone shares one live system. When a client books on their phone, it shows on yours right away. In this preview, data stays on this phone only.',
-    'Clients pay through Stripe with Apple Pay, Cash App Pay or card. The money goes to your Stripe account, and your sales totals, payouts and refunds live in Stripe.',
-    'You get a phone notification when a client books, cancels or buys a plan.',
-    'Notifications you send reach clients\' phones once they turn them on.',
-    'Price changes you make here also update in Stripe.',
-    'Your current Vagaro members and their remaining classes move over before launch, then Vagaro can be cancelled.',
-    'Your webmaster only manages the back end of the app and its essential systems: hosting, data, sign-in, security and updates. Your business and your Stripe finances stay with you.',
-    'You sign in with your own email. The sample sign-in buttons go away.'],
-  client: ['You sign in with your own email, and your bookings follow you to any device.',
-    'Payments are real and go through Stripe with Apple Pay, Cash App Pay or card.',
-    'Class changes and messages from Coach Kwan arrive as phone notifications.',
-    'Workout videos play right inside the app.',
-    'Every class shows where it meets, with one-tap directions in Apple Maps or Google Maps.',
-    'When Coach Kwan posts a challenge, you get a notification. Join it, log your progress and climb the leaderboard.'],
-  admin: ['You manage the back end of the app and its essential systems: hosting, data, sign-in, security and updates.',
-    'Everyone shares one live system, so changes you make show for Coach Kwan and clients right away.',
-    'Payments run through Coach Kwan\'s Stripe account. Sales, prices and payouts stay with him.',
-    'You can add classes, and Coach Kwan gets a notification each time. Only he can cancel a class.',
-    'You can see the Shop, Challenges and the member schedule just as members do, view only. You can\'t book, join or buy.',
-    'Your access is enforced by the server, not just hidden on screen.',
-    'You sign in with your own email and a second sign-in step.']
-};
-function guideSheet() {
-  const r = me() ? me().role : 'client';
-  openSheet(`<div class="hd" style="font-size:24px">How it works when live</div><p class="mut sm" style="margin:4px 0 14px">This preview shows the screens and rules. Here is what changes at launch.</p>
-    <ul class="guide sm" style="padding-left:18px;margin:0">${GUIDE[r].map(t => `<li>${t}</li>`).join('')}</ul>
-    <button class="btn full" data-act="close" style="margin-top:8px">Got it</button>`);
-}
 function confirmSheet(text, act, id, yes) {
   openSheet(`<div class="hd" style="font-size:24px">${text}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="${act}" data-id="${id}">${yes}</button><button class="btn o" data-act="close">Keep it</button></div>`);
 }
@@ -2131,14 +2102,13 @@ function render() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ui.tab === 'sales')) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${SHOW_BETA ? '<button class="hbeta" data-act="guide" aria-label="Beta preview. How it works live">BETA</button>' : ''}${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
-  mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span><button data-act="guide">How it works live</button></div>' : '') + VIEWS[ui.tab]();
+  mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
-  if (u.role === 'coach' && !viewingAs() && !(S.guideSeen && S.guideSeen.coach) && !sheet.classList.contains('on')) { S.guideSeen = {...(S.guideSeen || {}), coach:true}; DB.save(); guideSheet(); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
@@ -2299,7 +2269,6 @@ document.addEventListener('click', e => {
     case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
     case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || st.pushSkip || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
       S.setup = S.setup || {}; S.setup[S.me] = {...st, home:true, push:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
-    case 'guide': guideSheet(); break;
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
     case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {};
@@ -2995,7 +2964,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.clas
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207110000';
+const APP_VERSION = '20261207120000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
