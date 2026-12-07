@@ -14,11 +14,12 @@ async def main():
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt}, device_scale_factor=1)).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
-      calls = []; store = [{'email': 'old@x.com', 'name': 'Old Client', 'phone': '4695550101', 'gender': 'female', 'member_since': '2025-03-04', 'founder': True, 'created_at': '2026-12-06T10:00:00Z'}]
+      calls = []; store = [{'email': 'old@x.com', 'name': 'Old Client', 'phone': '4695550101', 'gender': 'female', 'member_since': '2025-03-04', 'founder': True, 'created_at': '2026-12-06T10:00:00Z'}, {'email': 'added@x.com', 'name': 'Added Person', 'phone': '4695550102', 'gender': 'male', 'member_since': None, 'founder': False, 'created_at': '2026-12-06T10:30:00Z'}]
       async def h(r):
         u = r.request.url; path = u.split('supabase.co')[1]; post = r.request.post_data; calls.append((path[:60], post))
         body = '[]' if 'rest/v1' in u else '{}'
         if 'rpc/list_imported_members' in path: body = json.dumps(store)
+        if 'rpc/imported_member_sources' in path: body = json.dumps([{'email': 'old@x.com', 'source': 'vagaro'}, {'email': 'added@x.com', 'source': 'added'}])
         if 'rpc/import_members' in path:
           rows = json.loads(post)['p_rows']; [store.append({'email': x['email'], 'name': x['name'], 'phone': x['phone'], 'gender': x.get('gender',''), 'member_since': x.get('since') or None, 'founder': x.get('founder', False), 'created_at': '2026-12-06T11:00:00Z'}) for x in rows]; body = str(len(rows))
         if 'rpc/welcome_status' in path: body = json.dumps([{'email': 'sent@x.com', 'sent_at': '2026-12-06T12:00:00Z'}])
@@ -40,7 +41,15 @@ async def main():
       txt = await pg.evaluate("document.body.innerText")
       check(f'{role} {w}: founder renewal line in list', 'Founder · renews' in txt, txt[:200])
       check(f'{role} {w}: Members shows imported client', 'Old Client' in txt and 'not signed in' in txt.lower(), txt[:200])
+      row = lambda n: pg.evaluate("(n)=>[...document.querySelectorAll('[data-act=member]')].find(b=>b.innerText.includes(n))?.innerText||''", n)
+      ra, ro = await row('Added Person'), await row('Old Client')
+      check(f'{role} {w}: manually added row says Added, not Imported', 'Added · not signed in yet' in ra and 'Imported' not in ra, ra)
+      check(f'{role} {w}: Vagaro row still says Imported', 'Imported · not signed in yet' in ro, ro)
+      if SH: await pg.screenshot(path=f'{SH}/src_{role}_{w}.png')
       if w == 390:
+        await pg.evaluate("memberSheet('imp:added@x.com')"); await pg.wait_for_timeout(300)
+        st = await pg.evaluate("document.getElementById('sheet').innerText")
+        check(f'{role}: added detail sheet has no Vagaro wording', 'Imported from Vagaro' not in st and 'Added to Members' in st, st[:300]); await pg.evaluate("closeSheet()")
         # a second hydrate does not drop them (this was the bug)
         await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(500); check(f'{role}: survives another hydrate', await has())
         calls.clear()
