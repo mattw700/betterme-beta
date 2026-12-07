@@ -89,14 +89,11 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .anngrid{display:grid;gap:14px}
 @media (min-width:1024px) and (min-height:561px){
   .annsec>.lbl{margin-top:36px}
-  .anngrid.n2,.anngrid.n3{align-items:start}
-  .anngrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .anngrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .anngrid.n1 .ann{display:grid;grid-template-columns:minmax(0,min(48%,440px)) minmax(0,1fr);align-items:center}
   .anngrid.n1 .ann:not(:has(.annm)){grid-template-columns:1fr}
   .anngrid.n1 .ann .annm{aspect-ratio:4/3}
   .anngrid.n1 .ann .ab{padding:20px 24px}
-  .anngrid.n1 .ann .at,.anngrid.n2 .ann .at{font-size:clamp(22px,1.7vw,28px)}
+  .anngrid.n1 .ann .at{font-size:clamp(22px,1.7vw,28px)}
   .anngrid.n1 .ann .atx{font-size:16px}
 }
 .annrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#151517;border:1px solid #3A3A3F}
@@ -1435,7 +1432,8 @@ function kAlerts() {
 const ANN = {title:32, body:80, label:18};
 const annList = () => S.anns || [];
 const annLiveNow = a => !a.hidden && (!a.start || a.start <= today()) && (!a.end || a.end >= today());
-const annStatus = a => a.hidden ? 'Hidden' : a.start && a.start > today() ? 'Scheduled' : a.end && a.end < today() ? 'Ended' : 'Live';
+const annShowing = () => annList().find(annLiveNow);
+const annStatus = a => a.hidden ? 'Hidden' : a.start && a.start > today() ? 'Scheduled' : a.end && a.end < today() ? 'Ended' : annShowing() === a ? 'Showing now' : 'Replaced by a newer one';
 const annOk = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '');
 function annCard(a, prev) {
   const lk = annOk(a.url);
@@ -1450,10 +1448,10 @@ function annZoom(id) {
   ui.annFocus = document.activeElement; document.body.appendChild(el); el.querySelector('.x').focus();
 }
 function annZoomClose(quiet) { const el = document.getElementById('annbox'); if (!el) return false; el.remove(); try { if (!quiet && ui.annFocus && ui.annFocus.isConnected) ui.annFocus.focus(); } catch (e) {} return true; }
-const annHome = () => { const l = annList().filter(annLiveNow).slice(0, 3); return l.length ? `<section class="annsec" aria-label="Announcements"><div class="lbl sec">Announcements</div><div class="anngrid n${l.length}">${l.map(a => annCard(a)).join('')}</div></section>` : ''; };
+const annHome = () => { const l = annList().filter(annLiveNow).slice(0, 1); return l.length ? `<section class="annsec" aria-label="Announcements"><div class="lbl sec">Announcements</div><div class="anngrid n${l.length}">${l.map(a => annCard(a)).join('')}</div></section>` : ''; };
 function annMgr() {
   const l = annList();
-  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0">Shows at the top of every member's Home. Great for promos, new offers or a business you want to share.</p>
+  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Announcements</div><p class="mut sm" style="margin:0"><b style="color:var(--ink)">Only one announcement shows at a time:</b> the newest one that is live. Posting a new one replaces what members see. Older ones stay saved here, so you can bring them back with Hide on the newer one.</p>
     <button class="btn" data-act="annnew">${ico('upload', 18)}New announcement</button>
     ${l.length ? l.map(a => `<div class="annrow">${a.img ? `<img src="${esc(a.img)}" alt="">` : '<div class="annph"></div>'}<div class="sp"><div class="t">${esc(a.title)}</div><div class="mut sm">${annStatus(a)}</div></div><button class="btn o s" data-act="annedit" data-id="${esc(a.id)}">Edit</button></div>`).join('') : '<div class="card empty">Nothing posted yet.</div>'}
     <button class="btn o" data-act="close" style="border:0">Done</button></div>`);
@@ -1471,7 +1469,7 @@ function annForm(id) {
     <label class="f" for="ann-label">Button text<input id="ann-label" name="label" value="${esc(d.label)}" maxlength="${ANN.label}" placeholder="Learn more"></label>
     <div class="grid2"><label class="f" for="ann-start">Show from (optional)<input id="ann-start" name="start" type="date" value="${esc(d.start)}"></label><label class="f" for="ann-end">Hide after (optional)<input id="ann-end" name="end" type="date" value="${esc(d.end)}"></label></div>
     ${a ? '' : '<label class="chk" for="ann-notify"><input id="ann-notify" name="notify" type="checkbox">Also notify all members</label>'}
-    <div class="lbl sec" style="margin-top:4px">Preview</div><div id="ann-prev"></div>
+    <p class="mut sm" style="margin:0">Only one announcement shows at a time. This one replaces the current one for members.</p><div class="lbl sec" style="margin-top:4px">Preview</div><div id="ann-prev"></div>
     <button class="btn" type="submit">${a ? 'Save changes' : 'Post'}</button>
     ${a ? `<div class="grid2"><button class="btn o" type="button" data-act="annhide" data-id="${esc(a.id)}">${a.hidden ? 'Show again' : 'Hide'}</button><button class="btn o" type="button" data-act="anndel" data-id="${esc(a.id)}" style="color:var(--red)">Delete</button></div>` : ''}
     <button class="btn o" type="button" data-act="annmgr" style="border:0">Back</button></form>`);
@@ -2989,7 +2987,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207090000';
+const APP_VERSION = '20261207093000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

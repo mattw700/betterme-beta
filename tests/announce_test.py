@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS+'/form_375.png')
     pg.click('#annform button[type=submit]'); pg.wait_for_timeout(200); check('http link rejected', pg.evaluate("annList().length")==0)
     pg.fill('#ann-url','https://example.com/promo'); pg.click('#annform button[type=submit]'); pg.wait_for_timeout(300)
-    check('posted', pg.evaluate("annList().length")==1 and 'Live' in pg.inner_text('#sheetIn'))
+    check('posted', pg.evaluate("annList().length")==1 and 'Showing now' in pg.inner_text('#sheetIn') and 'Only one announcement shows at a time' in pg.inner_text('#sheetIn'))
     pg.click('[data-act=annhide]') if pg.locator('[data-act=annhide]').count() else None
     pg.evaluate("closeSheet(); S.me='u1'; ui.tab='home'; render()"); pg.wait_for_timeout(300)
     check('member Home shows it','FRIEND WEEK' in pg.inner_text('#main').upper() or 'Friend week' in pg.inner_text('#main'))
@@ -42,6 +42,10 @@ with sync_playwright() as p:
     # delete test as coach
     pg.evaluate("S.me='coach'; ui.tab='today'; render()"); pg.evaluate("annMgr()"); pg.click('[data-act=annedit]'); pg.wait_for_timeout(200)
     pg.click('[data-act=anndel]'); pg.click('[data-act=anndel2]'); pg.wait_for_timeout(300); check('deleted', pg.evaluate("annList().length")==1)
+    pg.evaluate("S.me='coach'; closeSheet(); S.anns=[{id:'n1',title:'Newer',body:'',img:'',url:'',label:'',start:'',end:'',hidden:false},{id:'o1',title:'Older',body:'',img:'',url:'',label:'',start:'',end:'',hidden:false}]; annMgr()"); pg.wait_for_timeout(150)
+    tx=pg.inner_text('#sheetIn'); check('newest shows, older marked replaced', 'Showing now' in tx and 'Replaced by a newer one' in tx, tx[:300])
+    pg.evaluate("S.anns[0].hidden=true; S.me='u1'; ui.tab='home'; closeSheet(); render()"); pg.wait_for_timeout(150)
+    check('hiding newest brings the older back', 'Older' in pg.locator('.annsec').inner_text())
     # admin cannot manage
     pg.evaluate("closeSheet(); S.me='admin'; ui.tab='schedule'; render()"); check('admin no announcements button','Announcements' not in pg.inner_text('#main'))
     check('no JS errors',not errs,errs)
@@ -61,6 +65,7 @@ with sync_playwright() as p:
             pg.evaluate("a=>{S.guideSeen={coach:true,admin:true,u1:true}; S.me='u1'; ui.tab='home'; S.anns=a; render(); document.getElementById('main').scrollTop=0}",anns); pg.wait_for_timeout(200)
             t=f'{tag} n{n}'
             if n==0: check(t+' no section when empty', pg.locator('.annsec').count()==0 and 'Announcements' not in pg.inner_text('#main')); continue
+            check(t+' only one announcement shows (newest)', pg.locator('.annsec .ann').count()==1)
             check(t+' section title', pg.locator('.annsec .lbl').inner_text().strip()=='Announcements')
             wk=pg.evaluate("""(()=>{const m=document.getElementById('main');const card=m.querySelector('.hcols .card');const days=m.querySelector('.hcols .days');const sec=m.querySelector('.annsec');const r=e=>e.getBoundingClientRect();const wide=innerWidth>=700&&innerWidth<1024; return [!!days, (card.compareDocumentPosition(days)&4)>0, (days.compareDocumentPosition(sec)&4)>0, wide||r(days).bottom<=r(sec).top+1]})()""")
             check(t+' This week above announcements, below class box', all(wk), wk)
