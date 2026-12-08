@@ -899,11 +899,7 @@ function bookSheet(id) {
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
   else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
-<<<<<<< HEAD
-  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}${open ? `<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button>` : `<p class="mut sm" style="margin:0;text-align:center">${esc(closedText())}</p>`}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
-=======
-  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="caladd" data-id="${esc(c.id)}">Add to calendar</button><button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
->>>>>>> origin/main
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="caladd" data-id="${esc(c.id)}">Add to calendar</button>${open ? `<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button>` : `<p class="mut sm" style="margin:0;text-align:center">${esc(closedText())}</p>`}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
   ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
@@ -1248,11 +1244,7 @@ function cProfile() {
 /* ---------- coach screens ---------- */
 const nsBtn = (c, b) => S.me === 'coach' && isPast(c) ? `<button class="btn o s" data-act="noshow" data-id="${c.id}" data-u="${esc(b.u)}" data-on="${b.ns ? 0 : 1}" style="flex:none">${b.ns ? 'Undo' : 'No-show'}</button>` : '';
 function roster(c) {
-<<<<<<< HEAD
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div></div></div>` : ''}`).join('');
-=======
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
->>>>>>> origin/main
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
@@ -2232,16 +2224,13 @@ function memCard(uid) {
     <button class="btn s" type="submit">Apply Founder Membership</button>
     <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
-<<<<<<< HEAD
 const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
-=======
 /* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
 function lastLoginLine(u) {
   if (!['coach', 'admin'].includes(me().role) && !superReal()) return '';
   if (u.lastLogin === undefined) return '';
   return '<div class="mut sm">Last login: ' + (u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' at ' + new Date(u.lastLogin).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : 'never') + '</div>';
 }
->>>>>>> origin/main
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
@@ -2249,13 +2238,8 @@ function memberHTML(uid) {
     <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-<<<<<<< HEAD
-  return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
-=======
   return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
->>>>>>> origin/main
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? memCard(uid) + discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -2384,11 +2368,7 @@ function bookingsSheet() {
   let last = '';
   mine.forEach(c => {
     if (c.date !== last) { h += `<div class="lbl" style="margin:14px 0 8px">${fullDate(c.date)}</div>`; last = c.date; }
-<<<<<<< HEAD
-    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div></div>${cancelOpen(c) ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button>` : '<span class="pill k">Booked</span>'}</div>`;
-=======
-    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
->>>>>>> origin/main
+    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div>${cancelOpen(c) ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button>` : '<span class="pill k">Booked</span>'}</div>`;
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
@@ -2503,13 +2483,8 @@ document.addEventListener('click', e => {
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
-<<<<<<< HEAD
-    case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
-    case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
-=======
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
-    case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
->>>>>>> origin/main
+    case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
