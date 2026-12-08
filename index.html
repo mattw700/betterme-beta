@@ -220,6 +220,19 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .btn.full{width:100%}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,nav button:focus-visible,.av:focus-visible,.day:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.xl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;margin:0}
+.xl th{position:sticky;top:0;text-align:left;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C9C9CF;background:#26181A;padding:10px 10px;border-bottom:2px solid var(--red);white-space:nowrap}
+.xl td{padding:9px 10px;border-bottom:1px solid #2A2A2F;vertical-align:top;overflow:hidden;text-overflow:ellipsis}
+.xl tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+.xl .n{overflow:visible;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xl td+td,.xl th+th{border-left:1px solid #26262B}
+.xl tfoot td{font-weight:700;background:#26181A;border-top:2px solid var(--red);border-bottom:0}
+.xl .sub{display:block;color:#A8A8B0;font-size:12px;margin-top:1px}
+.xl .red{color:var(--red)}
+.xlw{border:1px solid #3A2A2C;border-radius:12px;overflow:hidden;background:#151517}
+.xl .xh{display:none}
+.xp th:nth-child(1){width:25%}.xp th:nth-child(2){width:25%}.xp th:nth-child(3){width:27%}.xp th:last-child{width:23%}
+@media (min-width:700px){.xl .xh{display:table-cell}.xl .xs{display:none}.xp th:nth-child(1){width:19%}.xp th:nth-child(2){width:21%}.xp th:nth-child(3){width:20%}.xp th:nth-child(4){width:15%}.xp th:nth-child(5){width:12%}.xp th:last-child{width:13%}}
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .day{flex:none;width:48px;height:68px;border-radius:16px;background:linear-gradient(160deg,#2A0E10,#151517 70%);border:1px solid #4A1D1F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);cursor:pointer}
 .day b{font-size:18px;color:var(--ink);font-weight:600}
@@ -1592,14 +1605,71 @@ function alertsList() {
   for (const g of groups) { const d = ymd(new Date(g.at)); let day = days.find(x => x.d === d); if (!day) days.push(day = {d, gs:[]}); day.gs.push(g); }
   return days.map(day => `<div class="lbl sec" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="acard">${day.gs.map(g => alertRow(g, true)).join('')}</div>`).join('');
 }
+/* ---------- Reports (inside Alerts, Kwan only): sales for a date range, memberships, CSV for the accountant ---------- */
+const canReports = () => { const u = me(); return !!(u && u.role === 'coach'); };
+function rpRange() {
+  const t = today(), k = ui.rprange || 'month', d = parse(t);
+  if (k === 'today') return {k, a: t, b: t, label: 'Today'};
+  if (k === 'week') { const a = addDays(t, -((d.getDay() + 6) % 7)); return {k, a, b: addDays(a, 6), label: 'This week'}; }
+  if (k === 'custom') { let a = ui.rpa || t, b = ui.rpb || t; if (a > b) [a, b] = [b, a]; return {k, a, b, label: 'Custom'}; }
+  const a = t.slice(0, 8) + '01', e = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  return {k: 'month', a, b: ymd(e), label: 'This month'};
+}
+const rpSales = r => S.sales.filter(x => { const d = ymd(new Date(x.at)); return d >= r.a && d <= r.b; }).sort((x, y) => y.at - x.at);
+const rpWho = u => u ? userName(u) : 'Former member';
+const rpPlan = id => (planById(id) || {name: id}).name;
+function csvCell(v) { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function rpCsv(r) {
+  const rows = [['Date', 'Time', 'Name', 'Plan', 'Amount', 'Payment method', 'Promo code', 'Discount']];
+  rpSales(r).slice().reverse().forEach(x => { const dt = new Date(x.at); rows.push([ymd(dt), pad(dt.getHours()) + ':' + pad(dt.getMinutes()), rpWho(x.u), rpPlan(x.plan), (+x.amount).toFixed(2), x.method, x.promo || '', x.disc ? (+x.disc).toFixed(2) : '']); });
+  return '﻿' + rows.map(c => c.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+async function rpDownload() {
+  const r = rpRange(), name = 'betterme-sales-' + r.a + (r.a === r.b ? '' : '_to_' + r.b) + '.csv', file = new File([rpCsv(r)], name, {type: 'text/csv'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+  const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function rpBody() {
+  const r = rpRange(), list = rpSales(r), total = list.reduce((a, x) => a + x.amount, 0), t = today();
+  const disc = list.reduce((a, x) => a + (x.disc || 0), 0);
+  const tbl = (cols, rows, foot, cls) => `<div class="xlw"><table class="xl${cls ? ' ' + cls : ''}"><thead><tr>${cols.map(c => `<th class="${c[1] || ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>${foot ? `<tfoot><tr>${foot}</tr></tfoot>` : ''}</table></div>`;
+  const group = (key, name, head) => { const m = {}; list.forEach(x => { const k = key(x) || 'Other'; (m[k] = m[k] || {n: 0, sum: 0}); m[k].n++; m[k].sum += x.amount; });
+    const rows = Object.entries(m).sort((a, b) => b[1].sum - a[1].sum).map(([k, v]) => `<tr><td>${esc(name(k))}</td><td class="n">${v.n}</td><td class="n">${money(v.sum)}</td></tr>`).join('');
+    return list.length ? tbl([[head], ['Sales', 'n'], ['Total', 'n']], rows, `<td>All</td><td class="n">${list.length}</td><td class="n">${money(total)}</td>`) : `<div class="card empty">No sales in this range.</div>`; };
+  const range = r.a === r.b ? fmtDate(r.a) : fmtDate(r.a) + ' to ' + fmtDate(r.b);
+  let h = `<div class="card" style="margin-top:12px"><div class="mut sm">${esc(r.label)} · ${esc(range)}</div><div class="hd big">${money(total)}</div><div class="mut sm">${list.length} purchase${list.length === 1 ? '' : 's'}${disc ? ' · ' + money(disc) + ' in discounts' : ''}</div>
+    <button class="btn full" data-act="rpcsv" style="margin-top:12px"${list.length ? '' : ' disabled'}>Download CSV</button></div>`;
+  h += '<div class="cols rp"><div>';
+  h += '<div class="lbl sec">By plan</div>' + group(x => x.plan, rpPlan, 'Plan');
+  h += '<div class="lbl sec">By payment method</div>' + group(x => x.method, k => k, 'Method');
+  const founders = S.users.filter(u => u.role === 'client' && S.plans[u.id] && S.plans[u.id].id === 'founder');
+  const active = founders.filter(u => S.plans[u.id].end >= t), soon = active.filter(u => S.plans[u.id].end <= addDays(t, 30)).sort((a, b) => S.plans[a.id].end < S.plans[b.id].end ? -1 : 1);
+  const dues = founders.filter(u => isDue(u.id)).sort((a, b) => S.plans[a.id].end < S.plans[b.id].end ? -1 : 1);
+  h += `</div><div><div class="lbl sec">Memberships</div>` + tbl([['Founder memberships'], ['Count', 'n']], `<tr><td>Active</td><td class="n">${active.length}</td></tr><tr><td>Payment due</td><td class="n${dues.length ? ' red' : ''}">${dues.length}</td></tr><tr><td>Renewing in 30 days</td><td class="n">${soon.length}</td></tr>`);
+  h += '<div class="lbl sec">Payment due</div>' + (dues.length ? tbl([['Member'], ['Due since', 'n']], dues.map(u => `<tr><td>${esc(u.name)}</td><td class="n red">${fmtDate(addDays(S.plans[u.id].end, 1))}</td></tr>`).join('')) : '<div class="card empty">No one is behind.</div>');
+  h += '<div class="lbl sec">Renewing in the next 30 days</div>' + (soon.length ? tbl([['Member'], ['Paid through', 'n']], soon.map(u => `<tr><td>${esc(u.name)}</td><td class="n">${fmtDate(S.plans[u.id].end)}</td></tr>`).join('')) : '<div class="card empty">Nothing coming up.</div>') + '</div></div>';
+  const rows = list.slice(0, 50).map(x => { const dt = new Date(x.at), tm = fmtTime(pad(dt.getHours()) + ':' + pad(dt.getMinutes())), sub = x.method + (x.promo ? ' · ' + x.promo : '');
+    return `<tr><td>${MN[dt.getMonth()]} ${dt.getDate()}<span class="sub">${tm}</span></td><td>${esc(rpWho(x.u))}</td><td>${esc(rpPlan(x.plan))}<span class="sub xs">${esc(sub)}</span></td><td class="xh">${esc(x.method)}</td><td class="xh">${esc(x.promo || '')}</td><td class="n">${money(x.amount)}${x.disc ? `<span class="sub">−${money(x.disc)}</span>` : ''}</td></tr>`; }).join('');
+  h += '<div class="lbl sec">Every purchase</div>' + (list.length ? tbl([['Date'], ['Name'], ['Plan'], ['Method', 'xh'], ['Promo', 'xh'], ['Amount', 'n']], rows, `<td colspan="2">Total</td><td></td><td class="xh"></td><td class="xh"></td><td class="n">${money(total)}</td>`, 'xp') + (list.length > 50 ? `<p class="mut sm" style="margin:8px 0 0">Showing the 50 most recent. The CSV has all ${list.length}.</p>` : '') : '<div class="card empty">No purchases in this range.</div>');
+  return h;
+}
+function rpView() {
+  const r = rpRange();
+  let h = '<div class="days" role="group" aria-label="Date range" style="margin:12px 0 0">' + [['today', 'Today'], ['week', 'Week'], ['month', 'Month'], ['custom', 'Custom']].map(([k, l]) => `<button class="chip" data-act="rprange" data-k="${k}" aria-pressed="${k === r.k}" style="flex:1 1 0;padding-left:6px;padding-right:6px">${l}</button>`).join('') + '</div>';
+  if (r.k === 'custom') h += `<div class="grid2" style="margin-top:10px"><label class="f" for="rp-a">From<input id="rp-a" type="date" value="${r.a}"></label><label class="f" for="rp-b">To<input id="rp-b" type="date" value="${r.b}"></label></div>`;
+  h += `<div id="rpbody">${rpBody()}</div><p class="mut sm" style="margin-top:14px">Only you can see Reports. Card payments are recorded here when they go through Stripe. Free classes and plans you give are not counted.</p>`;
+  return h;
+}
 function kAlerts() {
-  const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
-  let h = `<div class="sechd" style="margin-top:16px"><div class="title" style="margin:0">${isDesk() ? '' : `<small>${unread ? unread + ' new' : 'All caught up'}</small>`}<h1>Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all', rp = canReports() && ui.atab === 'reports';
+  let h = `<div class="sechd" style="margin-top:16px"><div class="title" style="margin:0">${isDesk() ? '' : `<small>${rp ? 'Sales and memberships' : unread ? unread + ' new' : 'All caught up'}</small>`}<h1>${rp ? 'Reports' : 'Alerts'}</h1></div>${!rp && unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  if (canReports()) h += `<div class="seg" role="tablist" aria-label="Alerts sections" style="margin:12px 0 0"><button role="tab" aria-selected="${!rp}" class="${!rp ? 'on' : ''}" data-act="atab" data-k="alerts">Alerts${unread ? ' · ' + unread : ''}</button><button role="tab" aria-selected="${rp}" class="${rp ? 'on' : ''}" data-act="atab" data-k="reports">Reports</button></div>`;
+  if (rp) return h + rpView();
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
   if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to mark it read</div>`;
   h += `<div id="alist">${alertsList()}</div>`;
-  return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Full purchase records are in Sales and in Stripe.</p>';
+  return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Sales and the CSV are under Reports.</p>';
 }
 /* ---------- announcements (promo images, ads, news on members' Home) ---------- */
 const ANN = {title:32, body:80, label:18};
@@ -2572,8 +2642,11 @@ document.addEventListener('click', e => {
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
     case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
-    case 'alerts': closeSheet(); ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
+    case 'alerts': closeSheet(); ui.atab = 'alerts'; ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
     case 'tab-reset': break;
+    case 'atab': { if (!canReports() && d.k === 'reports') break; ui.atab = d.k; render(); mainEl.scrollTop = 0; break; }
+    case 'rprange': { ui.rprange = d.k; if (d.k === 'custom' && !ui.rpa) { ui.rpa = addDays(today(), -29); ui.rpb = today(); } render(); break; }
+    case 'rpcsv': if (canReports()) rpDownload(); break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
@@ -2921,7 +2994,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
@@ -2940,7 +3013,8 @@ async function hydrate(force) {
       rpc('my_credit_shares').catch(() => null),
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
-      staff ? rpc('member_last_logins').catch(() => null) : null
+      staff ? rpc('member_last_logins').catch(() => null) : null,
+      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
     ]);
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
@@ -2972,6 +3046,7 @@ async function hydrate(force) {
       S.plans = best;
     }
     if (Array.isArray(lks)) S.myShares = {out: lks.filter(r => r.dir === 'out').map(r => ({id: r.other_id, name: r.other_name, email: r.other_email})), in: lks.filter(r => r.dir === 'in').map(r => ({id: r.other_id, name: r.other_name, credits: r.credits}))};
+    if (Array.isArray(pur)) S.sales = pur.map(r => ({u: idMap[r.user_id] || null, plan: r.plan_id, amount: (+r.amount_cents || 0) / 100, method: r.method || '', at: Date.parse(r.created_at) || 0, promo: r.promo_code || '', disc: (+r.discount_cents || 0) / 100}));
     if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, cr: r.credits_off, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
@@ -3449,6 +3524,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'rp-a' || e.target.id === 'rp-b') { if (e.target.value) { ui[e.target.id === 'rp-a' ? 'rpa' : 'rpb'] = e.target.value; const b = document.getElementById('rpbody'); if (b && canReports()) b.innerHTML = rpBody(); } return; }
   if (e.target.closest && e.target.closest('#discform')) { discSync(); return; }
   if (e.target.id === 'vgfile') {
     const f = e.target.files && e.target.files[0], msg = document.getElementById('vgmsg'); if (!f) return;
@@ -3496,7 +3572,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208111000';
+const APP_VERSION = '20261208113000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
