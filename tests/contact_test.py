@@ -14,7 +14,7 @@ async def main():
       await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.getElementById('boot')?.remove(); S.guideSeen={coach:true,admin:true}; S.me='u1'; S.rules=Object.assign({},S.rules,{email:'kwan@bettermefitness.app',phone:''}); ui.tab='profile'; render()"); await pg.wait_for_timeout(300)
       t=await pg.evaluate("document.getElementById('main').innerText")
-      check(f'{w}: profile shows kwan@ contact', 'kwan@bettermefitness.app' in t and 'Questions?' in t)
+      check(f'{w}: profile shows info@ contact, not kwan@', 'info@bettermefitness.app' in t and 'kwan@' not in t and 'Questions?' in t)
       check(f'{w}: no overflow', await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
       await pg.screenshot(path=f'{SHOTS}/profile_{w}.png')
       for k in ('terms','privacy','waiver'):

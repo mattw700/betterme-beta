@@ -1,6 +1,6 @@
--- patch_016: failed Stripe renewals. Tells the member and Kwan right away, and treats the member as "payment due"
+-- patch_021: failed Stripe renewals. Tells the member and Kwan right away, and treats the member as "payment due"
 -- once the paid period ends, the same as a coach-applied membership that lapsed.
--- Run in Supabase > SQL Editor. Rollback: patch_016_rollback.sql. Needs patch_010. No drop statements.
+-- Run in Supabase > SQL Editor. Rollback: patch_021_rollback.sql. Needs patch_010. No drop statements.
 --
 -- Why bookings are safe: book_class only lets a member book a day inside their plan window (starts_on..ends_on),
 -- so a membership can never have bookings past its paid-through date. A lapse or a failed renewal therefore never
