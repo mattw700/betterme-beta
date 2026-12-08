@@ -22,7 +22,7 @@ export const render = (first: string, d: any) => {
     due.length ? `<b>${esc(due.length)} to pay:</b> ${names(due)}` : "",
     qn ? `<b>${esc(qn)} haven&rsquo;t booked in 3+ weeks:</b> ${names(quiet)}` : "",
   ].filter(Boolean);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Your week at BetterMe</title></head>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><link href="https://fonts.googleapis.com/css2?family=Russo+One&amp;family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"><title>Your week at BetterMe</title></head>
 <body style="margin:0;padding:0;background:#0B0B0C;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0B0B0C"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td align="center" bgcolor="#120C0D" style="background:#120C0D;border:1px solid #E6373C;border-radius:20px 20px 0 0;padding:24px;"><img src="${APP}/logo.png" width="200" alt="BetterMe Fitness &amp; Performance" style="display:block;width:200px;max-width:70%;height:auto;border:0;"></td></tr>
