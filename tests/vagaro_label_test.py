@@ -14,13 +14,13 @@ async def run(b, w, h):
     await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
     await pg.goto('http://localhost:8793/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(500)
     await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
-    for name, age in [('new', 5), ('old', 40)]:
-        await pg.evaluate(f"""S.guideSeen={{coach:true,admin:true,u1:true}}; S.me='coach'; var u=S.users.find(x=>x.id==='u1'); u.imported='vagaro'; u.joinedAt=Date.now()-{age}*864e5; ui.tab='members'; ui.mem='u1'; render(); if(!isDesk()) memberSheet && 0""")
+    for name, age in [('new', 5), ('old', 50)]:
+        await pg.evaluate(f"""S.guideSeen={{coach:true,admin:true,u1:true}}; S.me='coach'; var u=S.users.find(x=>x.id==='u1'); u.imported='vagaro'; u.importedAt=Date.now()-{age}*864e5; ui.tab='members'; ui.mem='u1'; render(); if(!isDesk()) memberSheet && 0""")
         if w < 1024: await pg.evaluate("openSheet(memberHTML('u1'))")
         await pg.wait_for_timeout(300)
         txt = (await pg.inner_text('body'))
-        check(t + f'{age} days old: label ' + ('shown' if age < 30 else 'gone'), ('Imported from Vagaro' in txt) == (age < 30))
-        if SH and age < 30: os.makedirs(SH, exist_ok=True); await pg.screenshot(path=f'{SH}/label_{w}x{h}.png')
+        check(t + f'{age} days old: label ' + ('shown' if age < 45 else 'gone'), ('Imported from Vagaro' in txt) == (age < 45))
+        if SH and age < 45: os.makedirs(SH, exist_ok=True); await pg.screenshot(path=f'{SH}/label_{w}x{h}.png')
         if w < 1024: await pg.evaluate('closeSheet()')
     check(t + 'no page errors', not errs, errs)
 async def main():

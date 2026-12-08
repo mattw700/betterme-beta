@@ -7,6 +7,8 @@
 --    The alert has no amounts, so nothing financial ever reaches the webmaster.
 
 alter table public.profiles add column if not exists vagaro_cancel_sent timestamptz;
+-- when the member was imported (the "Imported from Vagaro" label shows for 45 days after this)
+alter table public.profiles add column if not exists imported_at timestamptz;
 
 create or replace function public.claim_imported_member() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -19,7 +21,8 @@ begin
       phone = case when btrim(phone) = '' then m.phone else phone end,
       gender = case when gender = '' then m.gender else gender end,
       member_since = coalesce(member_since, m.member_since),
-      imported = coalesce(imported, case when m.source = 'added' then 'added' else 'vagaro' end)
+      imported = coalesce(imported, case when m.source = 'added' then 'added' else 'vagaro' end),
+      imported_at = coalesce(imported_at, m.created_at)
     where id = new.id;
     t := (now() at time zone 'America/Chicago')::date;
     if m.paid_through is not null or m.due_now then
