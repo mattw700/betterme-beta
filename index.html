@@ -2193,14 +2193,20 @@ function memCard(uid) {
     <button class="btn s" type="submit">Apply Founder Membership</button>
     <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
+/* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
+function lastLoginLine(u) {
+  if (!['coach', 'admin'].includes(me().role) && !superReal()) return '';
+  if (u.lastLogin === undefined) return '';
+  return '<div class="mut sm">Last login: ' + (u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' at ' + new Date(u.lastLogin).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : 'never') + '</div>';
+}
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
-  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${welcomeBlock(u)}
     <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
@@ -2793,7 +2799,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm, lli] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
@@ -2810,12 +2816,14 @@ async function hydrate(force) {
       staff ? rpc('imported_member_sources').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
-      self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null
+      self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
+      staff ? rpc('member_last_logins').catch(() => null) : null
     ]);
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
       S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', src: (Array.isArray(impsrc) && (impsrc.find(z => z.email === m.email) || {}).source) || 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
@@ -3346,7 +3354,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208020500';
+const APP_VERSION = '20261208025000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
