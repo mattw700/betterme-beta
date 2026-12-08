@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0}html{overflow-x:hidden}
 body{font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#fff;background:var(--bg);position:relative;overflow-x:hidden;line-height:1.45}
 .art{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .art svg{position:absolute;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.07}
@@ -50,25 +50,15 @@ h1,h2,h3,.logo,.price,.pill,.tag,.btn{font-family:'Russo One',Inter,Arial,sans-s
 h1{letter-spacing:0;text-shadow:0 0 24px rgba(230,55,60,.35)}h2{letter-spacing:.02em;text-transform:uppercase;font-size:24px;color:#fff;text-shadow:0 0 14px rgba(230,55,60,.6)}
 .card h3{font-size:17px;letter-spacing:.01em}.btn{letter-spacing:.03em;text-transform:uppercase;font-size:15px}.btn.s{font-size:13px}
 .price{font-size:40px;text-shadow:0 0 16px rgba(230,55,60,.5)}.step:before{font-family:'Russo One',Arial,sans-serif}
-.brand{display:block;margin:0 auto 6px;width:min(420px,78vw);height:auto;filter:drop-shadow(0 0 18px rgba(230,55,60,.45))}
+.brand{display:block;margin:0 auto 10px;width:min(640px,94vw);height:auto;filter:drop-shadow(0 0 18px rgba(230,55,60,.45))}
 nav img{height:44px;width:auto;filter:drop-shadow(0 0 8px rgba(230,55,60,.5))}
 .creed{margin:26px auto 0;max-width:640px;padding:16px 18px;border-radius:20px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(230,55,60,.22),rgba(230,55,60,0) 60%),rgba(18,12,13,.85);border:1px solid #E6373C;box-shadow:0 0 16px rgba(230,55,60,.28),inset 0 0 18px rgba(230,55,60,.1)}
 .creed b{display:block;font:400 14px 'Russo One',Arial,sans-serif;letter-spacing:.1em;color:#FF4D52;text-transform:uppercase;text-shadow:0 0 10px rgba(230,55,60,.9);margin-bottom:6px}
 .creed span{font:400 15px/1.4 'Russo One',Arial,sans-serif;text-shadow:0 0 10px rgba(230,55,60,.7)}
-.sw{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:6px 8px;font-size:12px;color:#ddd;backdrop-filter:blur(6px)}
-.sw a{display:grid;place-items:center;min-width:36px;height:36px;border-radius:18px;color:#fff;text-decoration:none;font-weight:700}.sw a.on{background:#C92A30}
 /* backgrounds */
 body{background:var(--bg);background-attachment:scroll}
 body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transparent 60%),radial-gradient(900px 600px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12);--card:rgba(255,255,255,.055)}
-body[data-bg="2"]{--bg:repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 2px,transparent 2px 14px),radial-gradient(1000px 600px at 50% 0%,#5a1a1f 0%,transparent 65%),linear-gradient(180deg,#221719,#181214);--card:rgba(255,255,255,.06)}
-body[data-bg="3"]{--bg:radial-gradient(700px 700px at 50% 12%,#6b1a20 0%,transparent 70%),radial-gradient(900px 500px at 100% 70%,#3a1a2c 0%,transparent 60%),linear-gradient(170deg,#1f1418,#2a1519 55%,#1a1215);--card:rgba(255,255,255,.065)}
-body[data-bg="4"]{--bg:radial-gradient(900px 600px at 15% 0%,#3b1f3a 0%,transparent 60%),radial-gradient(900px 600px at 90% 40%,#5a1a22 0%,transparent 60%),linear-gradient(180deg,#1a1320,#1a1218 70%,#241418);--card:rgba(255,255,255,.06)}
-body[data-bg="5"]{--bg:linear-gradient(115deg,transparent 0 40%,rgba(230,55,60,.10) 40% 41%,transparent 41% 60%,rgba(230,55,60,.07) 60% 62%,transparent 62%),radial-gradient(1100px 650px at 20% -10%,#521319 0%,transparent 60%),linear-gradient(180deg,#1b1215,#150f12);--card:rgba(255,255,255,.055)}
-body[data-bg="3"] .art svg.plate{opacity:.08;width:760px!important;top:60px!important;left:50%!important;right:auto!important;margin-left:-380px}
-body[data-bg="5"] .art svg{opacity:.05}
-body[data-bg="4"] .art svg{stroke:#e9b5ff;opacity:.07}
-@media(max-width:600px){body[data-bg="3"] .art svg.plate{width:520px!important;margin-left:-260px;top:100px!important}.sw{bottom:8px}}
-</style></head><body data-bg="1">
+@media(max-width:600px){</style></head><body data-bg="1">
 <div class="art">
 <!-- dumbbell -->
 <svg style="top:70px;right:-40px;width:300px;transform:rotate(-18deg)" viewBox="0 0 120 50"><rect x="6" y="14" width="10" height="22" rx="3"/><rect x="16" y="8" width="10" height="34" rx="3"/><rect x="26" y="22" width="68" height="6" rx="3"/><rect x="94" y="8" width="10" height="34" rx="3"/><rect x="104" y="14" width="10" height="22" rx="3"/></svg>
@@ -111,5 +101,4 @@ body[data-bg="4"] .art svg{stroke:#e9b5ff;opacity:.07}
 <div class="steps"><div class="card step"><h3>Create your account</h3><p>Enter your email and we'll send you a sign-in code. No password.</p></div><div class="card step"><h3>Pick a membership</h3><p>Start with the intro trial or go all in as a Founder.</p></div><div class="card step"><h3>Book your class</h3><p>Choose a time, sign the waiver in the app and show up ready.</p></div></div></section>
 <section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="https://bettermefitness.app/">Join &amp; create account</a></div></section>
 <footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br>Instagram · Facebook · YouTube · TikTok</footer>
-</div><div class="sw">Background <a href="?bg=1" data-n="1">1</a><a href="?bg=2" data-n="2">2</a><a href="?bg=3" data-n="3">3</a><a href="?bg=4" data-n="4">4</a><a href="?bg=5" data-n="5">5</a></div>
-<script>var n=(location.search.match(/bg=([1-5])/)||[])[1]||'1';document.body.dataset.bg=n;document.querySelectorAll('.sw a').forEach(function(a){if(a.dataset.n===n)a.className='on'})</script></body></html>
+</div></body></html>
