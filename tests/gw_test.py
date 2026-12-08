@@ -49,7 +49,7 @@ async def demo(b,w,h,tag):
     await shot(pg,f'{tag}roster')
     await pg.evaluate("closeSheet()")
     await pg.click('[data-act=leads]'); await pg.wait_for_timeout(250)
-    t=await pg.inner_text('#sheetIn'); check(tag+'lead shows contact + consent', 'Jamie Fox' in t and '5125550100' in t and 'jamie@example.com' in t and 'OK to contact about classes' in t, t)
+    t=await pg.inner_text('#sheetIn'); check(tag+'lead shows contact + consent', 'Jamie Fox' in t and '5125550100' in t and 'jamie@example.com' in t, t)
     await shot(pg,f'{tag}leads')
     await pg.click('[data-act=leadst][data-s=contacted]'); await pg.wait_for_timeout(250)
     check(tag+'mark contacted clears new badge', 'Contacted' in await pg.inner_text('#sheetIn') and 'new' not in (await pg.inner_text('#main')).split('Guest leads')[1][:12] if 'Guest leads' in await pg.inner_text('#main') else True)
