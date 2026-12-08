@@ -13,6 +13,7 @@
 alter table public.guest_waivers add column if not exists followup_sent_at timestamptz;
 alter table public.guest_waivers add column if not exists opted_out_at timestamptz;
 alter table public.guest_waivers add column if not exists nudge_sent_at timestamptz;
+alter table public.guest_waivers add column if not exists marketing_sent_at timestamptz;   -- last time Kwan sent the email by hand
 
 -- Public: guest taps the opt-out link. Needs the private token. Covers every row for that email.
 create or replace function public.guest_optout(p_token text) returns json
@@ -83,6 +84,43 @@ language sql security definer set search_path = public as $$
 
 revoke all on function public.guest_followup_claim(int), public.guest_nudge_claim(int), public.guest_followup_release(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.guest_followup_claim(int), public.guest_nudge_claim(int), public.guest_followup_release(uuid, boolean) to service_role;
+
+-- Coach only: the guest list needs to know who got what, and who is already a member.
+create or replace function public.guest_leads() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_coach() then perform fail('Only Coach Kwan can see leads.'); end if;
+  return (select coalesce(json_agg(r order by r.created_at desc), '[]'::json) from (
+    select g.id, g.guest_name, g.guest_email, g.guest_phone, g.contact_ok, g.signed_at, g.lead_status, g.lead_note, g.created_at,
+           p.name as host_name, c.name as class_name, c.starts_at,
+           g.opted_out_at, g.followup_sent_at, g.nudge_sent_at, g.marketing_sent_at,
+           exists (select 1 from profiles m where lower(m.email) = lower(g.guest_email)) as is_member
+    from guest_waivers g join profiles p on p.id = g.host_id join classes c on c.id = g.class_id) r);
+end $$;
+
+-- Coach only (called by the app through the edge function, as Kwan): Kwan taps "Send marketing email" on a lead.
+-- Refuses members, anyone who unsubscribed, and a second send within 7 days. Counts as the nudge so the automatic one never doubles it.
+create or replace function public.guest_marketing_claim(p_id uuid) returns table (id uuid, token text, guest_name text, guest_email text)
+language plpgsql security definer set search_path = public as $$
+declare g guest_waivers;
+begin
+  if not public.is_coach() then perform fail('Only Coach Kwan can send these.'); end if;
+  select * into g from guest_waivers where guest_waivers.id = p_id for update;
+  if not found then perform fail('Guest not found.'); end if;
+  if exists (select 1 from guest_waivers x where lower(x.guest_email) = lower(g.guest_email) and x.opted_out_at is not null) then perform fail('This guest unsubscribed.'); end if;
+  if exists (select 1 from profiles m where lower(m.email) = lower(g.guest_email)) then perform fail('This guest is already a member.'); end if;
+  if exists (select 1 from guest_waivers x where lower(x.guest_email) = lower(g.guest_email) and x.marketing_sent_at > now() - interval '7 days') then perform fail('You already emailed this guest in the last 7 days.'); end if;
+  update guest_waivers w set marketing_sent_at = now(), nudge_sent_at = coalesce(w.nudge_sent_at, now()) where lower(w.guest_email) = lower(g.guest_email);
+  return query select g.id, g.token, g.guest_name, g.guest_email;
+end $$;
+create or replace function public.guest_marketing_release(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_coach() then return; end if;
+  update guest_waivers set marketing_sent_at = null where lower(guest_email) = (select lower(guest_email) from guest_waivers where id = p_id);
+end $$;
+revoke all on function public.guest_marketing_claim(uuid), public.guest_marketing_release(uuid) from public, anon;
+grant execute on function public.guest_marketing_claim(uuid), public.guest_marketing_release(uuid) to authenticated;
 
 -- Hourly at :20, calls the edge function (same pattern as push). Needs the vault secret push_webhook_secret, which already exists.
 select cron.schedule('betterme-guest-followup', '20 * * * *', $job$
