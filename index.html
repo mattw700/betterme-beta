@@ -988,6 +988,9 @@ function grant(u, planId, method, amount, note) {
   if (method === 'Coach' && !amount) { S.gifts = S.gifts || []; S.gifts.unshift({id:newId(), u, plan:planId, by:'Coach Kwan', at:Date.now(), note:String(note || '').trim().replace(/\s+/g, ' ').slice(0, 300)}); }   // gifts are kept in their own record, apart from sales
   else S.sales.unshift({u, plan:planId, amount, method, at:Date.now()});
   notify('coach', 'sale', userName(u) + ' bought ' + pl.name + (amount ? ' (' + money(amount) + ', ' + method + ').' : ', added by coach.'), {who:userName(u)});
+  /* a Vagaro member who sets up recurring payments: Kwan is told to cancel their Vagaro billing (once). Live: grant_plan saves this alert and the Stripe webhook emails Kwan. */
+  const vu = S.users.find(x => x.id === u);
+  if (vu && vu.imported === 'vagaro' && method !== 'Coach' && planId === 'founder' && !vu.vagaroTold) { vu.vagaroTold = true; notify('coach', 'vagaro', userName(u) + ' has entered payment information and set up recurring payments. Cancel their Vagaro billing.', {who:userName(u)}); }
 }
 
 /* ---------- shared pieces ---------- */
@@ -1527,8 +1530,8 @@ function seedChallenges() {
   return [c1, c2, c3];
 }
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
-const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class'};
-const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user', chal:'trophy'};
+const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', vagaro:'Cancel Vagaro', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class'};
+const AICON = {book:'cal', cancel:'bell', sale:'pass', vagaro:'bell', class:'cal', msg:'bell', account:'user', chal:'trophy'};
 function alertGroups(list) {
   const out = [], map = {};
   for (const n of list) {
@@ -2238,6 +2241,8 @@ function lastLoginLine(u) {
   if (u.lastLogin === undefined) return '';
   return '<div class="mut sm">Last login: ' + (u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' at ' + new Date(u.lastLogin).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : 'never') + '</div>';
 }
+/* the "Imported from Vagaro" label stays for 45 days after the file was imported, then falls off */
+const vagaroTag = u => u.imported === 'vagaro' && !(u.importedAt && Date.now() - u.importedAt > 45 * 864e5);
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
@@ -2246,7 +2251,7 @@ function memberHTML(uid, tabs) {
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' && tabs ? '<div class="mtabs" role="tablist">' + [['m', 'Membership'], ['d', 'Discount'], ['g', 'Give']].map(t => `<button type="button" role="tab" class="mtab${(ui.memTab || 'm') === t[0] ? ' on' : ''}" aria-selected="${(ui.memTab || 'm') === t[0]}" data-act="memtab" data-u="${esc(uid)}" data-t="${t[0]}">${t[1]}</button>`).join('') + '</div>' : ''}${u.role === 'client' ? '<div class="mt mt-m">' + memCard(uid) + '</div><div class="mt mt-d">' + discCard(uid) + '</div>' : ''}<div class="mt mt-g"><div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -2852,7 +2857,7 @@ async function hydrate(force) {
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
-      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at,imported,imported_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
@@ -2869,7 +2874,7 @@ async function hydrate(force) {
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
       if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
@@ -3402,7 +3407,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208054000';
+const APP_VERSION = '20261208061142';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
