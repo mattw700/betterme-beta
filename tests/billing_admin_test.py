@@ -90,6 +90,7 @@ async def main():
       await pg.evaluate("document.querySelector('[data-act=endplanok][data-cancel=\"1\"]').click()"); await pg.wait_for_timeout(300)
       check(f'{w}: cancel removes booking and tells member', await pg.evaluate(f"!findCls(window._bc).booked.some(b=>b.u==='{uid}')") and await pg.evaluate(f"S.notices.some(n=>n.to==='{uid}'&&n.kind==='classmove')"))
       check(f'{w}: plan ended', await pg.evaluate(f"S.plans['{uid}'].end<today()"))
+      await pg.evaluate(f"ui.memTab='g'; closeSheet(); memberSheet('{uid}')"); await pg.wait_for_timeout(200)
       txt=await pg.evaluate("document.body.innerText")
       check(f'{w}: end button replaced', await pg.locator('[data-act=endplan]').count()==0 and 'No active plan' in txt)
       await pg.screenshot(path=f'{SHOTS}/ended_{w}.png')
