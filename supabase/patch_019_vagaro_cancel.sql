@@ -1,5 +1,5 @@
--- patch_017: tell Kwan to cancel Vagaro billing once an imported Vagaro member sets up recurring payment.
--- No drops, safe to re-run. Rollback: patch_017_rollback.sql.
+-- patch_019: tell Kwan to cancel Vagaro billing once an imported Vagaro member sets up recurring payment.
+-- No drops, safe to re-run. Rollback: patch_019_rollback.sql.
 --  * profiles.vagaro_cancel_sent: set once, so Kwan is told only one time per member.
 --  * claim_imported_member: members Kwan typed in by hand (source 'added') are no longer marked as Vagaro.
 --  * grant_plan: when a recurring plan (Stripe subscription) is bought by a Vagaro-imported member, it saves an
