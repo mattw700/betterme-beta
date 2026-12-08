@@ -13,28 +13,28 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 
 // WEEKLY-TEMPLATE-START
 export const render = (first: string, d: any) => {
-  const stat = (n: string | number, l: string) => `<td width="33%" align="center" style="padding:14px 4px;background:#1B1B1E;border:1px solid #2A2A2E;border-radius:14px;"><div style="font-family:'Russo One',Impact,Arial,sans-serif;font-size:28px;color:#FFFFFF;">${esc(n)}</div><div style="font-size:13px;color:#ABABB0;">${esc(l)}</div></td>`;
-  const row = (a: string, b: string) => `<tr><td style="padding:9px 0;border-bottom:1px solid #2A2A2E;font-size:15px;color:#ABABB0;">${esc(a)}</td><td align="right" style="padding:9px 0 9px 12px;border-bottom:1px solid #2A2A2E;font-size:15px;font-weight:600;color:#FFFFFF;">${b}</td></tr>`;
-  const head = (t: string) => `<p style="margin:22px 0 4px;font-family:'Russo One',Impact,Arial,sans-serif;font-size:16px;color:#E6373C;">${esc(t)}</p>`;
-  const list = (a: string[]) => a.length ? esc(a.slice(0, 6).join(", ")) + (a.length > 6 ? ` +${a.length - 6} more` : "") : "None";
   const nx = d.next ?? {};
+  const names = (a: string[]) => a.length ? esc(a.slice(0, 8).join(", ")) + (a.length > 8 ? ` +${a.length - 8} more` : "") : "";
+  const block = (title: string, body: string) => `<p style="margin:22px 0 6px;font-family:'Russo One',Impact,Arial,sans-serif;font-size:16px;color:#E6373C;">${esc(title)}</p><p style="margin:0;font-size:16px;line-height:1.5;color:#FFFFFF;">${body}</p>`;
+  const newN = d.new_members ?? 0, due = (d.payment_due ?? []).map((x: any) => x.name), quiet = d.lapsed?.names ?? [], qn = d.lapsed?.count ?? 0;
+  const empty = (nx.empty ?? []).map((x: any) => `${x.name} ${x.at}`);
+  const attn = [
+    due.length ? `<b>${esc(due.length)} to pay:</b> ${names(due)}` : "",
+    qn ? `<b>${esc(qn)} haven&rsquo;t booked in 3+ weeks:</b> ${names(quiet)}` : "",
+  ].filter(Boolean);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Your week at BetterMe</title></head>
 <body style="margin:0;padding:0;background:#0B0B0C;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0B0B0C"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td align="center" bgcolor="#120C0D" style="background:#120C0D;border:1px solid #E6373C;border-radius:20px 20px 0 0;padding:24px;"><img src="${APP}/logo.png" width="200" alt="BetterMe Fitness &amp; Performance" style="display:block;width:200px;max-width:70%;height:auto;border:0;"></td></tr>
 <tr><td bgcolor="#151517" style="background:#151517;border:1px solid #2A2A2E;border-top:0;border-radius:0 0 20px 20px;padding:28px 28px 30px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#FFFFFF;">
 <h1 style="margin:0 0 4px;font-family:'Russo One',Impact,Arial,sans-serif;font-weight:400;font-size:24px;line-height:1.2;color:#FFFFFF;">Your week${first ? ", " + esc(first) : ""}</h1>
-<p style="margin:0 0 18px;font-size:15px;color:#ABABB0;">${day(d.start)} to ${day(d.end)}${d.prev_fill_pct != null ? ` &middot; ${d.booked === d.prev_booked ? "same bookings as" : Math.abs(d.booked - d.prev_booked) + (d.booked > d.prev_booked ? " more" : " fewer") + " bookings than"} the week before` : ""}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0" style="margin:0 -6px;width:calc(100% + 12px);"><tr>${stat(d.booked, "booked")}${stat(d.fill_pct + "%", "full")}${stat(d.new_members, "new members")}</tr></table>
-${head("Classes")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${row("Classes held", esc(d.held))}${row("Average booked per class", esc(d.avg))}${row("Busiest", d.busiest ? `${esc(d.busiest.name)}, ${esc(d.busiest.at)} (${esc(d.busiest.booked)}/${esc(d.busiest.cap)})` : "None")}${row("Classes with nobody booked", esc(d.empty_classes))}${d.slots?.best?.length ? row("Best times (last 4 weeks)", list(d.slots.best.map((x: any) => `${x.label} (${x.avg})`))) : ""}${d.slots?.weakest && d.slots.best.length > 1 ? row("Quietest time", `${esc(d.slots.weakest.label)} (${esc(d.slots.weakest.avg)})`) : ""}</table>
-${head("Members")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${row("New this week", list(d.new_names ?? []))}${row("Total clients", esc(d.clients))}${row("Haven't booked in 3+ weeks", d.lapsed?.count ? `${esc(d.lapsed.count)}: ${list(d.lapsed.names)}` : "None")}${row("Payment due", list((d.payment_due ?? []).map((x: any) => x.name)))}</table>
-${head("Sales")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${row("Purchases", esc(d.sales?.count ?? 0))}${row("Total", usd(d.sales?.cents ?? 0))}</table>
-${head(`Week ahead, ${day(d.next_start)} to ${day(d.next_end)}`)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${row("Classes", esc(nx.classes ?? 0))}${row("Booked so far", esc(nx.booked ?? 0))}${row("Open spots", esc(nx.open ?? 0))}${row("Nobody booked yet", list((nx.empty ?? []).map((x: any) => `${x.name} ${x.at}`)))}</table>
+<p style="margin:0 0 6px;font-size:15px;color:#ABABB0;">${day(d.start)} to ${day(d.end)}</p>
+${block("Last week", `<b>${esc(d.booked)}</b> bookings across <b>${esc(d.held)}</b> classes${d.prev_fill_pct != null ? ` (${d.booked >= d.prev_booked ? "up" : "down"} from ${esc(d.prev_booked)} the week before)` : ""}.`)}
+${block("New members", newN ? `<b>${esc(newN)}</b> joined: ${names(d.new_names ?? [])}.` : "No new sign-ups this week.")}
+${attn.length ? block("Worth a message", attn.join("<br><br>")) : ""}
+${block("Coming up", `<b>${esc(nx.classes ?? 0)}</b> classes next week, <b>${esc(nx.booked ?? 0)}</b> spots booked so far.${empty.length ? `<br><span style="color:#ABABB0;">Nobody booked yet: ${names(empty)}</span>` : ""}`)}
+${(d.sales?.count ?? 0) ? block("Sales", `<b>${usd(d.sales.cents)}</b> from ${esc(d.sales.count)} purchase${d.sales.count === 1 ? "" : "s"}.`) : ""}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:26px auto 0;"><tr><td align="center" bgcolor="#E6373C" style="background:#E6373C;border-radius:14px;"><a href="${APP}" style="display:inline-block;padding:14px 30px;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;">Open BetterMe</a></td></tr></table>
-<p style="margin:22px 0 0;font-size:12px;line-height:1.5;color:#ABABB0;text-align:center;">Booked means signed up. The app doesn&rsquo;t track who showed up. This email is only for you and goes out Mondays.</p>
 </td></tr></table></td></tr></table></body></html>`;
 };
 // WEEKLY-TEMPLATE-END
