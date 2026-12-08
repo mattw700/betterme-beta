@@ -29,7 +29,7 @@ supabase secrets set STRIPE_KEY=rk_test_... STRIPE_WEBHOOK_SECRET=whsec_... SITE
 
 **Webhook endpoint** (Stripe > Developers > Webhooks > Add endpoint):
 `https://<project>.supabase.co/functions/v1/stripe-webhook`, events:
-`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`.
+`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `invoice.payment_failed`.
 Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 
 **Payment methods** (Stripe > Settings > Payment methods): turn on Cards, Apple Pay and Cash App Pay.
