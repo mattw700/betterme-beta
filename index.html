@@ -1213,14 +1213,21 @@ function cProfile() {
 
 /* ---------- coach screens ---------- */
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div></div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
+}
+const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
+function gwNeedBtns(c, host) {
+  const r = gwOf(c.id, host);
+  if (!r || r.signed || isPast(c) || !me() || me().role !== 'coach') return '';
+  return `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="gwnow" data-id="${esc(r.id)}" data-cid="${esc(c.id)}">Sign now</button><button class="btn o s" data-act="gwremind" data-id="${esc(r.id)}" data-cid="${esc(c.id)}">Email the link</button></div>`;
 }
 function classSheet(id) {
   const c = findCls(id); if (!c) return;
   ui.clsId = id;
+  if (me() && me().role === 'coach') gwLoad(id, () => { if (ui.clsId === id && sheet.classList.contains('on') && !ui.sheetKind) classSheet(id); });
   const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
-  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div><div class="lbl sec">Booked</div>${roster(c)}${acts}`);
+  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${acts}`);
 }
 function coachCls(c, removable) {
   const open = false;
@@ -1619,7 +1626,7 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
-  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; }
+  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; h += gwDueCard(); }
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -1832,14 +1839,14 @@ function legalSheet(kind) {
 }
 const legalLinks = () => `<div class="legalfoot"><button class="lnk" data-act="legal" data-k="terms">Terms</button><button class="lnk" data-act="legal" data-k="privacy">Privacy</button><button class="lnk" data-act="legal" data-k="waiver">Waiver</button></div>`;
 /* ---------- guest waivers: a guest signs by emailed link, no account; Coach Kwan sees guests as leads ---------- */
-const GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
+let GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
 const gwUrl = t => location.origin + location.pathname.replace(/index\.html$/, '') + '#/waiver/' + t;
 const anonRpc = (name, args) => sb.call('/rest/v1/rpc/' + name, {method: 'POST', headers: {Authorization: 'Bearer ' + SB.key}, body: JSON.stringify(args || {})});
 const gwRows = cid => isLive() ? ((ui.gws = ui.gws || {})[cid] || []) : (S.gw || []).filter(g => g.cls === cid).map(g => ({id: g.id, guest_name: g.name, host_id: g.host, signed: !!g.at}));
 const gwOf = (cid, host) => gwRows(cid).find(g => g.host_id === host);
 function gwBadge(cid, host) {
   const r = gwOf(cid, host); if (!r) return '';
-  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn">Waiver pending</span>';
+  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn" style="font-weight:600">Waiver not signed</span>';
 }
 function gwLoad(cid, then) {
   if (!isLive()) return;
@@ -1854,11 +1861,11 @@ function gwEmail(cid) {
   return sb.authed('/functions/v1/send-guest-waiver', {method: 'POST', body: JSON.stringify({class_id: cid})}).then(() => true, e => { ui.gwMailErr = e.message; return false; });
 }
 function gwSendNote(cid, email) {
-  gwEmail(cid).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
+  (isLive() ? rpc('guest_waiver_status', {p_class: cid}).then(r => (r || []).filter(x => !x.signed).length, () => 1) : Promise.resolve(1)).then(n => n > 1 ? false : gwEmail(cid)).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
 }
 function gwShareSheet(g) {
   const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
-  const body = 'Hi ' + g.name + ', ' + userName(S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
+  const body = 'Hi ' + g.name + ', ' + userName(g.host || S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
   ui.gwShare = {url, body, email: g.email};
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
     <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p><p id="gw-sent" class="sm mut" style="margin:0 0 12px">${isLive() ? 'Emailing the link…' : 'The email goes out automatically in the live app.'}</p>
@@ -1866,6 +1873,25 @@ function gwShareSheet(g) {
     ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
   ui.sheetKind = 'gwshare';
   if (isLive() && g.cls) gwSendNote(g.cls, g.email);
+}
+const gwLink = id => isLive() ? rpc('guest_waiver_link', {p_id: id}) : Promise.resolve((g => g && {token: g.token, email: g.email, guest_name: g.name, host_id: g.host})((S.gw || []).find(x => x.id === id)));
+function gwBack() {
+  GW_TOK = ''; ui.gwp = null; ui.gwKiosk = 0; ui.gwAt = {}; ui.leadsAt = 0;
+  if (location.hash.indexOf('#/waiver/') === 0) history.replaceState(null, '', location.pathname + location.search);
+  leadsLoad(); render();
+}
+/* guests with a class in the next two days who have not signed yet (coach Today card) */
+function gwDue() {
+  const now = Date.now();
+  return leadRows().filter(r => { if (r.signed_at || !r.starts_at) return false; const st = String(r.starts_at), t = st.length > 10 ? Date.parse(st) : Date.parse(st + 'T23:59'); return t >= now - 3 * 36e5 && t <= now + 48 * 36e5; })
+    .sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+}
+function gwDueCard() {
+  const due = gwDue(); if (!due.length) return '';
+  return `<div class="card" style="margin-top:12px;border-color:var(--red)"><div style="font-weight:600" class="warn">${due.length} guest${due.length === 1 ? ' hasn\'t' : 's haven\'t'} signed the waiver</div><div class="stack" style="margin-top:10px">` + due.map(r => {
+    const st = String(r.starts_at), dt = st.length > 10 ? new Date(st) : null, day = dt ? ymd(dt) : st, c = S.classes.find(x => x.name === r.class_name && x.date === day);
+    return `<div class="li" style="align-items:flex-start"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(r.guest_name)}</div><div class="mut sm">Guest of ${esc(r.host_name)} · ${esc(r.class_name)}, ${esc(fmtDate(day))}${c ? ' ' + fmtTime(c.time) : ''}</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="gwnow" data-id="${esc(r.id)}">Sign now</button><button class="btn o s" data-act="gwremind" data-id="${esc(r.id)}"${c ? ' data-cid="' + esc(c.id) + '"' : ''}>Email the link</button></div></div></div>`;
+  }).join('') + '</div></div>';
 }
 function gwAction(d) {
   if (d.act === 'gwcopy') { const u = ui.gwShare && ui.gwShare.url; if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied.'), () => toast(u)); }
@@ -1875,6 +1901,15 @@ function gwAction(d) {
     if (isLive()) { const r = gwOf(c.id, S.me); if (!r) return toast('No waiver request found for that guest.'); rpc('guest_waiver_link', {p_id: r.id}).then(x => gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c.id})).catch(e => toast(e.message)); return; }
     const g = (S.gw || []).find(x => x.cls === c.id && x.host === S.me); if (g) gwShareSheet(g); else toast('No waiver request found for that guest.');
   }
+  if (d.act === 'gwnow' || d.act === 'gwremind') {
+    const c = d.cid ? findCls(d.cid) : null;
+    gwLink(d.id).then(x => {
+      if (!x) return toast('No waiver request found for that guest.');
+      if (d.act === 'gwnow') { closeSheet(); GW_TOK = x.token; ui.gwp = {}; ui.gwKiosk = 1; window.scrollTo(0, 0); render(); return; }
+      gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c ? c.id : null, host: x.host_id});
+    }).catch(e => toast(e.message));
+  }
+  if (d.act === 'gwback') gwBack();
   if (d.act === 'leads') { ui.leadsAt = 0; leadsLoad(); leadsSheet(); }
   if (d.act === 'leadst') {
     const r = leadRows().find(x => x.id === d.id); if (!r) return;
@@ -1926,6 +1961,7 @@ function gwPage() {
     <label class="chk top" for="gw-ok"><input id="gw-ok" name="ok" type="checkbox"><span>OK to contact me about classes (optional)</span></label>
     <button class="btn" type="submit">Sign waiver</button><p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it. Coach Kwan may use your phone number to reach you about your visit.</p></form></div>`;
   }
+  if (ui.gwKiosk) h = (st.d && (st.d.signed || st.done) ? '' : '<button class="btn o s" data-act="gwback" style="align-self:flex-start;margin-bottom:10px">' + ico('back', 16) + 'Back to the app</button>') + h + (st.d && (st.d.signed || st.done) ? '<button class="btn full" data-act="gwback" style="margin-top:14px">Back to the app</button>' : '');
   mainEl.innerHTML = '<div class="gwp-wrap" style="max-width:560px;margin:0 auto">' + h + '</div>';
 }
 function gwSubmit(v) {
@@ -2407,7 +2443,7 @@ document.addEventListener('click', e => {
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
-    case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
+    case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
@@ -3310,7 +3346,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208014000';
+const APP_VERSION = '20261208020500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
