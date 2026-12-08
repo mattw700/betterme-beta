@@ -1,5 +1,5 @@
 -- patch_017: duplicate accounts and email mix-ups.
--- Run in Supabase > SQL Editor. Rollback: patch_017_rollback.sql. No drop statements.
+-- Run in Supabase > SQL Editor. Rollback: patch_017_rollback.sql. No removal statements.
 --
 --  1. merge_members(from, to): coach only. Moves everything from a duplicate ACCOUNT onto the one you keep
 --     (bookings, plans, credits, challenges, comments, waiver signatures, notices, reminders, push devices, shared
@@ -64,7 +64,7 @@ begin
   delete from notice_prefs where user_id = p_from and exists (select 1 from notice_prefs where user_id = p_to);
   update notice_prefs set user_id = p_to where user_id = p_from;
 
-  -- shared credits: drop anything that would point at themselves or repeat
+  -- shared credits: remove anything that would point at themselves or repeat
   delete from credit_shares where (owner_id = p_from and friend_id = p_to) or (owner_id = p_to and friend_id = p_from);
   delete from credit_shares s where s.owner_id = p_from and exists (select 1 from credit_shares x where x.owner_id = p_to and x.friend_id = s.friend_id);
   delete from credit_shares s where s.friend_id = p_from and exists (select 1 from credit_shares x where x.friend_id = p_to and x.owner_id = s.owner_id);
@@ -131,7 +131,6 @@ begin
 end $$;
 
 -- A member who changes their login email to one Kwan had added/imported gets that membership, like a first sign-in.
-drop trigger if exists on_profile_email_claim_imported on public.profiles;
 create trigger on_profile_email_claim_imported after update of email on public.profiles
   for each row when (old.email is distinct from new.email) execute function public.claim_imported_member();
 
