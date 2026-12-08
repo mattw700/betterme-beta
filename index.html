@@ -686,8 +686,12 @@ const RULE_OPTS = {
   ahead:[[7, '1 week ahead'], [14, '2 weeks ahead'], [21, '3 weeks ahead'], [28, '4 weeks ahead']]
 };
 const optLabel = (k, v) => (RULE_OPTS[k].find(o => String(o[0]) === String(v)) || [v, String(v)])[1];
-const closedText = () => 'Online cancelling closes ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class. Message Coach Kwan if you can\'t make it.';
-const cutText = () => R('cutoff') ? 'Cancel up to ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class, no late fee.' : 'Cancel any time before class, no late fee.';
+const closedText = () => 'Online cancelling closes ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class, so this class counts as used. Message Coach Kwan if you can\'t make it.';
+/* No-shows: Kwan marks who missed a class, for his records. No fee; the class stays used. */
+const NS_DAYS = 30;
+const nsList = u => ((S.noshows || {})[u] || []).filter(t => Date.now() - Date.parse(t) < NS_DAYS * 864e5);
+const nsCount = u => nsList(u).length;
+const cutText = () => R('cutoff') ? 'Cancel up to ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class. After that, or if you miss class, it counts as used.' : 'Cancel any time before class, no late fee.';
 function planDesc(p) {
   if (!p.credits) return p.desc;
   const c = R('credit');
@@ -720,7 +724,7 @@ function legalText(kind) {
     P('1. Your account.', 'You must be 18 or older to create an account. A parent or guardian creates the account and signs for a child under 18. Give accurate information and keep your login private. You must sign the Liability Waiver before your first session.') +
     P('2. Plans and prices.', 'Current plans and prices are in the Shop. ' + PLANS.map(p => esc(p.name) + ': ' + money(priceOf(p.id)) + (p.per || '') + ', ' + esc(planDesc(p)) + '.').join(' ') + (R('trialOnce') ? ' Active Founder Members also get 1 free guest pass each calendar month; a guest takes one spot in the class.' + (founderOff() ? ' Active Founder Members get ' + founderOff() + '% off challenge entry fees.' : '') + ' The 5 Day Intro Trial is once per person.' : '') + ' A price change never affects a plan you already paid for. Plans are personal and cannot be shared.') +
     P('3. Automatic renewal.', `The Founder Membership renews and charges your saved payment method each month until you cancel. To change or cancel, contact Coach Kwan by email at ${mail} or in person. Cancelling stops the next charge, and you keep access until the end of the month you paid for.`) +
-    P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time. You can book up to ' + R('ahead') + ' days ahead.') +
+    P('4. Booking and cancelling.', cutText() + ' A package class goes back to your account when you cancel in time, and is used if you cancel late or don\'t show up. You can book up to ' + R('ahead') + ' days ahead.') +
     P('5. Schedule changes.', 'We may add, move or cancel classes, change coaches or change locations. If we cancel a class you booked, you get the class back and a notification.') +
     P('6. Payments.', 'Payments are processed by Stripe. We never see or store your full card number.') +
     P('7. Refunds.', 'Except where the law requires a refund, payments are non-refundable and unused classes have no cash value. Coach Kwan may grant a refund or extension at his discretion.') +
@@ -895,7 +899,7 @@ function bookSheet(id) {
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
   else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
-  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="caladd" data-id="${esc(c.id)}">Add to calendar</button><button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="caladd" data-id="${esc(c.id)}">Add to calendar</button>${open ? `<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button>` : `<p class="mut sm" style="margin:0;text-align:center">${esc(closedText())}</p>`}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
   ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
@@ -1096,7 +1100,7 @@ function clsRow(c) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c);
   const left = c.cap - count(c);
   const btn = past ? ''
-    : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? '<span class="pill q">Full</span>'
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
@@ -1112,7 +1116,7 @@ function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
   const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
   const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
-    : past ? '<span class="wkb"></span>' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
 }
@@ -1238,8 +1242,9 @@ function cProfile() {
 }
 
 /* ---------- coach screens ---------- */
+const nsBtn = (c, b) => S.me === 'coach' && isPast(c) ? `<button class="btn o s" data-act="noshow" data-id="${c.id}" data-u="${esc(b.u)}" data-on="${b.ns ? 0 : 1}" style="flex:none">${b.ns ? 'Undo' : 'No-show'}</button>` : '';
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
@@ -1515,7 +1520,7 @@ function seedChallenges() {
   return [c1, c2, c3];
 }
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
-const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge'};
+const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class'};
 const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user', chal:'trophy'};
 function alertGroups(list) {
   const out = [], map = {};
@@ -2219,6 +2224,7 @@ function memCard(uid) {
     <button class="btn s" type="submit">Apply Founder Membership</button>
     <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
+const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
 /* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
 function lastLoginLine(u) {
   if (!['coach', 'admin'].includes(me().role) && !superReal()) return '';
@@ -2233,7 +2239,7 @@ function memberHTML(uid) {
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? memCard(uid) + discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -2362,7 +2368,7 @@ function bookingsSheet() {
   let last = '';
   mine.forEach(c => {
     if (c.date !== last) { h += `<div class="lbl" style="margin:14px 0 8px">${fullDate(c.date)}</div>`; last = c.date; }
-    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
+    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div>${cancelOpen(c) ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button>` : '<span class="pill k">Booked</span>'}</div>`;
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
@@ -2459,7 +2465,7 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
@@ -2478,7 +2484,7 @@ document.addEventListener('click', e => {
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
-    case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
+    case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
@@ -2514,6 +2520,11 @@ document.addEventListener('click', e => {
       if (isLive()) { if (!uu || !uu.uid) break; liveW('/member_discounts?user_id=eq.' + uu.uid, 'DELETE'); }
       delete S.discounts[d.u]; DB.save(); render(); memberSheet(d.u); toast('Discount removed. ' + userName(d.u) + ' pays ' + money(priceOf('founder')) + ' from their next payment.'); break; }
     case 'rules': rulesSheet(); break;
+    case 'noshow': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === d.u), on = d.on === '1'; if (!b) break;
+      const done = () => { classSheet(d.id); toast(on ? userName(d.u) + ' marked as a no-show.' : 'No-show removed.'); };
+      if (isLive() && isUuid(d.u)) { rpc('coach_mark_no_show', {p_class: d.id, p_user: d.u, p_flag: on}).then(() => hydrate(true)).then(done).catch(e => toast(e.message)); break; }
+      S.noshows = S.noshows || {}; if (on) { b.ns = new Date().toISOString(); (S.noshows[d.u] = S.noshows[d.u] || []).push(b.ns); notify(d.u, 'noshow', 'You missed ' + c.name + ' on ' + fmtDate(c.date) + '. The class was used.'); } else { delete b.ns; S.noshows[d.u] = (S.noshows[d.u] || []).slice(0, -1); }
+      DB.save(); done(); break; }
     case 'import': ui.imp = null; importSheet(); break;
     case 'welcome': { const u = S.users.find(x => x.id === d.u); if (!u || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break; const em = String(u.email || '').toLowerCase(), done = at => { S.welcome = Object.assign({}, S.welcome, {[em]: at}); DB.save(); memberSheet(u.id); render(); };
       if (!isLive()) { done(Date.now()); toast('Demo only: no email is sent in the beta.'); break; }
@@ -2830,7 +2841,7 @@ async function hydrate(force) {
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm, lli] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
-      q('/bookings?select=class_id,user_id,via,guest_name&limit=5000'),
+      q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
@@ -2862,8 +2873,9 @@ async function hydrate(force) {
     if (cls) {
       const byC = {}; (bks || []).forEach(b => { (byC[b.class_id] = byC[b.class_id] || []).push(b); });
       const cm = {}; (Array.isArray(cnt) ? cnt : []).forEach(r => { cm[r.class_id] = +r.booked || 0; });
+      S.noshows = {}; (bks || []).forEach(b => { if (b.no_show_at && idMap[b.user_id]) (S.noshows[idMap[b.user_id]] = S.noshows[idMap[b.user_id]] || []).push(b.no_show_at); });
       S.classes = cls.map(c => {
-        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}));
+        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
         return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
@@ -3382,7 +3394,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208041500';
+const APP_VERSION = '20261208044100';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
