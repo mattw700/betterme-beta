@@ -220,6 +220,19 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .btn.full{width:100%}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,nav button:focus-visible,.av:focus-visible,.day:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.xl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;margin:0}
+.xl th{position:sticky;top:0;text-align:left;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C9C9CF;background:#26181A;padding:10px 10px;border-bottom:2px solid var(--red);white-space:nowrap}
+.xl td{padding:9px 10px;border-bottom:1px solid #2A2A2F;vertical-align:top;overflow:hidden;text-overflow:ellipsis}
+.xl tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+.xl .n{overflow:visible;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xl td+td,.xl th+th{border-left:1px solid #26262B}
+.xl tfoot td{font-weight:700;background:#26181A;border-top:2px solid var(--red);border-bottom:0}
+.xl .sub{display:block;color:#A8A8B0;font-size:12px;margin-top:1px}
+.xl .red{color:var(--red)}
+.xlw{border:1px solid #3A2A2C;border-radius:12px;overflow:hidden;background:#151517}
+.xl .xh{display:none}
+.xp th:nth-child(1){width:25%}.xp th:nth-child(2){width:25%}.xp th:nth-child(3){width:27%}.xp th:last-child{width:23%}
+@media (min-width:700px){.xl .xh{display:table-cell}.xl .xs{display:none}.xp th:nth-child(1){width:19%}.xp th:nth-child(2){width:21%}.xp th:nth-child(3){width:20%}.xp th:nth-child(4){width:15%}.xp th:nth-child(5){width:12%}.xp th:last-child{width:13%}}
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .day{flex:none;width:48px;height:68px;border-radius:16px;background:linear-gradient(160deg,#2A0E10,#151517 70%);border:1px solid #4A1D1F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);cursor:pointer}
 .day b{font-size:18px;color:var(--ink);font-weight:600}
@@ -1586,22 +1599,26 @@ async function rpDownload() {
 }
 function rpBody() {
   const r = rpRange(), list = rpSales(r), total = list.reduce((a, x) => a + x.amount, 0), t = today();
-  const by = (key, name) => { const m = {}; list.forEach(x => { const k = key(x) || 'Other'; (m[k] = m[k] || {n: 0, sum: 0}); m[k].n++; m[k].sum += x.amount; }); return Object.entries(m).sort((a, b) => b[1].sum - a[1].sum).map(([k, v]) => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(name(k))}</div><div class="mut sm">${v.n} sale${v.n === 1 ? '' : 's'}</div></div><div class="hd" style="font-size:18px">${money(v.sum)}</div></div>`).join(''); };
+  const disc = list.reduce((a, x) => a + (x.disc || 0), 0);
+  const tbl = (cols, rows, foot, cls) => `<div class="xlw"><table class="xl${cls ? ' ' + cls : ''}"><thead><tr>${cols.map(c => `<th class="${c[1] || ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>${foot ? `<tfoot><tr>${foot}</tr></tfoot>` : ''}</table></div>`;
+  const group = (key, name, head) => { const m = {}; list.forEach(x => { const k = key(x) || 'Other'; (m[k] = m[k] || {n: 0, sum: 0}); m[k].n++; m[k].sum += x.amount; });
+    const rows = Object.entries(m).sort((a, b) => b[1].sum - a[1].sum).map(([k, v]) => `<tr><td>${esc(name(k))}</td><td class="n">${v.n}</td><td class="n">${money(v.sum)}</td></tr>`).join('');
+    return list.length ? tbl([[head], ['Sales', 'n'], ['Total', 'n']], rows, `<td>All</td><td class="n">${list.length}</td><td class="n">${money(total)}</td>`) : `<div class="card empty">No sales in this range.</div>`; };
   const range = r.a === r.b ? fmtDate(r.a) : fmtDate(r.a) + ' to ' + fmtDate(r.b);
-  let h = `<div class="card" style="margin-top:12px"><div class="mut sm">${esc(r.label)} · ${esc(range)}</div><div class="hd big">${money(total)}</div><div class="mut sm">${list.length} purchase${list.length === 1 ? '' : 's'}${list.some(x => x.disc) ? ' · ' + money(list.reduce((a, x) => a + (x.disc || 0), 0)) + ' in discounts' : ''}</div>
+  let h = `<div class="card" style="margin-top:12px"><div class="mut sm">${esc(r.label)} · ${esc(range)}</div><div class="hd big">${money(total)}</div><div class="mut sm">${list.length} purchase${list.length === 1 ? '' : 's'}${disc ? ' · ' + money(disc) + ' in discounts' : ''}</div>
     <button class="btn full" data-act="rpcsv" style="margin-top:12px"${list.length ? '' : ' disabled'}>Download CSV</button></div>`;
   h += '<div class="cols rp"><div>';
-  h += '<div class="lbl sec">By plan</div><div class="card" style="padding:4px 16px">' + (list.length ? by(x => x.plan, rpPlan) : '<div class="empty">No sales in this range.</div>') + '</div>';
-  h += '<div class="lbl sec">By payment method</div><div class="card" style="padding:4px 16px">' + (list.length ? by(x => x.method, k => k) : '<div class="empty">No sales in this range.</div>') + '</div>';
-  /* memberships */
+  h += '<div class="lbl sec">By plan</div>' + group(x => x.plan, rpPlan, 'Plan');
+  h += '<div class="lbl sec">By payment method</div>' + group(x => x.method, k => k, 'Method');
   const founders = S.users.filter(u => u.role === 'client' && S.plans[u.id] && S.plans[u.id].id === 'founder');
   const active = founders.filter(u => S.plans[u.id].end >= t), soon = active.filter(u => S.plans[u.id].end <= addDays(t, 30)).sort((a, b) => S.plans[a.id].end < S.plans[b.id].end ? -1 : 1);
   const dues = founders.filter(u => isDue(u.id)).sort((a, b) => S.plans[a.id].end < S.plans[b.id].end ? -1 : 1);
-  const mrow = (u, txt, red) => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(u.name)}</div></div><div class="sm" style="text-align:right${red ? ';color:var(--red)' : ''}">${txt}</div></div>`;
-  h += `</div><div><div class="lbl sec">Memberships</div><div class="card"><div class="row" style="gap:12px"><div class="sp"><div class="hd big" style="margin:0">${active.length}</div><div class="mut sm">active Founder membership${active.length === 1 ? '' : 's'}</div></div><div class="sp"><div class="hd big" style="margin:0;${dues.length ? 'color:var(--red)' : ''}">${dues.length}</div><div class="mut sm">payment${dues.length === 1 ? '' : 's'} due</div></div></div></div>`;
-  h += '<div class="lbl sec">Payment due</div><div class="card" style="padding:4px 16px">' + (dues.length ? dues.map(u => mrow(u, 'Since ' + fmtDate(addDays(S.plans[u.id].end, 1)), true)).join('') : '<div class="empty">No one is behind.</div>') + '</div>';
-  h += '<div class="lbl sec">Renewing in the next 30 days</div><div class="card" style="padding:4px 16px">' + (soon.length ? soon.map(u => mrow(u, 'Through ' + fmtDate(S.plans[u.id].end))).join('') : '<div class="empty">Nothing coming up.</div>') + '</div></div></div>';
-  h += '<div class="lbl sec">Every purchase</div><div class="card" style="padding:4px 16px">' + (list.length ? list.slice(0, 50).map(x => { const dt = new Date(x.at); return `<div class="li"><div class="sp"><div style="font-weight:600">${esc(rpWho(x.u))}</div><div class="mut sm">${esc(rpPlan(x.plan))} · ${esc(x.method)}${x.promo ? ' · code ' + esc(x.promo) + (x.disc ? ' (−' + money(x.disc) + ')' : '') : ''}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(x.amount)}</div><div class="mut" style="font-size:12px">${fmtDate(ymd(dt))}<br>${fmtTime(pad(dt.getHours()) + ':' + pad(dt.getMinutes()))}</div></div></div>`; }).join('') + (list.length > 50 ? `<div class="mut sm" style="padding:10px 0">Showing the 50 most recent. The CSV has all ${list.length}.</div>` : '') : '<div class="empty">No purchases in this range.</div>') + '</div>';
+  h += `</div><div><div class="lbl sec">Memberships</div>` + tbl([['Founder memberships'], ['Count', 'n']], `<tr><td>Active</td><td class="n">${active.length}</td></tr><tr><td>Payment due</td><td class="n${dues.length ? ' red' : ''}">${dues.length}</td></tr><tr><td>Renewing in 30 days</td><td class="n">${soon.length}</td></tr>`);
+  h += '<div class="lbl sec">Payment due</div>' + (dues.length ? tbl([['Member'], ['Due since', 'n']], dues.map(u => `<tr><td>${esc(u.name)}</td><td class="n red">${fmtDate(addDays(S.plans[u.id].end, 1))}</td></tr>`).join('')) : '<div class="card empty">No one is behind.</div>');
+  h += '<div class="lbl sec">Renewing in the next 30 days</div>' + (soon.length ? tbl([['Member'], ['Paid through', 'n']], soon.map(u => `<tr><td>${esc(u.name)}</td><td class="n">${fmtDate(S.plans[u.id].end)}</td></tr>`).join('')) : '<div class="card empty">Nothing coming up.</div>') + '</div></div>';
+  const rows = list.slice(0, 50).map(x => { const dt = new Date(x.at), tm = fmtTime(pad(dt.getHours()) + ':' + pad(dt.getMinutes())), sub = x.method + (x.promo ? ' · ' + x.promo : '');
+    return `<tr><td>${MN[dt.getMonth()]} ${dt.getDate()}<span class="sub">${tm}</span></td><td>${esc(rpWho(x.u))}</td><td>${esc(rpPlan(x.plan))}<span class="sub xs">${esc(sub)}</span></td><td class="xh">${esc(x.method)}</td><td class="xh">${esc(x.promo || '')}</td><td class="n">${money(x.amount)}${x.disc ? `<span class="sub">−${money(x.disc)}</span>` : ''}</td></tr>`; }).join('');
+  h += '<div class="lbl sec">Every purchase</div>' + (list.length ? tbl([['Date'], ['Name'], ['Plan'], ['Method', 'xh'], ['Promo', 'xh'], ['Amount', 'n']], rows, `<td colspan="2">Total</td><td></td><td class="xh"></td><td class="xh"></td><td class="n">${money(total)}</td>`, 'xp') + (list.length > 50 ? `<p class="mut sm" style="margin:8px 0 0">Showing the 50 most recent. The CSV has all ${list.length}.</p>` : '') : '<div class="card empty">No purchases in this range.</div>');
   return h;
 }
 function rpView() {
@@ -1614,7 +1631,7 @@ function rpView() {
 function kAlerts() {
   const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all', rp = canReports() && ui.atab === 'reports';
   let h = `<div class="sechd" style="margin-top:16px"><div class="title" style="margin:0">${isDesk() ? '' : `<small>${rp ? 'Sales and memberships' : unread ? unread + ' new' : 'All caught up'}</small>`}<h1>${rp ? 'Reports' : 'Alerts'}</h1></div>${!rp && unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
-  if (canReports()) h += `<div class="days" role="group" aria-label="Alerts or Reports" style="margin:12px 0 0"><button class="chip" data-act="atab" data-k="alerts" aria-pressed="${!rp}">Alerts${unread ? ' · ' + unread : ''}</button><button class="chip" data-act="atab" data-k="reports" aria-pressed="${rp}">Reports</button></div>`;
+  if (canReports()) h += `<div class="seg" role="tablist" aria-label="Alerts sections" style="margin:12px 0 0"><button role="tab" aria-selected="${!rp}" class="${!rp ? 'on' : ''}" data-act="atab" data-k="alerts">Alerts${unread ? ' · ' + unread : ''}</button><button role="tab" aria-selected="${rp}" class="${rp ? 'on' : ''}" data-act="atab" data-k="reports">Reports</button></div>`;
   if (rp) return h + rpView();
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
@@ -3461,7 +3478,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208062000';
+const APP_VERSION = '20261208090000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
