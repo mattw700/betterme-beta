@@ -895,7 +895,7 @@ function bookSheet(id) {
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
   else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
-  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="caladd" data-id="${esc(c.id)}">Add to calendar</button><button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
   ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
@@ -1046,7 +1046,7 @@ function cHome() {
   h += '<div class="cols hcols"><div>';
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
+      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button><button class="locbtn" data-act="caladd" data-id="${esc(next.id)}" style="font-size:14px;min-height:36px">${ico('cal', 16)}Add to calendar</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
       <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button>${isFounder(u.id) ? `<button class="btn o" data-act="mybook" data-id="${next.id}">${guestOf(next, u.id) ? 'Manage +1' : guestPassFree(u.id, next) ? 'Bring a guest' : 'Manage'}</button>` : `<button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button>`}</div></div>`;
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
@@ -1064,6 +1064,32 @@ function dirLinks(l) {
   if (l.lat != null) return {apple:'https://maps.apple.com/?daddr=' + l.lat + ',' + l.lng + '&q=' + encodeURIComponent(l.name), google:'https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lng};
   if (l.address) return {apple:'https://maps.apple.com/?daddr=' + encodeURIComponent(l.address), google:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(l.address)};
   return null;
+}
+/* ---------- add to calendar (.ics file + Google link) ---------- */
+const CAL_MIN = 60;   /* classes have no end time stored; calendars get a 60 minute event */
+function calEvt(c) {
+  const [y, mo, d] = c.date.split('-').map(Number), [h, mi] = c.time.split(':').map(Number);
+  const f = dt => dt.getFullYear() + pad(dt.getMonth() + 1) + pad(dt.getDate()) + 'T' + pad(dt.getHours()) + pad(dt.getMinutes()) + '00';
+  const a = new Date(y, mo - 1, d, h, mi), b = new Date(a.getTime() + CAL_MIN * 60000), l = locOf(c);
+  return {start: f(a), end: f(b), title: c.name + ' with Coach Kwan', loc: [l.name, l.address].filter(Boolean).join(', '), note: (c.note ? c.note + '\n' : '') + 'Booked in the BetterMe Fitness app.'};
+}
+const calGoogle = c => { const e = calEvt(c); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + e.start + '/' + e.end + '&ctz=America%2FChicago&location=' + encodeURIComponent(e.loc) + '&details=' + encodeURIComponent(e.note); };
+function calIcs(c) {
+  const e = calEvt(c), t = x => String(x).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m);
+  const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BetterMe Fitness//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:' + c.id + '-' + S.me + '@bettermefitness.app', 'DTSTAMP:' + now, 'DTSTART:' + e.start, 'DTEND:' + e.end, 'SUMMARY:' + t(e.title), 'LOCATION:' + t(e.loc), 'DESCRIPTION:' + t(e.note),
+    'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + t(c.name), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+async function calDownload(c) {
+  const name = 'betterme-' + c.date + '.ics', file = new File([calIcs(c)], name, {type: 'text/calendar'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: c.name}); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+  const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function calSheet(id) {
+  const c = findCls(id); if (!c) return;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Add to calendar</div><div class="mut sm" style="margin:2px 0 12px">${esc(c.name)} · ${fmtDate(c.date)} · ${fmtTime(c.time)}</div>
+    <div class="stack"><button class="btn" data-act="calics" data-id="${esc(c.id)}">Apple, Outlook or other calendar</button><a class="btn o" href="${esc(calGoogle(c))}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Google Calendar</a><button class="btn o" data-act="close" style="border:0">Done</button></div>
+    <p class="mut sm" style="margin:10px 0 0">On iPhone, choose Add to Calendar in the share list that opens.</p>`);
 }
 const locBtn = c => { const l = locOf(c); return `<button class="locbtn" data-act="loc" data-l="${esc(l.id)}" data-c="${esc(c.id)}">${ico('pin', 15)}${esc(l.name)}</button>`; };
 function clsRow(c) {
@@ -2336,7 +2362,7 @@ function bookingsSheet() {
   let last = '';
   mine.forEach(c => {
     if (c.date !== last) { h += `<div class="lbl" style="margin:14px 0 8px">${fullDate(c.date)}</div>`; last = c.date; }
-    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
+    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
@@ -2447,6 +2473,8 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
+    case 'caladd': calSheet(d.id); break;
+    case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
@@ -3354,7 +3382,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208025000';
+const APP_VERSION = '20261208041500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
