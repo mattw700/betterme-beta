@@ -2519,6 +2519,19 @@ function bookingsSheet() {
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
+const cancelWhy = r => String(r || '').trim().replace(/\s+/g, ' ').slice(0, 140);
+function cancelLocal(c, why) {
+  c.booked.forEach(b => { if (b.via === 'credit') refundCredit(b.u); });
+  if (c.key) S.removed.push(c.key);
+  S.classes = S.classes.filter(x => x !== c);
+}
+function cancelSheet(c) {
+  const n = c.booked.length;
+  openSheet(`<form id="cancelcls" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div class="hd" style="font-size:24px">Cancel ${esc(c.name)}?</div>
+    <p class="mut" style="margin:0;font-size:14px">${fmtDate(c.date)} at ${fmtTime(c.time)}. ${n ? n + (n === 1 ? ' client is' : ' clients are') + ' booked. They get an alert and package classes go back.' : 'Nobody is booked.'}</p>
+    <label class="f" for="cc-why">Reason (optional)<input id="cc-why" name="why" maxlength="140" placeholder="Kwan is sick, back Thursday" autocomplete="off"></label>
+    <button class="btn" type="submit">Cancel class</button><button class="btn o" type="button" data-act="close">Keep it</button></form>`);
+}
 function confirmSheet(text, act, id, yes) {
   openSheet(`<div class="hd" style="font-size:24px">${text}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="${act}" data-id="${id}">${yes}</button><button class="btn o" data-act="close">Keep it</button></div>`);
 }
@@ -2612,7 +2625,7 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
@@ -2655,12 +2668,7 @@ document.addEventListener('click', e => {
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
-    case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
-    case 'doremove': { const c = findCls(d.id); if (!c) break;
-      if (isLive()) { rpc('cancel_class', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Class cancelled. Booked clients were notified.'); }).catch(e => toast(e.message)); break; }
-      c.booked.forEach(b => { if (b.via === 'credit') refundCredit(b.u); notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
-      if (c.key) S.removed.push(c.key);
-      S.classes = S.classes.filter(x => x !== c); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); break; }
+    case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
@@ -3233,6 +3241,12 @@ document.addEventListener('submit', e => {
     DB.save(); render(); annMgr(); toast(old ? 'Announcement updated.' : 'Announcement posted.');
     return;
   }
+  if (f.id === 'cancelcls') {
+    const c = findCls(v.cid); if (!c) return closeSheet(); const why = cancelWhy(v.why), btn = f.querySelector('[type=submit]');
+    if (isLive()) { if (btn) btn.disabled = true; rpc('cancel_class_note', {p_class: c.id, p_reason: why || null}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Class cancelled. Booked clients were notified.'); }).catch(e2 => { if (btn) btn.disabled = false; toast(e2.message); }); return; }
+    c.booked.forEach(b => notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.' + (why ? ' ' + why : '')));
+    cancelLocal(c, why); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); return;
+  }
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
     if (!title || !msg) return toast('Add a title and a message.');
@@ -3572,7 +3586,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208113000';
+const APP_VERSION = '20261208191000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
