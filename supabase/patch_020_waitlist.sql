@@ -1,9 +1,9 @@
--- Patch 016: waitlist for full classes.
+-- Patch 020: waitlist for full classes.
 -- A member can join the waitlist of a full class. When a spot opens (someone cancels, a guest is removed,
 -- Kwan raises the spots, or a plan is ended), the first person on the list is booked automatically using the
 -- normal booking rules (credits, shared credits, waiver, payment due) and told by alert + push.
 -- If they can't be booked (no classes left, payment due, ...) they are told why and the next person is tried.
--- No drop statements. Undo with patch_016_rollback.sql.
+-- No drop statements. Undo with patch_020_rollback.sql.
 
 -- 1. The list. Members see only their own rows; Kwan sees everyone.
 create table if not exists public.waitlist (

@@ -1,4 +1,4 @@
--- Patch 016 part 2 (part 1 was already applied: table, policy, wants_notice, join_waitlist). Paste all of this in the SQL editor.
+-- Patch 020 part 2 (part 1 was already applied: table, policy, wants_notice, join_waitlist). Paste all of this in the SQL editor.
 create or replace function public.leave_waitlist(p_class uuid) returns void
 language plpgsql security definer set search_path = public as $$
 begin

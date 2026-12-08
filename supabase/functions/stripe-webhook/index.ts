@@ -3,6 +3,7 @@
 // Secrets: STRIPE_KEY, STRIPE_WEBHOOK_SECRET (from the webhook endpoint Kwan creates in Stripe).
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { sendVagaroNotice } from '../_shared/vagaro_notice.ts';
 import { dayInChicago, decide, methodName, periodEnd } from '../_shared/logic.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_KEY')!, { httpClient: Stripe.createFetchHttpClient() });
@@ -49,8 +50,11 @@ Deno.serve(async (req) => {
         const pe = periodEnd(sub as never);
         if (pe) ends = dayInChicago(pe);
       }
-      const { error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
+      const { data, error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
       if (error) throw error;
+      // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
+      const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
+      if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '');
     } else if (act.kind === 'renew') {
       const ends = act.periodEnd ? dayInChicago(act.periodEnd) : null;
       if (ends) {
