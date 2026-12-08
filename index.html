@@ -899,7 +899,11 @@ function bookSheet(id) {
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
   else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
+<<<<<<< HEAD
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}${open ? `<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button>` : `<p class="mut sm" style="margin:0;text-align:center">${esc(closedText())}</p>`}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+=======
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="caladd" data-id="${esc(c.id)}">Add to calendar</button><button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+>>>>>>> origin/main
   ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
@@ -1050,7 +1054,7 @@ function cHome() {
   h += '<div class="cols hcols"><div>';
   if (next) {
     h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
+      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button><button class="locbtn" data-act="caladd" data-id="${esc(next.id)}" style="font-size:14px;min-height:36px">${ico('cal', 16)}Add to calendar</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
       <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button>${isFounder(u.id) ? `<button class="btn o" data-act="mybook" data-id="${next.id}">${guestOf(next, u.id) ? 'Manage +1' : guestPassFree(u.id, next) ? 'Bring a guest' : 'Manage'}</button>` : `<button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button>`}</div></div>`;
   } else {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
@@ -1068,6 +1072,32 @@ function dirLinks(l) {
   if (l.lat != null) return {apple:'https://maps.apple.com/?daddr=' + l.lat + ',' + l.lng + '&q=' + encodeURIComponent(l.name), google:'https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lng};
   if (l.address) return {apple:'https://maps.apple.com/?daddr=' + encodeURIComponent(l.address), google:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(l.address)};
   return null;
+}
+/* ---------- add to calendar (.ics file + Google link) ---------- */
+const CAL_MIN = 60;   /* classes have no end time stored; calendars get a 60 minute event */
+function calEvt(c) {
+  const [y, mo, d] = c.date.split('-').map(Number), [h, mi] = c.time.split(':').map(Number);
+  const f = dt => dt.getFullYear() + pad(dt.getMonth() + 1) + pad(dt.getDate()) + 'T' + pad(dt.getHours()) + pad(dt.getMinutes()) + '00';
+  const a = new Date(y, mo - 1, d, h, mi), b = new Date(a.getTime() + CAL_MIN * 60000), l = locOf(c);
+  return {start: f(a), end: f(b), title: c.name + ' with Coach Kwan', loc: [l.name, l.address].filter(Boolean).join(', '), note: (c.note ? c.note + '\n' : '') + 'Booked in the BetterMe Fitness app.'};
+}
+const calGoogle = c => { const e = calEvt(c); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + e.start + '/' + e.end + '&ctz=America%2FChicago&location=' + encodeURIComponent(e.loc) + '&details=' + encodeURIComponent(e.note); };
+function calIcs(c) {
+  const e = calEvt(c), t = x => String(x).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m);
+  const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BetterMe Fitness//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:' + c.id + '-' + S.me + '@bettermefitness.app', 'DTSTAMP:' + now, 'DTSTART:' + e.start, 'DTEND:' + e.end, 'SUMMARY:' + t(e.title), 'LOCATION:' + t(e.loc), 'DESCRIPTION:' + t(e.note),
+    'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + t(c.name), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+async function calDownload(c) {
+  const name = 'betterme-' + c.date + '.ics', file = new File([calIcs(c)], name, {type: 'text/calendar'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: c.name}); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+  const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function calSheet(id) {
+  const c = findCls(id); if (!c) return;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Add to calendar</div><div class="mut sm" style="margin:2px 0 12px">${esc(c.name)} · ${fmtDate(c.date)} · ${fmtTime(c.time)}</div>
+    <div class="stack"><button class="btn" data-act="calics" data-id="${esc(c.id)}">Apple, Outlook or other calendar</button><a class="btn o" href="${esc(calGoogle(c))}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Google Calendar</a><button class="btn o" data-act="close" style="border:0">Done</button></div>
+    <p class="mut sm" style="margin:10px 0 0">On iPhone, choose Add to Calendar in the share list that opens.</p>`);
 }
 const locBtn = c => { const l = locOf(c); return `<button class="locbtn" data-act="loc" data-l="${esc(l.id)}" data-c="${esc(c.id)}">${ico('pin', 15)}${esc(l.name)}</button>`; };
 function clsRow(c) {
@@ -1203,7 +1233,7 @@ function cProfile() {
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
-    ['remind', 'Class reminder', 'About 2 hours before your class starts'],
+    ['remind', 'Class reminder', 'The evening before, and about 2 hours before your class'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
     ['low', 'Low on classes', 'Coming soon'],
     ['renew', 'Membership renewal', 'Coming soon']]);
@@ -1218,14 +1248,25 @@ function cProfile() {
 /* ---------- coach screens ---------- */
 const nsBtn = (c, b) => S.me === 'coach' && isPast(c) ? `<button class="btn o s" data-act="noshow" data-id="${c.id}" data-u="${esc(b.u)}" data-on="${b.ns ? 0 : 1}" style="flex:none">${b.ns ? 'Undo' : 'No-show'}</button>` : '';
 function roster(c) {
+<<<<<<< HEAD
   const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div></div></div>` : ''}`).join('');
+=======
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}</div></div></div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
+>>>>>>> origin/main
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
+}
+const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
+function gwNeedBtns(c, host) {
+  const r = gwOf(c.id, host);
+  if (!r || r.signed || isPast(c) || !me() || me().role !== 'coach') return '';
+  return `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="gwnow" data-id="${esc(r.id)}" data-cid="${esc(c.id)}">Sign now</button><button class="btn o s" data-act="gwremind" data-id="${esc(r.id)}" data-cid="${esc(c.id)}">Email the link</button></div>`;
 }
 function classSheet(id) {
   const c = findCls(id); if (!c) return;
   ui.clsId = id;
+  if (me() && me().role === 'coach') gwLoad(id, () => { if (ui.clsId === id && sheet.classList.contains('on') && !ui.sheetKind) classSheet(id); });
   const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
-  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div><div class="lbl sec">Booked</div>${roster(c)}${acts}`);
+  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${acts}`);
 }
 function coachCls(c, removable) {
   const open = false;
@@ -1624,7 +1665,7 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
-  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; }
+  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; h += gwDueCard(); }
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -1837,14 +1878,14 @@ function legalSheet(kind) {
 }
 const legalLinks = () => `<div class="legalfoot"><button class="lnk" data-act="legal" data-k="terms">Terms</button><button class="lnk" data-act="legal" data-k="privacy">Privacy</button><button class="lnk" data-act="legal" data-k="waiver">Waiver</button></div>`;
 /* ---------- guest waivers: a guest signs by emailed link, no account; Coach Kwan sees guests as leads ---------- */
-const GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
+let GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
 const gwUrl = t => location.origin + location.pathname.replace(/index\.html$/, '') + '#/waiver/' + t;
 const anonRpc = (name, args) => sb.call('/rest/v1/rpc/' + name, {method: 'POST', headers: {Authorization: 'Bearer ' + SB.key}, body: JSON.stringify(args || {})});
 const gwRows = cid => isLive() ? ((ui.gws = ui.gws || {})[cid] || []) : (S.gw || []).filter(g => g.cls === cid).map(g => ({id: g.id, guest_name: g.name, host_id: g.host, signed: !!g.at}));
 const gwOf = (cid, host) => gwRows(cid).find(g => g.host_id === host);
 function gwBadge(cid, host) {
   const r = gwOf(cid, host); if (!r) return '';
-  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn">Waiver pending</span>';
+  return r.signed ? '<span style="color:var(--good)">Waiver signed ✓</span>' : '<span class="warn" style="font-weight:600">Waiver not signed</span>';
 }
 function gwLoad(cid, then) {
   if (!isLive()) return;
@@ -1859,11 +1900,11 @@ function gwEmail(cid) {
   return sb.authed('/functions/v1/send-guest-waiver', {method: 'POST', body: JSON.stringify({class_id: cid})}).then(() => true, e => { ui.gwMailErr = e.message; return false; });
 }
 function gwSendNote(cid, email) {
-  gwEmail(cid).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
+  (isLive() ? rpc('guest_waiver_status', {p_class: cid}).then(r => (r || []).filter(x => !x.signed).length, () => 1) : Promise.resolve(1)).then(n => n > 1 ? false : gwEmail(cid)).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
 }
 function gwShareSheet(g) {
   const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
-  const body = 'Hi ' + g.name + ', ' + userName(S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
+  const body = 'Hi ' + g.name + ', ' + userName(g.host || S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
   ui.gwShare = {url, body, email: g.email};
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
     <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p><p id="gw-sent" class="sm mut" style="margin:0 0 12px">${isLive() ? 'Emailing the link…' : 'The email goes out automatically in the live app.'}</p>
@@ -1871,6 +1912,25 @@ function gwShareSheet(g) {
     ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
   ui.sheetKind = 'gwshare';
   if (isLive() && g.cls) gwSendNote(g.cls, g.email);
+}
+const gwLink = id => isLive() ? rpc('guest_waiver_link', {p_id: id}) : Promise.resolve((g => g && {token: g.token, email: g.email, guest_name: g.name, host_id: g.host})((S.gw || []).find(x => x.id === id)));
+function gwBack() {
+  GW_TOK = ''; ui.gwp = null; ui.gwKiosk = 0; ui.gwAt = {}; ui.leadsAt = 0;
+  if (location.hash.indexOf('#/waiver/') === 0) history.replaceState(null, '', location.pathname + location.search);
+  leadsLoad(); render();
+}
+/* guests with a class in the next two days who have not signed yet (coach Today card) */
+function gwDue() {
+  const now = Date.now();
+  return leadRows().filter(r => { if (r.signed_at || !r.starts_at) return false; const st = String(r.starts_at), t = st.length > 10 ? Date.parse(st) : Date.parse(st + 'T23:59'); return t >= now - 3 * 36e5 && t <= now + 48 * 36e5; })
+    .sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+}
+function gwDueCard() {
+  const due = gwDue(); if (!due.length) return '';
+  return `<div class="card" style="margin-top:12px;border-color:var(--red)"><div style="font-weight:600" class="warn">${due.length} guest${due.length === 1 ? ' hasn\'t' : 's haven\'t'} signed the waiver</div><div class="stack" style="margin-top:10px">` + due.map(r => {
+    const st = String(r.starts_at), dt = st.length > 10 ? new Date(st) : null, day = dt ? ymd(dt) : st, c = S.classes.find(x => x.name === r.class_name && x.date === day);
+    return `<div class="li" style="align-items:flex-start"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(r.guest_name)}</div><div class="mut sm">Guest of ${esc(r.host_name)} · ${esc(r.class_name)}, ${esc(fmtDate(day))}${c ? ' ' + fmtTime(c.time) : ''}</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="gwnow" data-id="${esc(r.id)}">Sign now</button><button class="btn o s" data-act="gwremind" data-id="${esc(r.id)}"${c ? ' data-cid="' + esc(c.id) + '"' : ''}>Email the link</button></div></div></div>`;
+  }).join('') + '</div></div>';
 }
 function gwAction(d) {
   if (d.act === 'gwcopy') { const u = ui.gwShare && ui.gwShare.url; if (!u) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied.'), () => toast(u)); }
@@ -1880,6 +1940,15 @@ function gwAction(d) {
     if (isLive()) { const r = gwOf(c.id, S.me); if (!r) return toast('No waiver request found for that guest.'); rpc('guest_waiver_link', {p_id: r.id}).then(x => gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c.id})).catch(e => toast(e.message)); return; }
     const g = (S.gw || []).find(x => x.cls === c.id && x.host === S.me); if (g) gwShareSheet(g); else toast('No waiver request found for that guest.');
   }
+  if (d.act === 'gwnow' || d.act === 'gwremind') {
+    const c = d.cid ? findCls(d.cid) : null;
+    gwLink(d.id).then(x => {
+      if (!x) return toast('No waiver request found for that guest.');
+      if (d.act === 'gwnow') { closeSheet(); GW_TOK = x.token; ui.gwp = {}; ui.gwKiosk = 1; window.scrollTo(0, 0); render(); return; }
+      gwShareSheet({token: x.token, email: x.email, name: x.guest_name, cls: c ? c.id : null, host: x.host_id});
+    }).catch(e => toast(e.message));
+  }
+  if (d.act === 'gwback') gwBack();
   if (d.act === 'leads') { ui.leadsAt = 0; leadsLoad(); leadsSheet(); }
   if (d.act === 'leadst') {
     const r = leadRows().find(x => x.id === d.id); if (!r) return;
@@ -1931,6 +2000,7 @@ function gwPage() {
     <label class="chk top" for="gw-ok"><input id="gw-ok" name="ok" type="checkbox"><span>OK to contact me about classes (optional)</span></label>
     <button class="btn" type="submit">Sign waiver</button><p class="mut sm" style="margin:0">Typing your name is your electronic signature. The date, time and version are saved with it. Coach Kwan may use your phone number to reach you about your visit.</p></form></div>`;
   }
+  if (ui.gwKiosk) h = (st.d && (st.d.signed || st.done) ? '' : '<button class="btn o s" data-act="gwback" style="align-self:flex-start;margin-bottom:10px">' + ico('back', 16) + 'Back to the app</button>') + h + (st.d && (st.d.signed || st.done) ? '<button class="btn full" data-act="gwback" style="margin-top:14px">Back to the app</button>' : '');
   mainEl.innerHTML = '<div class="gwp-wrap" style="max-width:560px;margin:0 auto">' + h + '</div>';
 }
 function gwSubmit(v) {
@@ -2162,16 +2232,30 @@ function memCard(uid) {
     <button class="btn s" type="submit">Apply Founder Membership</button>
     <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
+<<<<<<< HEAD
 const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
+=======
+/* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
+function lastLoginLine(u) {
+  if (!['coach', 'admin'].includes(me().role) && !superReal()) return '';
+  if (u.lastLogin === undefined) return '';
+  return '<div class="mut sm">Last login: ' + (u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' at ' + new Date(u.lastLogin).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : 'never') + '</div>';
+}
+>>>>>>> origin/main
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
-  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${welcomeBlock(u)}
     <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
+<<<<<<< HEAD
   return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+=======
+  return (`<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+>>>>>>> origin/main
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' ? memCard(uid) + discCard(uid) : ''}<div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -2300,7 +2384,11 @@ function bookingsSheet() {
   let last = '';
   mine.forEach(c => {
     if (c.date !== last) { h += `<div class="lbl" style="margin:14px 0 8px">${fullDate(c.date)}</div>`; last = c.date; }
+<<<<<<< HEAD
     h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div></div>${cancelOpen(c) ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button>` : '<span class="pill k">Booked</span>'}</div>`;
+=======
+    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
+>>>>>>> origin/main
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
@@ -2411,10 +2499,17 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
+    case 'caladd': calSheet(d.id); break;
+    case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+<<<<<<< HEAD
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
+=======
+    case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
+    case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
+>>>>>>> origin/main
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
@@ -2768,7 +2863,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm, lli] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
@@ -2785,12 +2880,14 @@ async function hydrate(force) {
       staff ? rpc('imported_member_sources').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
-      self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null
+      self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
+      staff ? rpc('member_last_logins').catch(() => null) : null
     ]);
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
       S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', src: (Array.isArray(impsrc) && (impsrc.find(z => z.email === m.email) || {}).source) || 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
@@ -3322,7 +3419,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207191000';
+const APP_VERSION = '20261208041500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
