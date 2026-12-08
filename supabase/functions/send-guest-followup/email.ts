@@ -6,7 +6,7 @@ export type Prices = Record<string, number>;   // cents, from business_settings.
 export const DEFAULTS: Prices = { founder: 9900, trial: 1999, dropin: 1000, pack8: 7000, pack12: 9500 };
 export const money = (c: number) => { const d = c / 100; return "$" + (Number.isInteger(d) ? String(d) : d.toFixed(2)); };
 
-export function render(first: string, className: string, prices: Prices, founderOff: number, optoutLink: string): string {
+export function render(first: string, className: string, prices: Prices, founderOff: number, optoutLink: string, nudge = false): string {
   const p = (k: string) => (prices[k] != null ? prices[k] : DEFAULTS[k]);
   const perClass = (k: string, n: number) => money(Math.round(p(k) / n));
   const FONT = "Inter,'Helvetica Neue',Arial,sans-serif";
@@ -21,15 +21,15 @@ export function render(first: string, className: string, prices: Prices, founder
   ].filter(Boolean).map((t) => `<tr><td width="24" valign="top" style="padding:4px 0;font-family:${FONT};font-size:15px;color:#E6373C;">&#10003;</td><td style="padding:4px 0;font-family:${FONT};font-size:15px;line-height:1.45;color:#FFFFFF;text-align:left;">${esc(t)}</td></tr>`).join("");
   const btn = (label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td align="center" bgcolor="#E6373C" style="background:#E6373C;border-radius:14px;"><a href="${APP}" style="display:inline-block;padding:16px 36px;font-family:${FONT};font-size:17px;font-weight:700;color:#FFFFFF;text-decoration:none;">${esc(label)}</a></td></tr></table>`;
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Thanks for training with us</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${nudge ? "Ready for your next class?" : "Thanks for training with us"}</title></head>
 <body style="margin:0;padding:0;background:#0B0B0C;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Thanks for coming to ${esc(className)}. Here is how to join BetterMe.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${nudge ? "Your next class is on us to plan. Here is how to join BetterMe." : `Thanks for coming to ${esc(className)}. Here is how to join BetterMe.`}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0B0B0C" style="background:#0B0B0C;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td align="center" bgcolor="#120C0D" style="background:#120C0D;border:1px solid #E6373C;border-radius:20px 20px 0 0;padding:28px 24px 20px;"><img src="${APP}/logo.png" width="240" alt="BetterMe Fitness &amp; Performance" style="display:block;width:240px;max-width:80%;height:auto;border:0;"></td></tr>
 <tr><td bgcolor="#151517" style="background:#151517;border-left:1px solid #2A2A2E;border-right:1px solid #2A2A2E;padding:32px 28px 8px;font-family:${FONT};color:#FFFFFF;text-align:center;">
-<h1 style="margin:0 0 12px;font-family:${HEAD};font-weight:400;font-size:26px;line-height:1.2;color:#FFFFFF;">Thanks for training with us${first ? ", " + esc(first) : ""}!</h1>
-<p style="margin:0;font-size:16px;line-height:1.5;color:#ABABB0;">We loved having you at <b style="color:#FFFFFF;">${esc(className)}</b>. If you felt the work, imagine a few weeks of it. Here is how to keep going with Coach Kwan and the BetterMe crew.</p></td></tr>
+<h1 style="margin:0 0 12px;font-family:${HEAD};font-weight:400;font-size:26px;line-height:1.2;color:#FFFFFF;">${nudge ? "Ready for your next class" : "Thanks for training with us"}${first ? ", " + esc(first) : ""}${nudge ? "?" : "!"}</h1>
+<p style="margin:0;font-size:16px;line-height:1.5;color:#ABABB0;">${nudge ? `It has been a couple of weeks since you trained with us at <b style="color:#FFFFFF;">${esc(className)}</b>. Coach Kwan and the crew would love to see you back. Here is how to join.` : `We loved having you at <b style="color:#FFFFFF;">${esc(className)}</b>. If you felt the work, imagine a few weeks of it. Here is how to keep going with Coach Kwan and the BetterMe crew.`}</p></td></tr>
 <tr><td bgcolor="#151517" style="background:#151517;border-left:1px solid #2A2A2E;border-right:1px solid #2A2A2E;padding:24px 28px 8px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1B1012" style="background:#1B1012;border:1px solid #E6373C;border-radius:16px;"><tr><td style="padding:20px;font-family:${FONT};text-align:left;">
 <span style="display:inline-block;background:#E6373C;color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px;">BEST VALUE</span>
@@ -49,6 +49,6 @@ ${row("Drop-in Class", money(p("dropin")), "1 class, no commitment")}
 <tr><td align="center" bgcolor="#151517" style="background:#151517;border-left:1px solid #2A2A2E;border-right:1px solid #2A2A2E;padding:24px 28px 28px;">
 ${btn("Join BetterMe")}
 <p style="margin:16px 0 0;font-family:${FONT};font-size:14px;line-height:1.5;color:#ABABB0;">Sign in at bettermefitness.app with your email, pick a plan and book your next class. Questions? Just reply to this email.</p></td></tr>
-<tr><td align="center" bgcolor="#0F0F11" style="background:#0F0F11;border:1px solid #2A2A2E;border-radius:0 0 20px 20px;padding:18px 24px;font-family:${FONT};font-size:12px;line-height:1.6;color:#ABABB0;">BetterMe Fitness &amp; Performance<br>15691 FM 423, Suite 300, Frisco, TX 75033<br>You got this one-time email because you recently came to a BetterMe class as a guest. <a href="${esc(optoutLink)}" style="color:#ABABB0;text-decoration:underline;">Unsubscribe</a></td></tr>
+<tr><td align="center" bgcolor="#0F0F11" style="background:#0F0F11;border:1px solid #2A2A2E;border-radius:0 0 20px 20px;padding:18px 24px;font-family:${FONT};font-size:12px;line-height:1.6;color:#ABABB0;">BetterMe Fitness &amp; Performance<br>15691 FM 423, Suite 300, Frisco, TX 75033<br>${nudge ? "This is the last email we will send you about this." : "You got this email because you recently came to a BetterMe class as a guest."} <a href="${esc(optoutLink)}" style="color:#ABABB0;text-decoration:underline;">Unsubscribe</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
