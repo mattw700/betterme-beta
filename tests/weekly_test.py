@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS=os.envir
 res=[]
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
 src=open(ROOT+'/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
-RPC={"avg":4.2,"end":"2026-12-06","held":12,"next":{"open":88,"empty":[{"name":"Yoga","at":"Fri 6:00 PM"},{"name":"HIIT","at":"Sat 8:00 AM"}],"booked":40,"classes":14},"sales":{"cents":18950,"count":3},"start":"2026-11-30","booked":50,"busiest":{"at":"Thu 5:30 PM","cap":30,"name":"Bootcamp","booked":19},"clients":23,"capacity":360,"fill_pct":14,"next_end":"2026-12-13","new_names":["Ann Lee","Bob Smith","Christopher Alexander-Montgomery","D","E","F","G"],"next_start":"2026-12-07","new_members":7,"payment_due":[{"name":"Sam R."}],"empty_classes":1,"member_cancels":3,"cancelled_classes":1}
+RPC={"avg":4.2,"end":"2026-12-06","held":12,"next":{"open":88,"empty":[{"name":"Yoga","at":"Fri 6:00 PM"},{"name":"HIIT","at":"Sat 8:00 AM"}],"booked":40,"classes":14},"sales":{"cents":18950,"count":3},"start":"2026-11-30","booked":50,"busiest":{"at":"Thu 5:30 PM","cap":30,"name":"Bootcamp","booked":19},"clients":23,"capacity":360,"fill_pct":14,"next_end":"2026-12-13","new_names":["Ann Lee","Bob Smith","Christopher Alexander-Montgomery","D","E","F","G"],"next_start":"2026-12-07","new_members":7,"payment_due":[{"name":"Sam R."}],"empty_classes":1,"prev_booked":42,"prev_fill_pct":12,"slots":{"best":[{"label":"Thu 5:30 PM","avg":19},{"label":"Mon 6:00 AM","avg":12.5}],"weakest":{"label":"Fri 6:00 PM","avg":1.5}},"lapsed":{"count":9,"names":["Pat K.","Lee M.","Jo T."]},"ending":[{"name":"Sam R.","on":"2026-12-09"},{"name":"Dee P.","on":"2026-12-11"}]}
 calls=[]
 def mk(b,w,h,mobile=True):
     ctx=b.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile); pg=ctx.new_page(); errs=[]
@@ -37,7 +37,7 @@ with sync_playwright() as p:
             check(tag+' live card from RPC', pg.evaluate("ui.wk&&ui.wk.d&&ui.wk.d.booked")==50 and '50' in pg.inner_text('#main'))
             n=len(calls); pg.evaluate("render();render();render()"); check(tag+' cached, no refetch loop', len(calls)==n)
             pg.click('[data-act=weeksum]'); pg.wait_for_timeout(200); st=pg.inner_text('#sheetIn')
-            check(tag+' live sheet values','$189.50' in st and 'Bootcamp' in st and '+1 more' in st and 'Yoga Fri 6:00 PM' in st,st)
+            check(tag+' live sheet values','$189.50' in st and 'Bootcamp' in st and '8 more bookings than' in st and 'Thu 5:30 PM (19)' in st and 'Fri 6:00 PM (1.5)' in st and '9: Pat K.' in st and 'Memberships ending' not in st and 'cancelled' not in st.lower() and '+1 more' in st and 'Yoga Fri 6:00 PM' in st,st)
             noscroll(pg,tag+' live sheet'); pg.screenshot(path=f'{SHOTS}/live_sheet_{tag}.png'); pg.evaluate("closeSheet()")
         pg.evaluate("S.me='admin'; ui.tab='schedule'; render()"); check(tag+' admin sees no weekly card', 'Last week' not in pg.inner_text('#main'))
         pg.evaluate("S.me='coach'; ui.tab='today'; S.users.find(u=>u.id==='coach').live=false; render()")

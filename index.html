@@ -1620,10 +1620,9 @@ function wkDemo() {
   const best = held.slice().sort((a, b) => count(b) - count(a))[0];
   const nw = S.users.filter(u => u.role === 'client' && u.since && u.since >= s && u.since <= e);
   const sales = S.sales.filter(x => { const d = ymd(new Date(x.at)); return d >= s && d <= e; });
-  return {start: s, end: e, next_start: ns, next_end: ne, held: held.length, cancelled_classes: 0, booked, capacity, fill_pct: capacity ? Math.round(100 * booked / capacity) : 0,
+  return {start: s, end: e, next_start: ns, next_end: ne, held: held.length, booked, capacity, prev_booked: null, prev_fill_pct: null, slots: {best: [], weakest: null}, lapsed: {count: 0, names: []}, fill_pct: capacity ? Math.round(100 * booked / capacity) : 0,
     avg: held.length ? Math.round(10 * booked / held.length) / 10 : 0, empty_classes: held.filter(c => !count(c)).length,
     busiest: best && count(best) ? {name: best.name, at: fmtDate(best.date), booked: count(best), cap: best.cap} : null,
-    member_cancels: S.notices.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) >= s && ymd(new Date(n.at)) <= e).length,
     new_members: nw.length, new_names: nw.map(u => u.name), clients: S.users.filter(u => u.role === 'client').length,
     payment_due: S.users.filter(u => u.role === 'client' && isDue(u.id)).map(u => ({name: u.name})),
     sales: {count: sales.length, cents: Math.round(sales.reduce((a, x) => a + (+x.amount || 0), 0) * 100)},
@@ -1654,8 +1653,8 @@ function weekSheet() {
   const cents = d.sales ? d.sales.cents : 0;
   openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 12px">${wkRange(d)}</div>
     <div class="grid3"><div class="card stat"><div class="hd big">${d.booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${d.fill_pct}%</div><div class="mut sm">full</div></div><div class="card stat"><div class="hd big">${d.new_members}</div><div class="mut sm">new members</div></div></div>
-    <div class="lbl sec" style="margin-top:16px">Classes</div><div class="card">${row('Classes held', d.held)}${row('Average booked per class', d.avg)}${row('Busiest', d.busiest ? esc(d.busiest.name) + ', ' + esc(d.busiest.at) + ' (' + d.busiest.booked + '/' + d.busiest.cap + ')' : 'None')}${row('Classes with nobody booked', d.empty_classes)}${row('Classes you cancelled', d.cancelled_classes)}${row('Members who cancelled', d.member_cancels)}</div>
-    <div class="lbl sec" style="margin-top:16px">Members</div><div class="card">${row('New this week', names(d.new_names))}${row('Total clients', d.clients)}${row('Payment due', d.payment_due && d.payment_due.length ? names(d.payment_due.map(x => x.name)) : 'None')}</div>
+    ${d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? `<div class="mut sm" style="margin-top:10px">${d.booked === d.prev_booked ? 'Same bookings as' : Math.abs(d.booked - d.prev_booked) + (d.booked > d.prev_booked ? ' more' : ' fewer') + ' bookings than'} the week before (${d.prev_booked}).</div>` : ''}<div class="lbl sec" style="margin-top:16px">Classes</div><div class="card">${row('Classes held', d.held)}${row('Average booked per class', d.avg)}${row('Busiest', d.busiest ? esc(d.busiest.name) + ', ' + esc(d.busiest.at) + ' (' + d.busiest.booked + '/' + d.busiest.cap + ')' : 'None')}${row('Classes with nobody booked', d.empty_classes)}${d.slots && d.slots.best && d.slots.best.length ? row('Best times (last 4 weeks)', esc(d.slots.best.map(x => x.label + ' (' + x.avg + ')').join(', '))) : ''}${d.slots && d.slots.weakest && d.slots.best.length > 1 ? row('Quietest time', esc(d.slots.weakest.label) + ' (' + d.slots.weakest.avg + ')') : ''}</div>
+    <div class="lbl sec" style="margin-top:16px">Members</div><div class="card">${row('New this week', names(d.new_names))}${row('Total clients', d.clients)}${row('Haven\'t booked in 3+ weeks', d.lapsed && d.lapsed.count ? d.lapsed.count + ': ' + names(d.lapsed.names) : 'None')}${row('Payment due', d.payment_due && d.payment_due.length ? names(d.payment_due.map(x => x.name)) : 'None')}</div>
     <div class="lbl sec" style="margin-top:16px">Sales</div><div class="card">${row('Purchases', d.sales ? d.sales.count : 0)}${row('Total', money(cents / 100))}<div class="mut sm" style="margin-top:8px">Only you see this. Your Stripe dashboard has the full numbers.</div></div>
     <div class="lbl sec" style="margin-top:16px">Week ahead · ${wkRange({start: d.next_start, end: d.next_end})}</div><div class="card">${row('Classes', d.next.classes)}${row('Booked so far', d.next.booked)}${row('Open spots', d.next.open)}${row('Nobody booked yet', d.next.empty && d.next.empty.length ? esc(d.next.empty.slice(0, 5).map(x => x.name + ' ' + x.at).join(', ')) + (d.next.empty.length > 5 ? ' +' + (d.next.empty.length - 5) + ' more' : '') : 'None')}</div>
     <p class="mut sm" style="margin:12px 0 0">Booked means signed up. The app doesn't check who showed up. A copy is emailed to ${esc(me().email || 'you')} every Monday morning.</p>
@@ -3364,7 +3363,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208030000';
+const APP_VERSION = '20261208040000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
