@@ -210,6 +210,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .founderoff{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.45)}
 .discln{margin-top:4px;color:var(--red)}.discln b{font-weight:600}.discln .mut{font-weight:400}
 .founderoff b{color:var(--red);font-size:20px;font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em}
+.cpt{color:var(--red);font-weight:600}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--red);color:#0B0B0C;white-space:nowrap}
 .pill.q{background:var(--card2);color:var(--mut)}
 .pill.g{background:transparent;border:1px solid #5A5A60;color:var(--ink)}
@@ -882,7 +883,8 @@ const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
 const userName = id => (S.users.find(u => u.id === id) || {name:(S.chNames && S.chNames[id]) || 'A member'}).name;
-const count = c => c.booked.length + c.booked.filter(b => b.guest).length + (c.extra || 0);
+const cpNew = c => (c.cp || []).filter(r => !r.also);   /* ClassPass riders who are not also booked in the app */
+const count = c => c.booked.length + c.booked.filter(b => b.guest).length + cpNew(c).length + (c.extra || 0);
 /* Founder guest pass: 1 free guest per calendar month. Worked out from the classes themselves, so a cancelled class gives the pass back. */
 const gKey = c => c.date.slice(0, 7);
 const guestUsed = (u, c) => S.classes.some(x => gKey(x) === gKey(c) && x.booked.some(b => b.u === u && b.guest));
@@ -1251,8 +1253,9 @@ function cProfile() {
 /* ---------- coach screens ---------- */
 const nsBtn = (c, b) => S.me === 'coach' && isPast(c) ? `<button class="btn o s" data-act="noshow" data-id="${c.id}" data-u="${esc(b.u)}" data-on="${b.ns ? 0 : 1}" style="flex:none">${b.ns ? 'Undo' : 'No-show'}</button>` : '';
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
-  return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${(c.cp || []).some(r => r.also && r.u === b.u) ? ' · <span class="cpt">Also on ClassPass</span>' : ''}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
+  const cps = cpNew(c).map(r => `<div class="li">${avi(S.users.find(x => x.id === r.u) || {name: r.name}, 38)}<div class="sp"><div style="font-weight:600">${esc(r.u ? userName(r.u) : r.name)}</div><div class="mut sm"><span class="cpt">ClassPass</span>${r.u ? ' · Member' : ''}</div></div></div>`).join('');
+  return names + cps + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
 function gwNeedBtns(c, host) {
@@ -1527,7 +1530,7 @@ function seedChallenges() {
   return [c1, c2, c3];
 }
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
-const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class'};
+const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class', classpass:'ClassPass'};
 const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user', chal:'trophy'};
 function alertGroups(list) {
   const out = [], map = {};
@@ -1664,7 +1667,7 @@ function kToday() {
   const dk = isDesk(), hr = new Date().getHours();
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
-  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; h += gwDueCard(); }
+  if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; h += gwDueCard(); cpLoad(); if (cpRows().length) h += `<button class="btn o full" data-act="cpreview" style="margin-top:12px;border-color:var(--red);color:var(--red)">${ico('bell', 20)}ClassPass needs a look · ${cpRows().length}</button>`; }
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -1974,6 +1977,29 @@ function leadsSheet() {
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${['contacted', 'joined', 'not_interested'].filter(s => s !== r.lead_status).map(s => `<button class="btn o s" data-act="leadst" data-id="${esc(r.id)}" data-s="${s}">${s === 'contacted' ? 'Mark contacted' : s === 'joined' ? 'Joined' : 'Not interested'}</button>`).join('')}</div></div>`;
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Guest leads</div><p class="mut sm" style="margin:0 0 12px">Guests of Founder Members who signed the waiver. Follow up and mark where they stand.</p><div class="stack">${rows.length ? rows.map(card).join('') : '<div class="card empty">No guests yet.</div>'}</div>`);
   ui.sheetKind = 'leads';
+}
+/* ---------- ClassPass: bookings the email reader could not place on its own (the rest is automatic) ---------- */
+const cpRows = () => isLive() && me() && me().role === 'coach' ? (ui.cpRev || []) : [];
+function cpLoad() {
+  if (!isLive() || Date.now() - (ui.cpAt || 0) < 60000) return;
+  ui.cpAt = Date.now();
+  rpc('classpass_review_list').then(r => { const n = (ui.cpRev || []).length; ui.cpRev = r || []; if (ui.cpRev.length !== n) { if (ui.sheetKind === 'cp') cpSheet(); render(); } }).catch(() => {});
+}
+function cpSheet() {
+  const up = S.classes.filter(c => !isPast(c)).sort(byWhen), rows = cpRows();
+  const card = r => `<div class="card"><div style="font-weight:600">${esc(r.rider_name || 'Unknown rider')}</div><div class="mut sm">${esc(r.class_name || 'A class')}${r.local_start ? ', ' + esc(String(r.local_start).replace('T', ' ').slice(0, 16)) : ''}</div><div class="warn sm" style="margin-top:4px">${esc(r.reason || '')}</div>
+    <div class="f" style="margin-top:8px"><select id="cps-${esc(r.id)}"><option value="">Pick the class</option>${up.map(c => `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(fmtDate(c.date))} ${esc(fmtTime(c.time))}</option>`).join('')}</select></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn s" data-act="cpplace" data-id="${esc(r.id)}">Place on class</button><button class="btn o s" data-act="cpdismiss" data-id="${esc(r.id)}">Dismiss</button></div></div>`;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">ClassPass needs a look</div><p class="mut sm" style="margin:0 0 12px">These ClassPass emails could not be matched to a class by themselves. Most bookings never show up here.</p><div class="stack">${rows.length ? rows.map(card).join('') : '<div class="empty">Nothing to look at.</div>'}</div>`);
+  ui.sheetKind = 'cp';
+}
+function cpAction(d) {
+  if (d.act === 'cpreview') return cpSheet();
+  const done = () => { ui.cpAt = 0; return rpc('classpass_review_list').then(r => { ui.cpRev = r || []; return hydrate(); }).then(() => { if (ui.cpRev.length) cpSheet(); else closeSheet(); render(); }); };
+  if (d.act === 'cpdismiss') return rpc('classpass_dismiss', {p_inbox: d.id}).then(done).catch(e => toast(e.message));
+  const sel = document.getElementById('cps-' + d.id), cid = sel && sel.value;
+  if (!cid) return toast('Pick the class first.');
+  rpc('classpass_assign', {p_inbox: d.id, p_class: cid}).then(done).catch(e => toast(e.message));
 }
 function gwPage() {
   hdr.innerHTML = '<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" alt="BetterMe Fitness and Performance"></span>'; nav.hidden = true;
@@ -2490,6 +2516,7 @@ document.addEventListener('click', e => {
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'cpreview': case 'cpplace': case 'cpdismiss': cpAction(d); break;
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
@@ -2878,14 +2905,16 @@ async function hydrate(force) {
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
     const locOf = id => { const l = (locs || []).find(z => z.id === id); return !l || l.is_main ? 'main' : l.id; };
+    const cpr = self.role === 'coach' ? await rpc('classpass_riders_list').catch(() => null) : null, cpByC = {};
+    (Array.isArray(cpr) ? cpr : []).forEach(r => { (cpByC[r.class_id] = cpByC[r.class_id] || []).push({id: r.id, name: r.name, u: r.user_id ? idMap[r.user_id] || '' : '', also: !!r.also_booked}); });
     if (cls) {
       const byC = {}; (bks || []).forEach(b => { (byC[b.class_id] = byC[b.class_id] || []).push(b); });
       const cm = {}; (Array.isArray(cnt) ? cnt : []).forEach(r => { cm[r.class_id] = +r.booked || 0; });
       S.noshows = {}; (bks || []).forEach(b => { if (b.no_show_at && idMap[b.user_id]) (S.noshows[idMap[b.user_id]] = S.noshows[idMap[b.user_id]] || []).push(b.no_show_at); });
       S.classes = cls.map(c => {
         const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}));
-        const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        const cp = cpByC[c.id] || [], seen = vis.length + vis.filter(b => b.guest).length + cp.filter(r => !r.also).length;
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, cp, extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
     }
     if (pls) {
@@ -3402,7 +3431,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208054000';
+const APP_VERSION = '20261208064500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

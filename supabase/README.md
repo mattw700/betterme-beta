@@ -41,3 +41,13 @@ Swap `STRIPE_KEY` and `STRIPE_WEBHOOK_SECRET` for Kwan's live ones, and upgrade 
 ## Tests
 - `schema.sql`: 57 checks against Postgres 16 with Supabase-style roles (roles, money privacy, booking rules, cutoff, refunds, renewals, challenge privacy).
 - Function rules (`_shared/logic.ts`): 33 checks. The calls to Stripe itself are tested once test keys exist.
+
+## ClassPass riders (patch_019 + function classpass-inbound)
+ClassPass emails the studio on every booking/cancellation. Forwarding those emails fills the roster automatically.
+1. Run `patch_019_classpass.sql` (rollback: `patch_019_rollback.sql`).
+2. Resend > Receiving: add an inbound address on the receiving subdomain (a long random local part, e.g. `classpass-<random>@in.bettermefitness.app`; MX record in Cloudflare as Resend shows).
+3. Resend > Webhooks: add an `email.received` webhook to `https://<project>.supabase.co/functions/v1/classpass-inbound`. Copy its signing secret.
+4. Secrets: `CLASSPASS_WEBHOOK_SECRET` (whsec_...), `CLASSPASS_INBOUND_TO` (the private address). `RESEND_API_KEY` is already set.
+5. `supabase functions deploy classpass-inbound --no-verify-jwt`.
+6. Kwan: Gmail > Settings > Forwarding: add the address (confirmation code arrives in the Resend inbox), then a filter `from:noreply@info.classpass.com` > Forward to it. Only ClassPass mail is forwarded.
+7. Check the first real booking and cancel emails against `_shared/classpass.ts` (tests/classpass_parse_test.mjs uses synthetic samples). Anything unreadable lands in Today > "ClassPass needs a look".
