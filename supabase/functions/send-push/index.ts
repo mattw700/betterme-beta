@@ -12,7 +12,12 @@ const TITLES: Record<string, string> = {
   vagaro: "Cancel Vagaro",
   chal: "Challenge",
   class: "New class added",
-  bookconf: "Booking",
+  classes: "New classes added",
+  due: "Payment due",
+  plan: "Membership",
+  share: "Shared classes",
+  test: "Test notification",
+  bookconf: "Booking confirmed",
   remind: "Class reminder",
 };
 
@@ -25,11 +30,13 @@ Deno.serve(async (req) => {
   try { n = await req.json(); } catch { return new Response("bad request", { status: 400 }); }
   if (!n.to_user || !n.body) return new Response("nothing to send", { status: 200 });
 
+  if (!n.to_user || !n.body) return new Response("nothing to send", { status: 200 });
+
   const { data: subs, error } = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.to_user);
   if (error) return new Response("lookup failed", { status: 500 });
   if (!subs || !subs.length) return new Response("no devices", { status: 200 });
 
-  const payload = JSON.stringify({ title: TITLES[n.kind ?? ""] ?? "BetterMe Fitness", body: n.body.slice(0, 180), tag: n.id, url: "./" });
+  const payload = JSON.stringify({ title: TITLES[n.kind ?? ""] ?? "Update", body: n.body.slice(0, 180), tag: n.id, url: "./" });
   let sent = 0;
   await Promise.all(subs.map(async (s) => {
     try {
