@@ -304,7 +304,7 @@ input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
 .amdate{display:grid}#applymem:has(#am-due:checked) .amdate{display:none}
-.nmx{display:grid;gap:12px}#addmem:has(#nm-mem option[value='']:checked) .nmx,#addmem:has(#nm-due:checked) .nmdate{display:none}
+.mgopt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #3a3a3d;border-radius:14px;cursor:pointer;min-height:44px}.mgopt:has(input:checked){border-color:var(--red);background:rgba(255,45,45,.08)}.mgopt input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--red)}.mgopt>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.nmx{display:grid;gap:12px}#addmem:has(#nm-mem option[value='']:checked) .nmx,#addmem:has(#nm-due:checked) .nmdate{display:none}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
 .chk input:checked{background:var(--red);border-color:var(--red)}
@@ -2271,15 +2271,52 @@ function lastLoginLine(u) {
 }
 /* the "Imported from Vagaro" label stays for 45 days after the file was imported, then falls off */
 const vagaroTag = u => u.imported === 'vagaro' && !(u.importedAt && Date.now() - u.importedAt > 45 * 864e5);
+/* possible duplicates: same email (Gmail dots and +tags ignored), same 10 digit phone, or same full name */
+const mailKey = e => { e = String(e || '').trim().toLowerCase(); const i = e.lastIndexOf('@'); if (i < 1) return e; let l = e.slice(0, i), d = e.slice(i + 1); l = l.split('+')[0]; if (d === 'gmail.com' || d === 'googlemail.com') { d = 'gmail.com'; l = l.replace(/\./g, ''); } return l + '@' + d; };
+const nameKey = n => String(n || '').toLowerCase().replace(/[^a-z]/g, '');
+function dupWhy(a, b) { const r = []; if (a.email && b.email && mailKey(a.email) === mailKey(b.email)) r.push('same email'); if (phoneDigits(a.phone).length === 10 && phoneDigits(a.phone) === phoneDigits(b.phone)) r.push('same phone'); if (nameKey(a.name).length >= 5 && nameKey(a.name) === nameKey(b.name)) r.push('same name'); return r; }
+function dupsOf(u) { return S.users.filter(x => x.id !== u.id && x.role === 'client' && dupWhy(u, x).length).map(x => ({u: x, why: dupWhy(u, x)})); }
+function dupCard(u) {
+  if (S.me !== 'coach' || u.role !== 'client') return '';
+  const d = dupsOf(u); if (!d.length) return '';
+  return `<div class="card dupcard" style="margin:12px 0;border-color:var(--red)" role="status"><div style="font-weight:600;color:var(--red)">Possible duplicate</div>${d.slice(0, 3).map(x => `<div class="row" style="gap:10px;margin-top:8px"><div class="sp"><div class="sm" style="font-weight:600">${esc(x.u.name)}</div><div class="mut sm">${esc(x.u.email)} · ${x.why.join(', ')}${x.u.pending ? ' · not signed in' : ''}</div></div><button class="btn o s" data-act="merge" data-a="${esc(u.id)}" data-b="${esc(x.u.id)}" style="width:auto;flex:none;padding:0 14px">Merge</button></div>`).join('')}</div>`;
+}
+function mergeSheet(aId, bId) {
+  const a = S.users.find(x => x.id === aId), b = S.users.find(x => x.id === bId); if (!a || !b) return;
+  const pick = (x, on) => `<label class="mgopt"><input type="radio" name="keep" value="${esc(x.id)}"${on ? ' checked' : ''}><span><b>${esc(x.name)}</b><span class="sm">${esc(x.email)}</span><span class="sm mut">${x.pending ? 'Not signed in yet' : 'Has an account'}</span></span></label>`;
+  const keepA = !a.pending || b.pending;
+  openSheet(`<form id="mergeform" class="stack" novalidate><div class="xwrap"><button type="button" class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Merge these two?</div>
+    <p class="mut sm" style="margin:0">Pick the one to keep. Bookings, plans, classes left, challenge entries and waivers move to it, and the other one is removed. This can't be undone.</p>
+    <div role="radiogroup" aria-label="Keep which one" style="display:grid;gap:8px">${pick(a, keepA)}${pick(b, !keepA)}</div>
+    <p class="mut sm" style="margin:0">They sign in with the email of the one you keep.</p>
+    <button class="btn" type="submit" style="background:var(--red)">Merge</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function doMerge(keepId, dropId) {
+  const keep = S.users.find(x => x.id === keepId), drop = S.users.find(x => x.id === dropId); if (!keep || !drop || keep.pending) return;
+  const done = msg => { closeSheet(); ui.mem = keepId; render(); toast(msg); };
+  if (isLive()) {
+    const p = drop.pending ? rpc('link_pending_to_account', {p_email: drop.email, p_to: keepId}) : rpc('merge_members', {p_from: dropId, p_to: keepId});
+    p.then(() => hydrate(true)).then(() => done('Merged into ' + keep.name + '.')).catch(e => toast((e && e.message) || 'Could not merge. Nothing was changed.')); return;
+  }
+  if (!drop.pending) { S.classes.forEach(c => { const i = c.booked.findIndex(b => b.u === dropId); if (i >= 0) { if (c.booked.some(b => b.u === keepId)) c.booked.splice(i, 1); else c.booked[i].u = keepId; } }); if (S.plans[dropId] && !S.plans[keepId]) S.plans[keepId] = S.plans[dropId]; delete S.plans[dropId]; }
+  keep.phone = keep.phone || drop.phone; S.users = S.users.filter(x => x.id !== dropId); DB.save(); done('Merged into ' + keep.name + '.');
+}
+function fixEmailSheet(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return;
+  openSheet(`<form id="fixemail" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="xwrap"><button type="button" class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Fix email</div>
+    <p class="mut sm" style="margin:0">For ${esc(u.name)}, who hasn't signed in yet. Their membership stays with them.</p>
+    <label class="f" for="fe-email">Email<input id="fe-email" name="email" type="email" autocomplete="off" value="${esc(u.email)}" required></label>
+    <button class="btn" type="submit">Save email</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${welcomeBlock(u)}
-    <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${dupCard(u)}${welcomeBlock(u)}
+    <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' && tabs ? '<div class="mtabs" role="tablist">' + [['m', 'Membership'], ['d', 'Discount'], ['g', 'Give']].map(t => `<button type="button" role="tab" class="mtab${(ui.memTab || 'm') === t[0] ? ' on' : ''}" aria-selected="${(ui.memTab || 'm') === t[0]}" data-act="memtab" data-u="${esc(uid)}" data-t="${t[0]}">${t[1]}</button>`).join('') + '</div>' : ''}${u.role === 'client' ? '<div class="mt mt-m">' + memCard(uid) + '</div><div class="mt mt-d">' + discCard(uid) + '</div>' : ''}<div class="mt mt-g"><div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -2584,6 +2621,8 @@ document.addEventListener('click', e => {
       if (!isLive()) { done(); break; }
       rpc('clear_imported_members').then(k => { done(); }).catch(() => toast('Could not delete. Nothing was changed. Try again.')); break; }
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break; closeSheet(); S.users = S.users.filter(x => x.id !== u.id); if (ui.mem === u.id) ui.mem = null; render(); if (isLive()) rpc('remove_imported_member', {p_email: u.email}).catch(() => { toast('Could not remove them. Try again.'); hydrate(true).then(() => render()); }); break; }
+    case 'merge': if (S.me !== 'coach') break; mergeSheet(d.a, d.b); break;
+    case 'fixemail': if (S.me !== 'coach' && S.me !== 'admin') break; fixEmailSheet(d.u); break;
     case 'reimport': ui.imp = null; importSheet(); break;
     case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
       if (isLive()) { const rows = m.list.filter(c => !S.users.some(u => u.email.toLowerCase() === c.email)).map(c => ({name: c.name, email: c.email, phone: c.phone || '', gender: c.gender || '', since: c.since || '', founder: !!c.founder})); if (!rows.length) break; ui.imp = null; closeSheet();
@@ -3237,12 +3276,29 @@ document.addEventListener('submit', e => {
     u.name = name; u.email = email; u.phone = fmtPhone(rawPhone); u.gender = gender; DB.save(); closeSheet(); render();
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
   }
+  if (f.id === 'mergeform') {
+    if (S.me !== 'coach') return;
+    const a = f.querySelectorAll('input[name=keep]'), keep = v.keep, other = [...a].map(x => x.value).find(x => x !== keep);
+    if (!keep || !other) return; doMerge(keep, other); return;
+  }
+  if (f.id === 'fixemail') {
+    if (S.me !== 'coach' && S.me !== 'admin') return;
+    const u = S.users.find(x => x.id === v.uid), em = String(v.email || '').trim().toLowerCase();
+    if (!u || !u.pending && isLive()) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('That email does not look right.');
+    if (em === u.email) return closeSheet();
+    if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === em)) return toast('That email already belongs to someone in Members. Use Merge instead.');
+    if (isLive()) { rpc('change_imported_email', {p_old: u.email, p_new: em}).then(() => hydrate(true)).then(() => { closeSheet(); ui.mem = 'imp:' + em; render(); toast('Email updated.'); }).catch(e => toast((e && e.message) || 'Could not change it.')); return; }
+    u.email = em; DB.save(); closeSheet(); render(); toast('Email updated.'); return;
+  }
   if (f.id === 'addmem') {
     if (S.me !== 'coach') return;
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase(), gender = GENDERS[v.gender] ? v.gender : '';
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter their name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter their 10 digit phone number.');
     if (S.users.some(u => u.email.toLowerCase() === email)) return toast('That email is already in Members.');
+    { const sig = mailKey(email) + '|' + phoneDigits(v.phone) + '|' + nameKey(name), hit = S.users.filter(u => u.role === 'client' && dupWhy({name, email, phone: v.phone}, u).length);
+      if (hit.length && v.dupok !== sig) { let w = f.querySelector('#am-dup'); if (!w) { w = document.createElement('div'); w.id = 'am-dup'; w.className = 'card'; w.setAttribute('role', 'alert'); w.style.borderColor = 'var(--red)'; f.querySelector('button[type=submit]').before(w); } w.innerHTML = '<div style="font-weight:600;color:var(--red)">Already in Members?</div>' + hit.slice(0, 3).map(u => '<div class="sm">' + esc(u.name) + ' · ' + esc(u.email) + ' · ' + dupWhy({name, email, phone: v.phone}, u).join(', ') + '</div>').join('') + '<div class="mut sm" style="margin-top:6px">If this is the same person, cancel and open them in Members. Otherwise tap Add anyway.</div>'; let h = f.querySelector('input[name=dupok]'); if (!h) { h = document.createElement('input'); h.type = 'hidden'; h.name = 'dupok'; f.appendChild(h); } h.value = sig; f.querySelector('button[type=submit]').textContent = 'Add anyway'; w.scrollIntoView({block: 'nearest'}); return; } }
     const phone = fmtPhone(v.phone), mem = v.mem === 'founder', due = mem && !!v.due, through = String(v.through || ''), t = today();
     if (mem && !due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
     if (isLive()) { closeSheet(); rpc('import_members', {p_rows: [{name, email, phone, gender, source: 'added', ...(mem ? (due ? {due: true} : {through}) : {})}]}).then(k => { toast(Number(k) ? name + ' added to Members.' : 'That email is already in Members.'); return hydrate(true); }).catch(() => toast('Could not add them. Nothing was changed. Try again.')).then(() => render()); return; }
@@ -3440,7 +3496,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208110000';
+const APP_VERSION = '20261208111000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
