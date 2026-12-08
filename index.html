@@ -1643,21 +1643,22 @@ function weekCard() {
   const d = wkData();
   if (!d) return `<div class="card row" style="margin-top:16px;justify-content:center;padding:18px"><span class="mut sm">Loading last week…</span></div>`;
   const st = (n, l) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div></div>`;
-  return `<div class="sechd" style="margin-top:16px"><div class="lbl sec">Last week</div><button class="btn o s" data-act="weeksum">Details</button></div><div class="grid3">${st(d.booked, 'booked')}${st(d.fill_pct + '%', 'full')}${st(d.new_members, 'new')}</div>`;
+  const nudge = (d.payment_due ? d.payment_due.length : 0) + (d.lapsed ? d.lapsed.count : 0);
+  return `<div class="sechd" style="margin-top:16px"><div class="lbl sec">Last week</div><button class="btn o s" data-act="weeksum">Details</button></div><div class="grid3">${st(d.booked, 'bookings')}${st(d.new_members, 'new members')}${st(nudge, 'to follow up')}</div>`;
 }
 function weekSheet() {
   const d = wkData(); if (!d) { openSheet('<div class="hd" style="font-size:24px">Weekly summary</div><p class="mut sm">Loading…</p>'); ui.sheetKind = 'week'; return; }
-  const row = (a, b) => `<div class="setrow"><div class="mut sm" style="flex:0 1 auto;max-width:52%">${a}</div><div class="sm" style="font-weight:600;text-align:right;flex:1;min-width:0;overflow-wrap:anywhere">${b}</div></div>`;
-  const names = a => a && a.length ? esc(a.slice(0, 6).join(', ')) + (a.length > 6 ? ' +' + (a.length - 6) + ' more' : '') : 'None';
-  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  const cents = d.sales ? d.sales.cents : 0;
-  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 12px">${wkRange(d)}</div>
-    <div class="grid3"><div class="card stat"><div class="hd big">${d.booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${d.fill_pct}%</div><div class="mut sm">full</div></div><div class="card stat"><div class="hd big">${d.new_members}</div><div class="mut sm">new members</div></div></div>
-    ${d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? `<div class="mut sm" style="margin-top:10px">${d.booked === d.prev_booked ? 'Same bookings as' : Math.abs(d.booked - d.prev_booked) + (d.booked > d.prev_booked ? ' more' : ' fewer') + ' bookings than'} the week before (${d.prev_booked}).</div>` : ''}<div class="lbl sec" style="margin-top:16px">Classes</div><div class="card">${row('Classes held', d.held)}${row('Average booked per class', d.avg)}${row('Busiest', d.busiest ? esc(d.busiest.name) + ', ' + esc(d.busiest.at) + ' (' + d.busiest.booked + '/' + d.busiest.cap + ')' : 'None')}${row('Classes with nobody booked', d.empty_classes)}${d.slots && d.slots.best && d.slots.best.length ? row('Best times (last 4 weeks)', esc(d.slots.best.map(x => x.label + ' (' + x.avg + ')').join(', '))) : ''}${d.slots && d.slots.weakest && d.slots.best.length > 1 ? row('Quietest time', esc(d.slots.weakest.label) + ' (' + d.slots.weakest.avg + ')') : ''}</div>
-    <div class="lbl sec" style="margin-top:16px">Members</div><div class="card">${row('New this week', names(d.new_names))}${row('Total clients', d.clients)}${row('Haven\'t booked in 3+ weeks', d.lapsed && d.lapsed.count ? d.lapsed.count + ': ' + names(d.lapsed.names) : 'None')}${row('Payment due', d.payment_due && d.payment_due.length ? names(d.payment_due.map(x => x.name)) : 'None')}</div>
-    <div class="lbl sec" style="margin-top:16px">Sales</div><div class="card">${row('Purchases', d.sales ? d.sales.count : 0)}${row('Total', money(cents / 100))}<div class="mut sm" style="margin-top:8px">Only you see this. Your Stripe dashboard has the full numbers.</div></div>
-    <div class="lbl sec" style="margin-top:16px">Week ahead · ${wkRange({start: d.next_start, end: d.next_end})}</div><div class="card">${row('Classes', d.next.classes)}${row('Booked so far', d.next.booked)}${row('Open spots', d.next.open)}${row('Nobody booked yet', d.next.empty && d.next.empty.length ? esc(d.next.empty.slice(0, 5).map(x => x.name + ' ' + x.at).join(', ')) + (d.next.empty.length > 5 ? ' +' + (d.next.empty.length - 5) + ' more' : '') : 'None')}</div>
-    <p class="mut sm" style="margin:12px 0 0">Booked means signed up. The app doesn't check who showed up. A copy is emailed to ${esc(me().email || 'you')} every Monday morning.</p>
+  const names = a => esc(a.slice(0, 8).join(', ')) + (a.length > 8 ? ' +' + (a.length - 8) + ' more' : '');
+  const blk = (t, body) => `<div class="lbl sec" style="margin-top:16px">${t}</div><div class="card sm" style="line-height:1.5">${body}</div>`;
+  const due = (d.payment_due || []).map(x => x.name), qn = d.lapsed ? d.lapsed.count : 0, nx = d.next || {}, empty = (nx.empty || []).map(x => x.name + ' ' + x.at);
+  const cmp = d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? ' (' + (d.booked >= d.prev_booked ? 'up' : 'down') + ' from ' + d.prev_booked + ' the week before)' : '';
+  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 0">${wkRange(d)}</div>
+    ${blk('Last week', `<b>${d.booked}</b> bookings across <b>${d.held}</b> classes${cmp}.`)}
+    ${blk('New members', d.new_members ? `<b>${d.new_members}</b> joined: ${names(d.new_names || [])}.` : 'No new sign-ups this week.')}
+    ${due.length || qn ? blk('Worth a message', [due.length ? `<b>${due.length} to pay:</b> ${names(due)}` : '', qn ? `<b>${qn} haven't booked in 3+ weeks:</b> ${names(d.lapsed.names || [])}` : ''].filter(Boolean).join('<br><br>')) : ''}
+    ${blk('Coming up', `<b>${nx.classes || 0}</b> classes next week, <b>${nx.booked || 0}</b> spots booked so far.${empty.length ? `<div class="mut" style="margin-top:4px">Nobody booked yet: ${names(empty)}</div>` : ''}`)}
+    ${d.sales && d.sales.count ? blk('Sales', `<b>${money(d.sales.cents / 100)}</b> from ${d.sales.count} purchase${d.sales.count === 1 ? '' : 's'}. Only you see this.`) : ''}
+    <p class="mut sm" style="margin:12px 0 0">A copy is emailed to ${esc(me().email || 'you')} every Monday morning.</p>
     <button class="btn o full" data-act="close" style="margin-top:12px">Close</button>`);
   ui.sheetKind = 'week';
 }
@@ -3363,7 +3364,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208040000';
+const APP_VERSION = '20261208050000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
