@@ -1632,13 +1632,11 @@ function kSchedule() {
   let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
     h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + weekGrid(true);
-    if (S.me === 'coach') h += `<div style="margin-top:14px"><button class="btn o s" data-act="askday" data-d="${esc(ui.day)}">Cancel a whole day</button></div>`;
     return h + '<p class="mut sm" style="margin-top:14px">Open a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
   }
   h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
   h += `<div class="sechd"><div class="lbl sec">${fmtDate(ui.day)}</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>`;
   h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
-  if (S.me === 'coach' && list.some(c => !isPast(c))) h += `<button class="btn o full" style="margin-top:12px" data-act="askday" data-d="${esc(ui.day)}">Cancel all classes this day</button>`;
   return h + '<p class="mut sm" style="margin-top:14px">A red dot marks a day with an extra class you added.</p>';
 }
 const schedSeg = () => { const m = ui.sview === 'member'; return `<div class="seg" role="tablist" aria-label="Schedule view"><button role="tab" aria-selected="${!m}" class="${m ? '' : 'on'}" data-act="sview" data-v="manage">Manage</button><button role="tab" aria-selected="${m}" class="${m ? 'on' : ''}" data-act="sview" data-v="member">Member view</button></div>`; };
@@ -2313,25 +2311,6 @@ function cancelSheet(c) {
     <label class="f" for="cc-why">Reason (optional)<input id="cc-why" name="why" maxlength="140" placeholder="Kwan is sick, back Thursday" autocomplete="off"></label>
     <button class="btn" type="submit">Cancel class</button><button class="btn o" type="button" data-act="close">Keep it</button></form>`);
 }
-function daySummary(d) {
-  const list = S.classes.filter(c => c.date === d && !isPast(c)), ppl = new Set();
-  list.forEach(c => c.booked.forEach(b => ppl.add(b.u)));
-  return {list, ppl};
-}
-function daySummaryText(d) {
-  if (!d) return 'Pick a day.';
-  const {list, ppl} = daySummary(d);
-  if (!list.length) return 'There are no classes left to cancel on ' + fullDate(d) + '.';
-  return list.length + (list.length === 1 ? ' class' : ' classes') + ' on ' + fullDate(d) + ': ' + list.map(c => esc(c.name) + ' ' + fmtTime(c.time)).join(', ') + '. ' + (ppl.size ? ppl.size + (ppl.size === 1 ? ' client gets' : ' clients get') + ' one alert and package classes go back.' : 'Nobody is booked.');
-}
-function cancelDaySheet(d) {
-  const day = d && d >= today() ? d : today();
-  openSheet(`<form id="cancelday" class="stack" novalidate><div class="hd" style="font-size:24px">Cancel a whole day</div>
-    <label class="f" for="cd-date">Day<input id="cd-date" name="date" type="date" value="${esc(day)}" min="${today()}" required></label>
-    <p class="mut" id="cd-sum" style="margin:0;font-size:14px">${daySummaryText(day)}</p>
-    <label class="f" for="cd-why">Reason (optional)<input id="cd-why" name="why" maxlength="140" placeholder="Kwan is sick, back Thursday" autocomplete="off"></label>
-    <button class="btn" type="submit" id="cd-go"${daySummary(day).list.length ? '' : ' disabled'}>Cancel every class that day</button><button class="btn o" type="button" data-act="close">Keep them</button></form>`);
-}
 function confirmSheet(text, act, id, yes) {
   openSheet(`<div class="hd" style="font-size:24px">${text}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="${act}" data-id="${id}">${yes}</button><button class="btn o" data-act="close">Keep it</button></div>`);
 }
@@ -2425,7 +2404,7 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove', 'askday'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'compose', 'readall', 'askremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
@@ -2461,7 +2440,6 @@ document.addEventListener('click', e => {
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
-    case 'askday': cancelDaySheet(d.d || ui.day); break;
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
@@ -3025,13 +3003,6 @@ document.addEventListener('submit', e => {
     c.booked.forEach(b => notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.' + (why ? ' ' + why : '')));
     cancelLocal(c, why); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); return;
   }
-  if (f.id === 'cancelday') {
-    const d = String(v.date || ''), why = cancelWhy(v.why), {list, ppl} = daySummary(d), btn = f.querySelector('[type=submit]');
-    if (!list.length) return toast('No classes left to cancel on that day.');
-    if (isLive()) { if (btn) btn.disabled = true; rpc('cancel_day', {p_day: d, p_reason: why || null}).then(() => hydrate(true)).then(() => { closeSheet(); render(); toast(list.length + (list.length === 1 ? ' class' : ' classes') + ' cancelled. ' + ppl.size + (ppl.size === 1 ? ' client was' : ' clients were') + ' notified.'); }).catch(e2 => { if (btn) btn.disabled = false; toast(e2.message); }); return; }
-    ppl.forEach(u => { const mine = list.filter(c => c.booked.some(b => b.u === u)); notify(u, 'coachcancel', 'Coach Kwan cancelled ' + (mine.length > 1 ? 'your classes' : 'your class') + ' on ' + fmtDate(d) + ': ' + mine.map(c => c.name + ' ' + fmtTime(c.time)).join(', ') + '. ' + (mine.length > 1 ? 'Your classes were returned.' : 'Your class was returned.') + (why ? ' ' + why : '')); });
-    list.forEach(c => cancelLocal(c, why)); DB.save(); closeSheet(); render(); toast(list.length + (list.length === 1 ? ' class' : ' classes') + ' cancelled. ' + ppl.size + (ppl.size === 1 ? ' client was' : ' clients were') + ' notified.'); return;
-  }
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
     if (!title || !msg) return toast('Add a title and a message.');
@@ -3302,7 +3273,6 @@ document.addEventListener('input', e => {
   if (e.target.form && e.target.form.id === 'annform') annPrev();
   if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
   if (e.target.closest && e.target.closest('#discform')) discSync();
-  if (e.target.id === 'cd-date') { const sm = document.getElementById('cd-sum'), g = document.getElementById('cd-go'); if (sm) sm.innerHTML = daySummaryText(e.target.value); if (g) g.disabled = !daySummary(e.target.value).list.length; }
   if (e.target.id === 'clr-txt') { const g = document.getElementById('clr-go'); if (g) g.disabled = e.target.value.trim().toUpperCase() !== 'DELETE'; }
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
