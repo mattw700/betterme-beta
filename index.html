@@ -684,7 +684,7 @@ const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
 const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
-const contactEmail = () => R('email') || CONTACT_EMAIL;
+const contactEmail = () => CONTACT_EMAIL;   /* members always see info@, whatever an older Rules value says */
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
@@ -2031,7 +2031,6 @@ function rulesSheet() {
   const sel = (k, name) => `<select id="ru-${k}" name="${k}">${RULE_OPTS[k].map(([v, l]) => `<option value="${v}" ${String(v) === String(R(k)) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   openSheet(`<form id="rules" class="stack" novalidate><div class="hd" style="font-size:24px">Business settings</div>
     <label class="f" for="ru-biz">Business name, as clients and the terms show it<input id="ru-biz" name="biz" value="${esc(R('biz'))}" required></label>
-    <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(contactEmail())}"></label>
     <label class="f" for="ru-phone">Contact phone for clients<input id="ru-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R('phone'))}"></label>
     <label class="f" for="ru-cutoff">Clients can cancel in the app${sel('cutoff')}</label>
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: both packs last one month after purchase.</span></label>
@@ -3127,7 +3126,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'rules') {
     if (S.me !== 'coach') return;
-    const biz = String(v.biz || '').trim(), email = String(v.email || '').trim(), phone = String(v.phone || '').trim(), cap = parseInt(v.cap, 10);
+    const biz = String(v.biz || '').trim(), email = CONTACT_EMAIL, phone = String(v.phone || '').trim(), cap = parseInt(v.cap, 10);
     if (!biz) return toast('Add the business name.');
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Check the contact email.');
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
@@ -3407,7 +3406,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208061142';
+const APP_VERSION = '20261208090000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
