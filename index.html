@@ -882,6 +882,9 @@ const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
 const userName = id => (S.users.find(u => u.id === id) || {name:(S.chNames && S.chNames[id]) || 'A member'}).name;
+const onWait = (c, u) => (c.wait || []).findIndex(w => w.u === (u || S.me)) + 1;   /* 1-based place on the waitlist, 0 if not on it */
+const waitBtn = c => viewOnly() ? voBtn('Waitlist') : onWait(c) ? `<button class="btn o s" data-act="askleavewl" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">On list</button>` : `<button class="btn o s" data-act="joinwl" data-id="${c.id}">Waitlist</button>`;
+const waitSub = c => onWait(c) ? '#' + onWait(c) + ' on waitlist' : 'No spots left';
 const count = c => c.booked.length + c.booked.filter(b => b.guest).length + (c.extra || 0);
 /* Founder guest pass: 1 free guest per calendar month. Worked out from the classes themselves, so a cancelled class gives the pass back. */
 const gKey = c => c.date.slice(0, 7);
@@ -955,6 +958,27 @@ function book(c) {
   notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(u)});
   DB.save(); render(); toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.');
 }
+function joinWait(c) {
+  const u = S.me;
+  if (isPast(c)) return toast('That class has already started.');
+  if (count(c) < c.cap) return toast('A spot is open. Tap Book.');
+  if (needSign(() => joinWait(c))) return;
+  if (isLive()) { rpc('join_waitlist', {p_class: c.id}).then(r => hydrate(true).then(() => { render(); toast("You're #" + ((r && r.position) || onWait(c) || 1) + ' on the waitlist. We\'ll book you if a spot opens.'); })).catch(e => toast(e.message)); return; }
+  c.wait = c.wait || []; if (!c.wait.some(w => w.u === u)) c.wait.push({u});
+  DB.save(); render(); toast("You're #" + onWait(c) + " on the waitlist. We'll book you if a spot opens.");
+}
+function leaveWait(c) {
+  if (isLive()) { rpc('leave_waitlist', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); render(); toast('You left the waitlist.'); }).catch(e => toast(e.message)); return; }
+  c.wait = (c.wait || []).filter(w => w.u !== S.me); DB.save(); closeSheet(); render(); toast('You left the waitlist.');
+}
+/* demo only: fill free spots from the waitlist, same order and rules as the server */
+function promoteWait(c) {
+  while (c.wait && c.wait.length && count(c) < c.cap) {
+    const w = c.wait.shift(), r = cover(w.u, c);
+    if (r.ok) { c.booked.push(Object.assign({u:w.u, via:r.via}, r.from ? {from:r.from} : {})); if (r.via === 'credit') useCredit(r.from || w.u); notify(w.u, 'waitlist', 'A spot opened up. You\'re booked into ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.'); }
+    else notify(w.u, 'waitlist', 'A spot opened in ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + ", but we couldn't book you: " + r.why + " You're off the waitlist.");
+  }
+}
 function cancel(c) {
   const u = S.me, b = c.booked.find(x => x.u === u);
   if (!b) return;
@@ -963,6 +987,7 @@ function cancel(c) {
   c.booked = c.booked.filter(x => x.u !== u);
   if (b.via === 'credit') refundCredit(b.from || u);
   notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
+  promoteWait(c);
   DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
 }
 function grant(u, planId, method, amount, note) {
@@ -1111,10 +1136,10 @@ function clsRow(c) {
   const left = c.cap - count(c);
   const btn = past ? ''
     : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
-    : full ? '<span class="pill q">Full</span>'
+    : full ? waitBtn(c)
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
 }
 const DESK_Q = '(min-width:1024px) and (min-height:561px)';
 const isDesk = () => typeof matchMedia !== 'undefined' && matchMedia(DESK_Q).matches;
@@ -1124,10 +1149,10 @@ function wkBar(manage) {
 }
 function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
-  const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
+  const sub = past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots');
   const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
     : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
-    : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
+    : full ? waitBtn(c) : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
 }
 function weekGrid(manage) {
@@ -1257,6 +1282,10 @@ function roster(c) {
   const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
+function waitRoster(c) {
+  const w = c.wait || []; if (!w.length) return '';
+  return `<div class="lbl sec">Waitlist</div>` + w.map((x, i) => `<div class="li">${avi(S.users.find(z => z.id === x.u) || {name:userName(x.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(x.u))}</div><div class="mut sm">#${i + 1} in line. Booked automatically if a spot opens.</div></div></div>`).join('');
+}
 const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
 function gwNeedBtns(c, host) {
   const r = gwOf(c.id, host);
@@ -1268,7 +1297,7 @@ function classSheet(id) {
   ui.clsId = id;
   if (me() && me().role === 'coach') gwLoad(id, () => { if (ui.clsId === id && sheet.classList.contains('on') && !ui.sheetKind) classSheet(id); });
   const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
-  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${acts}`);
+  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`);
 }
 function coachCls(c, removable) {
   const open = false;
@@ -2360,11 +2389,11 @@ function setupSheet() {
 const myNotices = u => S.notices.filter(n => n.to === u).sort((a, b) => b.at - a.at);
 const unreadCount = u => S.notices.filter(n => n.to === u && !n.read).length;
 const bellBtn = u => { const n = unreadCount(u); return `<button class="bell" data-act="bell" aria-label="Notifications${n ? ', ' + n + ' new' : ''}">${ico('bell', 20)}${n ? `<span class="nbadge" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`; };
-const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed', remind:'Class reminder', bookconf:'Booking'};
+const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed', remind:'Class reminder', bookconf:'Booking', waitlist:'Waitlist'};
 function bellSheet() {
   const u = S.me, list = myNotices(u), fresh = new Set(list.filter(n => !n.read).map(n => n.id));
   const rows = list.map(n => { const f = fresh.has(n.id), u2 = f ? ' u' : '';
-    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : ['classmove', 'remind', 'bookconf'].includes(n.kind) ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
+    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : ['classmove', 'remind', 'bookconf', 'waitlist'].includes(n.kind) ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>
     <div class="hd" style="font-size:24px;padding-right:44px">Notifications</div>
     <p class="mut sm" style="margin:4px 0 8px">${fresh.size ? fresh.size + ' new' : 'You\'re all caught up'}</p>
@@ -2496,6 +2525,9 @@ document.addEventListener('click', e => {
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
+    case 'joinwl': { const c = findCls(d.id); if (c) joinWait(c); break; }
+    case 'askleavewl': { const c = findCls(d.id); if (c) confirmSheet('Leave the waitlist for ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '?', 'doleavewl', c.id, 'Leave waitlist'); break; }
+    case 'doleavewl': { const c = findCls(d.id); if (c) leaveWait(c); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
@@ -2850,7 +2882,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm, lli] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
@@ -2867,6 +2899,7 @@ async function hydrate(force) {
       staff ? rpc('imported_member_sources').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
+      q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null
     ]);
@@ -2884,12 +2917,13 @@ async function hydrate(force) {
     const locOf = id => { const l = (locs || []).find(z => z.id === id); return !l || l.is_main ? 'main' : l.id; };
     if (cls) {
       const byC = {}; (bks || []).forEach(b => { (byC[b.class_id] = byC[b.class_id] || []).push(b); });
+      const wlBy = {}; (Array.isArray(wlr) ? wlr : []).forEach(w => { (wlBy[w.class_id] = wlBy[w.class_id] || []).push(w); });
       const cm = {}; (Array.isArray(cnt) ? cnt : []).forEach(r => { cm[r.class_id] = +r.booked || 0; });
       S.noshows = {}; (bks || []).forEach(b => { if (b.no_show_at && idMap[b.user_id]) (S.noshows[idMap[b.user_id]] = S.noshows[idMap[b.user_id]] || []).push(b.no_show_at); });
       S.classes = cls.map(c => {
         const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
     }
     if (pls) {
@@ -3406,7 +3440,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208090000';
+const APP_VERSION = '20261208110000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
