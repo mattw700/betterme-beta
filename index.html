@@ -676,26 +676,22 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {noshow:0, cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => R('email') || CONTACT_EMAIL;
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
-  noshow:[[0, 'Off (no limit)'], [2, 'After 2 no-shows'], [3, 'After 3 no-shows'], [4, 'After 4 no-shows'], [5, 'After 5 no-shows']],
   cutoff:[[0, 'Up to the start of class'], [1, '1 hour before class'], [2, '2 hours before class'], [4, '4 hours before class'], [12, '12 hours before class'], [24, '24 hours before class']],
   credit:[['vagaro', 'Same as Vagaro now'], [30, '30 days after purchase'], [60, '60 days after purchase'], [90, '90 days after purchase'], ['never', 'Never expire']],
   ahead:[[7, '1 week ahead'], [14, '2 weeks ahead'], [21, '3 weeks ahead'], [28, '4 weeks ahead']]
 };
 const optLabel = (k, v) => (RULE_OPTS[k].find(o => String(o[0]) === String(v)) || [v, String(v)])[1];
 const closedText = () => 'Online cancelling closes ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class, so this class counts as used. Message Coach Kwan if you can\'t make it.';
-/* No-shows: Kwan marks who missed a class. They count for 30 days; at Kwan's limit, booking pauses until he clears it. */
+/* No-shows: Kwan marks who missed a class, for his records. No fee; the class stays used. */
 const NS_DAYS = 30;
 const nsList = u => ((S.noshows || {})[u] || []).filter(t => Date.now() - Date.parse(t) < NS_DAYS * 864e5);
 const nsCount = u => nsList(u).length;
-const nsBlocked = u => R('noshow') > 0 && nsCount(u) >= R('noshow');
-const nsText = () => R('noshow') > 0 ? ' If you miss ' + R('noshow') + ' classes without cancelling in ' + NS_DAYS + ' days, booking pauses until you talk to Coach Kwan.' : '';
-const NS_MSG = 'Booking is paused after missed classes. Please message Coach Kwan to book again.';
-const cutText = () => R('cutoff') ? 'Cancel up to ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class. After that, or if you miss class, it counts as used.' + nsText() : 'Cancel any time before class, no late fee.' + nsText();
+const cutText = () => R('cutoff') ? 'Cancel up to ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class. After that, or if you miss class, it counts as used.' : 'Cancel any time before class, no late fee.';
 function planDesc(p) {
   if (!p.credits) return p.desc;
   const c = R('credit');
@@ -903,7 +899,7 @@ function bookSheet(id) {
   else if (guestUsed(u, c)) box = `<div class="card"><div style="font-weight:600">Guest pass used for ${monthName(c)}</div><div class="mut sm">You get a new free guest pass on the 1st of each month.</div></div>`;
   else if (full) box = `<div class="card"><div style="font-weight:600">Class is full</div><div class="mut sm">There isn't a spot for a guest. Your free guest pass is still yours for another ${monthName(c)} class.</div></div>`;
   else box = `<form id="addguest" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div><div style="font-weight:600">Bring a guest, free</div><div class="mut sm">Founder perk: 1 free guest pass each month. Your guest takes one spot in this class.</div></div><label class="f" for="gu-name">Guest's name<input id="gu-name" name="gname" autocomplete="off" autocapitalize="words" maxlength="40" required></label><label class="f" for="gu-email">Guest's email<input id="gu-email" name="gemail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" maxlength="120" required></label><div class="mut sm" style="margin-top:-6px">We'll set up a waiver for them to sign.</div><button class="btn" type="submit">Add guest</button></form>`;
-  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button><button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 12px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><div class="stack">${box}${open ? `<button class="btn o" data-act="askcancel" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Cancel booking</button>` : `<p class="mut sm" style="margin:0;text-align:center">${esc(closedText())}</p>`}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
   ui.sheetKind = 'book';
 }
 const startsAt = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m); return d; };
@@ -940,7 +936,6 @@ function book(c) {
   if (isPast(c)) return toast('That class has already started.');
   if (count(c) >= c.cap) return toast('That class is full.');
   if (tooFar(c)) return toast('Classes open for booking ' + R('ahead') + ' days ahead.');
-  if (nsBlocked(u)) return toast(NS_MSG);
   if (needSign(() => book(c))) return;
   if (isLive()) {
     rpc('book_class', {p_class: c.id}).then(() => hydrate(true)).then(() => toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.')).catch(e => { toast(e.message); if (/membership|package|classes left|payment is due/i.test(e.message)) { ui.tab = 'shop'; render(); } });
@@ -1079,7 +1074,7 @@ function clsRow(c) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c);
   const left = c.cap - count(c);
   const btn = past ? ''
-    : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? '<span class="pill q">Full</span>'
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
@@ -1095,7 +1090,7 @@ function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
   const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
   const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
-    : past ? '<span class="wkb"></span>' : mineB ? `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`
+    : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
 }
@@ -1954,7 +1949,7 @@ function waiverLine(uid) {
   return '<span' + (ok ? ' style="color:var(--good)"' : '') + '>Waiver signed ' + (ok ? '✓ ' : '') + fmtDate(ymd(new Date(w.at))) + (w.guardian ? ' by parent or guardian ' + esc(w.name) : '') + ' · v' + esc(w.v) + '</span>' + (ok ? '' : ' <span class="warn">(update not signed)</span>');
 }
 function rulesCard() {
-  const rows = [['Business name', R('biz')], ['Contact', [contactEmail(), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Pause booking', optLabel('noshow', R('noshow'))], ['Package classes last', optLabel('credit', R('credit'))],
+  const rows = [['Business name', R('biz')], ['Contact', [contactEmail(), R('phone')].filter(Boolean).join(' · ') || 'Not set yet'], ['Cancelling', optLabel('cutoff', R('cutoff'))], ['Package classes last', optLabel('credit', R('credit'))],
     ['Founder challenge discount', founderOff() ? founderOff() + '% off' : 'None'], ['Intro trial', R('trialOnce') ? 'Once per person' : 'Can be bought again'], ['Booking opens', optLabel('ahead', R('ahead'))], ['New class size', R('cap') + ' spots']];
   return '<div class="sechd"><div class="lbl sec">Business settings</div><button class="btn s" data-act="rules">Edit</button></div><div class="card" style="padding:4px 16px">' +
     rows.map(([k, v]) => `<div class="setrow"><div class="sp mut sm">${k}</div><div class="sm" style="font-weight:600;text-align:right;max-width:60%">${esc(v)}</div></div>`).join('') +
@@ -1967,7 +1962,6 @@ function rulesSheet() {
     <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(contactEmail())}"></label>
     <label class="f" for="ru-phone">Contact phone for clients<input id="ru-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R('phone'))}"></label>
     <label class="f" for="ru-cutoff">Clients can cancel in the app${sel('cutoff')}</label>
-    <label class="f" for="ru-noshow">Pause a client's booking${sel('noshow')}<span class="sm">Counts no-shows you mark in the last ${NS_DAYS} days. Cancel late or miss class and the class is used. Clearing a client's no-shows lets them book again.</span></label>
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: both packs last one month after purchase.</span></label>
     <label class="f" for="ru-ahead">Clients can book${sel('ahead')}</label>
     <label class="f" for="ru-cap">Spots in a new class<input id="ru-cap" name="cap" type="number" inputmode="numeric" min="1" max="60" value="${R('cap')}" required></label>
@@ -2168,7 +2162,7 @@ function memCard(uid) {
     <button class="btn s" type="submit">Apply Founder Membership</button>
     <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
-const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}${nsBlocked(uid) ? ' · booking paused' : ''}</span><button class="btn o s" data-act="nsclear" data-u="${esc(uid)}" style="flex:none">Clear</button></div>`; };
+const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
 function memberHTML(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
@@ -2306,7 +2300,7 @@ function bookingsSheet() {
   let last = '';
   mine.forEach(c => {
     if (c.date !== last) { h += `<div class="lbl" style="margin:14px 0 8px">${fullDate(c.date)}</div>`; last = c.date; }
-    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div></div><button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button></div>`;
+    h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div></div>${cancelOpen(c) ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button>` : '<span class="pill k">Booked</span>'}</div>`;
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
 }
@@ -2403,7 +2397,7 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'nsclear', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
@@ -2461,9 +2455,6 @@ document.addEventListener('click', e => {
       if (isLive() && isUuid(d.u)) { rpc('coach_mark_no_show', {p_class: d.id, p_user: d.u, p_flag: on}).then(() => hydrate(true)).then(done).catch(e => toast(e.message)); break; }
       S.noshows = S.noshows || {}; if (on) { b.ns = new Date().toISOString(); (S.noshows[d.u] = S.noshows[d.u] || []).push(b.ns); notify(d.u, 'noshow', 'You missed ' + c.name + ' on ' + fmtDate(c.date) + '. The class was used.'); } else { delete b.ns; S.noshows[d.u] = (S.noshows[d.u] || []).slice(0, -1); }
       DB.save(); done(); break; }
-    case 'nsclear': { const go = () => { memberSheet(d.u); toast('No-shows cleared.'); };
-      if (isLive() && isUuid(d.u)) { rpc('coach_clear_no_shows', {p_user: d.u}).then(() => hydrate(true)).then(go).catch(e => toast(e.message)); break; }
-      S.noshows = S.noshows || {}; S.noshows[d.u] = []; S.classes.forEach(c => c.booked.forEach(b => { if (b.u === d.u) delete b.ns; })); DB.save(); go(); break; }
     case 'import': ui.imp = null; importSheet(); break;
     case 'welcome': { const u = S.users.find(x => x.id === d.u); if (!u || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break; const em = String(u.email || '').toLowerCase(), done = at => { S.welcome = Object.assign({}, S.welcome, {[em]: at}); DB.save(); memberSheet(u.id); render(); };
       if (!isLive()) { done(Date.now()); toast('Demo only: no email is sent in the beta.'); break; }
@@ -3057,7 +3048,7 @@ document.addEventListener('submit', e => {
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
-    S.rules = {biz, email, phone, cap, noshow:num('noshow', v.noshow), cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0)))};
+    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0)))};
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
