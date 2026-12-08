@@ -1610,6 +1610,58 @@ async function annLive(work, msg) {
   catch (e) { toast(e.message || 'Could not save. Try again.'); return false; }
 }
 const annRow = a => ({title: a.title, body: a.body, image_url: a.img || null, link_url: a.url || null, link_label: a.label, starts_on: a.start || null, ends_on: a.end || null, hidden: !!a.hidden});
+/* ---------- Weekly summary (Coach Kwan only) ---------- */
+function wkMonday() { const d = parse(today()); const iso = (d.getDay() + 6) % 7; return addDays(today(), -7 - iso); }
+function wkDemo() {
+  const s = wkMonday(), e = addDays(s, 6), ns = addDays(s, 7), ne = addDays(s, 13), t = today(), now = new Date();
+  const inR = (c, a, b) => c.date >= a && c.date <= b, past = c => new Date(c.date + 'T' + (c.time || '00:00')) <= now;
+  const held = S.classes.filter(c => inR(c, s, e) && past(c)), nx = S.classes.filter(c => inR(c, ns, ne));
+  const booked = held.reduce((a, c) => a + count(c), 0), capacity = held.reduce((a, c) => a + c.cap, 0);
+  const best = held.slice().sort((a, b) => count(b) - count(a))[0];
+  const nw = S.users.filter(u => u.role === 'client' && u.since && u.since >= s && u.since <= e);
+  const sales = S.sales.filter(x => { const d = ymd(new Date(x.at)); return d >= s && d <= e; });
+  return {start: s, end: e, next_start: ns, next_end: ne, held: held.length, cancelled_classes: 0, booked, capacity, fill_pct: capacity ? Math.round(100 * booked / capacity) : 0,
+    avg: held.length ? Math.round(10 * booked / held.length) / 10 : 0, empty_classes: held.filter(c => !count(c)).length,
+    busiest: best && count(best) ? {name: best.name, at: fmtDate(best.date), booked: count(best), cap: best.cap} : null,
+    member_cancels: S.notices.filter(n => n.kind === 'cancel' && ymd(new Date(n.at)) >= s && ymd(new Date(n.at)) <= e).length,
+    new_members: nw.length, new_names: nw.map(u => u.name), clients: S.users.filter(u => u.role === 'client').length,
+    payment_due: S.users.filter(u => u.role === 'client' && isDue(u.id)).map(u => ({name: u.name})),
+    sales: {count: sales.length, cents: Math.round(sales.reduce((a, x) => a + (+x.amount || 0), 0) * 100)},
+    next: {classes: nx.length, booked: nx.reduce((a, c) => a + count(c), 0), open: nx.reduce((a, c) => a + Math.max(c.cap - count(c), 0), 0), empty: nx.filter(c => !count(c)).map(c => ({name: c.name, at: fmtDate(c.date)}))}};
+}
+function wkData() {
+  if (!isLive()) return wkDemo();
+  const w = ui.wk;
+  if (!w || (Date.now() - w.at > 300000 && !w.busy)) {
+    ui.wk = {at: Date.now(), busy: true, d: w && w.d, err: w && w.err};
+    rpc('coach_weekly_summary').then(r => { ui.wk = {at: Date.now(), d: r}; render(); if (ui.sheetKind === 'week') weekSheet(); }).catch(() => { ui.wk = {at: Date.now(), d: w && w.d, err: 1}; });
+  }
+  return ui.wk && ui.wk.d || null;
+}
+const wkRange = d => { const a = parse(d.start), b = parse(d.end), f = x => MN[x.getMonth()] + ' ' + x.getDate(); return f(a) + ' to ' + f(b); };
+function weekCard() {
+  if (!me() || me().role !== 'coach') return '';
+  const d = wkData();
+  if (!d) return `<div class="card row" style="margin-top:16px;justify-content:center;padding:18px"><span class="mut sm">Loading last week…</span></div>`;
+  const st = (n, l) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div></div>`;
+  return `<div class="sechd" style="margin-top:16px"><div class="lbl sec">Last week</div><button class="btn o s" data-act="weeksum">Details</button></div><div class="grid3">${st(d.booked, 'booked')}${st(d.fill_pct + '%', 'full')}${st(d.new_members, 'new')}</div>`;
+}
+function weekSheet() {
+  const d = wkData(); if (!d) { openSheet('<div class="hd" style="font-size:24px">Weekly summary</div><p class="mut sm">Loading…</p>'); ui.sheetKind = 'week'; return; }
+  const row = (a, b) => `<div class="setrow"><div class="mut sm" style="flex:0 1 auto;max-width:52%">${a}</div><div class="sm" style="font-weight:600;text-align:right;flex:1;min-width:0;overflow-wrap:anywhere">${b}</div></div>`;
+  const names = a => a && a.length ? esc(a.slice(0, 6).join(', ')) + (a.length > 6 ? ' +' + (a.length - 6) + ' more' : '') : 'None';
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const cents = d.sales ? d.sales.cents : 0;
+  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 12px">${wkRange(d)}</div>
+    <div class="grid3"><div class="card stat"><div class="hd big">${d.booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${d.fill_pct}%</div><div class="mut sm">full</div></div><div class="card stat"><div class="hd big">${d.new_members}</div><div class="mut sm">new members</div></div></div>
+    <div class="lbl sec" style="margin-top:16px">Classes</div><div class="card">${row('Classes held', d.held)}${row('Average booked per class', d.avg)}${row('Busiest', d.busiest ? esc(d.busiest.name) + ', ' + esc(d.busiest.at) + ' (' + d.busiest.booked + '/' + d.busiest.cap + ')' : 'None')}${row('Classes with nobody booked', d.empty_classes)}${row('Classes you cancelled', d.cancelled_classes)}${row('Members who cancelled', d.member_cancels)}</div>
+    <div class="lbl sec" style="margin-top:16px">Members</div><div class="card">${row('New this week', names(d.new_names))}${row('Total clients', d.clients)}${row('Payment due', d.payment_due && d.payment_due.length ? names(d.payment_due.map(x => x.name)) : 'None')}</div>
+    <div class="lbl sec" style="margin-top:16px">Sales</div><div class="card">${row('Purchases', d.sales ? d.sales.count : 0)}${row('Total', money(cents / 100))}<div class="mut sm" style="margin-top:8px">Only you see this. Your Stripe dashboard has the full numbers.</div></div>
+    <div class="lbl sec" style="margin-top:16px">Week ahead · ${wkRange({start: d.next_start, end: d.next_end})}</div><div class="card">${row('Classes', d.next.classes)}${row('Booked so far', d.next.booked)}${row('Open spots', d.next.open)}${row('Nobody booked yet', d.next.empty && d.next.empty.length ? esc(d.next.empty.slice(0, 5).map(x => x.name + ' ' + x.at).join(', ')) + (d.next.empty.length > 5 ? ' +' + (d.next.empty.length - 5) + ' more' : '') : 'None')}</div>
+    <p class="mut sm" style="margin:12px 0 0">Booked means signed up. The app doesn't check who showed up. A copy is emailed to ${esc(me().email || 'you')} every Monday morning.</p>
+    <button class="btn o full" data-act="close" style="margin-top:12px">Close</button>`);
+  ui.sheetKind = 'week';
+}
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
@@ -1620,6 +1672,7 @@ function kToday() {
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; }
+  h += weekCard();
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -2407,6 +2460,7 @@ document.addEventListener('click', e => {
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'weeksum': weekSheet(); break;
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'leads': case 'leadst': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? No late fee.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
@@ -3310,7 +3364,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261207191000';
+const APP_VERSION = '20261208030000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
