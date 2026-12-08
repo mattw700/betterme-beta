@@ -1,5 +1,5 @@
--- BetterMe Fitness patch 018: automatic "thanks for coming" email, plus one 2-week nudge, to guests.
--- Apply in the Supabase SQL editor (no drop statements). Rollback: patch_018_rollback.sql
+-- BetterMe Fitness patch 024: automatic "thanks for coming" email, plus one 2-week nudge, to guests.
+-- Apply in the Supabase SQL editor (no drop statements). Rollback: patch_024_rollback.sql
 --
 -- Rules
 --  * A guest gets ONE thank-you email ever (per email address), and ONE nudge 14 days after the class if they still haven't joined, after they attended a class with a member.

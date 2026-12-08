@@ -9,6 +9,7 @@ const TITLES: Record<string, string> = {
   classmove: "Class time changed",
   msg: "Coach Kwan",
   sale: "New sale",
+  vagaro: "Cancel Vagaro",
   chal: "Challenge",
   class: "New class added",
   bookconf: "Booking",

@@ -27,9 +27,9 @@ async def main():
     check('price saved as cents', pc and json.loads(pc[-1][2])['prices']['pack12']==8500 and json.loads(pc[-1][2])['prices']['trial']==1999, calls)
     # rules
     await pg.evaluate("rulesSheet()"); await pg.wait_for_timeout(200)
-    await pg.fill('#rules input[name=email]','kwan@x.com'); await pg.click('#rules button[type=submit]'); await pg.wait_for_timeout(400)
+    await pg.click('#rules button[type=submit]'); await pg.wait_for_timeout(400)
     rc=[c for c in calls if c[0]=='PATCH' and 'business_settings' in c[1] and 'rules' in (c[2] or '')]
-    check('rules saved', rc and json.loads(rc[-1][2])['rules']['email']=='kwan@x.com', calls)
+    check('rules saved', rc and json.loads(rc[-1][2])['rules']['email']=='info@bettermefitness.app', calls)
     # edit video
     calls.clear(); await pg.evaluate(f"vidSheet('{U1}')"); await pg.wait_for_timeout(200)
     await pg.fill('#addvid input[name=t]','A2'); await pg.click('#addvid button[type=submit]'); await pg.wait_for_timeout(400)

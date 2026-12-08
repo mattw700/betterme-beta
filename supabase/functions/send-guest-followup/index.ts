@@ -1,4 +1,4 @@
-// Sends the "thanks for coming" email and the 2-week nudge to guests. Called hourly by pg_cron (patch 018), not by the app.
+// Sends the "thanks for coming" email and the 2-week nudge to guests. Called hourly by pg_cron (patch 024), not by the app.
 // Auth: x-push-secret header = PUSH_WEBHOOK_SECRET (cron), or the coach's own sign-in token (manual send). Deploy with JWT verification OFF.
 // Who is due, and the one-email-per-guest rule, live in the database function guest_followup_claim.
 // Secrets: RESEND_API_KEY, PUSH_WEBHOOK_SECRET (already set). Optional: WELCOME_FROM, WELCOME_REPLY_TO.
