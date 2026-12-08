@@ -1,4 +1,4 @@
--- BetterMe Fitness patch 017: Kwan can add an optional reason when cancelling a class (members see it in the alert).
+-- BetterMe Fitness patch 018: Kwan can add an optional reason when cancelling a class (members see it in the alert).
 -- Package classes still go back. cancel_class(uuid) keeps working exactly as before.
 
 -- internal worker, not callable from the app

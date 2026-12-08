@@ -75,6 +75,7 @@ async def main():
           await pg.evaluate("document.querySelectorAll('[data-act=member]')[0].click()"); await pg.screenshot(path=f'{SHOTS}/{w}x{h}-coach-members.png')
       else:
         await go(pg,'members'); await pg.evaluate("document.querySelector('[data-act=member]').click()"); await pg.wait_for_timeout(150)
+        await pg.evaluate("ui.memTab='g'; document.querySelector('[data-act=memtab][data-t=g]').click()"); await pg.wait_for_timeout(150)
         txt=await pg.evaluate("document.getElementById('sheet').innerText")
         check(f'{tag} members sheet: phone keeps the full note label',('Note, for your records (optional)' in txt),txt[:200])
         check(f'{tag} members: no highlighted row or mrow class on phone',await pg.evaluate("document.querySelectorAll('.li.sel,.li.mrow').length===0"))

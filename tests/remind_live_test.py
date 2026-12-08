@@ -34,7 +34,7 @@ async def main():
         check('reminder toggle loaded OFF from server', await sw('remind') == 'false', await sw('remind'))
         check('confirmation toggle loaded ON from server', await sw('confirm') == 'true')
         txt = await pg.inner_text('#app') if await pg.query_selector('#app') else await pg.inner_text('body')
-        check('wording: about 2 hours, no "still to be decided"', 'About 2 hours before' in txt and 'still to be decided' not in txt)
+        check('wording: about 2 hours, no "still to be decided"', 'The evening before, and about 2 hours before' in txt and 'still to be decided' not in txt)
         calls.clear(); await pg.click('[data-act=pref][data-k=remind]'); await pg.wait_for_timeout(300)
         rp = [c for c in calls if 'set_notice_pref' in c[1]]
         check('tapping reminder sends set_notice_pref remind=true', rp and json.loads(rp[0][2]) == {'p_key': 'remind', 'p_on': True}, rp)
