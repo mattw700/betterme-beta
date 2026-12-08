@@ -469,9 +469,10 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .mpanel .stack>label.f{justify-content:space-between}
 .mpanel .stack>.btn{min-height:48px;margin:0}
 .mpanel .stack>.btn[data-act=give]:nth-last-child(2){grid-column:1/-1}
-.mpanel .stack>.btn[data-act=give],.mpanel .stack>.btn[data-act=endplan]{min-height:36px;height:36px;font-size:14px}
-.mpanel .stack>.card:last-of-type{padding:6px 10px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:36px}
-.mpanel .stack>.card:last-of-type>div{font-size:13.5px;line-height:1.2}
+.mpanel .stack>.btn[data-act=give],.mpanel .stack>.btn[data-act=endplan]{min-height:36px;font-size:14px}
+.noplan{padding:8px 12px;border-radius:14px;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;justify-content:center;text-align:center;min-height:46px}
+.mpanel .noplan{min-height:36px}
+.noplan>div{font-size:14px;line-height:1.25}
 .upnone{margin:8px 0 2px}
 .upmore summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;padding:4px 0;min-height:24px}
 .upmore{margin-bottom:2px}
@@ -2250,7 +2251,7 @@ function memberHTML(uid, tabs) {
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' && tabs ? '<div class="mtabs" role="tablist">' + [['m', 'Membership'], ['d', 'Discount'], ['g', 'Give']].map(t => `<button type="button" role="tab" class="mtab${(ui.memTab || 'm') === t[0] ? ' on' : ''}" aria-selected="${(ui.memTab || 'm') === t[0]}" data-act="memtab" data-u="${esc(uid)}" data-t="${t[0]}">${t[1]}</button>`).join('') + '</div>' : ''}${u.role === 'client' ? '<div class="mt mt-m">' + memCard(uid) + '</div><div class="mt mt-d">' + discCard(uid) + '</div>' : ''}<div class="mt mt-g"><div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
-    ${p && p.end >= today() ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : `<div class="card" style="text-align:center"><div style="font-weight:600">No active plan</div><div class="mut sm">Give a plan or apply a membership above.</div></div>`}
+    ${p && p.end >= today() ? `<button class="btn o s" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">End current plan today</button>` : `<div class="card noplan"><div style="font-weight:600">No active plan</div><div class="mut sm">Give a plan or apply a membership above.</div></div>`}
     <button class="btn s" data-act="close">Done</button></div></div>`}</div>`);
 }
 const phoneDigits = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
@@ -3402,7 +3403,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208054000';
+const APP_VERSION = '20261208081500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
