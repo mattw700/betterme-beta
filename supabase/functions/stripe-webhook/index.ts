@@ -61,6 +61,9 @@ Deno.serve(async (req) => {
         const { error } = await admin.rpc('renew_membership', { p_sub: act.subscription, p_ends_on: ends, p_ref: act.invoiceId, p_amount_cents: act.amount });
         if (error) throw error;
       }
+    } else if (act.kind === 'failed') {
+      const { error } = await admin.rpc('stripe_payment_failed', { p_sub: act.subscription });
+      if (error) throw error;
     }
     return new Response(JSON.stringify({ received: true, action: act.kind }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) {

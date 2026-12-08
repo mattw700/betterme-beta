@@ -1,5 +1,5 @@
--- patch_020: duplicate accounts and email mix-ups.
--- Run in Supabase > SQL Editor. Rollback: patch_020_rollback.sql. No removal statements.
+-- patch_022: duplicate accounts and email mix-ups.
+-- Run in Supabase > SQL Editor. Rollback: patch_022_rollback.sql. No removal statements.
 --
 --  1. merge_members(from, to): coach only. Moves everything from a duplicate ACCOUNT onto the one you keep
 --     (bookings, plans, credits, challenges, comments, waiver signatures, notices, reminders, push devices, shared
