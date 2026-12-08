@@ -1115,9 +1115,9 @@ function wkCard(c, manage) {
   if (manage) { const n = count(c), pct = Math.min(100, Math.round(n / Math.max(1, c.cap) * 100)); return `<button class="wkc wkm${past ? ' past' : ''}${ui.selCls === c.id ? ' sel' : ''}" data-act="selcls" data-id="${c.id}" aria-haspopup="dialog"><span class="hd wkt">${fmtTime(c.time)}</span><span class="wkn" title="${esc(c.name)}">${esc(c.name)}</span><span class="wkfill" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut sm">${n} / ${c.cap} booked</span></button>`; }
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
 }
-function weekGrid(manage) {
+function weekGrid(manage, noBar) {
   const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
-  let h = wkBar(manage) + '<div class="wkgrid">';
+  let h = (noBar ? '' : wkBar(manage)) + '<div class="wkgrid">';
   for (let i = 0; i < 7; i++) {
     const d = addDays(today(), ui.wk * 7 + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
     h += `<div class="wkcol"><div class="wkhd${d === today() ? ' on' : ''}">${d === today() ? 'Today' : DN[dow(d)]}<b>${parse(d).getDate()}</b></div>${list.length ? list.map(c => wkCard(c, manage)).join('') : '<div class="wkno">No classes</div>'}</div>`;
@@ -1658,7 +1658,7 @@ function kSchedule() {
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
-    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + (wide() ? '<div class="schedcols"><div>' + weekGrid(true) + '</div><aside class="card mpanel schedpanel" aria-label="Class details">' + (c => c ? classBody(c, classActs(c)) : '<div class="mut sm" style="padding:20px 4px;text-align:center">Select a class to see who is booked.</div>')(findCls(ui.selCls)) + '</aside></div>' : weekGrid(true));
+    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + (wide() ? wkBar(true) + '<div class="schedcols"><div>' + weekGrid(true, true) + '</div><aside class="card mpanel schedpanel" aria-label="Class details">' + (c => c ? classBody(c, classActs(c)) : '<div class="mut sm" style="padding:20px 4px;text-align:center">Select a class to see who is booked.</div>')(findCls(ui.selCls)) + '</aside></div>' : weekGrid(true));
     return h + '<p class="mut sm" style="margin-top:14px">Select a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
   }
   h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
@@ -1707,7 +1707,7 @@ function mrowDesk(u, cat) {
 function kMembers() {
   const cl = S.users.filter(u => u.role === 'client').sort((a, b) => isDue(b.id) - isDue(a.id)), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
-  let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members') + (dk && cl.length ? '<div class="memcols"><div>' : '');
+  let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members');
   const dues = cl.filter(u => isDue(u.id));
   const mcat = u => u.pending ? 'x' : isDue(u.id) ? 'due' : (S.plans[u.id] && S.plans[u.id].credits !== undefined && S.plans[u.id].credits <= 1 && S.plans[u.id].end >= today()) ? 'low' : 'ok', mnw = u => !u.pending && !signed(u.id);
   const mfs = {all:['All', () => true], due:['Payment due', u => mcat(u) === 'due'], low:['Low credits', u => mcat(u) === 'low'], nw:['No waiver', mnw]};
@@ -1715,7 +1715,8 @@ function kMembers() {
   const mf = mfs[ui.mf][1];
   if (dk && cl.length) h += '<div class="mtools"><input type="search" id="mq" class="mq" placeholder="Search members" aria-label="Search members" autocomplete="off"><div class="mchips">' + Object.keys(mfs).map(k => `<button class="mchip${ui.mf === k ? ' on' : ''}" data-act="mfilter" data-k="${k}">${mfs[k][0]} <b>${cl.filter(mfs[k][1]).length}</b></button>`).join('') + '</div></div>';
   if (S.me === 'coach' && dues.length) h += `<div class="card" style="border-color:var(--red);margin-bottom:12px" role="status"><div style="font-weight:600;color:var(--red)">${dues.length} ${dues.length === 1 ? 'member needs' : 'members need'} to pay</div><div class="mut sm">${dues.map(u => esc(u.name)).join(' and ')} can't book until paid. Tap a name below to call or message.</div></div>`;
-  h += cl.length ? `<div class="card${dk ? ' mtable' : ''}" style="padding:4px ${dk ? 6 : 16}px">${dk ? '<div class="mgrid mhead" aria-hidden="true"><span>Member</span><span>Plan</span><span>Credits / expires</span><span>Waiver</span><span>Status</span></div>' : ''}` + cl.filter(mf).map(u => { if (dk) return mrowDesk(u, mcat(u)); const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? (u.src === 'added' ? 'Added' : 'Imported') : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+  if (dk && cl.length) h += '<div class="memcols"><div>';
+  h += cl.length ? `<div class="card${dk ? ' mtable' : ''}" style="padding:4px ${dk ? 6 : 16}px">${dk ? '<div class="mgrid mhead" aria-hidden="true"><span>Member</span><span>Plan</span><span>Credits / renews</span><span>Waiver</span><span>Status</span></div>' : ''}` + cl.filter(mf).map(u => { if (dk) return mrowDesk(u, mcat(u)); const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? (u.src === 'added' ? 'Added' : 'Imported') : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">' + (u.src === 'added' ? 'Added' : 'Imported') + ' · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending ? '' : signed(u.id) ? '<div class="sm" style="color:var(--good)">Waiver signed ✓</div>' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem) + '</aside></div>';
@@ -3353,7 +3354,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208041842';
+const APP_VERSION = '20261208051007';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
