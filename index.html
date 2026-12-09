@@ -182,6 +182,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .cl{font-weight:700;font-size:15px}
 .cv{font-size:14px;color:var(--mut,#A0A0A8);overflow-wrap:break-word}
 .card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
+.suset:disabled{opacity:.55}.suset:disabled input{cursor:not-allowed}
 .stack{display:flex;flex-direction:column;gap:10px}
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
@@ -1384,6 +1385,8 @@ const founderOff = () => Math.min(100, Math.max(0, Math.round(Number(R('founderO
 const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founderOff()) / 100) : chFee(ch);
 /* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
    Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
+/* TEMPORARY: Create account is shown but locked until Coach Kwan opens sign-ups. REMOVE (set true) when fully live. */
+const SIGNUPS_OPEN = false;
 let DISC_LIVE = true;   // member_discounts table applied Dec 5 2026
 const discOn = () => !isLive() || DISC_LIVE;
 const addMonths = (s, n) => { const d = parse(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); };
@@ -2172,11 +2175,11 @@ function login() {
   return `<div class="login lg"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
-    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
+    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>${SIGNUPS_OPEN ? '' : '<p class="mut sm" style="margin:-4px 0 0">New sign-ups open soon. Coach Kwan will let you know.</p>'}<fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit"${SIGNUPS_OPEN ? '' : ' disabled'}>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
       <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
-      <button class="btn" type="submit">Create account</button></form>
+      <button class="btn" type="submit">Create account</button></fieldset></form>
     <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
     <div class="testbox"><div class="testhd"><b>TESTING ONLY</b><span>Remove before launch</span></div><div class="grid3"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button><button class="btn o" data-act="as" data-u="u1">Test client</button></div></div></div>`;
@@ -3175,6 +3178,7 @@ document.addEventListener('submit', e => {
     return;
   }
   if (f.id === 'signup') {
+    if (!SIGNUPS_OPEN) return toast('New sign-ups open soon.');
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
@@ -3624,7 +3628,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209005500';
+const APP_VERSION = '20261209011500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
