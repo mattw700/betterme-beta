@@ -18,6 +18,7 @@ Deno.serve(async (req) => {
     if (!plan) return json({ error: 'No monthly membership to cancel.' }, 400);
     const stripe = new Stripe(Deno.env.get('STRIPE_KEY')!, { httpClient: Stripe.createFetchHttpClient() });
     await stripe.subscriptions.update(plan.stripe_subscription_id, { cancel_at_period_end: true });
+    await admin.from('plans').update({ cancelled_at: new Date().toISOString() }).eq('id', plan.id); // stops the renewal reminder
     const [{ data: me }, { data: coach }] = await Promise.all([
       admin.from('profiles').select('name').eq('id', uid).single(),
       admin.from('profiles').select('id').eq('role', 'coach').order('created_at').limit(1).maybeSingle(),

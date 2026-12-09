@@ -17,7 +17,7 @@ async def main():
       async def h(r):
         u = r.request.url; path = u.split('supabase.co')[1]; calls.append((r.request.method, path[:60], r.request.post_data))
         body = '[]' if 'rest/v1' in u else '{}'
-        if 'notice_prefs' in path: body = json.dumps([{'remind': False, 'confirm': True}])
+        if 'notice_prefs' in path: body = json.dumps([{'remind': False, 'confirm': True, 'checkin': True, 'low': False, 'renew': True}])
         if 'notices?' in path: body = json.dumps([{'id': 'n1', 'kind': 'remind', 'body': 'HIIT starts at 9:00 AM at Main Studio. See you there!', 'created_at': '2026-12-06T14:00:00Z', 'read': False}, {'id': 'n2', 'kind': 'bookconf', 'body': "You're booked: HIIT, Mon, Dec 7 9:00 AM.", 'created_at': '2026-12-06T13:00:00Z', 'read': False}])
         if 'signatures' in path: body = json.dumps([{'doc': d, 'version': '1.0', 'signed_at': '2026-12-01T00:00:00Z', 'signed_name': 'Pat'} for d in ('waiver', 'terms', 'privacy')])
         if 'profiles' in path: body = json.dumps([{'id': U, 'name': 'Pat', 'email': 'p@x.com', 'phone': '', 'role': 'client', 'avatar': None}])
@@ -39,8 +39,13 @@ async def main():
         rp = [c for c in calls if 'set_notice_pref' in c[1]]
         check('tapping reminder sends set_notice_pref remind=true', rp and json.loads(rp[0][2]) == {'p_key': 'remind', 'p_on': True}, rp)
         check('toggle now on', await sw('remind') == 'true')
-        calls.clear(); await pg.click('[data-act=pref][data-k=low]'); await pg.wait_for_timeout(200)
-        check('"Low on classes" stays local (no server call)', not [c for c in calls if 'set_notice_pref' in c[1]])
+        check('all five switches shown, no "Coming soon"', all([await pg.query_selector(f'[data-act=pref][data-k={k}]') for k in ('remind', 'checkin', 'confirm', 'low', 'renew')]) and 'Coming soon' not in txt)
+        check('low loaded OFF, checkin/renew ON from server', await sw('low') == 'false' and await sw('checkin') == 'true' and await sw('renew') == 'true')
+        for k in ('checkin', 'low', 'renew'):
+          want = await sw(k) != 'true'
+          calls.clear(); await pg.click(f'[data-act=pref][data-k={k}]'); await pg.wait_for_timeout(250)
+          rp = [c for c in calls if 'set_notice_pref' in c[1]]
+          check(f'tapping {k} sends set_notice_pref', rp and json.loads(rp[0][2]) == {'p_key': k, 'p_on': want}, rp)
         await pg.evaluate("bellSheet()"); await pg.wait_for_timeout(700)
         t = await pg.evaluate("document.getElementById('sheet').textContent")
         check('bell shows reminder and booking alerts', 'Class reminder' in t and 'HIIT starts at 9:00 AM' in t and "You're booked" in t and 'Booking' in t, t[:200])
