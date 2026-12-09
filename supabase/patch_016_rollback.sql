@@ -1,4 +1,3 @@
--- Rollback for patch_016 (weekly summary). Also run the unschedule line if the cron job was added.
--- select cron.unschedule('betterme-weekly-summary');
-drop function if exists public.coach_weekly_summary(date);
-drop function if exists public.weekly_summary_core(date);
+select cron.unschedule('betterme-day-before');
+drop function if exists public.send_day_before_reminders();
+drop table if exists public.class_day_reminders;

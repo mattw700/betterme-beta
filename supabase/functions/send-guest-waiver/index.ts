@@ -40,8 +40,8 @@ Deno.serve(async (req) => {
   const { data: rows } = await asUser.rpc("guest_waiver_status", { p_class: cid });
   const mine = (rows ?? []).find((r: { host_id: string; signed: boolean }) => r.host_id === u.user.id && !r.signed) ?? (rows ?? []).find((r: { signed: boolean }) => !r.signed);
   if (!mine) return json({ error: "There is no unsigned guest on that class." }, 404);
-  const { data: link, error: le } = await asUser.rpc("guest_waiver_link", { p_id: mine.id });
-  if (le || !link) return json({ error: "Guest not found." }, 404);
+  const { data: link, error: le } = await asUser.rpc("guest_waiver_email_claim", { p_id: mine.id });
+  if (le || !link) return json({ error: le?.message ?? "Guest not found." }, le ? 429 : 404);
 
   const [{ data: c }, { data: me }] = await Promise.all([
     asUser.from("classes").select("name, starts_at").eq("id", cid).maybeSingle(),

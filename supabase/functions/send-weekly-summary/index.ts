@@ -1,4 +1,4 @@
-// Emails Coach Kwan the weekly summary (last Mon-Sun plus the week ahead). Started every Monday by pg_cron (see supabase/patch_016_cron.sql).
+// Emails Coach Kwan the weekly summary (last Mon-Sun plus the week ahead). Started every Monday by pg_cron (see supabase/patch_030_cron.sql).
 // Auth: header x-push-secret must equal the PUSH_WEBHOOK_SECRET secret (same one send-push uses). Deploy with JWT verification OFF.
 // Secrets: RESEND_API_KEY (already set). Optional: WELCOME_FROM, WELCOME_REPLY_TO. Sends only to the coach's profile email.
 import { createClient } from "npm:@supabase/supabase-js@2";

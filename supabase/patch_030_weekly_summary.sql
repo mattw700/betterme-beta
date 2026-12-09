@@ -1,5 +1,5 @@
--- patch_016: weekly summary for Coach Kwan (attendance, new members, week ahead, sales).
--- Run in Supabase > SQL Editor. Rollback: patch_016_rollback.sql. Adds functions only: no tables, no changes to existing data.
+-- patch_030: weekly summary for Coach Kwan (attendance, new members, week ahead, sales).
+-- Run in Supabase > SQL Editor. Rollback: patch_030_rollback.sql. Adds functions only: no tables, no changes to existing data.
 --
 --  * weekly_summary_core(p_start)  Builds the numbers for the Mon-Sun week that starts on p_start (Chicago time),
 --                                  plus the week after it. Locked to the server (service role): nobody on the web can call it.

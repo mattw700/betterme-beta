@@ -60,8 +60,8 @@ async def main():
           await pg.evaluate(f"document.querySelectorAll('[data-act=member]')[{who}].click()"); await pg.wait_for_timeout(80)
           m=await pg.evaluate("""(()=>{const r=e=>{const b=e.getBoundingClientRect();return {t:Math.round(b.top*10)/10,b:Math.round(b.bottom*10)/10,l:Math.round(b.left),r:Math.round(b.right)}};
             const pl=document.getElementById('gv-plan'),no=document.getElementById('gv-note'),g=document.querySelector('.mpanel [data-act=give]'),e=document.querySelector('.mpanel [data-act=endplan]');
-            const sel=document.querySelector('.li.sel');
-            return {pl:pl&&r(pl),no:no&&r(no),g:g&&r(g),e:e&&r(e),sel:sel?getComputedStyle(sel).boxShadow:'',nsel:document.querySelectorAll('.li.sel').length,
+            const sel=document.querySelector('.li.sel,.mgrid.sel');
+            return {pl:pl&&r(pl),no:no&&r(no),g:g&&r(g),e:e&&r(e),sel:sel?getComputedStyle(sel).boxShadow:'',nsel:document.querySelectorAll('.li.sel,.mgrid.sel').length,
               side:document.getElementById('main').scrollWidth>document.getElementById('main').clientWidth+1,
               panelSide:document.querySelector('.mpanel').scrollWidth>document.querySelector('.mpanel').clientWidth+1}})()""")
           check(f'{tag} members #{who}: select and note boxes line up (top and bottom)',abs(m['pl']['t']-m['no']['t'])<=0.6 and abs(m['pl']['b']-m['no']['b'])<=0.6,m)
@@ -75,6 +75,7 @@ async def main():
           await pg.evaluate("document.querySelectorAll('[data-act=member]')[0].click()"); await pg.screenshot(path=f'{SHOTS}/{w}x{h}-coach-members.png')
       else:
         await go(pg,'members'); await pg.evaluate("document.querySelector('[data-act=member]').click()"); await pg.wait_for_timeout(150)
+        await pg.evaluate("ui.memTab='g'; document.querySelector('[data-act=memtab][data-t=g]').click()"); await pg.wait_for_timeout(150)
         txt=await pg.evaluate("document.getElementById('sheet').innerText")
         check(f'{tag} members sheet: phone keeps the full note label',('Note, for your records (optional)' in txt),txt[:200])
         check(f'{tag} members: no highlighted row or mrow class on phone',await pg.evaluate("document.querySelectorAll('.li.sel,.li.mrow').length===0"))
