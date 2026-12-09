@@ -4,6 +4,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+.em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;font-size:16px;font-weight:600;margin:2px 0 8px}
 *{box-sizing:border-box;margin:0}html{overflow-x:hidden;background:#150f14;color-scheme:dark}
 body{min-height:100vh;min-height:100dvh;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#fff;background:var(--bg);position:relative;overflow-x:hidden;line-height:1.45}
 .art{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
@@ -131,7 +132,7 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 <label for="si-em">Email</label><input id="si-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
 <div class="merr" id="si-e1" role="alert"></div><button class="btn" type="submit" id="si-b1">Email me a code</button>
 <span class="mlink">New here? <a href="../?app=join">Join BetterMe</a></span></form>
-<form id="si-f2" novalidate hidden><h2>Enter your code</h2><p>We emailed a 6-digit code to <b id="si-to"></b>. It can take a minute, and it may land in spam.</p>
+<form id="si-f2" novalidate hidden><h2>Enter your code</h2><p>We emailed a 6-digit code to:</p><div id="si-to" class="em1"></div><p>Type it below. It can take a minute, and it may land in spam.</p>
 <label for="si-cd">Code</label><input id="si-cd" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
 <div class="merr" id="si-e2" role="alert"></div><button class="btn" type="submit" id="si-b2">Verify</button><button class="btn o" type="button" id="si-re">Send a new code</button></form>
 </div></div>
@@ -150,7 +151,8 @@ function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
   if(!/signups? not allowed|not found|no user|otp/i.test(err.message||'')){errEl.textContent=err.message;return}
   return call('/rest/v1/rpc/is_imported_member',{p_email:em}).then(function(y){if(y===true)return call('/auth/v1/otp',{email:em,create_user:true,data:{}}).then(next);noAcct()},function(){noAcct()})
  }).catch(function(e){errEl.textContent=e.message}).then(done)}
-function toCode(){$('si-to').textContent=email;$('si-f1').hidden=true;$('si-f2').hidden=false;$('si-cd').value='';$('si-e2').textContent='';setTimeout(function(){$('si-cd').focus()},50)}
+function fitEm(e){e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize);while(f>10&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}}
+function toCode(){$('si-to').textContent=email;$('si-f1').hidden=true;$('si-f2').hidden=false;fitEm($('si-to'));$('si-cd').value='';$('si-e2').textContent='';setTimeout(function(){$('si-cd').focus()},50)}
 $('si-f1').onsubmit=function(e){e.preventDefault();var em=$('si-em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('si-e1').textContent='Enter a valid email.';return}email=em;send(em,$('si-b1'),$('si-e1'),toCode)};
 $('si-re').onclick=function(){send(email,$('si-re'),$('si-e2'),function(){$('si-e2').style.color='#4CC38A';$('si-e2').textContent='New code sent.';setTimeout(function(){$('si-e2').style.color=''},3000)})};
 var busy=false;
