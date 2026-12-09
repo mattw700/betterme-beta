@@ -49,6 +49,7 @@ h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-
 </head>
 <body>
 <div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
+<script>/* public visitors without a session land on the marketing page; the Home Screen app, signed-in browsers, email links and ?app skip it */(function(){try{var l=location,q=l.search;if(/[?&]app\b/.test(q)){sessionStorage.setItem("bm_app","1");return}if(/index\.html$/.test(l.pathname)||/[?&](v|email)=/.test(q)||l.hash||sessionStorage.getItem("bm_app")||localStorage.getItem("betterme-auth-v1")||navigator.standalone||matchMedia("(display-mode:standalone)").matches)return;l.replace("join/")}catch(e){}})();</script>
 <script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
@@ -181,6 +182,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .cl{font-weight:700;font-size:15px}
 .cv{font-size:14px;color:var(--mut,#A0A0A8);overflow-wrap:break-word}
 .card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
+.suset:disabled{opacity:.55}.suset:disabled input{cursor:not-allowed}
 .stack{display:flex;flex-direction:column;gap:10px}
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
@@ -211,6 +213,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .discln{margin-top:4px;color:var(--red)}.discln b{font-weight:600}.discln .mut{font-weight:400}
 .founderoff b{color:var(--red);font-size:20px;font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--red);color:#0B0B0C;white-space:nowrap}
+.cicard{border-color:var(--red);box-shadow:0 0 22px rgba(230,55,60,.25)}.cicard.done{border-color:rgba(76,195,138,.45);box-shadow:none}.pill.cidone{background:rgba(76,195,138,.15);color:var(--good);border:1px solid rgba(76,195,138,.4)}
 .pill.q{background:var(--card2);color:var(--mut)}
 .pill.g{background:transparent;border:1px solid #5A5A60;color:var(--ink)}
 .btn{min-height:46px;border-radius:14px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:15px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -220,6 +223,19 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .btn.full{width:100%}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,nav button:focus-visible,.av:focus-visible,.day:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.xl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;margin:0}
+.xl th{position:sticky;top:0;text-align:left;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C9C9CF;background:#26181A;padding:10px 10px;border-bottom:2px solid var(--red);white-space:nowrap}
+.xl td{padding:9px 10px;border-bottom:1px solid #2A2A2F;vertical-align:top;overflow:hidden;text-overflow:ellipsis}
+.xl tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+.xl .n{overflow:visible;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xl td+td,.xl th+th{border-left:1px solid #26262B}
+.xl tfoot td{font-weight:700;background:#26181A;border-top:2px solid var(--red);border-bottom:0}
+.xl .sub{display:block;color:#A8A8B0;font-size:12px;margin-top:1px}
+.xl .red{color:var(--red)}
+.xlw{border:1px solid #3A2A2C;border-radius:12px;overflow:hidden;background:#151517}
+.xl .xh{display:none}
+.xp th:nth-child(1){width:25%}.xp th:nth-child(2){width:25%}.xp th:nth-child(3){width:27%}.xp th:last-child{width:23%}
+@media (min-width:700px){.xl .xh{display:table-cell}.xl .xs{display:none}.xp th:nth-child(1){width:19%}.xp th:nth-child(2){width:21%}.xp th:nth-child(3){width:20%}.xp th:nth-child(4){width:15%}.xp th:nth-child(5){width:12%}.xp th:last-child{width:13%}}
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .day{flex:none;width:48px;height:68px;border-radius:16px;background:linear-gradient(160deg,#2A0E10,#151517 70%);border:1px solid #4A1D1F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);cursor:pointer}
 .day b{font-size:18px;color:var(--ink);font-weight:600}
@@ -304,7 +320,7 @@ input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
 .amdate{display:grid}#applymem:has(#am-due:checked) .amdate{display:none}
-.nmx{display:grid;gap:12px}#addmem:has(#nm-mem option[value='']:checked) .nmx,#addmem:has(#nm-due:checked) .nmdate{display:none}
+.mgopt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #3a3a3d;border-radius:14px;cursor:pointer;min-height:44px}.mgopt:has(input:checked){border-color:var(--red);background:rgba(255,45,45,.08)}.mgopt input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--red)}.mgopt>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.nmx{display:grid;gap:12px}#addmem:has(#nm-mem option[value='']:checked) .nmx,#addmem:has(#nm-due:checked) .nmdate{display:none}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
 .chk input:checked{background:var(--red);border-color:var(--red)}
@@ -685,7 +701,7 @@ const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
 const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
-const contactEmail = () => R('email') || CONTACT_EMAIL;
+const contactEmail = () => CONTACT_EMAIL;   /* members always see info@, whatever an older Rules value says */
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
@@ -883,6 +899,9 @@ const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
 const userName = id => (S.users.find(u => u.id === id) || {name:(S.chNames && S.chNames[id]) || 'A member'}).name;
+const onWait = (c, u) => (c.wait || []).findIndex(w => w.u === (u || S.me)) + 1;   /* 1-based place on the waitlist, 0 if not on it */
+const waitBtn = c => viewOnly() ? voBtn('Waitlist') : onWait(c) ? `<button class="btn o s" data-act="askleavewl" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">On list</button>` : `<button class="btn o s" data-act="joinwl" data-id="${c.id}">Waitlist</button>`;
+const waitSub = c => onWait(c) ? '#' + onWait(c) + ' on waitlist' : 'No spots left';
 const count = c => c.booked.length + c.booked.filter(b => b.guest).length + (c.extra || 0);
 /* Founder guest pass: 1 free guest per calendar month. Worked out from the classes themselves, so a cancelled class gives the pass back. */
 const gKey = c => c.date.slice(0, 7);
@@ -956,6 +975,27 @@ function book(c) {
   notify('coach', 'book', userName(u) + ' booked ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.', {cls:c.id, who:userName(u)});
   DB.save(); render(); toast('Booked: ' + c.name + ', ' + fmtTime(c.time) + '.');
 }
+function joinWait(c) {
+  const u = S.me;
+  if (isPast(c)) return toast('That class has already started.');
+  if (count(c) < c.cap) return toast('A spot is open. Tap Book.');
+  if (needSign(() => joinWait(c))) return;
+  if (isLive()) { rpc('join_waitlist', {p_class: c.id}).then(r => hydrate(true).then(() => { render(); toast("You're #" + ((r && r.position) || onWait(c) || 1) + ' on the waitlist. We\'ll book you if a spot opens.'); })).catch(e => toast(e.message)); return; }
+  c.wait = c.wait || []; if (!c.wait.some(w => w.u === u)) c.wait.push({u});
+  DB.save(); render(); toast("You're #" + onWait(c) + " on the waitlist. We'll book you if a spot opens.");
+}
+function leaveWait(c) {
+  if (isLive()) { rpc('leave_waitlist', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); render(); toast('You left the waitlist.'); }).catch(e => toast(e.message)); return; }
+  c.wait = (c.wait || []).filter(w => w.u !== S.me); DB.save(); closeSheet(); render(); toast('You left the waitlist.');
+}
+/* demo only: fill free spots from the waitlist, same order and rules as the server */
+function promoteWait(c) {
+  while (c.wait && c.wait.length && count(c) < c.cap) {
+    const w = c.wait.shift(), r = cover(w.u, c);
+    if (r.ok) { c.booked.push(Object.assign({u:w.u, via:r.via}, r.from ? {from:r.from} : {})); if (r.via === 'credit') useCredit(r.from || w.u); notify(w.u, 'waitlist', 'A spot opened up. You\'re booked into ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '.'); }
+    else notify(w.u, 'waitlist', 'A spot opened in ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + ", but we couldn't book you: " + r.why + " You're off the waitlist.");
+  }
+}
 function cancel(c) {
   const u = S.me, b = c.booked.find(x => x.u === u);
   if (!b) return;
@@ -964,6 +1004,7 @@ function cancel(c) {
   c.booked = c.booked.filter(x => x.u !== u);
   if (b.via === 'credit') refundCredit(b.from || u);
   notify('coach', 'cancel', userName(u) + ' cancelled ' + c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) + '. 1 spot is open.', {cls:c.id, who:userName(u)});
+  promoteWait(c);
   DB.save(); closeSheet(); render(); toast('Cancelled. Coach Kwan has been notified.');
 }
 function grant(u, planId, method, amount, note) {
@@ -989,6 +1030,9 @@ function grant(u, planId, method, amount, note) {
   if (method === 'Coach' && !amount) { S.gifts = S.gifts || []; S.gifts.unshift({id:newId(), u, plan:planId, by:'Coach Kwan', at:Date.now(), note:String(note || '').trim().replace(/\s+/g, ' ').slice(0, 300)}); }   // gifts are kept in their own record, apart from sales
   else S.sales.unshift({u, plan:planId, amount, method, at:Date.now()});
   notify('coach', 'sale', userName(u) + ' bought ' + pl.name + (amount ? ' (' + money(amount) + ', ' + method + ').' : ', added by coach.'), {who:userName(u)});
+  /* a Vagaro member who sets up recurring payments: Kwan is told to cancel their Vagaro billing (once). Live: grant_plan saves this alert and the Stripe webhook emails Kwan. */
+  const vu = S.users.find(x => x.id === u);
+  if (vu && vu.imported === 'vagaro' && method !== 'Coach' && planId === 'founder' && !vu.vagaroTold) { vu.vagaroTold = true; notify('coach', 'vagaro', userName(u) + ' has entered payment information and set up recurring payments. Cancel their Vagaro billing.', {who:userName(u)}); }
 }
 
 /* ---------- shared pieces ---------- */
@@ -1048,19 +1092,34 @@ function shareCard(u) {
   }
   return h + '</div>';
 }
+/* ---------- member check-in: opens 15 min before class, closes 90 min after it starts; no location ---------- */
+const startMs = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m, 0, 0); return d.getTime(); };
+const myBk = c => { const u = me(); return u && c.booked.find(b => b.u === u.id); };
+function ciClass() { const n = Date.now(); return S.classes.filter(c => myBk(c) && n >= startMs(c) - 15 * 6e4 && n <= startMs(c) + 90 * 6e4).sort(byWhen)[0]; }
+function ciCard(c) {
+  const b = myBk(c), started = startMs(c) <= Date.now();
+  if (b.ci) return `<div class="card stack cicard done"><div class="row"><span class="pill cidone">✓ Checked in</span><span class="sp"></span><span class="mut sm">${fmtTime(chi(b.ci).time)}</span></div><div><div class="hd" style="font-size:28px">${esc(c.name)}</div><div class="mut sm">Have a great class!</div></div></div>`;
+  return `<div class="card stack cicard"><div class="row"><span class="pill">${started ? 'Starting now' : 'Starts soon'}</span><span class="sp"></span><span class="mut sm">${fmtTime(c.time)}</span></div><div><div class="hd" style="font-size:28px">${esc(c.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${esc(locOf(c).name)}</div></div><button class="btn" data-act="checkin" data-id="${c.id}">✓ Check in</button></div>`;
+}
+function checkinSheet() { const c = ciClass(); if (!c || myBk(c).ci) return; openSheet(`<div class="hd" style="font-size:24px;padding-right:44px">Check in for class</div><div class="mut sm" style="margin:2px 0 16px">${esc(c.name)} · ${fmtTime(c.time)} with Coach Kwan</div><button class="btn full" data-act="checkin" data-id="${c.id}">✓ Check me in</button>`); }
+let CK_WANT = /[?&]checkin=/.test(location.search);
+if (CK_WANT) { try { const u = new URL(location.href); u.searchParams.delete('checkin'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
+function ckOpen() { if (!CK_WANT || !me() || sheet.classList.contains('on')) return; const c = ciClass(); if (!c) { CK_WANT = false; return; } CK_WANT = false; if (!myBk(c).ci) checkinSheet(); }
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.checkin) { CK_WANT = true; (isLive() ? hydrate(true) : Promise.resolve()).then(() => render()); } }); } catch (e) {}
 function cHome() {
   const u = me(), t = today();
   const mine = S.classes.filter(c => c.booked.some(b => b.u === u.id) && !isPast(c)).sort(byWhen);
-  const next = mine[0];
+  const next = mine[0], cic = ciClass(), nx = mine.find(c => !cic || c.id !== cic.id);
   const hr = new Date().getHours();
   let h = dueBanner() + titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
   h += '<div class="cols hcols"><div>';
-  if (next) {
-    h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button><button class="locbtn" data-act="caladd" data-id="${esc(next.id)}" style="font-size:14px;min-height:36px">${ico('cal', 16)}Add to calendar</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
-      <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button>${isFounder(u.id) ? `<button class="btn o" data-act="mybook" data-id="${next.id}">${guestOf(next, u.id) ? 'Manage +1' : guestPassFree(u.id, next) ? 'Bring a guest' : 'Manage'}</button>` : `<button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button>`}</div></div>`;
-  } else {
+  if (cic) h += ciCard(cic);
+  if (nx) {
+    h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(nx.date)} · ${fmtTime(nx.time)}</span></div>
+      <div><div class="hd" style="font-size:28px">${esc(nx.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${nx.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(nx.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button><button class="locbtn" data-act="caladd" data-id="${esc(nx.id)}" style="font-size:14px;min-height:36px">${ico('cal', 16)}Add to calendar</button>${nx.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(nx.note)}</div>` : ''}</div>
+      <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button>${isFounder(u.id) ? `<button class="btn o" data-act="mybook" data-id="${nx.id}">${guestOf(next, u.id) ? 'Manage +1' : guestPassFree(u.id, next) ? 'Bring a guest' : 'Manage'}</button>` : `<button class="btn o" data-act="askcancel" data-id="${nx.id}">Cancel</button>`}</div></div>`;
+  } else if (!cic) {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
   }
   h += '</div><div>';
@@ -1109,10 +1168,10 @@ function clsRow(c) {
   const left = c.cap - count(c);
   const btn = past ? ''
     : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
-    : full ? '<span class="pill q">Full</span>'
+    : full ? waitBtn(c)
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
 }
 const DESK_Q = '(min-width:1024px) and (min-height:561px)';
 const isDesk = () => typeof matchMedia !== 'undefined' && matchMedia(DESK_Q).matches;
@@ -1122,10 +1181,10 @@ function wkBar(manage) {
 }
 function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
-  const sub = past ? '' : full ? 'No spots left' : left + (left === 1 ? ' spot' : ' spots');
+  const sub = past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots');
   const btn = manage ? `<button class="btn o s" data-act="toggle" data-id="${c.id}" aria-haspopup="dialog">Open</button>`
     : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
-    : full ? '<span class="pill q">Full</span>' : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
+    : full ? waitBtn(c) : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
 }
 function weekGrid(manage) {
@@ -1252,8 +1311,12 @@ function cProfile() {
 /* ---------- coach screens ---------- */
 const nsBtn = (c, b) => S.me === 'coach' && isPast(c) ? `<button class="btn o s" data-act="noshow" data-id="${c.id}" data-u="${esc(b.u)}" data-on="${b.ns ? 0 : 1}" style="flex:none">${b.ns ? 'Undo' : 'No-show'}</button>` : '';
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}${b.ci ? ' · <span style="color:var(--good)">Checked in</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
+}
+function waitRoster(c) {
+  const w = c.wait || []; if (!w.length) return '';
+  return `<div class="lbl sec">Waitlist</div>` + w.map((x, i) => `<div class="li">${avi(S.users.find(z => z.id === x.u) || {name:userName(x.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(x.u))}</div><div class="mut sm">#${i + 1} in line. Booked automatically if a spot opens.</div></div></div>`).join('');
 }
 const gwPend = c => gwRows(c.id).filter(g => !g.signed).length;
 function gwNeedBtns(c, host) {
@@ -1266,7 +1329,7 @@ function classSheet(id) {
   ui.clsId = id;
   if (me() && me().role === 'coach') gwLoad(id, () => { if (ui.clsId === id && sheet.classList.contains('on') && !ui.sheetKind) classSheet(id); });
   const acts = !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : '';
-  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${acts}`);
+  openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`);
 }
 function coachCls(c, removable) {
   const open = false;
@@ -1339,6 +1402,8 @@ const founderOff = () => Math.min(100, Math.max(0, Math.round(Number(R('founderO
 const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founderOff()) / 100) : chFee(ch);
 /* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
    Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
+/* TEMPORARY: Create account is shown but locked until Coach Kwan opens sign-ups. REMOVE (set true) when fully live. */
+const SIGNUPS_OPEN = /[?&]signups=1/.test(location.search);   /* ?signups=1 unlocks it for testing */
 let DISC_LIVE = true;   // member_discounts table applied Dec 5 2026
 const discOn = () => !isLive() || DISC_LIVE;
 const addMonths = (s, n) => { const d = parse(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); };
@@ -1528,8 +1593,8 @@ function seedChallenges() {
   return [c1, c2, c3];
 }
 const AFILTERS = [['all', 'All'], ['book', 'Bookings'], ['cancel', 'Cancellations'], ['sale', 'Sales'], ['other', 'Other']];
-const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class'};
-const AICON = {book:'cal', cancel:'bell', sale:'pass', class:'cal', msg:'bell', account:'user', chal:'trophy'};
+const ALABEL = {book:'Booking', cancel:'Cancellation', sale:'Purchase', vagaro:'Cancel Vagaro', class:'Class added', msg:'Message', account:'New account', chal:'Challenge', noshow:'Missed class'};
+const AICON = {book:'cal', cancel:'bell', sale:'pass', vagaro:'bell', class:'cal', msg:'bell', account:'user', chal:'trophy'};
 function alertGroups(list) {
   const out = [], map = {};
   for (const n of list) {
@@ -1561,14 +1626,71 @@ function alertsList() {
   for (const g of groups) { const d = ymd(new Date(g.at)); let day = days.find(x => x.d === d); if (!day) days.push(day = {d, gs:[]}); day.gs.push(g); }
   return days.map(day => `<div class="lbl sec" style="margin:16px 0 6px">${day.d === t ? 'Today' : day.d === y ? 'Yesterday' : fullDate(day.d)}</div><div class="acard">${day.gs.map(g => alertRow(g, true)).join('')}</div>`).join('');
 }
+/* ---------- Reports (inside Alerts, Kwan only): sales for a date range, memberships, CSV for the accountant ---------- */
+const canReports = () => { const u = me(); return !!(u && u.role === 'coach'); };
+function rpRange() {
+  const t = today(), k = ui.rprange || 'month', d = parse(t);
+  if (k === 'today') return {k, a: t, b: t, label: 'Today'};
+  if (k === 'week') { const a = addDays(t, -((d.getDay() + 6) % 7)); return {k, a, b: addDays(a, 6), label: 'This week'}; }
+  if (k === 'custom') { let a = ui.rpa || t, b = ui.rpb || t; if (a > b) [a, b] = [b, a]; return {k, a, b, label: 'Custom'}; }
+  const a = t.slice(0, 8) + '01', e = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  return {k: 'month', a, b: ymd(e), label: 'This month'};
+}
+const rpSales = r => S.sales.filter(x => { const d = ymd(new Date(x.at)); return d >= r.a && d <= r.b; }).sort((x, y) => y.at - x.at);
+const rpWho = u => u ? userName(u) : 'Former member';
+const rpPlan = id => (planById(id) || {name: id}).name;
+function csvCell(v) { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function rpCsv(r) {
+  const rows = [['Date', 'Time', 'Name', 'Plan', 'Amount', 'Payment method', 'Promo code', 'Discount']];
+  rpSales(r).slice().reverse().forEach(x => { const dt = new Date(x.at); rows.push([ymd(dt), pad(dt.getHours()) + ':' + pad(dt.getMinutes()), rpWho(x.u), rpPlan(x.plan), (+x.amount).toFixed(2), x.method, x.promo || '', x.disc ? (+x.disc).toFixed(2) : '']); });
+  return '﻿' + rows.map(c => c.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+async function rpDownload() {
+  const r = rpRange(), name = 'betterme-sales-' + r.a + (r.a === r.b ? '' : '_to_' + r.b) + '.csv', file = new File([rpCsv(r)], name, {type: 'text/csv'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+  const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function rpBody() {
+  const r = rpRange(), list = rpSales(r), total = list.reduce((a, x) => a + x.amount, 0), t = today();
+  const disc = list.reduce((a, x) => a + (x.disc || 0), 0);
+  const tbl = (cols, rows, foot, cls) => `<div class="xlw"><table class="xl${cls ? ' ' + cls : ''}"><thead><tr>${cols.map(c => `<th class="${c[1] || ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>${foot ? `<tfoot><tr>${foot}</tr></tfoot>` : ''}</table></div>`;
+  const group = (key, name, head) => { const m = {}; list.forEach(x => { const k = key(x) || 'Other'; (m[k] = m[k] || {n: 0, sum: 0}); m[k].n++; m[k].sum += x.amount; });
+    const rows = Object.entries(m).sort((a, b) => b[1].sum - a[1].sum).map(([k, v]) => `<tr><td>${esc(name(k))}</td><td class="n">${v.n}</td><td class="n">${money(v.sum)}</td></tr>`).join('');
+    return list.length ? tbl([[head], ['Sales', 'n'], ['Total', 'n']], rows, `<td>All</td><td class="n">${list.length}</td><td class="n">${money(total)}</td>`) : `<div class="card empty">No sales in this range.</div>`; };
+  const range = r.a === r.b ? fmtDate(r.a) : fmtDate(r.a) + ' to ' + fmtDate(r.b);
+  let h = `<div class="card" style="margin-top:12px"><div class="mut sm">${esc(r.label)} · ${esc(range)}</div><div class="hd big">${money(total)}</div><div class="mut sm">${list.length} purchase${list.length === 1 ? '' : 's'}${disc ? ' · ' + money(disc) + ' in discounts' : ''}</div>
+    <button class="btn full" data-act="rpcsv" style="margin-top:12px"${list.length ? '' : ' disabled'}>Download CSV</button></div>`;
+  h += '<div class="cols rp"><div>';
+  h += '<div class="lbl sec">By plan</div>' + group(x => x.plan, rpPlan, 'Plan');
+  h += '<div class="lbl sec">By payment method</div>' + group(x => x.method, k => k, 'Method');
+  const founders = S.users.filter(u => u.role === 'client' && S.plans[u.id] && S.plans[u.id].id === 'founder');
+  const active = founders.filter(u => S.plans[u.id].end >= t), soon = active.filter(u => S.plans[u.id].end <= addDays(t, 30)).sort((a, b) => S.plans[a.id].end < S.plans[b.id].end ? -1 : 1);
+  const dues = founders.filter(u => isDue(u.id)).sort((a, b) => S.plans[a.id].end < S.plans[b.id].end ? -1 : 1);
+  h += `</div><div><div class="lbl sec">Memberships</div>` + tbl([['Founder memberships'], ['Count', 'n']], `<tr><td>Active</td><td class="n">${active.length}</td></tr><tr><td>Payment due</td><td class="n${dues.length ? ' red' : ''}">${dues.length}</td></tr><tr><td>Renewing in 30 days</td><td class="n">${soon.length}</td></tr>`);
+  h += '<div class="lbl sec">Payment due</div>' + (dues.length ? tbl([['Member'], ['Due since', 'n']], dues.map(u => `<tr><td>${esc(u.name)}</td><td class="n red">${fmtDate(addDays(S.plans[u.id].end, 1))}</td></tr>`).join('')) : '<div class="card empty">No one is behind.</div>');
+  h += '<div class="lbl sec">Renewing in the next 30 days</div>' + (soon.length ? tbl([['Member'], ['Paid through', 'n']], soon.map(u => `<tr><td>${esc(u.name)}</td><td class="n">${fmtDate(S.plans[u.id].end)}</td></tr>`).join('')) : '<div class="card empty">Nothing coming up.</div>') + '</div></div>';
+  const rows = list.slice(0, 50).map(x => { const dt = new Date(x.at), tm = fmtTime(pad(dt.getHours()) + ':' + pad(dt.getMinutes())), sub = x.method + (x.promo ? ' · ' + x.promo : '');
+    return `<tr><td>${MN[dt.getMonth()]} ${dt.getDate()}<span class="sub">${tm}</span></td><td>${esc(rpWho(x.u))}</td><td>${esc(rpPlan(x.plan))}<span class="sub xs">${esc(sub)}</span></td><td class="xh">${esc(x.method)}</td><td class="xh">${esc(x.promo || '')}</td><td class="n">${money(x.amount)}${x.disc ? `<span class="sub">−${money(x.disc)}</span>` : ''}</td></tr>`; }).join('');
+  h += '<div class="lbl sec">Every purchase</div>' + (list.length ? tbl([['Date'], ['Name'], ['Plan'], ['Method', 'xh'], ['Promo', 'xh'], ['Amount', 'n']], rows, `<td colspan="2">Total</td><td></td><td class="xh"></td><td class="xh"></td><td class="n">${money(total)}</td>`, 'xp') + (list.length > 50 ? `<p class="mut sm" style="margin:8px 0 0">Showing the 50 most recent. The CSV has all ${list.length}.</p>` : '') : '<div class="card empty">No purchases in this range.</div>');
+  return h;
+}
+function rpView() {
+  const r = rpRange();
+  let h = '<div class="days" role="group" aria-label="Date range" style="margin:12px 0 0">' + [['today', 'Today'], ['week', 'Week'], ['month', 'Month'], ['custom', 'Custom']].map(([k, l]) => `<button class="chip" data-act="rprange" data-k="${k}" aria-pressed="${k === r.k}" style="flex:1 1 0;padding-left:6px;padding-right:6px">${l}</button>`).join('') + '</div>';
+  if (r.k === 'custom') h += `<div class="grid2" style="margin-top:10px"><label class="f" for="rp-a">From<input id="rp-a" type="date" value="${r.a}"></label><label class="f" for="rp-b">To<input id="rp-b" type="date" value="${r.b}"></label></div>`;
+  h += `<div id="rpbody">${rpBody()}</div><p class="mut sm" style="margin-top:14px">Only you can see Reports. Card payments are recorded here when they go through Stripe. Free classes and plans you give are not counted.</p>`;
+  return h;
+}
 function kAlerts() {
-  const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all';
-  let h = `<div class="sechd" style="margin-top:16px"><div class="title" style="margin:0">${isDesk() ? '' : `<small>${unread ? unread + ' new' : 'All caught up'}</small>`}<h1>Alerts</h1></div>${unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  const all = S.notices.filter(n => n.to === 'coach'), unread = all.filter(n => !n.read).length, f = ui.afilter || 'all', rp = canReports() && ui.atab === 'reports';
+  let h = `<div class="sechd" style="margin-top:16px"><div class="title" style="margin:0">${isDesk() ? '' : `<small>${rp ? 'Sales and memberships' : unread ? unread + ' new' : 'All caught up'}</small>`}<h1>${rp ? 'Reports' : 'Alerts'}</h1></div>${!rp && unread ? '<button class="btn o s" data-act="readall">Mark all read</button>' : ''}</div>`;
+  if (canReports()) h += `<div class="seg" role="tablist" aria-label="Alerts sections" style="margin:12px 0 0"><button role="tab" aria-selected="${!rp}" class="${!rp ? 'on' : ''}" data-act="atab" data-k="alerts">Alerts${unread ? ' · ' + unread : ''}</button><button role="tab" aria-selected="${rp}" class="${rp ? 'on' : ''}" data-act="atab" data-k="reports">Reports</button></div>`;
+  if (rp) return h + rpView();
   h += `<label class="search" for="al-search">${ico('search', 18)}<input id="al-search" type="search" placeholder="Search names, classes or plans" value="${esc(ui.aq || '')}" autocomplete="off" enterkeyhint="search"></label>`;
   h += '<div class="days" role="group" aria-label="Filter alerts" style="margin:12px 0 0">' + AFILTERS.map(([k, l]) => `<button class="chip" data-act="afilter" data-f="${k}" aria-pressed="${k === f}">${l}</button>`).join('') + '</div>';
   if (unread) h += `<div class="hint" style="margin:12px 0 0">${ico('back', 14)}Swipe left on an alert to mark it read</div>`;
   h += `<div id="alist">${alertsList()}</div>`;
-  return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Full purchase records are in Sales and in Stripe.</p>';
+  return h + '<p class="mut sm" style="margin-top:14px">Read alerts stay here for 30 days, unread ones for 90. Sales and the CSV are under Reports.</p>';
 }
 /* ---------- announcements (promo images, ads, news on members' Home) ---------- */
 const ANN = {title:32, body:80, label:18};
@@ -1879,6 +2001,7 @@ function legalSheet(kind) {
 const legalLinks = () => `<div class="legalfoot"><button class="lnk" data-act="legal" data-k="terms">Terms</button><button class="lnk" data-act="legal" data-k="privacy">Privacy</button><button class="lnk" data-act="legal" data-k="waiver">Waiver</button></div>`;
 /* ---------- guest waivers: a guest signs by emailed link, no account; Coach Kwan sees guests as leads ---------- */
 let GW_TOK = ((location.hash.match(/^#\/waiver\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
+let OPT_TOK = ((location.hash.match(/^#\/optout\/([A-Za-z0-9]{16,80})/) || [])[1]) || '';
 const gwUrl = t => location.origin + location.pathname.replace(/index\.html$/, '') + '#/waiver/' + t;
 const anonRpc = (name, args) => sb.call('/rest/v1/rpc/' + name, {method: 'POST', headers: {Authorization: 'Bearer ' + SB.key}, body: JSON.stringify(args || {})});
 const gwRows = cid => isLive() ? ((ui.gws = ui.gws || {})[cid] || []) : (S.gw || []).filter(g => g.cls === cid).map(g => ({id: g.id, guest_name: g.name, host_id: g.host, signed: !!g.at}));
@@ -1914,6 +2037,20 @@ function gwShareSheet(g) {
   if (isLive() && g.cls) gwSendNote(g.cls, g.email);
 }
 const gwLink = id => isLive() ? rpc('guest_waiver_link', {p_id: id}) : Promise.resolve((g => g && {token: g.token, email: g.email, guest_name: g.name, host_id: g.host})((S.gw || []).find(x => x.id === id)));
+function optPage() {
+  hdr.innerHTML = '<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" alt="BetterMe Fitness and Performance"></span>'; nav.hidden = true;
+  const st = ui.opt = ui.opt || {};
+  if (!st.started) {
+    st.started = 1;
+    const L = (S.gw || []).find(g => g.token === OPT_TOK);
+    const p = L ? Promise.resolve(((S.gw || []).filter(g => String(g.email).toLowerCase() === String(L.email).toLowerCase()).forEach(g => g.optout = Date.now()), DB.save())) : anonRpc('guest_optout', {p_token: OPT_TOK});
+    p.then(() => { st.done = 1; render(); }).catch(e => { st.err = e.message || 'Could not save that. Try again.'; render(); });
+  }
+  const h = st.err ? `<div class="hd" style="font-size:24px">Link problem</div><p class="mut" style="margin:0">${esc(st.err)}</p>`
+    : st.done ? `<div class="hd" style="font-size:26px">You're unsubscribed</div><p class="mut" style="margin:0">We won't send you any more emails about memberships. Thanks for coming to class, and you're always welcome back.</p>`
+    : '<p class="mut" style="margin:0">One moment…</p>';
+  mainEl.innerHTML = '<div style="max-width:560px;margin:0 auto"><div class="card stack" style="text-align:center">' + h + '</div></div>';
+}
 function gwBack() {
   GW_TOK = ''; ui.gwp = null; ui.gwKiosk = 0; ui.gwAt = {}; ui.leadsAt = 0;
   if (location.hash.indexOf('#/waiver/') === 0) history.replaceState(null, '', location.pathname + location.search);
@@ -1950,6 +2087,14 @@ function gwAction(d) {
   }
   if (d.act === 'gwback') gwBack();
   if (d.act === 'leads') { ui.leadsAt = 0; leadsLoad(); leadsSheet(); }
+  if (d.act === 'leadmail') {
+    const r = leadRows().find(x => x.id === d.id); if (!r || ui.leadMailing) return;
+    ui.leadMailing = d.id; leadsSheet();
+    const done = ok => { ui.leadMailing = null; if (ok) { toast('Marketing email sent to ' + r.guest_email + '.'); } leadsSheet(); render(); };
+    if (isLive()) sb.authed('/functions/v1/send-guest-followup', {method: 'POST', body: JSON.stringify({id: d.id})}).then(() => { r.marketing_sent_at = new Date().toISOString(); done(true); }).catch(e => { toast(e.message || 'Could not send. Try again.'); done(false); });
+    else { const g = (S.gw || []).find(x => x.id === d.id); if (g) { g.mailed = Date.now(); DB.save(); } done(true); }
+    return;
+  }
   if (d.act === 'leadst') {
     const r = leadRows().find(x => x.id === d.id); if (!r) return;
     if (isLive()) rpc('guest_lead_update', {p_id: d.id, p_status: d.s, p_note: r.lead_note || null}).then(() => { r.lead_status = d.s; leadsSheet(); render(); }).catch(e => toast(e.message));
@@ -1958,7 +2103,7 @@ function gwAction(d) {
 }
 function leadRows() {
   if (isLive()) return ui.leads || [];
-  return (S.gw || []).map(g => { const c = findCls(g.cls); return {id: g.id, guest_name: g.name, guest_email: g.email, guest_phone: g.phone || '', contact_ok: !!g.ok, signed_at: g.at || null, lead_status: g.status || 'new', lead_note: '', created_at: g.created || '', host_name: userName(g.host), class_name: c ? c.name : 'a class', starts_at: c ? c.date : ''}; }).reverse();
+  return (S.gw || []).map(g => { const c = findCls(g.cls); return {id: g.id, guest_name: g.name, guest_email: g.email, guest_phone: g.phone || '', contact_ok: !!g.ok, signed_at: g.at || null, lead_status: g.status || 'new', lead_note: '', created_at: g.created || '', host_name: userName(g.host), class_name: c ? c.name : 'a class', starts_at: c ? c.date : '', marketing_sent_at: g.mailed ? new Date(g.mailed).toISOString() : null, opted_out_at: g.optout ? 1 : null, is_member: false}; }).reverse();
 }
 const leadNew = () => leadRows().filter(r => r.lead_status === 'new').length;
 function leadsLoad() {
@@ -1971,7 +2116,8 @@ function leadsSheet() {
   const lab = {new: 'New', contacted: 'Contacted', joined: 'Joined', not_interested: 'Not interested'};
   const card = r => `<div class="card" style="${r.lead_status === 'new' ? 'border-color:var(--red)' : 'opacity:.8'}"><div class="row" style="gap:8px;align-items:flex-start"><div class="sp"><div style="font-weight:600">${esc(r.guest_name)}</div><div class="mut sm">Guest of ${esc(r.host_name)} · ${esc(r.class_name)}${r.starts_at ? ', ' + esc(String(r.starts_at).length > 10 ? fmtDate(ymd(new Date(r.starts_at))) : fmtDate(r.starts_at)) : ''}</div></div><span class="pill ${r.lead_status === 'new' ? 'k' : ''}">${lab[r.lead_status] || 'New'}</span></div>
     <div class="sm" style="margin-top:8px;line-height:1.7">${r.guest_phone ? `<a href="tel:${esc(r.guest_phone)}" style="color:var(--red)">${esc(r.guest_phone)}</a><br>` : '<span class="warn">Hasn\'t signed yet, no phone</span><br>'}<a href="mailto:${esc(r.guest_email)}" style="color:var(--red);word-break:break-all">${esc(r.guest_email)}</a></div>
-    <div class="mut sm" style="margin-top:6px">${r.signed_at ? 'Waiver signed' : '<span class="warn">Waiver pending</span>'}${r.signed_at ? ' · ' + (r.contact_ok ? 'OK to contact about classes' : 'Did not opt in to follow-ups') : ''}</div>
+    <div class="mut sm" style="margin-top:6px">${r.signed_at ? 'Waiver signed' : '<span class="warn">Waiver pending</span>'}</div>
+    ${(() => { const sent = r.marketing_sent_at || r.nudge_sent_at || r.followup_sent_at, ok = !r.opted_out_at && !r.is_member && r.lead_status !== 'joined' && r.lead_status !== 'not_interested'; return (sent ? `<div class="mut sm" style="margin-top:4px">Marketing email sent ${esc(fmtDate(ymd(new Date(sent))))}</div>` : '') + (r.opted_out_at ? '<div class="mut sm" style="margin-top:4px">Unsubscribed from emails</div>' : r.is_member ? '<div class="mut sm" style="margin-top:4px">Already a member</div>' : '') + (ok ? `<button class="btn s" data-act="leadmail" data-id="${esc(r.id)}" style="margin-top:10px"${ui.leadMailing === r.id ? ' disabled' : ''}>${ui.leadMailing === r.id ? 'Sending…' : (sent ? 'Send marketing email again' : 'Send marketing email')}</button>` : ''); })()}
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${['contacted', 'joined', 'not_interested'].filter(s => s !== r.lead_status).map(s => `<button class="btn o s" data-act="leadst" data-id="${esc(r.id)}" data-s="${s}">${s === 'contacted' ? 'Mark contacted' : s === 'joined' ? 'Joined' : 'Not interested'}</button>`).join('')}</div></div>`;
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Guest leads</div><p class="mut sm" style="margin:0 0 12px">Guests of Founder Members who signed the waiver. Follow up and mark where they stand.</p><div class="stack">${rows.length ? rows.map(card).join('') : '<div class="card empty">No guests yet.</div>'}</div>`);
   ui.sheetKind = 'leads';
@@ -2029,7 +2175,6 @@ function rulesSheet() {
   const sel = (k, name) => `<select id="ru-${k}" name="${k}">${RULE_OPTS[k].map(([v, l]) => `<option value="${v}" ${String(v) === String(R(k)) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   openSheet(`<form id="rules" class="stack" novalidate><div class="hd" style="font-size:24px">Business settings</div>
     <label class="f" for="ru-biz">Business name, as clients and the terms show it<input id="ru-biz" name="biz" value="${esc(R('biz'))}" required></label>
-    <label class="f" for="ru-email">Contact email for clients<input id="ru-email" name="email" type="email" inputmode="email" autocomplete="email" value="${esc(contactEmail())}"></label>
     <label class="f" for="ru-phone">Contact phone for clients<input id="ru-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R('phone'))}"></label>
     <label class="f" for="ru-cutoff">Clients can cancel in the app${sel('cutoff')}</label>
     <label class="f" for="ru-credit">Package classes expire${sel('credit')}<span class="sm">Vagaro now: both packs last one month after purchase.</span></label>
@@ -2044,14 +2189,14 @@ function rulesSheet() {
 /* ---------- sign in ---------- */
 function login() {
   const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['tt', 'TikTok', LINKS.tt], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
-  return `<div class="login lg"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
+  return `<div class="login lg"><a href="join/" style="display:block" aria-label="Back to the BetterMe Fitness home page"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></a><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
-    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>
+    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>${SIGNUPS_OPEN ? '' : '<p class="mut sm" style="margin:-4px 0 0">New sign-ups open soon. Coach Kwan will let you know.</p>'}<fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit"${SIGNUPS_OPEN ? '' : ' disabled'}>
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
       <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
-      <button class="btn" type="submit">Create account</button></form>
+      <button class="btn" type="submit">Create account</button></fieldset></form>
     <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
     ${legalLinks()}
     <div class="testbox"><div class="testhd"><b>TESTING ONLY</b><span>Remove before launch</span></div><div class="grid3"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button><button class="btn o" data-act="as" data-u="u1">Test client</button></div></div></div>`;
@@ -2239,15 +2384,54 @@ function lastLoginLine(u) {
   if (u.lastLogin === undefined) return '';
   return '<div class="mut sm">Last login: ' + (u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' at ' + new Date(u.lastLogin).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : 'never') + '</div>';
 }
+/* the "Imported from Vagaro" label stays for 45 days after the file was imported, then falls off */
+const vagaroTag = u => u.imported === 'vagaro' && !(u.importedAt && Date.now() - u.importedAt > 45 * 864e5);
+/* possible duplicates: same email (Gmail dots and +tags ignored), same 10 digit phone, or same full name */
+const mailKey = e => { e = String(e || '').trim().toLowerCase(); const i = e.lastIndexOf('@'); if (i < 1) return e; let l = e.slice(0, i), d = e.slice(i + 1); l = l.split('+')[0]; if (d === 'gmail.com' || d === 'googlemail.com') { d = 'gmail.com'; l = l.replace(/\./g, ''); } return l + '@' + d; };
+const nameKey = n => String(n || '').toLowerCase().replace(/[^a-z]/g, '');
+function dupWhy(a, b) { const r = []; if (a.email && b.email && mailKey(a.email) === mailKey(b.email)) r.push('same email'); if (phoneDigits(a.phone).length === 10 && phoneDigits(a.phone) === phoneDigits(b.phone)) r.push('same phone'); if (nameKey(a.name).length >= 5 && nameKey(a.name) === nameKey(b.name)) r.push('same name'); return r; }
+function dupsOf(u) { return S.users.filter(x => x.id !== u.id && x.role === 'client' && dupWhy(u, x).length).map(x => ({u: x, why: dupWhy(u, x)})); }
+function dupCard(u) {
+  if (S.me !== 'coach' || u.role !== 'client') return '';
+  const d = dupsOf(u); if (!d.length) return '';
+  return `<div class="card dupcard" style="margin:12px 0;border-color:var(--red)" role="status"><div style="font-weight:600;color:var(--red)">Possible duplicate</div>${d.slice(0, 3).map(x => `<div class="row" style="gap:10px;margin-top:8px"><div class="sp"><div class="sm" style="font-weight:600">${esc(x.u.name)}</div><div class="mut sm">${esc(x.u.email)} · ${x.why.join(', ')}${x.u.pending ? ' · not signed in' : ''}</div></div><button class="btn o s" data-act="merge" data-a="${esc(u.id)}" data-b="${esc(x.u.id)}" style="width:auto;flex:none;padding:0 14px">Merge</button></div>`).join('')}</div>`;
+}
+function mergeSheet(aId, bId) {
+  const a = S.users.find(x => x.id === aId), b = S.users.find(x => x.id === bId); if (!a || !b) return;
+  const pick = (x, on) => `<label class="mgopt"><input type="radio" name="keep" value="${esc(x.id)}"${on ? ' checked' : ''}><span><b>${esc(x.name)}</b><span class="sm">${esc(x.email)}</span><span class="sm mut">${x.pending ? 'Not signed in yet' : 'Has an account'}</span></span></label>`;
+  const keepA = !a.pending || b.pending;
+  openSheet(`<form id="mergeform" class="stack" novalidate><div class="xwrap"><button type="button" class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Merge these two?</div>
+    <p class="mut sm" style="margin:0">Pick the one to keep. Bookings, plans, classes left, challenge entries and waivers move to it, and the other one is removed. This can't be undone.</p>
+    <div role="radiogroup" aria-label="Keep which one" style="display:grid;gap:8px">${pick(a, keepA)}${pick(b, !keepA)}</div>
+    <p class="mut sm" style="margin:0">They sign in with the email of the one you keep.</p>
+    <button class="btn" type="submit" style="background:var(--red)">Merge</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
+function doMerge(keepId, dropId) {
+  const keep = S.users.find(x => x.id === keepId), drop = S.users.find(x => x.id === dropId); if (!keep || !drop || keep.pending) return;
+  const done = msg => { closeSheet(); ui.mem = keepId; render(); toast(msg); };
+  if (isLive()) {
+    const p = drop.pending ? rpc('link_pending_to_account', {p_email: drop.email, p_to: keepId}) : rpc('merge_members', {p_from: dropId, p_to: keepId});
+    p.then(() => hydrate(true)).then(() => done('Merged into ' + keep.name + '.')).catch(e => toast((e && e.message) || 'Could not merge. Nothing was changed.')); return;
+  }
+  if (!drop.pending) { S.classes.forEach(c => { const i = c.booked.findIndex(b => b.u === dropId); if (i >= 0) { if (c.booked.some(b => b.u === keepId)) c.booked.splice(i, 1); else c.booked[i].u = keepId; } }); if (S.plans[dropId] && !S.plans[keepId]) S.plans[keepId] = S.plans[dropId]; delete S.plans[dropId]; }
+  keep.phone = keep.phone || drop.phone; S.users = S.users.filter(x => x.id !== dropId); DB.save(); done('Merged into ' + keep.name + '.');
+}
+function fixEmailSheet(uid) {
+  const u = S.users.find(x => x.id === uid); if (!u) return;
+  openSheet(`<form id="fixemail" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="xwrap"><button type="button" class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Fix email</div>
+    <p class="mut sm" style="margin:0">For ${esc(u.name)}, who hasn't signed in yet. Their membership stays with them.</p>
+    <label class="f" for="fe-email">Email<input id="fe-email" name="email" type="email" autocomplete="off" value="${esc(u.email)}" required></label>
+    <button class="btn" type="submit">Save email</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
+}
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${welcomeBlock(u)}
-    <div class="stack"><button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${dupCard(u)}${welcomeBlock(u)}
+    <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${u.imported ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' && tabs ? '<div class="mtabs" role="tablist">' + [['m', 'Membership'], ['d', 'Discount'], ['g', 'Give']].map(t => `<button type="button" role="tab" class="mtab${(ui.memTab || 'm') === t[0] ? ' on' : ''}" aria-selected="${(ui.memTab || 'm') === t[0]}" data-act="memtab" data-u="${esc(uid)}" data-t="${t[0]}">${t[1]}</button>`).join('') + '</div>' : ''}${u.role === 'client' ? '<div class="mt mt-m">' + memCard(uid) + '</div><div class="mt mt-d">' + discCard(uid) + '</div>' : ''}<div class="mt mt-g"><div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -2337,7 +2521,7 @@ function pushSheet() {
 const setupOf = u => (S.setup && S.setup[u]) || {};
 const setupDone = u => !!setupOf(u).done;
 function setupSheet() {
-  const u = S.me, st = setupOf(u), ios = isIOS(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u), pushDone = push || !!st.pushSkip;
+  const u = S.me, st = setupOf(u), ios = isIOS(), inTab = !isStandalone(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u), pushDone = push || !!st.pushSkip;
   const badge = (n, ok) => `<span class="nb" style="${ok ? 'background:#1F8F4E;box-shadow:0 0 10px rgba(31,143,78,.5)' : ''}">${ok ? ico('check', 18) : n}</span>`;
   const how = ios
     ? `<ol class="steps"><li><span class="n s">a</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n s">b</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n s">c</span><span>Open BetterMe from your Home Screen</span></li></ol>`
@@ -2347,9 +2531,9 @@ function setupSheet() {
     <div class="card stack" style="gap:12px"><div class="row" style="gap:12px">${badge(1, home)}<div class="hd" style="font-size:19px">Add to your Home Screen</div></div>
       ${home ? '<div class="mut sm">Done. BetterMe is on your Home Screen.</div>' : how + '<button class="btn o" data-act="setuphome">I added it</button>'}</div>
     <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
-      ${push ? '<div class="mut sm">Done. You\'ll get class changes and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
-    <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && pushDone ? '' : 'disabled'}>${home && pushDone ? 'Continue' : 'Finish both steps to continue'}</button>
-    ${livePush() && !push && !st.pushSkip ? '<button class="btn o" data-act="setupskip" style="border:0;margin-top:6px">Skip notifications for now</button>' : ''}
+      ${push ? '<div class="mut sm">Done. You\'ll get class changes and messages from Coach Kwan.</div>' : (ios && inTab ? '<div class="mut sm">Notifications only work in the Home Screen app. Open <b>BetterMe</b> from your Home Screen icon to turn them on.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>')}</div>
+    <button class="btn full" data-act="setupgo" style="margin-top:16px">${home && push ? 'Continue' : 'Continue for now'}</button>
+    ${home && push ? '' : '<p class="mut sm" style="text-align:center;margin:8px 0 0">You can set this up any time from Profile.</p>'}
     ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
   ui.sheetKind = 'setup';
 }
@@ -2357,11 +2541,11 @@ function setupSheet() {
 const myNotices = u => S.notices.filter(n => n.to === u).sort((a, b) => b.at - a.at);
 const unreadCount = u => S.notices.filter(n => n.to === u && !n.read).length;
 const bellBtn = u => { const n = unreadCount(u); return `<button class="bell" data-act="bell" aria-label="Notifications${n ? ', ' + n + ' new' : ''}">${ico('bell', 20)}${n ? `<span class="nbadge" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`; };
-const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed', remind:'Class reminder', bookconf:'Booking'};
+const CLABEL = {msg:'From Coach Kwan', coachcancel:'Class cancelled', classmove:'Class changed', remind:'Class reminder', bookconf:'Booking', waitlist:'Waitlist'};
 function bellSheet() {
   const u = S.me, list = myNotices(u), fresh = new Set(list.filter(n => !n.read).map(n => n.id));
   const rows = list.map(n => { const f = fresh.has(n.id), u2 = f ? ' u' : '';
-    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : ['classmove', 'remind', 'bookconf'].includes(n.kind) ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
+    return `<div class="li" style="align-items:flex-start"><span class="aic${u2}">${ico(n.kind === 'msg' ? 'bell' : ['classmove', 'remind', 'bookconf', 'waitlist'].includes(n.kind) ? 'cal' : 'bell', 20)}</span><div class="sp"><div class="ahead${u2}"><span>${esc(CLABEL[n.kind] || 'Update')}</span><span class="when">${ago(n.at)}</span></div><div class="atext${u2}">${esc(n.text)}</div></div></div>`; }).join('');
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>
     <div class="hd" style="font-size:24px;padding-right:44px">Notifications</div>
     <p class="mut sm" style="margin:4px 0 8px">${fresh.size ? fresh.size + ' new' : 'You\'re all caught up'}</p>
@@ -2379,6 +2563,19 @@ function bookingsSheet() {
     h += `<div class="cls" style="margin-bottom:8px"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${count(c)} of ${c.cap} spots taken</div><button class="locbtn" data-act="caladd" data-id="${esc(c.id)}" style="font-size:14px;min-height:36px">${ico('cal', 15)}Add to calendar</button></div>${cancelOpen(c) ? `<button class="btn o s" data-act="askcancel" data-id="${c.id}">Cancel</button>` : '<span class="pill k">Booked</span>'}</div>`;
   });
   openSheet(h + '<button class="btn full" data-act="close" style="margin-top:10px">Done</button>');
+}
+const cancelWhy = r => String(r || '').trim().replace(/\s+/g, ' ').slice(0, 140);
+function cancelLocal(c, why) {
+  c.booked.forEach(b => { if (b.via === 'credit') refundCredit(b.u); });
+  if (c.key) S.removed.push(c.key);
+  S.classes = S.classes.filter(x => x !== c);
+}
+function cancelSheet(c) {
+  const n = c.booked.length;
+  openSheet(`<form id="cancelcls" class="stack" novalidate><input type="hidden" name="cid" value="${esc(c.id)}"><div class="hd" style="font-size:24px">Cancel ${esc(c.name)}?</div>
+    <p class="mut" style="margin:0;font-size:14px">${fmtDate(c.date)} at ${fmtTime(c.time)}. ${n ? n + (n === 1 ? ' client is' : ' clients are') + ' booked. They get an alert and package classes go back.' : 'Nobody is booked.'}</p>
+    <label class="f" for="cc-why">Reason (optional)<input id="cc-why" name="why" maxlength="140" placeholder="Kwan is sick, back Thursday" autocomplete="off"></label>
+    <button class="btn" type="submit">Cancel class</button><button class="btn o" type="button" data-act="close">Keep it</button></form>`);
 }
 function confirmSheet(text, act, id, yes) {
   openSheet(`<div class="hd" style="font-size:24px">${text}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="${act}" data-id="${id}">${yes}</button><button class="btn o" data-act="close">Keep it</button></div>`);
@@ -2411,6 +2608,7 @@ function fitMail() {
 window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 function render() {
+  if (OPT_TOK) return optPage();
   if (GW_TOK) return gwPage();
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
@@ -2423,6 +2621,7 @@ function render() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
+  if (CK_WANT) setTimeout(ckOpen, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'client' && !viewingAs() && isDue(u.id) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Membership payment due</div><p class="mut" style="margin:0">Your Founder Membership payment was due ${fmtDate(addDays(S.plans[u.id].end, 1))}. Pay now to keep booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="founder">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
@@ -2473,7 +2672,7 @@ document.addEventListener('click', e => {
   if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
-  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove', 'doremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
+  if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
@@ -2489,10 +2688,17 @@ document.addEventListener('click', e => {
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
+    case 'checkin': { const c = findCls(d.id), b = c && myBk(c); if (!b || b.ci) { closeSheet(); break; }
+      const done = t => { b.ci = t; closeSheet(); render(); toast('Checked in. Have a great class!', 'success'); };
+      if (isLive()) rpc('member_check_in', {p_class: c.id}).then(t => done(t || new Date().toISOString())).catch(e => toast(e.message)); else { DB.save(); done(new Date().toISOString()); DB.save(); }
+      break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
-    case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': gwAction(d); break;
+    case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': case 'leadmail': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
+    case 'joinwl': { const c = findCls(d.id); if (c) joinWait(c); break; }
+    case 'askleavewl': { const c = findCls(d.id); if (c) confirmSheet('Leave the waitlist for ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '?', 'doleavewl', c.id, 'Leave waitlist'); break; }
+    case 'doleavewl': { const c = findCls(d.id); if (c) leaveWait(c); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
@@ -2500,8 +2706,11 @@ document.addEventListener('click', e => {
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
     case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
-    case 'alerts': closeSheet(); ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
+    case 'alerts': closeSheet(); ui.atab = 'alerts'; ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
     case 'tab-reset': break;
+    case 'atab': { if (!canReports() && d.k === 'reports') break; ui.atab = d.k; render(); mainEl.scrollTop = 0; break; }
+    case 'rprange': { ui.rprange = d.k; if (d.k === 'custom' && !ui.rpa) { ui.rpa = addDays(today(), -29); ui.rpb = today(); } render(); break; }
+    case 'rpcsv': if (canReports()) rpDownload(); break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
@@ -2510,12 +2719,7 @@ document.addEventListener('click', e => {
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
-    case 'askremove': { const c = findCls(d.id); if (c) confirmSheet('Cancel ' + esc(c.name) + ' at ' + fmtTime(c.time) + '? Booked clients are told and get their class back.', 'doremove', c.id, 'Cancel class'); break; }
-    case 'doremove': { const c = findCls(d.id); if (!c) break;
-      if (isLive()) { rpc('cancel_class', {p_class: c.id}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Class cancelled. Booked clients were notified.'); }).catch(e => toast(e.message)); break; }
-      c.booked.forEach(b => { if (b.via === 'credit') refundCredit(b.u); notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.'); });
-      if (c.key) S.removed.push(c.key);
-      S.classes = S.classes.filter(x => x !== c); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); break; }
+    case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
@@ -2549,6 +2753,8 @@ document.addEventListener('click', e => {
       if (!isLive()) { done(); break; }
       rpc('clear_imported_members').then(k => { done(); }).catch(() => toast('Could not delete. Nothing was changed. Try again.')); break; }
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break; closeSheet(); S.users = S.users.filter(x => x.id !== u.id); if (ui.mem === u.id) ui.mem = null; render(); if (isLive()) rpc('remove_imported_member', {p_email: u.email}).catch(() => { toast('Could not remove them. Try again.'); hydrate(true).then(() => render()); }); break; }
+    case 'merge': if (S.me !== 'coach') break; mergeSheet(d.a, d.b); break;
+    case 'fixemail': if (S.me !== 'coach' && S.me !== 'admin') break; fixEmailSheet(d.u); break;
     case 'reimport': ui.imp = null; importSheet(); break;
     case 'doimport': { if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) break; const m = ui.imp; if (!m) break; const at = Date.now(); let n = 0;
       if (isLive()) { const rows = m.list.filter(c => !S.users.some(u => u.email.toLowerCase() === c.email)).map(c => ({name: c.name, email: c.email, phone: c.phone || '', gender: c.gender || '', since: c.since || '', founder: !!c.founder})); if (!rows.length) break; ui.imp = null; closeSheet();
@@ -2595,8 +2801,8 @@ document.addEventListener('click', e => {
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
     case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
-    case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || st.pushSkip || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
-      S.setup = S.setup || {}; S.setup[S.me] = {...st, home:true, push:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
+    case 'setupgo': { const st = setupOf(S.me);
+      S.setup = S.setup || {}; S.setup[S.me] = {...st, home: !!(st.home || isStandalone()), push: !!(st.push || pushOn(S.me)), pushSkip:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
     case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {};
@@ -2847,13 +3053,13 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, prm, lli] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
-      q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
+      q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
-      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
+      q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at,imported,imported_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
       q('/notice_prefs?select=remind,confirm'),
@@ -2864,13 +3070,15 @@ async function hydrate(force) {
       staff ? rpc('imported_member_sources').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
+      q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
-      staff ? rpc('member_last_logins').catch(() => null) : null
+      staff ? rpc('member_last_logins').catch(() => null) : null,
+      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
     ]);
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
       if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
@@ -2881,12 +3089,13 @@ async function hydrate(force) {
     const locOf = id => { const l = (locs || []).find(z => z.id === id); return !l || l.is_main ? 'main' : l.id; };
     if (cls) {
       const byC = {}; (bks || []).forEach(b => { (byC[b.class_id] = byC[b.class_id] || []).push(b); });
+      const wlBy = {}; (Array.isArray(wlr) ? wlr : []).forEach(w => { (wlBy[w.class_id] = wlBy[w.class_id] || []).push(w); });
       const cm = {}; (Array.isArray(cnt) ? cnt : []).forEach(r => { cm[r.class_id] = +r.booked || 0; });
       S.noshows = {}; (bks || []).forEach(b => { if (b.no_show_at && idMap[b.user_id]) (S.noshows[idMap[b.user_id]] = S.noshows[idMap[b.user_id]] || []).push(b.no_show_at); });
       S.classes = cls.map(c => {
-        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}));
+        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}, b.checked_in_at ? {ci: b.checked_in_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
     }
     if (pls) {
@@ -2896,6 +3105,7 @@ async function hydrate(force) {
       S.plans = best;
     }
     if (Array.isArray(lks)) S.myShares = {out: lks.filter(r => r.dir === 'out').map(r => ({id: r.other_id, name: r.other_name, email: r.other_email})), in: lks.filter(r => r.dir === 'in').map(r => ({id: r.other_id, name: r.other_name, credits: r.credits}))};
+    if (Array.isArray(pur)) S.sales = pur.map(r => ({u: idMap[r.user_id] || null, plan: r.plan_id, amount: (+r.amount_cents || 0) / 100, method: r.method || '', at: Date.parse(r.created_at) || 0, promo: r.promo_code || '', disc: (+r.discount_cents || 0) / 100}));
     if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, cr: r.credits_off, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
@@ -2926,6 +3136,18 @@ function welcomeLink() {
     u.searchParams.delete('email'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     if (sb.sess() || S.me || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || em.length > 120) return;
     signinSheet(em);
+  } catch (e) {}
+}
+/* from the marketing page: ?app=signin opens the sign-in sheet, ?app=join jumps to Create your account */
+function appEntry() {
+  try {
+    const u = new URL(location.href), a = u.searchParams.get('app');
+    if (a === null) return;
+    u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    if (a === 'resume') { const x = sb.sess(); if (x && !S.me) finishLogin(x.email).catch(() => { sb.out(); signinSheet(); }); return; }
+    if (sb.sess() || S.me) return;
+    if (a === 'signin') signinSheet();
+    else setTimeout(() => { const f = document.getElementById('signup'); if (f) { const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
   } catch (e) {}
 }
 async function hashLogin() {
@@ -2978,6 +3200,7 @@ document.addEventListener('submit', e => {
     return;
   }
   if (f.id === 'signup') {
+    if (!SIGNUPS_OPEN) return toast('New sign-ups open soon.');
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
@@ -3082,6 +3305,12 @@ document.addEventListener('submit', e => {
     DB.save(); render(); annMgr(); toast(old ? 'Announcement updated.' : 'Announcement posted.');
     return;
   }
+  if (f.id === 'cancelcls') {
+    const c = findCls(v.cid); if (!c) return closeSheet(); const why = cancelWhy(v.why), btn = f.querySelector('[type=submit]');
+    if (isLive()) { if (btn) btn.disabled = true; rpc('cancel_class_note', {p_class: c.id, p_reason: why || null}).then(() => hydrate(true)).then(() => { closeSheet(); toast('Class cancelled. Booked clients were notified.'); }).catch(e2 => { if (btn) btn.disabled = false; toast(e2.message); }); return; }
+    c.booked.forEach(b => notify(b.u, 'coachcancel', 'Coach Kwan cancelled ' + c.name + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '. Your class was returned.' + (why ? ' ' + why : '')));
+    cancelLocal(c, why); DB.save(); closeSheet(); render(); toast('Class cancelled. Booked clients were notified.'); return;
+  }
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
     if (!title || !msg) return toast('Add a title and a message.');
@@ -3123,7 +3352,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'rules') {
     if (S.me !== 'coach') return;
-    const biz = String(v.biz || '').trim(), email = String(v.email || '').trim(), phone = String(v.phone || '').trim(), cap = parseInt(v.cap, 10);
+    const biz = String(v.biz || '').trim(), email = CONTACT_EMAIL, phone = String(v.phone || '').trim(), cap = parseInt(v.cap, 10);
     if (!biz) return toast('Add the business name.');
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Check the contact email.');
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
@@ -3200,12 +3429,29 @@ document.addEventListener('submit', e => {
     u.name = name; u.email = email; u.phone = fmtPhone(rawPhone); u.gender = gender; DB.save(); closeSheet(); render();
     toast(changedEmail ? 'Saved. The full version emails a link to confirm the new address.' : 'Saved.');
   }
+  if (f.id === 'mergeform') {
+    if (S.me !== 'coach') return;
+    const a = f.querySelectorAll('input[name=keep]'), keep = v.keep, other = [...a].map(x => x.value).find(x => x !== keep);
+    if (!keep || !other) return; doMerge(keep, other); return;
+  }
+  if (f.id === 'fixemail') {
+    if (S.me !== 'coach' && S.me !== 'admin') return;
+    const u = S.users.find(x => x.id === v.uid), em = String(v.email || '').trim().toLowerCase();
+    if (!u || !u.pending && isLive()) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('That email does not look right.');
+    if (em === u.email) return closeSheet();
+    if (S.users.some(x => x.id !== u.id && x.email.toLowerCase() === em)) return toast('That email already belongs to someone in Members. Use Merge instead.');
+    if (isLive()) { rpc('change_imported_email', {p_old: u.email, p_new: em}).then(() => hydrate(true)).then(() => { closeSheet(); ui.mem = 'imp:' + em; render(); toast('Email updated.'); }).catch(e => toast((e && e.message) || 'Could not change it.')); return; }
+    u.email = em; DB.save(); closeSheet(); render(); toast('Email updated.'); return;
+  }
   if (f.id === 'addmem') {
     if (S.me !== 'coach') return;
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase(), gender = GENDERS[v.gender] ? v.gender : '';
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter their name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter their 10 digit phone number.');
     if (S.users.some(u => u.email.toLowerCase() === email)) return toast('That email is already in Members.');
+    { const sig = mailKey(email) + '|' + phoneDigits(v.phone) + '|' + nameKey(name), hit = S.users.filter(u => u.role === 'client' && dupWhy({name, email, phone: v.phone}, u).length);
+      if (hit.length && v.dupok !== sig) { let w = f.querySelector('#am-dup'); if (!w) { w = document.createElement('div'); w.id = 'am-dup'; w.className = 'card'; w.setAttribute('role', 'alert'); w.style.borderColor = 'var(--red)'; f.querySelector('button[type=submit]').before(w); } w.innerHTML = '<div style="font-weight:600;color:var(--red)">Already in Members?</div>' + hit.slice(0, 3).map(u => '<div class="sm">' + esc(u.name) + ' · ' + esc(u.email) + ' · ' + dupWhy({name, email, phone: v.phone}, u).join(', ') + '</div>').join('') + '<div class="mut sm" style="margin-top:6px">If this is the same person, cancel and open them in Members. Otherwise tap Add anyway.</div>'; let h = f.querySelector('input[name=dupok]'); if (!h) { h = document.createElement('input'); h.type = 'hidden'; h.name = 'dupok'; f.appendChild(h); } h.value = sig; f.querySelector('button[type=submit]').textContent = 'Add anyway'; w.scrollIntoView({block: 'nearest'}); return; } }
     const phone = fmtPhone(v.phone), mem = v.mem === 'founder', due = mem && !!v.due, through = String(v.through || ''), t = today();
     if (mem && !due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
     if (isLive()) { closeSheet(); rpc('import_members', {p_rows: [{name, email, phone, gender, source: 'added', ...(mem ? (due ? {due: true} : {through}) : {})}]}).then(k => { toast(Number(k) ? name + ' added to Members.' : 'That email is already in Members.'); return hydrate(true); }).catch(() => toast('Could not add them. Nothing was changed. Try again.')).then(() => render()); return; }
@@ -3356,6 +3602,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'al-search') { ui.aq = e.target.value; const l = document.getElementById('alist'); if (l) l.innerHTML = alertsList(); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'rp-a' || e.target.id === 'rp-b') { if (e.target.value) { ui[e.target.id === 'rp-a' ? 'rpa' : 'rpb'] = e.target.value; const b = document.getElementById('rpbody'); if (b && canReports()) b.innerHTML = rpBody(); } return; }
   if (e.target.closest && e.target.closest('#discform')) { discSync(); return; }
   if (e.target.id === 'vgfile') {
     const f = e.target.files && e.target.files[0], msg = document.getElementById('vgmsg'); if (!f) return;
@@ -3403,7 +3650,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208081500';
+const APP_VERSION = '20261209030500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -3475,7 +3722,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-hashLogin(); welcomeLink(); window.addEventListener('hashchange', hashLogin);
+hashLogin(); welcomeLink(); appEntry(); window.addEventListener('hashchange', hashLogin);
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {

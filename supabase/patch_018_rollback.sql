@@ -1,2 +1,3 @@
-drop function if exists public.coach_mark_no_show(uuid, uuid, boolean);
-alter table public.bookings drop column if exists no_show_at;
+-- Undo patch 018.
+drop function if exists public.cancel_class_note(uuid, text);
+drop function if exists public._cancel_class_core(uuid, text);
