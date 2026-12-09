@@ -210,6 +210,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
 p.mut{text-wrap:pretty;overflow-wrap:break-word}
+.cls .sp{flex:1 1 0;min-width:0}.cls .cdesc{flex:1 0 100%;margin-top:-2px}.cdesc{margin-top:6px}.cdesc summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;list-style:none;min-height:24px;display:flex;align-items:center;gap:4px}.cdesc summary::-webkit-details-marker{display:none}.cdesc summary::after{content:'+';font-weight:700}.cdesc[open] summary::after{content:'\2212'}.cdesc p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--mut);white-space:pre-line;overflow-wrap:break-word}
 .row{display:flex;align-items:center;gap:12px}
 .sp{flex:1}
 .plancard{flex-wrap:wrap}.plancard>.sp{min-width:min(100%,170px)}
@@ -267,7 +268,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .day[aria-pressed=true]{background:var(--red);color:#0B0B0C;font-weight:600}
 .day[aria-pressed=true] b{color:#0B0B0C}
 .day[aria-pressed=true] i.on{background:#0B0B0C}
-.cls{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
+.cls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
 .cls .t{width:72px;flex:none;font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;white-space:nowrap}
 .cls .t span{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--mut)}
 .cls.past{opacity:.6}
@@ -477,6 +478,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.5em}
 .wkc>.sm{line-height:19px;height:19px;overflow:hidden;white-space:nowrap}
 .wkb{display:block;height:36px;margin-top:4px}
+.wkabout{all:unset;box-sizing:border-box;cursor:pointer;color:var(--red);font-size:13px;font-weight:600;line-height:18px;min-height:24px;display:block}.wkabout:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .wkc .btn,.wkc .pill{height:36px;min-height:0;box-sizing:border-box}
 .wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
 .wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
@@ -1193,7 +1195,7 @@ function clsRow(c) {
     : full ? waitBtn(c)
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}${c.desc ? `<details class="cdesc"><summary>About this class</summary><p>${esc(c.desc)}</p></details>` : ''}</div>`;
 }
 const DESK_Q = '(min-width:1024px) and (min-height:561px)';
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width:1600px) and (min-height:561px)').matches;
@@ -1209,7 +1211,7 @@ function wkCard(c, manage) {
     : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? waitBtn(c) : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   if (manage) { const n = count(c), pct = Math.min(100, Math.round(n / Math.max(1, c.cap) * 100)); return `<button class="wkc wkm${past ? ' past' : ''}${ui.selCls === c.id ? ' sel' : ''}" data-act="selcls" data-id="${c.id}" aria-haspopup="dialog"><span class="hd wkt">${fmtTime(c.time)}</span><span class="wkn" title="${esc(c.name)}">${esc(c.name)}</span><span class="wkfill" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut sm">${n} / ${c.cap} booked</span></button>`; }
-  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
+  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${c.desc && !manage ? `<button class="wkabout" data-act="clsabout" data-id="${c.id}">About this class</button>` : ''}${btn}</div>`;
 }
 function weekGrid(manage, noBar) {
   const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
@@ -1356,7 +1358,7 @@ function classSheet(id) {
   openSheet(classBody(c, acts));
 }
 function classActs(c) { return !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : ''; }
-function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
+function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${c.desc ? `<p class="mut sm" style="margin:6px 0;white-space:pre-line">${esc(c.desc)}</p>` : ''}${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
 function coachCls(c, removable) {
   const open = false;
   const done = isPast(c);
@@ -2353,6 +2355,7 @@ function addSheet() {
     <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="${esc(d.time)}" required></label></div>
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
+    <label class="f" for="ac-desc">Description (optional)<textarea id="ac-desc" name="desc" maxlength="1000" rows="4" placeholder="What members can expect in this class">${esc(d.desc || '')}</textarea></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
     ${ec ? '' : (() => { const days = (d.days || String(dow(d.date))).split(',').filter(Boolean); return `<div class="f" role="group" aria-labelledby="ac-days-l"><span id="ac-days-l">Days of the week</span><input type="hidden" name="days" id="ac-days" value="${esc(days.join(','))}"><div class="dpick">${DAYN.map((n, i) => `<button type="button" class="dchip" data-act="acday" data-d="${i}" aria-pressed="${days.includes(String(i))}" aria-label="${DAYF[i]}">${n}</button>`).join('')}</div></div>
     <label class="f" for="ac-weeks">How many weeks ahead<select id="ac-weeks" name="weeks">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${String(d.weeks || 1) === String(i + 1) ? 'selected' : ''}>${i + 1} ${i ? 'weeks' : 'week'}</option>`).join('')}</select></label><p class="mut sm" id="ac-sum" style="margin:-6px 0 0"></p>`; })()}
@@ -2814,11 +2817,12 @@ document.addEventListener('click', e => {
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'mfilter': ui.mf = d.k; render(); break;
+    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;line-height:1.5;white-space:pre-line;overflow-wrap:break-word">${esc(c.desc)}</p><button class="btn o" data-act="close">Close</button>`); break; }
     case 'selcls': if (wide() && ui.tab === 'schedule') { ui.selCls = d.id; gwLoad(d.id, () => { if (ui.selCls === d.id && ui.tab === 'schedule') render(); }); render(); } else { gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); } break;
     case 'toggle': gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
-      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
+      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || '', desc:c.desc || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
@@ -3154,7 +3158,7 @@ async function hydrate(force) {
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur] = await Promise.all([
-      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
+      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
@@ -3195,7 +3199,7 @@ async function hydrate(force) {
       S.classes = cls.map(c => {
         const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}, b.checked_in_at ? {ci: b.checked_in_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', desc: c.description || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
     }
     if (pls) {
@@ -3633,12 +3637,13 @@ document.addEventListener('submit', e => {
       if (isLive()) {
         const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
         rpc('edit_class', {p_class: ec.id, p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+          .then(() => rpc('set_class_description', {p_class: ec.id, p_desc: String(v.desc || '').trim().slice(0, 1000)}))
           .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast('Class updated.'); }).catch(e => toast(e.message));
         return;
       }
       const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', note = String(v.note || '').trim().slice(0, 120);
       const moved = ec.date !== v.date || ec.time !== v.time || (ec.loc || 'main') !== loc, was = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
-      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note});
+      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note, desc:String(v.desc || '').trim().slice(0, 1000)});
       const where = S.locations.find(l => l.id === loc).name, when = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
       if (moved) ec.booked.forEach(b => notify(b.u, 'classmove', name + ' (was ' + was + ') is now ' + when + ' at ' + where + (note ? ', meet at ' + note : '') + '. You\'re still booked.'));
       ui.day = ec.date; DB.save(); closeSheet(); render();
@@ -3652,12 +3657,13 @@ document.addEventListener('submit', e => {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
       const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
       rpc('add_classes', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => { const ds = String(v.desc || '').trim().slice(0, 1000); return ds ? rpc('set_class_description_at', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_desc: ds}) : null; })
         .then(() => hydrate(true)).then(() => { ui.day = dates[0]; closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { if (btn) btn.disabled = false; toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, date:dt, time:v.time, name, cap, booked:[], extra:0}));
+    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, desc:String(v.desc || '').trim().slice(0, 1000), date:dt, time:v.time, name, cap, booked:[], extra:0}));
     if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(dates[0]) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + n + ' classes in all.' : '.') + ' Only you can cancel it.');
     ui.day = dates[0]; DB.save(); closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
@@ -3751,7 +3757,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209080000';
+const APP_VERSION = '20261209090000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
