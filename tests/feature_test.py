@@ -33,8 +33,8 @@ async def main():
         src = open('/home/claude/betterme-beta/index.html').read()
         assert src.count('<script>\n{\n') == 1 and src.count('\n}\n</script>') == 1
         test_src = src.replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
-        await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=test_src))
-        await pg.goto('http://localhost:8766/index.html'); await pg.wait_for_timeout(600)
+        await pg.route('**/index.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=test_src))
+        await pg.goto('http://localhost:8766/index.html?signups=1'); await pg.wait_for_timeout(600)
         await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
 
         # ---- login footer legal links

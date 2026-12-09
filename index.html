@@ -1386,7 +1386,7 @@ const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founder
 /* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
    Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
 /* TEMPORARY: Create account is shown but locked until Coach Kwan opens sign-ups. REMOVE (set true) when fully live. */
-const SIGNUPS_OPEN = false;
+const SIGNUPS_OPEN = /[?&]signups=1/.test(location.search);   /* ?signups=1 unlocks it for testing */
 let DISC_LIVE = true;   // member_discounts table applied Dec 5 2026
 const discOn = () => !isLive() || DISC_LIVE;
 const addMonths = (s, n) => { const d = parse(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); };
@@ -3628,7 +3628,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209015000';
+const APP_VERSION = '20261209020000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
