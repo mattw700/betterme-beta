@@ -423,9 +423,9 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (max-height:835px){.login.lg img{max-width:285px}}
 @media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
 @media (max-height:765px){.login.lg img{max-width:215px}}
-@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.login.lg:has(.testbox) .followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
 /* without the testing box (the live app) the intro lines fit down to 728px tall; hide them only below that */
-@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}.login.lg .followhd{display:none}}
+@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}}
 /* desktop windows scroll, so the intro lines always stay */
 @media (min-width:1024px) and (min-height:561px){.login.lg .tag{display:block!important;white-space:normal;font-size:16px}.login.lg .card.stack .hd{display:block!important}.login.lg .followhd{display:flex!important}.login.lg img{max-width:320px}}
 /* desktop sign-in: no sidebar yet, so one centred column */
@@ -3751,7 +3751,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209071500';
+const APP_VERSION = '20261209073000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
