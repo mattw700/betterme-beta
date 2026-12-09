@@ -1321,7 +1321,7 @@ function cProfile() {
   h += '<div class="lbl sec" style="margin-top:18px">Billing history</div>' + billCard(u.id);
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
-    ['remind', 'Class reminder', 'The evening before, and about 2 hours before your class'],
+    ['remind', 'Class reminder', '12 hours before your class'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
     ['low', 'Low on classes', 'Coming soon'],
     ['renew', 'Membership renewal', 'Coming soon']]);
@@ -3694,7 +3694,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209031500';
+const APP_VERSION = '20261209032000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
