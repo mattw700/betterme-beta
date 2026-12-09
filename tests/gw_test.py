@@ -24,7 +24,7 @@ async def demo(b,w,h,tag):
     check(tag+'bad email blocked', await pg.evaluate("!(S.gw||[]).length"))
     await pg.fill('#gu-email','jamie@example.com'); await pg.click('#addguest button[type=submit]'); await pg.wait_for_timeout(300)
     await shot(pg,f'{tag}share')
-    t=await pg.inner_text('#sheetIn'); check(tag+'share sheet has email + copy', 'email it yourself (jamie@example.com)' in t and 'Copy link' in t, t)
+    t=await pg.inner_text('#sheetIn'); check(tag+'share sheet: copy only, no email button', 'email it yourself' not in t.lower() and 'Copy link' in t and 'automatically' in t and 'jamie@example.com' in t, t)
     tok=await pg.evaluate("S.gw[0].token"); check(tag+'token is 32 hex', len(tok)==32)
     # guest opens link
     await pg.goto('http://localhost:8786/index.html#/waiver/'+tok); await pg.reload(); await pg.wait_for_timeout(500)
@@ -89,7 +89,7 @@ async def autoemail(b):
         await pg.wait_for_timeout(300)
         t=await pg.inner_text('#sheetIn'); calls=await pg.evaluate("CALLS")
         check(f'auto email ok={ok}: calls function with class id only', bool(calls) and calls[0][0]=='/functions/v1/send-guest-waiver' and json.loads(calls[0][1])=={'class_id':CID}, calls)
-        check(f'auto email ok={ok}: sheet message', ('Emailed to jamie@example.com' in t) if ok else ("couldn't email it automatically" in t and 'Copy link' in t), t)
+        check(f'auto email ok={ok}: sheet message', ('Already emailed to jamie@example.com automatically' in t) if ok else ("couldn't email it automatically" in t and 'Copy link' in t), t)
     check('auto email: no errors', not pg.errs, pg.errs); await ctx.close()
 async def main():
     async with async_playwright() as p:
