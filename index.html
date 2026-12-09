@@ -723,7 +723,7 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, weeklyEmail:true, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => CONTACT_EMAIL;   /* members always see info@, whatever an older Rules value says */
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
@@ -1287,7 +1287,7 @@ function socials() {
     [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 function toggles(list) {
-  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
+  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : k === 'weeklymail' ? R('weeklyEmail') !== false : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
 const pushCard = () => { if (isDesk()) return ''; const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
 /* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
@@ -1805,6 +1805,62 @@ async function annLive(work, msg) {
   catch (e) { toast(e.message || 'Could not save. Try again.'); return false; }
 }
 const annRow = a => ({title: a.title, body: a.body, image_url: a.img || null, link_url: a.url || null, link_label: a.label, starts_on: a.start || null, ends_on: a.end || null, hidden: !!a.hidden});
+/* ---------- Weekly summary (Coach Kwan only) ---------- */
+function wkMonday() { const d = parse(today()); const iso = (d.getDay() + 6) % 7; return addDays(today(), -7 - iso); }
+function wkDemo() {
+  const s = wkMonday(), e = addDays(s, 6), ns = addDays(s, 7), ne = addDays(s, 13), t = today(), now = new Date();
+  const inR = (c, a, b) => c.date >= a && c.date <= b, past = c => new Date(c.date + 'T' + (c.time || '00:00')) <= now;
+  const held = S.classes.filter(c => inR(c, s, e) && past(c)), nx = S.classes.filter(c => inR(c, ns, ne));
+  const booked = held.reduce((a, c) => a + count(c), 0), capacity = held.reduce((a, c) => a + c.cap, 0);
+  const best = held.slice().sort((a, b) => count(b) - count(a))[0];
+  const nw = S.users.filter(u => u.role === 'client' && u.since && u.since >= s && u.since <= e);
+  const sales = S.sales.filter(x => { const d = ymd(new Date(x.at)); return d >= s && d <= e; });
+  return {start: s, end: e, next_start: ns, next_end: ne, held: held.length, booked, capacity, prev_booked: null, prev_fill_pct: null, slots: {best: [], weakest: null}, lapsed: {count: 0, names: []}, fill_pct: capacity ? Math.round(100 * booked / capacity) : 0,
+    avg: held.length ? Math.round(10 * booked / held.length) / 10 : 0, empty_classes: held.filter(c => !count(c)).length,
+    busiest: best && count(best) ? {name: best.name, at: fmtDate(best.date), booked: count(best), cap: best.cap} : null,
+    new_members: nw.length, new_names: nw.map(u => u.name), clients: S.users.filter(u => u.role === 'client').length,
+    payment_due: S.users.filter(u => u.role === 'client' && isDue(u.id)).map(u => ({name: u.name})),
+    sales: {count: sales.length, cents: Math.round(sales.reduce((a, x) => a + (+x.amount || 0), 0) * 100)},
+    next: {classes: nx.length, booked: nx.reduce((a, c) => a + count(c), 0), open: nx.reduce((a, c) => a + Math.max(c.cap - count(c), 0), 0), empty: nx.filter(c => !count(c)).map(c => ({name: c.name, at: fmtDate(c.date)}))}};
+}
+function wkData() {
+  if (!isLive()) return wkDemo();
+  const w = ui.wk;
+  if (!w || (Date.now() - w.at > 300000 && !w.busy)) {
+    ui.wk = {at: Date.now(), busy: true, d: w && w.d, err: w && w.err};
+    rpc('coach_weekly_summary').then(r => { ui.wk = {at: Date.now(), d: r}; render(); if (ui.sheetKind === 'week') weekSheet(); }).catch(() => { ui.wk = {at: Date.now(), d: w && w.d, err: 1}; });
+  }
+  return ui.wk && ui.wk.d || null;
+}
+const wkRange = d => { const a = parse(d.start), b = parse(d.end), f = x => MN[x.getMonth()] + ' ' + x.getDate(); return f(a) + ' to ' + f(b); };
+function weekCard() {
+  if (!me() || me().role !== 'coach') return '';
+  const d = wkData();
+  if (!d) return `<div class="card row" style="margin-top:16px;justify-content:center;padding:18px"><span class="mut sm">Loading last week…</span></div>`;
+  const st = (n, l) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div></div>`;
+  const nudge = (d.payment_due ? d.payment_due.length : 0) + (d.lapsed ? d.lapsed.count : 0);
+  return `<div class="sechd" style="margin-top:16px"><div class="lbl sec">Last week</div><button class="btn o s" data-act="weeksum">Details</button></div><div class="grid3">${st(d.booked, 'bookings')}${st(d.new_members, 'new members')}${st(nudge, 'to follow up')}</div>`;
+}
+function weekSheet() {
+  const d = wkData(); if (!d) { openSheet('<div class="hd" style="font-size:24px">Weekly summary</div><p class="mut sm">Loading…</p>'); ui.sheetKind = 'week'; return; }
+  const st = (n, l, sub) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div>${sub || ''}</div>`;
+  const hd = t => `<div class="lbl sec" style="margin-top:18px">${t}</div>`;
+  const chip = t => `<span class="pill g" style="padding:7px 14px;font-size:14px;margin:0 6px 6px 0;display:inline-block">${esc(t)}</span>`;
+  const rows = a => `<div class="card" style="padding:2px 14px">${a.map(([n, tag, hot], i) => `<div class="row" style="gap:10px;padding:11px 0;${i ? 'border-top:1px solid #2A2124' : ''}"><div class="sp" style="font-weight:600;min-width:0;overflow-wrap:anywhere">${esc(n)}</div><span class="pill ${hot ? '' : 'q'}" style="white-space:nowrap">${esc(tag)}</span></div>`).join('')}</div>`;
+  const due = (d.payment_due || []).map(x => [x.name, 'Payment due', 1]), qn = d.lapsed ? d.lapsed.count : 0, quiet = ((d.lapsed && d.lapsed.names) || []).map(n => [n, '3+ weeks away', 0]), nx = d.next || {};
+  const nudge = due.length + qn, msg = due.concat(quiet);
+  const delta = d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? (d.booked === d.prev_booked ? '<div class="mut sm" style="font-weight:700">same as before</div>' : `<div class="sm" style="font-weight:700;color:${d.booked > d.prev_booked ? 'var(--good)' : 'var(--red)'}">${d.booked > d.prev_booked ? '▲' : '▼'} ${Math.abs(d.booked - d.prev_booked)} ${d.booked > d.prev_booked ? 'more' : 'fewer'}</div>`) : '';
+  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 12px">${wkRange(d)}</div>
+    <div class="grid3">${st(d.booked, 'bookings', delta)}${st(d.new_members, 'new members')}${st(nudge, 'to follow up')}</div>
+    ${(d.new_names || []).length ? hd('New members') + '<div>' + d.new_names.slice(0, 10).map(chip).join('') + '</div>' : ''}
+    ${msg.length ? hd('Worth a message') + rows(msg) + (qn > quiet.length ? `<div class="mut sm" style="margin-top:6px">+${qn - quiet.length} more not shown</div>` : '') : ''}
+    ${hd('Coming up')}<div class="grid3">${st(nx.classes || 0, 'classes')}${st(nx.booked || 0, 'spots booked')}${st(nx.open || 0, 'open spots')}</div>
+    ${(nx.empty || []).length ? '<div class="mut sm" style="margin:12px 0 6px">Nobody booked yet</div>' + rows(nx.empty.slice(0, 6).map(x => [x.name, x.at, 0])) : ''}
+    ${d.sales && d.sales.count ? hd('Sales') + `<div class="card stat" style="margin-top:0"><div class="hd big">${money(d.sales.cents / 100)}</div><div class="mut sm">from ${d.sales.count} purchase${d.sales.count === 1 ? '' : 's'} · only you see this</div></div>` : ''}
+    <p class="mut sm" style="margin:14px 0 0">${R('weeklyEmail') === false ? 'The Monday email is off.' : 'A copy is emailed to ' + esc(me().email || 'you') + ' every Monday at 7 AM.'} Change this in Profile.</p>
+    <button class="btn o full" data-act="close" style="margin-top:12px">Close</button>`);
+  ui.sheetKind = 'week';
+}
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
@@ -1815,6 +1871,7 @@ function kToday() {
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; h += gwDueCard(); }
+  h += weekCard();
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -2005,7 +2062,7 @@ function kSales() {
   let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p><button class="btn o" data-act="tab" data-t="shopprev">Preview the Shop</button>';
   B += promoCard();
   const C = rulesCard();
-  const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
+  const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot'], ['weeklymail', 'Weekly summary email', 'Mondays at 7 AM: last week\'s bookings, new members and who to message']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
   return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols pcols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
@@ -2735,6 +2792,7 @@ document.addEventListener('click', e => {
       break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'weeksum': weekSheet(); break;
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': case 'leadmail': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'joinwl': { const c = findCls(d.id); if (c) joinWait(c); break; }
@@ -2753,7 +2811,7 @@ document.addEventListener('click', e => {
     case 'rprange': { ui.rprange = d.k; if (d.k === 'custom' && !ui.rpa) { ui.rpa = addDays(today(), -29); ui.rpb = today(); } render(); break; }
     case 'rpcsv': if (canReports()) rpDownload(); break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
-    case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'pref': { if (d.k === 'weeklymail') { if (me().role !== 'coach') break; const on = R('weeklyEmail') === false; S.rules = Object.assign({}, S.rules, {weeklyEmail: on}); if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()}); DB.save(); el.setAttribute('aria-checked', on); toast(on ? 'Weekly summary email on.' : 'Weekly summary email off.'); break; } if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'mfilter': ui.mf = d.k; render(); break;
@@ -3401,7 +3459,7 @@ document.addEventListener('submit', e => {
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
-    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0)))};
+    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0))), weeklyEmail:R('weeklyEmail') !== false};
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
@@ -3694,7 +3752,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209034500';
+const APP_VERSION = '20261209070000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
