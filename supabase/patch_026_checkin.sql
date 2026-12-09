@@ -1,6 +1,6 @@
 -- patch_026: member check-in + "Check in for class" push at class start.
 -- Additive only. No drops, no changes to existing rows. Rollback: patch_026_rollback.sql
--- Check-in opens 15 minutes before class and closes 90 minutes after it starts. No location is used.
+-- Check-in opens 15 minutes before class and closes 90 minutes after it starts. No location is used. Push goes out 5 minutes before class.
 
 alter table public.bookings add column if not exists checked_in_at timestamptz;
 
@@ -31,8 +31,8 @@ create table if not exists public.class_checkin_prompts (
 alter table public.class_checkin_prompts enable row level security;
 revoke all on public.class_checkin_prompts from anon, authenticated;
 
--- Runs every 5 minutes. Pushes "Check in for class" to booked members of a class that starts within the
--- next 2 minutes (or started in the last 10), once each. Skips cancelled classes, members already checked in,
+-- Runs every minute. Pushes "Check in for class" about 5 minutes before class (to booked members of a class
+-- that starts within the next 5 minutes), once each; a missed minute is caught up on the next run until class starts. Skips cancelled classes, members already checked in,
 -- and members who switched "Class reminder" off.
 create or replace function public.send_checkin_prompts() returns int
 language plpgsql security definer set search_path = public as $$
@@ -42,8 +42,8 @@ begin
     select c.id as cid, c.name, c.starts_at, b.user_id
     from classes c join bookings b on b.class_id = c.id
     where c.cancelled_at is null
-      and c.starts_at <= now() + interval '2 minutes'
-      and c.starts_at > now() - interval '10 minutes'
+      and c.starts_at <= now() + interval '5 minutes'
+      and c.starts_at > now()
       and b.checked_in_at is null
       and wants_notice(b.user_id, 'remind')
       and not exists (select 1 from class_checkin_prompts x where x.class_id = c.id and x.user_id = b.user_id)
@@ -60,4 +60,4 @@ end $$;
 revoke all on function public.send_checkin_prompts() from public, anon, authenticated;
 grant execute on function public.send_checkin_prompts() to service_role;
 
-select cron.schedule('betterme-checkin-prompts', '*/5 * * * *', 'select public.send_checkin_prompts()');
+select cron.schedule('betterme-checkin-prompts', '* * * * *', 'select public.send_checkin_prompts()');
