@@ -44,6 +44,7 @@ begin
     where c.cancelled_at is null
       and c.starts_at <= now() + interval '5 minutes'
       and c.starts_at > now()
+      and c.starts_at > timestamptz '2026-12-10 12:00:00+00'   -- only classes after the app update goes live
       and b.checked_in_at is null
       and wants_notice(b.user_id, 'remind')
       and not exists (select 1 from class_checkin_prompts x where x.class_id = c.id and x.user_id = b.user_id)
@@ -80,6 +81,7 @@ begin
   for c in
     select id, name from classes
     where cancelled_at is null and starts_at <= now() - interval '60 minutes' and starts_at > now() - interval '6 hours'
+      and starts_at > timestamptz '2026-12-10 12:00:00+00'   -- only classes after the app update goes live
       and not exists (select 1 from class_recaps x where x.class_id = classes.id)
   loop
     select count(*), count(b.checked_in_at), coalesce(array_agg(split_part(p.name, ' ', 1) || coalesce(' ' || left(nullif(split_part(p.name, ' ', 2), ''), 1) || '.', '') order by p.name) filter (where b.checked_in_at is null), '{}')
