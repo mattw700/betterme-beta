@@ -1,7 +1,7 @@
 import asyncio, os
 from playwright.async_api import async_playwright
 SHOTS=os.environ.get('SHOTS')
-SIZES=[(320,568),(360,740),(375,667),(390,844),(430,932),(768,1024),(1280,800),(844,390)]
+SIZES=[(320,568),(360,740),(375,667),(390,844),(430,932),(768,1024),(1024,768),(1280,800),(1440,900),(1920,1080),(844,390)]
 async def main():
   res=[]
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n,'' if c else str(x)[:300])

@@ -1,13 +1,13 @@
 import asyncio, subprocess, time
 from playwright.async_api import async_playwright
-srv = subprocess.Popen(['python3','-m','http.server','8768'], cwd='/home/claude/betterme-beta', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen(['python3','-m','http.server','8768'], cwd='/home/user/betterme-beta', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1); res=[]
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
 async def run(b, w, h, tag):
     ctx = await b.new_context(viewport={'width':w,'height':h}, is_mobile=True, has_touch=True, device_scale_factor=2)
     pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.route('**/version.json*', lambda r: r.abort())
-    src = open('/home/claude/betterme-beta/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
+    src = open('/home/user/betterme-beta/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
     await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=src))
     await pg.goto('http://localhost:8768/index.html'); await pg.wait_for_timeout(500)
     await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
