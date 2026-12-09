@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BetterMe Fitness | Join Coach Kwan</title>
 <meta name="theme-color" content="#150f14"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta property="og:title" content="BetterMe Fitness"><meta property="og:description" content="Coach-led classes with Kwan Sadler. See memberships and join.">
-<meta name="robots" content="noindex">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}html{overflow-x:hidden}
@@ -58,7 +58,8 @@ nav img{height:44px;width:auto;filter:drop-shadow(0 0 8px rgba(230,55,60,.5))}
 /* backgrounds */
 body{background:var(--bg);background-attachment:scroll}
 body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transparent 60%),radial-gradient(900px 600px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12);--card:rgba(255,255,255,.055)}
-@media(max-width:600px){</style></head><body data-bg="1">
+.socs{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.soc{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;transition:transform .15s,border-color .15s}.soc:hover{transform:translateY(-2px);border-color:rgba(230,55,60,.7)}.soc .ic{margin:0;flex:none;width:52px;height:52px;border-radius:14px}.soc .ic svg{width:28px;height:28px}.soc h3{font-size:18px}.soc p{margin-top:2px}
+</style></head><body data-bg="1">
 <div class="art">
 <!-- dumbbell -->
 <svg style="top:70px;right:-40px;width:300px;transform:rotate(-18deg)" viewBox="0 0 120 50"><rect x="6" y="14" width="10" height="22" rx="3"/><rect x="16" y="8" width="10" height="34" rx="3"/><rect x="26" y="22" width="68" height="6" rx="3"/><rect x="94" y="8" width="10" height="34" rx="3"/><rect x="104" y="14" width="10" height="22" rx="3"/></svg>
@@ -71,12 +72,12 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 <svg style="top:2150px;right:-40px;width:240px;transform:rotate(-10deg)" viewBox="0 0 100 110"><path d="M34 34c-4-22 8-28 16-28s20 6 16 28"/><path d="M28 44c-14 10-16 38 2 52 12 9 28 9 40 0 18-14 16-42 2-52-14-8-30-8-44 0z"/></svg>
 </div>
 <div class="wrap">
-<nav style="justify-content:flex-end"><a class="btn s" href="https://bettermefitness.app/">Join</a></nav>
+<nav style="justify-content:flex-end;gap:10px"><a class="btn s o" href="../?app=signin">Sign in</a><a class="btn s" href="../?app=join">Join</a></nav>
 <div class="hero">
 <img class="brand" src="../logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355"><span class="pill">Coach Kwan Sadler</span>
 <h1>Train with a coach who knows your name. <em>Get better, together.</em></h1>
 <p class="sub">Small, high-energy group classes led by Coach Kwan. Book in seconds, track your progress, and join challenges that keep you going.</p>
-<div class="cta"><a class="btn" href="https://bettermefitness.app/">Join BetterMe Fitness</a><a class="btn o" href="#plans">See memberships</a></div>
+<div class="cta"><a class="btn" href="../?app=join">Join BetterMe Fitness</a><a class="btn o" href="#plans">See memberships</a></div>
 <div class="creed"><b>The BetterMe way</b><span>Show up. Work hard. Get better, together.</span></div>
 <div class="trust"><span>★ Coach-led classes</span><span>★ Book from your phone</span><span>★ No contracts to figure out</span></div>
 </div>
@@ -89,8 +90,8 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 </div></section>
 <section id="plans"><h2>Memberships &amp; pricing</h2><p class="lead">Pick what fits your schedule. Start with the intro trial if you're new.</p>
 <div class="plans">
-<div class="card plan hot"><span class="tag">BEST VALUE</span><h3>Founder Membership</h3><div class="price">$99<small> /month</small></div><ul><li>Unlimited classes, Monday to Friday</li><li>1 free guest pass every month</li><li>25% off challenge entry</li></ul><a class="btn" href="https://bettermefitness.app/">Join</a></div>
-<div class="card plan"><h3>5 Day Intro Trial</h3><div class="price">$19.99</div><ul><li>5 consecutive days of workouts</li><li>Perfect first week</li><li>Once per person</li></ul><a class="btn o" href="https://bettermefitness.app/">Start trial</a></div>
+<div class="card plan hot"><span class="tag">BEST VALUE</span><h3>Founder Membership</h3><div class="price">$99<small> /month</small></div><ul><li>Unlimited classes, Monday to Friday</li><li>1 free guest pass every month</li><li>25% off challenge entry</li></ul><a class="btn" href="../?app=join">Join</a></div>
+<div class="card plan"><h3>5 Day Intro Trial</h3><div class="price">$19.99</div><ul><li>5 consecutive days of workouts</li><li>Perfect first week</li><li>Once per person</li></ul><a class="btn o" href="../?app=join">Start trial</a></div>
 </div>
 <div class="small-plans">
 <div class="card"><div><h3>Drop-in</h3><p>1 class</p></div><b>$10</b></div>
@@ -99,6 +100,7 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 </div></section>
 <section><h2>Getting started is easy</h2><p class="lead">Three steps and you're in your first class.</p>
 <div class="steps"><div class="card step"><h3>Create your account</h3><p>Enter your email and we'll send you a sign-in code. No password.</p></div><div class="card step"><h3>Pick a membership</h3><p>Start with the intro trial or go all in as a Founder.</p></div><div class="card step"><h3>Book your class</h3><p>Choose a time, sign the waiver in the app and show up ready.</p></div></div></section>
-<section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="https://bettermefitness.app/">Join &amp; create account</a></div></section>
-<footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br>Instagram · Facebook · YouTube · TikTok</footer>
+<section id="follow"><h2>Follow Coach Kwan</h2><p class="lead">Workouts, class clips and gym life. Say hi and follow along.</p><div class="grid socs"><a class="card soc" href="https://www.instagram.com/betterme_fp" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><span><h3>Instagram</h3><p>@betterme_fp</p></span></a><a class="card soc" href="https://www.tiktok.com/@betterme_fp" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/></svg></span><span><h3>TikTok</h3><p>@betterme_fp</p></span></a><a class="card soc" href="https://youtube.com/@mr_betterme" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></span><span><h3>YouTube</h3><p>@mr_betterme</p></span></a><a class="card soc" href="https://www.facebook.com/share/1JhGfXsvjD/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span><span><h3>Facebook</h3><p>BetterMe Fitness</p></span></a></div></section>
+<section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="../?app=join">Join &amp; create account</a></div></section>
+<footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br><a href="https://www.instagram.com/betterme_fp" style="color:inherit">Instagram</a> · <a href="https://www.facebook.com/share/1JhGfXsvjD/" style="color:inherit">Facebook</a> · <a href="https://youtube.com/@mr_betterme" style="color:inherit">YouTube</a> · <a href="https://www.tiktok.com/@betterme_fp" style="color:inherit">TikTok</a></footer>
 </div></body></html>

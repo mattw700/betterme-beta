@@ -49,6 +49,7 @@ h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-
 </head>
 <body>
 <div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
+<script>/* public visitors without a session land on the marketing page; the Home Screen app, signed-in browsers, email links and ?app skip it */(function(){try{var l=location,q=l.search;if(/[?&]app\b/.test(q)){sessionStorage.setItem("bm_app","1");return}if(/index\.html$/.test(l.pathname)||/[?&](v|email)=/.test(q)||l.hash||sessionStorage.getItem("bm_app")||localStorage.getItem("betterme-auth-v1")||navigator.standalone||matchMedia("(display-mode:standalone)").matches)return;l.replace("join/")}catch(e){}})();</script>
 <script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
@@ -3112,6 +3113,17 @@ function welcomeLink() {
     signinSheet(em);
   } catch (e) {}
 }
+/* from the marketing page: ?app=signin opens the sign-in sheet, ?app=join jumps to Create your account */
+function appEntry() {
+  try {
+    const u = new URL(location.href), a = u.searchParams.get('app');
+    if (a === null) return;
+    u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    if (sb.sess() || S.me) return;
+    if (a === 'signin') signinSheet();
+    else setTimeout(() => { const f = document.getElementById('signup'); if (f) { f.scrollIntoView({block: 'center', behavior: 'smooth'}); const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
+  } catch (e) {}
+}
 async function hashLogin() {
   const h = location.hash || '';
   if (h === '#super') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!sb.sess()) openSheet(`<form id="superlogin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Super login</div><label class="f" for="sp-pw">Password<input id="sp-pw" name="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form>`); return; } if (!/access_token=|message=|error=/.test(h)) return;
@@ -3611,7 +3623,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208234500';
+const APP_VERSION = '20261209003900';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -3683,7 +3695,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-hashLogin(); welcomeLink(); window.addEventListener('hashchange', hashLogin);
+hashLogin(); welcomeLink(); appEntry(); window.addEventListener('hashchange', hashLogin);
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
