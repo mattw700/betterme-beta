@@ -1118,7 +1118,7 @@ function planCard(u) {
 
 
 function miniCal(){
-  const u=S.me,t=today(),last=addDays(t,R('ahead')-1);
+  const u=S.me,t=today(),K=ui.mcK==='coach',last=addDays(t,(K?Math.max(14,R('ahead')):R('ahead'))-1);
   const base=parse(t); ui.cm=ui.cm||0;
   const maxM=(parse(last).getFullYear()-base.getFullYear())*12+parse(last).getMonth()-base.getMonth();
   ui.cm=Math.max(0,Math.min(ui.cm,maxM));
@@ -1128,10 +1128,10 @@ function miniCal(){
   ['S','M','T','W','T','F','S'].forEach(x=>h+='<div class="mcw" aria-hidden="true">'+x+'</div>');
   for(let i=0;i<f.getDay();i++) h+='<div class="mcd ph"></div>';
   for(let d=1;d<=n;d++){
-    const ds=ymd(new Date(f.getFullYear(),f.getMonth(),d)),inw=ds>=t&&ds<=last,cl=S.classes.filter(c=>c.date===ds),has=inw&&cl.length>0,bk=has&&cl.some(c=>c.booked.some(b=>b.u===u));
+    const ds=ymd(new Date(f.getFullYear(),f.getMonth(),d)),inw=ds>=t&&ds<=last,cl=S.classes.filter(c=>c.date===ds),has=inw&&cl.length>0,bk=has&&(K?cl.some(c=>!c.key):cl.some(c=>c.booked.some(b=>b.u===u)));
     h+='<button class="mcd'+(has?' has':' off')+(bk?' bk':'')+(ds===t?' td':'')+'" '+(has?'data-act="day" data-d="'+ds+'"':'disabled')+' aria-pressed="'+(ds===ui.day)+'" aria-label="'+fmtDate(ds)+(bk?', booked':has?', classes':', no classes')+'">'+d+'<i></i></button>';
   }
-  h+='</div><div class="mcl"><span><b style="background:#ABABB0"></b>Classes</span><span><b style="background:var(--red)"></b>You are booked</span><span><b style="box-shadow:inset 0 0 0 2px #fff"></b>Today</span></div></div>';
+  h+='</div><div class="mcl"><span><b style="background:#ABABB0"></b>Classes</span><span><b style="background:var(--red)"></b>'+(K?'Extra class':'You are booked')+'</span><span><b style="box-shadow:inset 0 0 0 2px #fff"></b>Today</span></div></div>';
   return h;
 }
 function mcPop(){ openSheet('<div class="mcpop"><div class="hd" style="font-size:24px;padding-right:44px;margin-bottom:10px">Pick a week</div>'+miniCal()+'<p class="mut sm" style="margin:10px 0 0">Tap any day to see that week.</p></div>'); }
@@ -1273,6 +1273,7 @@ function weekGrid(manage, noBar) {
   return h + '</div>';
 }
 function cClasses() {
+  ui.mcK = '';
   const u = S.me;
   const day = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = viewOnly() ? '' : dueBanner() + titleBlock('With Coach Kwan Sadler', 'Book a class');
@@ -1932,13 +1933,14 @@ function kToday() {
 }
 function kSchedule() {
   if (viewOnly() && ui.sview === 'member') return titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
+  ui.mcK = 'coach';
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
-    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + (wide() ? wkBar(true) + '<div class="schedcols"><div>' + weekGrid(true, true) + '</div><aside class="card mpanel schedpanel" aria-label="Class details">' + (c => c ? classBody(c, classActs(c)) : '<div class="mut sm" style="padding:20px 4px;text-align:center">Select a class to see who is booked.</div>')(findCls(ui.selCls)) + '</aside></div>' : weekGrid(true));
+    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="mcpop" aria-haspopup="dialog">Month view</button><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + (wide() ? wkBar(true) + '<div class="schedcols"><div>' + weekGrid(true, true) + '</div><aside class="card mpanel schedpanel" aria-label="Class details">' + (c => c ? classBody(c, classActs(c)) : '<div class="mut sm" style="padding:20px 4px;text-align:center">Select a class to see who is booked.</div>')(findCls(ui.selCls)) + '</aside></div>' : weekGrid(true));
     return h + '<p class="mut sm" style="margin-top:14px">Select a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
   }
-  h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
+  h += calHead() + (ui.calOpen ? miniCal() : dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key)));
   h += `<div class="sechd"><div class="lbl sec">${fmtDate(ui.day)}</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>`;
   h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   return h + '<p class="mut sm" style="margin-top:14px">A red dot marks a day with an extra class you added.</p>';
@@ -2779,6 +2781,7 @@ function render() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
+  if (ui.stripJump) { ui.stripJump = false; document.querySelectorAll('.days').forEach(el => { const b = el.querySelector('.day[aria-pressed=true]'); if (b) el.scrollLeft += b.getBoundingClientRect().left - el.getBoundingClientRect().left; }); }
   if (CK_WANT) setTimeout(ckOpen, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
@@ -2844,7 +2847,7 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
-    case 'mctog': ui.calOpen = !ui.calOpen; render(); break;
+    case 'mctog': ui.calOpen = !ui.calOpen; ui.stripJump = true; render(); break;
     case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const w = Math.floor(daysBetween(today(), d.d) / 7); ui.wk = Math.max(0, w); } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
@@ -3842,7 +3845,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209100000';
+const APP_VERSION = '20261209053754';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
