@@ -213,6 +213,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .discln{margin-top:4px;color:var(--red)}.discln b{font-weight:600}.discln .mut{font-weight:400}
 .founderoff b{color:var(--red);font-size:20px;font-family:'Russo One',Inter,sans-serif;font-weight:400;letter-spacing:.02em}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--red);color:#0B0B0C;white-space:nowrap}
+.cicard{border-color:var(--red);box-shadow:0 0 22px rgba(230,55,60,.25)}.cicard.done{border-color:rgba(76,195,138,.45);box-shadow:none}.pill.cidone{background:rgba(76,195,138,.15);color:var(--good);border:1px solid rgba(76,195,138,.4)}
 .pill.q{background:var(--card2);color:var(--mut)}
 .pill.g{background:transparent;border:1px solid #5A5A60;color:var(--ink)}
 .btn{min-height:46px;border-radius:14px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:15px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -1090,19 +1091,34 @@ function shareCard(u) {
   }
   return h + '</div>';
 }
+/* ---------- member check-in: opens 15 min before class, closes 90 min after it starts; no location ---------- */
+const startMs = c => { const [h, m] = c.time.split(':').map(Number); const d = parse(c.date); d.setHours(h, m, 0, 0); return d.getTime(); };
+const myBk = c => { const u = me(); return u && c.booked.find(b => b.u === u.id); };
+function ciClass() { const n = Date.now(); return S.classes.filter(c => myBk(c) && n >= startMs(c) - 15 * 6e4 && n <= startMs(c) + 90 * 6e4).sort(byWhen)[0]; }
+function ciCard(c) {
+  const b = myBk(c), started = startMs(c) <= Date.now();
+  if (b.ci) return `<div class="card stack cicard done"><div class="row"><span class="pill cidone">✓ Checked in</span><span class="sp"></span><span class="mut sm">${fmtTime(chi(b.ci).time)}</span></div><div><div class="hd" style="font-size:28px">${esc(c.name)}</div><div class="mut sm">Have a great class!</div></div></div>`;
+  return `<div class="card stack cicard"><div class="row"><span class="pill">${started ? 'Starting now' : 'Starts soon'}</span><span class="sp"></span><span class="mut sm">${fmtTime(c.time)}</span></div><div><div class="hd" style="font-size:28px">${esc(c.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${esc(locOf(c).name)}</div></div><button class="btn" data-act="checkin" data-id="${c.id}">✓ Check in</button></div>`;
+}
+function checkinSheet() { const c = ciClass(); if (!c || myBk(c).ci) return; openSheet(`<div class="hd" style="font-size:24px;padding-right:44px">Check in for class</div><div class="mut sm" style="margin:2px 0 16px">${esc(c.name)} · ${fmtTime(c.time)} with Coach Kwan</div><button class="btn full" data-act="checkin" data-id="${c.id}">✓ Check me in</button>`); }
+let CK_WANT = /[?&]checkin=/.test(location.search);
+if (CK_WANT) { try { const u = new URL(location.href); u.searchParams.delete('checkin'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
+function ckOpen() { if (!CK_WANT || !me() || sheet.classList.contains('on')) return; const c = ciClass(); if (!c) { CK_WANT = false; return; } CK_WANT = false; if (!myBk(c).ci) checkinSheet(); }
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.checkin) { CK_WANT = true; (isLive() ? hydrate(true) : Promise.resolve()).then(() => render()); } }); } catch (e) {}
 function cHome() {
   const u = me(), t = today();
   const mine = S.classes.filter(c => c.booked.some(b => b.u === u.id) && !isPast(c)).sort(byWhen);
-  const next = mine[0];
+  const next = mine[0], cic = ciClass(), nx = mine.find(c => !cic || c.id !== cic.id);
   const hr = new Date().getHours();
   let h = dueBanner() + titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
     next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
   h += '<div class="cols hcols"><div>';
-  if (next) {
-    h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(next.date)} · ${fmtTime(next.time)}</span></div>
-      <div><div class="hd" style="font-size:28px">${esc(next.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${next.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(next.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button><button class="locbtn" data-act="caladd" data-id="${esc(next.id)}" style="font-size:14px;min-height:36px">${ico('cal', 16)}Add to calendar</button>${next.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(next.note)}</div>` : ''}</div>
-      <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button>${isFounder(u.id) ? `<button class="btn o" data-act="mybook" data-id="${next.id}">${guestOf(next, u.id) ? 'Manage +1' : guestPassFree(u.id, next) ? 'Bring a guest' : 'Manage'}</button>` : `<button class="btn o" data-act="askcancel" data-id="${next.id}">Cancel</button>`}</div></div>`;
-  } else {
+  if (cic) h += ciCard(cic);
+  if (nx) {
+    h += `<div class="card stack"><div class="row"><span class="pill">Booked</span><span class="sp"></span><span class="mut sm">${fmtDate(nx.date)} · ${fmtTime(nx.time)}</span></div>
+      <div><div class="hd" style="font-size:28px">${esc(nx.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${count(next)} of ${nx.cap} spots taken</div><button class="locbtn" data-act="loc" data-l="${esc(locOf(next).id)}" data-c="${esc(nx.id)}" style="font-size:14px">${ico('pin', 16)}${esc(locOf(next).name)} · Directions</button><button class="locbtn" data-act="caladd" data-id="${esc(nx.id)}" style="font-size:14px;min-height:36px">${ico('cal', 16)}Add to calendar</button>${nx.note ? `<div class="mut sm" style="margin-top:4px">Meet: ${esc(nx.note)}</div>` : ''}</div>
+      <div class="row"><button class="btn o sp" data-act="tab" data-t="classes">Book another</button>${isFounder(u.id) ? `<button class="btn o" data-act="mybook" data-id="${nx.id}">${guestOf(next, u.id) ? 'Manage +1' : guestPassFree(u.id, next) ? 'Bring a guest' : 'Manage'}</button>` : `<button class="btn o" data-act="askcancel" data-id="${nx.id}">Cancel</button>`}</div></div>`;
+  } else if (!cic) {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Saturday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
   }
   h += '</div><div>';
@@ -1294,7 +1310,7 @@ function cProfile() {
 /* ---------- coach screens ---------- */
 const nsBtn = (c, b) => S.me === 'coach' && isPast(c) ? `<button class="btn o s" data-act="noshow" data-id="${c.id}" data-u="${esc(b.u)}" data-on="${b.ns ? 0 : 1}" style="flex:none">${b.ns ? 'Undo' : 'No-show'}</button>` : '';
 function roster(c) {
-  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
+  const names = c.booked.map(b => `<div class="li">${avi(S.users.find(x => x.id === b.u) || {name:userName(b.u)}, 38)}<div class="sp"><div style="font-weight:600">${esc(userName(b.u))}</div><div class="mut sm">${b.via === 'credit' ? 'Class package' : 'Membership'}${b.ns ? ' · <span class="warn">No-show</span>' : ''}${b.ci ? ' · <span style="color:var(--good)">Checked in</span>' : ''}</div></div>${nsBtn(c, b)}</div>${b.guest ? `<div class="li"><div class="ini">+1</div><div class="sp"><div style="font-weight:600">${esc(b.guest)}</div><div class="mut sm">Guest of ${esc(userName(b.u))}${gwOf(c.id, b.u) ? ' · ' + gwBadge(c.id, b.u) : ''}</div>${gwNeedBtns(c, b.u)}</div></div>` : ''}`).join('');
   return names + (c.extra ? `<div class="li"><div class="ini">+${c.extra}</div><div class="sp mut sm">${c.extra} other sample members</div></div>` : '') + (count(c) ? '' : '<div class="empty">Nobody booked yet.</div>');
 }
 function waitRoster(c) {
@@ -2604,6 +2620,7 @@ function render() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
+  if (CK_WANT) setTimeout(ckOpen, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'client' && !viewingAs() && isDue(u.id) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Membership payment due</div><p class="mut" style="margin:0">Your Founder Membership payment was due ${fmtDate(addDays(S.plans[u.id].end, 1))}. Pay now to keep booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="founder">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
@@ -2670,6 +2687,10 @@ document.addEventListener('click', e => {
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
+    case 'checkin': { const c = findCls(d.id), b = c && myBk(c); if (!b || b.ci) { closeSheet(); break; }
+      const done = t => { b.ci = t; closeSheet(); render(); toast('Checked in. Have a great class!', 'success'); };
+      if (isLive()) rpc('member_check_in', {p_class: c.id}).then(t => done(t || new Date().toISOString())).catch(e => toast(e.message)); else { DB.save(); done(new Date().toISOString()); DB.save(); }
+      break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': case 'leadmail': gwAction(d); break;
@@ -3034,7 +3055,7 @@ async function hydrate(force) {
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
       q('/locations?select=id,name,address,lat,lng,is_main'),
-      q('/bookings?select=class_id,user_id,via,guest_name,no_show_at&limit=5000'),
+      q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
       rpc('class_counts').catch(() => null),
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at,imported,imported_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
@@ -3071,7 +3092,7 @@ async function hydrate(force) {
       const cm = {}; (Array.isArray(cnt) ? cnt : []).forEach(r => { cm[r.class_id] = +r.booked || 0; });
       S.noshows = {}; (bks || []).forEach(b => { if (b.no_show_at && idMap[b.user_id]) (S.noshows[idMap[b.user_id]] = S.noshows[idMap[b.user_id]] || []).push(b.no_show_at); });
       S.classes = cls.map(c => {
-        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}));
+        const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}, b.checked_in_at ? {ci: b.checked_in_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
         return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
@@ -3628,7 +3649,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209021500';
+const APP_VERSION = '20261209024500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

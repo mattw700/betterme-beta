@@ -19,6 +19,8 @@ const TITLES: Record<string, string> = {
   test: "Test notification",
   bookconf: "Booking confirmed",
   remind: "Class reminder",
+  checkin: "Check in for class",
+  checkinrecap: "Class check-ins",
 };
 
 webpush.setVapidDetails("https://bettermefitness.app", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
@@ -36,11 +38,11 @@ Deno.serve(async (req) => {
   if (error) return new Response("lookup failed", { status: 500 });
   if (!subs || !subs.length) return new Response("no devices", { status: 200 });
 
-  const payload = JSON.stringify({ title: TITLES[n.kind ?? ""] ?? "Update", body: n.body.slice(0, 180), tag: n.id, url: "./" });
+  const payload = JSON.stringify({ title: TITLES[n.kind ?? ""] ?? "Update", body: n.body.slice(0, 180), tag: n.id, url: n.kind === "checkin" ? "./?checkin=1" : "./" });
   let sent = 0;
   await Promise.all(subs.map(async (s) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 12, urgency: "high" });
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: n.kind === "checkin" ? 60 * 30 : 60 * 60 * 12, urgency: "high" });
       sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
