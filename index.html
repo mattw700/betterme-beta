@@ -440,6 +440,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .phcard{display:flex;align-items:center;gap:12px 16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 14px rgba(230,55,60,.8)}
+.em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.emhero{font-size:16px;font-weight:700;color:var(--ink)}
 .emrow{flex-direction:column;align-items:stretch;gap:2px}.emval{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .phcard{position:relative}
 .phmail{min-width:0;margin-top:3px;font-size:14px;line-height:1.3;color:var(--mut);white-space:nowrap;overflow:hidden}
@@ -1109,7 +1110,7 @@ function shareCard(u) {
   sh.in.forEach(x => { h += `<div class="sm"><b>${esc(x.name)}</b> shares their classes with you (${x.credits} left). They are used when you book.</div>`; });
   if (has || sh.out.length) {
     h += '<p class="mut sm" style="margin:0">Friends with an account can book using your package classes. Each class they book uses one of yours.</p>';
-    sh.out.forEach(x => { h += `<div class="row" style="gap:10px"><div class="sp"><div style="font-weight:600">${esc(x.name)}</div><div class="mut sm">${esc(x.email)}</div></div><button class="btn o s" data-act="unsharecr" data-u="${esc(x.id)}">Stop</button></div>`; });
+    sh.out.forEach(x => { h += `<div class="row" style="gap:10px"><div class="sp"><div style="font-weight:600">${esc(x.name)}</div><div class="mut sm em1">${esc(x.email)}</div></div><button class="btn o s" data-act="unsharecr" data-u="${esc(x.id)}">Stop</button></div>`; });
     if (has) h += '<form id="sharecr" class="stack" novalidate><label class="f" for="sc-email">Friend\'s email<input id="sc-email" name="email" type="email" inputmode="email" autocomplete="off" placeholder="friend@email.com" required></label><button class="btn s" type="submit">Share my classes</button><p class="mut sm" style="margin:0">They need a BetterMe account (and a signed waiver) before they can book.</p></form>';
   }
   return h + '</div>';
@@ -2031,7 +2032,7 @@ function importSheet() {
     h += `<div class="card stack" style="margin:12px 0"><div class="mut sm">${esc(m.file)}</div><div class="hd big">${fresh.length}</div><div class="sm">new client${fresh.length === 1 ? '' : 's'} to add</div>
       ${fresh.some(c => c.founder) ? `<div class="sm">${fresh.filter(c => c.founder).length} with a membership get Founder when they sign in<span class="mut"> (${esc([...new Set(fresh.filter(c => c.founder).map(c => c.memb))].slice(0, 4).join(', '))})</span></div>` : ''}${fresh.some(c => c.gender) || fresh.some(c => c.since) ? `<div class="mut sm">${fresh.filter(c => c.gender).length} with gender, ${fresh.filter(c => c.since).length} with a customer-since date</div>` : ''}
       ${dup.length ? `<div class="mut sm">${dup.length} already in the app, skipped</div>` : ''}${m.bad ? `<div class="mut sm">${m.bad} row${m.bad === 1 ? '' : 's'} without a name or valid email, skipped</div>` : ''}</div>`;
-    if (fresh.length) h += '<div class="lbl" style="margin-top:0">First few</div><div class="card" style="padding:4px 16px">' + fresh.slice(0, 5).map(c => `<div class="li"><div class="ini">${esc(initials(c.name))}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${esc(c.email)}</div></div></div>`).join('') + '</div>';
+    if (fresh.length) h += '<div class="lbl" style="margin-top:0">First few</div><div class="card" style="padding:4px 16px">' + fresh.slice(0, 5).map(c => `<div class="li"><div class="ini">${esc(initials(c.name))}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm em1">${esc(c.email)}</div></div></div>`).join('') + '</div>';
     h += `<p class="mut sm">Clients are saved to your Members list. They are not emailed. Each signs the waiver and terms the first time they sign in with this email.</p><div class="stack">${fresh.length ? `<button class="btn" data-act="doimport">Add ${fresh.length} client${fresh.length === 1 ? '' : 's'}</button>` : ''}<button class="btn o" data-act="reimport">Choose a different file</button></div>`;
   }
   openSheet(h);
@@ -2522,12 +2523,12 @@ function fixEmailSheet(uid) {
 }
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
-  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm em1">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${dupCard(u)}${welcomeBlock(u)}
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm em1">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
@@ -3035,7 +3036,7 @@ const sb = {
 };
 function codeSheet(email, note) {
   openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
-    <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'} <b style="color:var(--ink)">${esc(email)}</b>. Type it below. It can take a minute, and it may land in spam.</p>
+    <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'}:</p><div class="em1 emhero">${esc(email)}</div><p class="mut sm" style="margin:0">Type the code below. It can take a minute, and it may land in spam.</p>
     <input type="hidden" name="email" value="${esc(email)}"><label class="f" for="si-code">Code<input id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
     <button class="btn" type="submit">Verify</button><button class="btn o" type="button" data-act="resendcode" data-email="${esc(email)}">Send a new code</button></form>`);
 }
@@ -3751,7 +3752,10 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209080000';
+
+function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
+{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
+const APP_VERSION = '20261209084500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
