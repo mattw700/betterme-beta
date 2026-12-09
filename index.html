@@ -235,6 +235,8 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
 p.mut{text-wrap:pretty;overflow-wrap:break-word}
+.stdl{display:flex;flex-direction:column;gap:8px}.stdc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #3A3A3F;border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px;font-weight:600}.stdc:focus-visible{outline:2px solid var(--red);outline-offset:2px}.stdc.on{border-color:var(--red);background:rgba(230,55,60,.12)}.stdbox{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #5A5A60;display:flex;align-items:center;justify-content:center;color:#fff}.stdc.on .stdbox{background:var(--red);border-color:var(--red)}.stdn{min-width:0;overflow-wrap:anywhere}.lnk{all:unset;cursor:pointer;color:var(--red);font-weight:600;text-decoration:underline}.lnk:focus-visible{outline:2px solid var(--red);outline-offset:2px}@media(min-width:900px){.stdl{flex-direction:row;flex-wrap:wrap}}
+.cls .sp{flex:1 1 0;min-width:0}.cls .cdesc{flex:1 0 100%;margin-top:-2px}.cdesc{margin-top:6px}.cdesc summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;list-style:none;min-height:24px;display:flex;align-items:center;gap:4px}.cdesc summary::-webkit-details-marker{display:none}.cdesc summary::after{content:'+';font-weight:700}.cdesc[open] summary::after{content:'\2212'}.cdesc p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;hyphens:manual;text-align:left}
 .row{display:flex;align-items:center;gap:12px}
 .sp{flex:1}
 .plancard{flex-wrap:wrap}.plancard>.sp{min-width:min(100%,170px)}
@@ -292,7 +294,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .day[aria-pressed=true]{background:var(--red);color:#0B0B0C;font-weight:600}
 .day[aria-pressed=true] b{color:#0B0B0C}
 .day[aria-pressed=true] i.on{background:#0B0B0C}
-.cls{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
+.cls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
 .cls .t{width:72px;flex:none;font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;white-space:nowrap}
 .cls .t span{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--mut)}
 .cls.past{opacity:.6}
@@ -503,6 +505,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.5em}
 .wkc>.sm{line-height:19px;height:19px;overflow:hidden;white-space:nowrap}
 .wkb{display:block;height:36px;margin-top:4px}
+.wkabout{all:unset;box-sizing:border-box;cursor:pointer;color:var(--red);font-size:13px;font-weight:600;line-height:18px;min-height:24px;display:block}.wkabout:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .wkc .btn,.wkc .pill{height:36px;min-height:0;box-sizing:border-box}
 .wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
 .wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
@@ -1242,7 +1245,7 @@ function clsRow(c) {
     : full ? waitBtn(c)
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}${c.desc ? `<details class="cdesc"><summary>About this class</summary><p>${esc(c.desc)}</p></details>` : ''}</div>`;
 }
 const DESK_Q = '(min-width:1024px) and (min-height:561px)';
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width:1600px) and (min-height:561px)').matches;
@@ -1258,7 +1261,7 @@ function wkCard(c, manage) {
     : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? waitBtn(c) : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   if (manage) { const n = count(c), pct = Math.min(100, Math.round(n / Math.max(1, c.cap) * 100)); return `<button class="wkc wkm${past ? ' past' : ''}${ui.selCls === c.id ? ' sel' : ''}" data-act="selcls" data-id="${c.id}" aria-haspopup="dialog"><span class="hd wkt">${fmtTime(c.time)}</span><span class="wkn" title="${esc(c.name)}">${esc(c.name)}</span><span class="wkfill" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut sm">${n} / ${c.cap} booked</span></button>`; }
-  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
+  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${c.desc && !manage ? `<button class="wkabout" data-act="clsabout" data-id="${c.id}">About this class</button>` : ''}${btn}</div>`;
 }
 function weekGrid(manage, noBar) {
   const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
@@ -1406,7 +1409,7 @@ function classSheet(id) {
   openSheet(classBody(c, acts));
 }
 function classActs(c) { return !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : ''; }
-function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
+function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${c.desc ? `<p class="mut sm" style="margin:6px 0;line-height:1.5;white-space:pre-line;text-wrap:pretty">${esc(c.desc)}</p>` : ''}${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
 function coachCls(c, removable) {
   const open = false;
   const done = isPast(c);
@@ -2398,16 +2401,24 @@ function addSheet() {
   ui.clsDraft = null;
   const ec = d.eid ? findCls(d.eid) : null, n = ec ? count(ec) : 0;
   openSheet(`<form id="addcls" class="stack" novalidate><input type="hidden" name="eid" value="${esc(ec ? ec.id : '')}"><div class="hd" style="font-size:24px">${ec ? 'Edit class' : 'Add a class'}</div>${ec && n ? `<p class="mut sm" style="margin:0">${n} ${n === 1 ? 'client is' : 'clients are'} booked. If you change the day, time or location, they get an alert.</p>` : ''}
+    ${ec || !(S.std || []).length ? '' : `<div class="f" role="group" aria-labelledby="std-l"><span id="std-l">Standard classes</span><div class="stdl">${S.std.map((x, i) => `<button type="button" class="stdc${d.std === x.name ? ' on' : ''}" data-act="stdpick" data-i="${i}" aria-pressed="${d.std === x.name}"><span class="stdbox">${d.std === x.name ? ico('check', 14) : ''}</span><span class="stdn">${esc(x.name)}</span></button>`).join('')}</div><div class="mut sm" style="margin-top:6px">Tap one to fill in the name and description. You can still change them.${S.me === 'coach' ? ' <button type="button" class="lnk" data-act="stdedit">Edit standard classes</button>' : ''}</div></div>`}
     <label class="f" for="ac-name">Class name<input id="ac-name" name="name" value="${esc(d.name)}" required></label>
     <div class="grid2"><label class="f" for="ac-date">Date<input id="ac-date" name="date" type="date" value="${esc(d.date)}" min="${today()}" required></label>
     <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="${esc(d.time)}" required></label></div>
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
+    <label class="f" for="ac-desc">Description (optional)<textarea id="ac-desc" name="desc" maxlength="1000" rows="4" placeholder="What members can expect in this class">${esc(d.desc || '')}</textarea></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
     ${ec ? '' : (() => { const days = (d.days || String(dow(d.date))).split(',').filter(Boolean); return `<div class="f" role="group" aria-labelledby="ac-days-l"><span id="ac-days-l">Days of the week</span><input type="hidden" name="days" id="ac-days" value="${esc(days.join(','))}"><div class="dpick">${DAYN.map((n, i) => `<button type="button" class="dchip" data-act="acday" data-d="${i}" aria-pressed="${days.includes(String(i))}" aria-label="${DAYF[i]}">${n}</button>`).join('')}</div></div>
     <label class="f" for="ac-weeks">How many weeks ahead<select id="ac-weeks" name="weeks">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${String(d.weeks || 1) === String(i + 1) ? 'selected' : ''}>${i + 1} ${i ? 'weeks' : 'week'}</option>`).join('')}</select></label><p class="mut sm" id="ac-sum" style="margin:-6px 0 0"></p>`; })()}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
   acSum();
+}
+function stdSheet() {
+  openSheet(`<form id="stdform" class="stack" novalidate><div class="hd" style="font-size:24px;padding-right:46px">Standard classes</div>
+    <p class="mut sm" style="margin:0">These fill in the name and description when you add a class. They are also what the daily schedule uses for new classes. Classes already on the schedule don't change.</p>
+    ${(S.std || []).map((x, i) => `<div class="card stack" style="margin:0;gap:10px"><label class="f" for="sd-n${i}">Name<input id="sd-n${i}" name="n${i}" maxlength="60" value="${esc(x.name)}" required></label><label class="f" for="sd-d${i}">Description<textarea id="sd-d${i}" name="d${i}" maxlength="1000" rows="4">${esc(x.desc || '')}</textarea></label></div>`).join('')}
+    <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="stdback" style="border:0">Back</button></form>`);
 }
 let leafletP = null;
 function loadLeaflet() {
@@ -2867,11 +2878,17 @@ document.addEventListener('click', e => {
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'mfilter': ui.mf = d.k; render(); break;
+    case 'stdpick': { const x = (S.std || [])[+d.i], f = document.getElementById('addcls'); if (!x || !f) break;
+      f.querySelectorAll('.stdc').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.stdbox').innerHTML = on ? ico('check', 14) : ''; });
+      f.elements.name.value = x.name; f.elements.desc.value = x.desc || ''; break; }
+    case 'stdedit': { if (S.me !== 'coach') break; const f = document.getElementById('addcls'); if (f) { const v = Object.fromEntries(new FormData(f)); ui.clsDraft = {name: v.name || '', date: v.date, time: v.time, cap: v.cap, days: v.days || '', weeks: v.weeks || '1', loc: v.loc, note: v.note || '', desc: v.desc || ''}; } stdSheet(); break; }
+    case 'stdback': addSheet(); break;
+    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;text-align:left">${esc(c.desc)}</p><button class="btn o" data-act="close">Close</button>`); break; }
     case 'selcls': if (wide() && ui.tab === 'schedule') { ui.selCls = d.id; gwLoad(d.id, () => { if (ui.selCls === d.id && ui.tab === 'schedule') render(); }); render(); } else { gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); } break;
     case 'toggle': gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
-      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
+      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || '', desc:c.desc || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
@@ -3206,8 +3223,8 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur] = await Promise.all([
-      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
+      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
@@ -3226,8 +3243,10 @@ async function hydrate(force) {
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null,
-      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
+      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null,   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
+      staff ? q('/class_templates?select=id,dow,name,description&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name&active=eq.true&order=dow.asc')) : null
     ]);
+    if (Array.isArray(tpl) && tpl.length) S.std = tpl.map(t => ({id: t.id, dow: t.dow, name: t.name, desc: t.description || ''}));
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
@@ -3248,7 +3267,7 @@ async function hydrate(force) {
       S.classes = cls.map(c => {
         const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}, b.checked_in_at ? {ci: b.checked_in_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', desc: c.description || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
     }
     if (pls) {
@@ -3673,6 +3692,20 @@ document.addEventListener('submit', e => {
     if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
     else { ui.locDraft = null; locManageSheet(); }
   }
+  if (f.id === 'stdform') {
+    if (S.me !== 'coach') return toast('Only Coach Kwan can change these.');
+    const next = (S.std || []).map((x, i) => ({...x, name: String(v['n' + i] || '').trim(), desc: String(v['d' + i] || '').trim().slice(0, 1000)}));
+    if (next.some(x => !x.name)) return toast('Every standard class needs a name.');
+    const changed = next.filter((x, i) => x.name !== S.std[i].name || x.desc !== (S.std[i].desc || ''));
+    const done = () => { S.std = next; DB.save(); toast(changed.length ? 'Standard classes saved.' : 'Nothing changed.'); addSheet(); };
+    if (isLive() && changed.length) {
+      const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      Promise.all(changed.filter(x => isUuid(x.id)).map(x => sb.rest('/class_templates?id=eq.' + x.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name: x.name, description: x.desc || null})})))
+        .then(done).catch(e => { if (btn) btn.disabled = false; toast(e.message || 'Could not save.'); });
+      return;
+    }
+    return done();
+  }
   if (f.id === 'addcls') {
     const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
@@ -3686,12 +3719,13 @@ document.addEventListener('submit', e => {
       if (isLive()) {
         const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
         rpc('edit_class', {p_class: ec.id, p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+          .then(() => rpc('set_class_description', {p_class: ec.id, p_desc: String(v.desc || '').trim().slice(0, 1000)}))
           .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast('Class updated.'); }).catch(e => toast(e.message));
         return;
       }
       const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', note = String(v.note || '').trim().slice(0, 120);
       const moved = ec.date !== v.date || ec.time !== v.time || (ec.loc || 'main') !== loc, was = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
-      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note});
+      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note, desc:String(v.desc || '').trim().slice(0, 1000)});
       const where = S.locations.find(l => l.id === loc).name, when = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
       if (moved) ec.booked.forEach(b => notify(b.u, 'classmove', name + ' (was ' + was + ') is now ' + when + ' at ' + where + (note ? ', meet at ' + note : '') + '. You\'re still booked.'));
       ui.day = ec.date; DB.save(); closeSheet(); render();
@@ -3705,12 +3739,13 @@ document.addEventListener('submit', e => {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
       const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
       rpc('add_classes', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => { const ds = String(v.desc || '').trim().slice(0, 1000); return ds ? rpc('set_class_description_at', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_desc: ds}) : null; })
         .then(() => hydrate(true)).then(() => { ui.day = dates[0]; closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { if (btn) btn.disabled = false; toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, date:dt, time:v.time, name, cap, booked:[], extra:0}));
+    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, desc:String(v.desc || '').trim().slice(0, 1000), date:dt, time:v.time, name, cap, booked:[], extra:0}));
     if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(dates[0]) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + n + ' classes in all.' : '.') + ' Only you can cancel it.');
     ui.day = dates[0]; DB.save(); closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
@@ -3807,7 +3842,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209052013';
+const APP_VERSION = '20261209093000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -3896,7 +3931,9 @@ if (!S.gifts) {   // earlier gifts were logged as $0 sales: move them to the gif
   S.sales = S.sales.filter(x => { if (x.method === 'Coach' && !x.amount) { S.gifts.push({id:newId(), u:x.u, plan:x.plan, by:'Coach Kwan', at:x.at}); return false; } return true; });
 }
 pruneNotices();
+const STD0 = [{id:'std1', dow:1, name:"Lower Body & Guns", desc:"This class focuses on strengthening and toning the lower body and arms through a combination of resistance training and targeted exercises. Participants will enhance their muscle definition, improve endurance, and boost overall fitness levels."},{id:'std2', dow:2, name:"Upper Body Assault", desc:"Upper Body Assault focuses on strengthening and toning the muscles of the upper body through a combination of resistance training and high-intensity interval workouts. Participants will engage in exercises targeting the chest, back, and abs, enhancing both muscular endurance and overall fitness. This class is designed to challenge individuals of all fitness levels, providing modifications to suit varying abilities. Expect to build functional strength while improving posture and stability. The dynamic environment fosters motivation and camaraderie among participants, making for an engaging workout experience. Join this class to achieve a well-defined upper body and boost your overall physical performance."},{id:'std3', dow:3, name:"Power & Performance", desc:"Unleash your potential with a dynamic blend of power and performance. This class empowers you to break through barriers and elevate your strength to new heights. Engage in high-energy workouts designed to ignite your passion and push your limits. Build muscle, enhance endurance, and develop agility through targeted exercises that inspire growth. Embrace the challenge, and experience the thrill of achieving your fitness goals. Join us to redefine what you thought was possible and transform your body and mind!"},{id:'std4', dow:4, name:"Total Body Takeover", desc:"Total Body Takeover is a comprehensive fitness program designed to engage all major muscle groups while promoting overall strength and endurance. Participants will experience a dynamic blend of strength training, cardiovascular exercises, and flexibility routines, ensuring a well-rounded workout. Each session emphasizes proper form and technique to maximize effectiveness and minimize injury risk. The program is suitable for various fitness levels, offering modifications to meet individual needs. Participants will not only enhance their physical fitness but also improve their mental resilience and confidence. Join this transformative experience to achieve your health and fitness goals."},{id:'std5', dow:5, name:"ABS, STRENGTH & CONDITIONING", desc:"This course focuses on developing core strength and overall physical conditioning through targeted exercises. Participants will engage in a variety of training techniques designed to enhance abdominal strength and improve functional fitness. Emphasis will be placed on proper form and technique to maximize effectiveness and minimize the risk of injury. Additionally, the program includes progressive challenges to accommodate varying fitness levels. Participants will benefit from a structured regimen that promotes endurance, stability, and overall performance. This comprehensive approach ensures that individuals build a strong foundation for their fitness journey."}];
 if (!S.challenges) S.challenges = seedChallenges();
+if (!S.std) S.std = STD0.map(x => ({...x}));
 if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
 { const m = S.locations.find(l => l.id === 'main'); if (m && !m.address && m.lat == null) m.address = MAIN_ADDR; }
 if (!S.setup) { S.setup = {}; S.users.filter(u => u.role === 'client').forEach(u => { S.setup[u.id] = {home:true, push:true, done:true, at:Date.now()}; }); }
