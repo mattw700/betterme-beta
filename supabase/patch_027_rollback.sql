@@ -22,3 +22,5 @@ begin
   end loop;
   return n;
 end $$;
+-- Re-enable the evening-before job (switched off in patch 027):
+select cron.schedule('betterme-day-before', '5 * * * *', 'select public.send_day_before_reminders()');

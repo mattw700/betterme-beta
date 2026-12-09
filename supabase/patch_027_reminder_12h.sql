@@ -30,3 +30,5 @@ begin
   end loop;
   return n;
 end $$;
+
+-- Also run in patch 027 (applied Dec 9): select cron.unschedule('betterme-day-before');
