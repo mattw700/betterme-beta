@@ -3119,6 +3119,7 @@ function appEntry() {
     const u = new URL(location.href), a = u.searchParams.get('app');
     if (a === null) return;
     u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    if (a === 'resume') { const x = sb.sess(); if (x && !S.me) finishLogin(x.email).catch(() => { sb.out(); signinSheet(); }); return; }
     if (sb.sess() || S.me) return;
     if (a === 'signin') signinSheet();
     else setTimeout(() => { const f = document.getElementById('signup'); if (f) { f.scrollIntoView({block: 'center', behavior: 'smooth'}); const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
@@ -3623,7 +3624,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209003900';
+const APP_VERSION = '20261209005500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
