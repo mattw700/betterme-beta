@@ -2781,12 +2781,17 @@ function fitMail() {
 }
 window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
-function render() {
+let uiRestored = false;
+function saveUi() { try { if (S && S.me) localStorage.setItem('betterme-ui-v1', JSON.stringify({u: S.me, tab: ui.tab, day: ui.day, wk: ui.wk || 0, wd: ui.wd || 0, t: Date.now()})); } catch (e) {} }
+function render() { try { return render0(); } finally { saveUi(); } }
+function render0() {
   if (OPT_TOK) return optPage();
   if (GW_TOK) return gwPage();
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
+  /* a reload (app update, iPhone freeing the page while idle) must not send people back to the first tab: restore the last tab and day for the same account */
+  if (!uiRestored) { uiRestored = true; try { const r = JSON.parse(localStorage.getItem('betterme-ui-v1') || 'null'); if (r && r.u === S.me && Date.now() - r.t < 864e5 && tabs.some(t => t[0] === r.tab)) { ui.tab = r.tab; if (r.day && r.day >= today()) ui.day = r.day; ui.wk = r.wk || 0; ui.wd = r.wd || 0; } } catch (e) {} }
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab))) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
@@ -3079,7 +3084,7 @@ document.addEventListener('click', e => {
     case 'signin': signinSheet(); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
-    case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
+    case 'signout': try { localStorage.removeItem('betterme-ui-v1'); } catch (e) {} if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
@@ -3860,7 +3865,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209064500';
+const APP_VERSION = '20261209090000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
