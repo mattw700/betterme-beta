@@ -43,6 +43,8 @@ async def main():
       chk(f'{tag} tap day selects {d}',await pg.evaluate("ui.day")==d)
       chk(f'{tag} popup closed after pick' if desk else f'{tag} day list updated',(not await pg.evaluate("sheet.classList.contains('on')")) if desk else await pg.locator('.clsrow, .card').count()>0)
       if desk: chk(f'{tag} week moved',await pg.evaluate("ui.wk")>=1)
+      if desk: chk(f'{tag} picked day is the first column',await pg.evaluate("(d=>{const f=document.querySelector('.wkhd b');return f&&Number(f.textContent)===Number(d.slice(8))})(ui.day)"))
+      if desk: await pg.screenshot(path=f'{SH}/deskfirst_{tag}.png')
       await pg.screenshot(path=f'{SH}/after_{tag}.png')
       if not desk:
         await pg.evaluate("ui.cm=0;ui.calOpen=true;render()"); await pg.locator('.mcd.has').nth(7).click(); await pg.wait_for_timeout(100); await pg.click('[data-act=mctog]'); await pg.wait_for_timeout(150)
@@ -74,6 +76,7 @@ async def main():
         await pg.locator('.mcd.has').nth(3).click(); await pg.wait_for_timeout(200)
         chk(f'{tag} day picked',await pg.evaluate("ui.day")!=await pg.evaluate("today()"))
         if desk: chk(f'{tag} popup closed',not await pg.evaluate("sheet.classList.contains('on')"))
+        if desk: chk(f'{tag} picked day is the first column',await pg.evaluate("(d=>{const f=document.querySelector('.wkhd b');return f&&Number(f.textContent)===Number(d.slice(8))})(ui.day)"))
         chk(f'{tag} no sideways scroll after',await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         await ctx.close()
     # view-only (webmaster) still renders

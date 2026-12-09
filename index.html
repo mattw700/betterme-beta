@@ -1251,8 +1251,8 @@ const DESK_Q = '(min-width:1024px) and (min-height:561px)';
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width:1600px) and (min-height:561px)').matches;
 const isDesk = () => typeof matchMedia !== 'undefined' && matchMedia(DESK_Q).matches;
 function wkBar(manage) {
-  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)), w = Math.min(ui.wk || 0, n - 1), a = addDays(today(), w * 7), z = addDays(a, 6);
-  return `<div class="wkbar"><button class="btn o s" data-act="wk" data-d="-1" aria-label="Previous week"${w <= 0 ? ' disabled style="opacity:.4"' : ''}>${ico('back', 16)}</button><div class="hd">${w === 0 ? 'This week' : fmtDate(a) + ' to ' + fmtDate(z)}</div><button class="btn o s" data-act="wk" data-d="1" aria-label="Next week"${w >= n - 1 ? ' disabled style="opacity:.4"' : ''}><span style="display:inline-block;transform:scaleX(-1)">${ico('back', 16)}</span></button></div>`;
+  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)), w = Math.min(ui.wk || 0, n - 1), a = addDays(today(), w * 7 + (ui.wd || 0)), z = addDays(a, 6);
+  return `<div class="wkbar"><button class="btn o s" data-act="wk" data-d="-1" aria-label="Previous week"${w <= 0 && !ui.wd ? ' disabled style="opacity:.4"' : ''}>${ico('back', 16)}</button><div class="hd">${w === 0 && !ui.wd ? 'This week' : fmtDate(a) + ' to ' + fmtDate(z)}</div><button class="btn o s" data-act="wk" data-d="1" aria-label="Next week"${w >= n - 1 ? ' disabled style="opacity:.4"' : ''}><span style="display:inline-block;transform:scaleX(-1)">${ico('back', 16)}</span></button></div>`;
 }
 function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
@@ -1267,7 +1267,7 @@ function weekGrid(manage, noBar) {
   const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
   let h = (noBar ? '' : wkBar(manage)) + '<div class="wkgrid">';
   for (let i = 0; i < 7; i++) {
-    const d = addDays(today(), ui.wk * 7 + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
+    const d = addDays(today(), ui.wk * 7 + (ui.wd || 0) + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
     h += `<div class="wkcol"><div class="wkhd${d === today() ? ' on' : ''}">${d === today() ? 'Today' : DN[dow(d)]}<b>${parse(d).getDate()}</b></div>${list.length ? list.map(c => wkCard(c, manage)).join('') : '<div class="wkno">No classes</div>'}</div>`;
   }
   return h + '</div>';
@@ -1878,12 +1878,12 @@ function wkDemo() {
 }
 function wkData() {
   if (!isLive()) return wkDemo();
-  const w = ui.wk;
+  const w = ui.wsum;
   if (!w || (Date.now() - w.at > 300000 && !w.busy)) {
-    ui.wk = {at: Date.now(), busy: true, d: w && w.d, err: w && w.err};
-    rpc('coach_weekly_summary').then(r => { ui.wk = {at: Date.now(), d: r}; render(); if (ui.sheetKind === 'week') weekSheet(); }).catch(() => { ui.wk = {at: Date.now(), d: w && w.d, err: 1}; });
+    ui.wsum = {at: Date.now(), busy: true, d: w && w.d, err: w && w.err};
+    rpc('coach_weekly_summary').then(r => { ui.wsum = {at: Date.now(), d: r}; render(); if (ui.sheetKind === 'week') weekSheet(); }).catch(() => { ui.wsum = {at: Date.now(), d: w && w.d, err: 1}; });
   }
-  return ui.wk && ui.wk.d || null;
+  return ui.wsum && ui.wsum.d || null;
 }
 const wkRange = d => { const a = parse(d.start), b = parse(d.end), f = x => MN[x.getMonth()] + ' ' + x.getDate(); return f(a) + ' to ' + f(b); };
 function weekCard() {
@@ -2848,7 +2848,7 @@ document.addEventListener('click', e => {
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
     case 'mctog': ui.calOpen = !ui.calOpen; ui.stripJump = true; render(); break;
-    case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const w = Math.floor(daysBetween(today(), d.d) / 7); ui.wk = Math.max(0, w); } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
+    case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const g = Math.max(0, daysBetween(today(), d.d)); ui.wk = Math.floor(g / 7); ui.wd = g % 7; } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
@@ -2879,7 +2879,7 @@ document.addEventListener('click', e => {
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
     case 'pref': { if (d.k === 'weeklymail') { if (me().role !== 'coach') break; const on = R('weeklyEmail') === false; S.rules = Object.assign({}, S.rules, {weeklyEmail: on}); if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()}); DB.save(); el.setAttribute('aria-checked', on); toast(on ? 'Weekly summary email on.' : 'Weekly summary email off.'); break; } if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
-    case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
+    case 'wk': { const k = (ui.wk || 0) + (+d.d || 0); if (k < 0) { ui.wk = 0; ui.wd = 0; } else ui.wk = k; render(); break; }
     case 'mfilter': ui.mf = d.k; render(); break;
     case 'stdpick': { const x = (S.std || [])[+d.i], f = document.getElementById('addcls'); if (!x || !f) break;
       f.querySelectorAll('.stdc').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.stdbox').innerHTML = on ? ico('check', 14) : ''; });
@@ -3845,7 +3845,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209053754';
+const APP_VERSION = '20261209054905';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
