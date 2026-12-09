@@ -210,7 +210,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
 p.mut{text-wrap:pretty;overflow-wrap:break-word}
-.cls .sp{flex:1 1 0;min-width:0}.cls .cdesc{flex:1 0 100%;margin-top:-2px}.cdesc{margin-top:6px}.cdesc summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;list-style:none;min-height:24px;display:flex;align-items:center;gap:4px}.cdesc summary::-webkit-details-marker{display:none}.cdesc summary::after{content:'+';font-weight:700}.cdesc[open] summary::after{content:'\2212'}.cdesc p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--mut);white-space:pre-line;overflow-wrap:break-word}
+.cls .sp{flex:1 1 0;min-width:0}.cls .cdesc{flex:1 0 100%;margin-top:-2px}.cdesc{margin-top:6px}.cdesc summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;list-style:none;min-height:24px;display:flex;align-items:center;gap:4px}.cdesc summary::-webkit-details-marker{display:none}.cdesc summary::after{content:'+';font-weight:700}.cdesc[open] summary::after{content:'\2212'}.cdesc p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;hyphens:manual;text-align:left}
 .row{display:flex;align-items:center;gap:12px}
 .sp{flex:1}
 .plancard{flex-wrap:wrap}.plancard>.sp{min-width:min(100%,170px)}
@@ -1358,7 +1358,7 @@ function classSheet(id) {
   openSheet(classBody(c, acts));
 }
 function classActs(c) { return !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : ''; }
-function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${c.desc ? `<p class="mut sm" style="margin:6px 0;white-space:pre-line">${esc(c.desc)}</p>` : ''}${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
+function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${c.desc ? `<p class="mut sm" style="margin:6px 0;line-height:1.5;white-space:pre-line;text-wrap:pretty">${esc(c.desc)}</p>` : ''}${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
 function coachCls(c, removable) {
   const open = false;
   const done = isPast(c);
@@ -2817,7 +2817,7 @@ document.addEventListener('click', e => {
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
     case 'mfilter': ui.mf = d.k; render(); break;
-    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;line-height:1.5;white-space:pre-line;overflow-wrap:break-word">${esc(c.desc)}</p><button class="btn o" data-act="close">Close</button>`); break; }
+    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;text-align:left">${esc(c.desc)}</p><button class="btn o" data-act="close">Close</button>`); break; }
     case 'selcls': if (wide() && ui.tab === 'schedule') { ui.selCls = d.id; gwLoad(d.id, () => { if (ui.selCls === d.id && ui.tab === 'schedule') render(); }); render(); } else { gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); } break;
     case 'toggle': gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); break;
     case 'addform': addSheet(); break;
@@ -3757,7 +3757,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209090000';
+const APP_VERSION = '20261209091500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
