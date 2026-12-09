@@ -58,6 +58,9 @@ Deno.serve(async (req) => {
   if (!want || req.headers.get("x-push-secret") !== want) return json({ error: "Not allowed." }, 401);
   let body: { start?: string } = {};
   try { body = await req.json(); } catch { /* empty body is fine */ }
+  // Kwan can switch the email off in the app (Today > Last week > Details). Stored in business_settings.rules.weeklyEmail.
+  const { data: bs } = await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!).from("business_settings").select("rules").eq("id", 1).maybeSingle();
+  if (bs?.rules?.weeklyEmail === false && !body.start) return json({ ok: true, skipped: "off" });
   const start = /^\d{4}-\d{2}-\d{2}$/.test(body.start ?? "") ? body.start! : lastMonday();
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
