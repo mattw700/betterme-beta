@@ -2770,6 +2770,7 @@ function render() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
+  if (ui.stripJump) { ui.stripJump = false; document.querySelectorAll('.days').forEach(el => { const b = el.querySelector('.day[aria-pressed=true]'); if (b) el.scrollLeft += b.getBoundingClientRect().left - el.getBoundingClientRect().left; }); }
   if (CK_WANT) setTimeout(ckOpen, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
@@ -2835,7 +2836,7 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
-    case 'mctog': ui.calOpen = !ui.calOpen; render(); break;
+    case 'mctog': ui.calOpen = !ui.calOpen; ui.stripJump = true; render(); break;
     case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const w = Math.floor(daysBetween(today(), d.d) / 7); ui.wk = Math.max(0, w); } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
@@ -3809,7 +3810,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209052822';
+const APP_VERSION = '20261209053159';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

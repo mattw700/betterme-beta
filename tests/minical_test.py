@@ -45,7 +45,13 @@ async def main():
       if desk: chk(f'{tag} week moved',await pg.evaluate("ui.wk")>=1)
       await pg.screenshot(path=f'{SH}/after_{tag}.png')
       if not desk:
+        await pg.evaluate("ui.cm=0;ui.calOpen=true;render()"); await pg.locator('.mcd.has').nth(7).click(); await pg.wait_for_timeout(100); await pg.click('[data-act=mctog]'); await pg.wait_for_timeout(150)
+        chk(f'{tag} mid-month pick aligns left exactly',await pg.evaluate("(()=>{const e=document.querySelector('.days'),b=e.querySelector('.day[aria-pressed=true]');return b&&Math.abs(b.getBoundingClientRect().left-e.getBoundingClientRect().left)<=24})()"))
+        await pg.screenshot(path=f'{SH}/stripmid_{tag}.png'); await pg.evaluate("ui.calOpen=true;render()")
+      if not desk:
         await pg.click('[data-act=mctog]'); await pg.wait_for_timeout(150)
+        chk(f'{tag} strip scrolled so picked day is at the left',await pg.evaluate("(()=>{const e=document.querySelector('.days'),b=e.querySelector('.day[aria-pressed=true]');return b&&(Math.abs(b.getBoundingClientRect().left-e.getBoundingClientRect().left)<=24||e.scrollLeft>=e.scrollWidth-e.clientWidth-2)})()"))
+        await pg.screenshot(path=f'{SH}/strip_{tag}.png')
         chk(f'{tag} week view back',await pg.locator('.days').count()==1 and await pg.locator('.mcal').count()==0)
       chk(f'{tag} no sideways scroll after',await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
       await ctx.close()
