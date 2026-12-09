@@ -10,7 +10,7 @@ async def page(b, w, h):
     pg = await (await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, device_scale_factor=2)).new_page(); pg.errs = []
     pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     await pg.route('**/version.json*', lambda r: r.abort())
-    await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
+    await pg.route('**/index.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
     pg.otp = []
     async def sb(r):
         u = r.request.url
@@ -21,7 +21,7 @@ async def page(b, w, h):
             return await r.fulfill(status=200, content_type='application/json', body='{}')
         await r.fulfill(status=200, content_type='application/json', body='[]')
     await pg.route('**/*.supabase.co/**', sb)
-    await pg.goto('http://localhost:8791/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(500)
+    await pg.goto('http://localhost:8791/index.html?signups=1'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(500)
     await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
     return pg
 async def shot(pg, n):

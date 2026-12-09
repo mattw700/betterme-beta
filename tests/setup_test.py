@@ -11,7 +11,7 @@ async def page(b,w,h,ua=None,standalone=False):
     pg=await ctx.new_page(); pg.errs=[]; pg.on('pageerror',lambda e:pg.errs.append(str(e)))
     await pg.route('**/version.json*',lambda r:r.abort())
     src=open('/home/claude/betterme-beta/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
-    await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
+    await pg.route('**/index.html*',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
     import json as _j
     async def _sb(r):
         u=r.request.url
@@ -19,7 +19,7 @@ async def page(b,w,h,ua=None,standalone=False):
         if '/rest/v1/profiles' in u and r.request.method=='GET': return await r.fulfill(status=200,content_type='application/json',body='[{"name":"Pat Adult","email":"pat@test.com","phone":"","role":"client"}]')
         return await r.fulfill(status=200,content_type='application/json',body='{}')
     await pg.route('**/*.supabase.co/**',_sb)
-    await pg.goto('http://localhost:8772/index.html'); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8772/index.html?signups=1'); await pg.wait_for_timeout(400)
     await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     return pg
 async def signup(pg):
