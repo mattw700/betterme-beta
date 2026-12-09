@@ -1648,17 +1648,21 @@ function weekCard() {
 }
 function weekSheet() {
   const d = wkData(); if (!d) { openSheet('<div class="hd" style="font-size:24px">Weekly summary</div><p class="mut sm">Loading…</p>'); ui.sheetKind = 'week'; return; }
-  const names = a => esc(a.slice(0, 8).join(', ')) + (a.length > 8 ? ' +' + (a.length - 8) + ' more' : '');
-  const blk = (t, body) => `<div class="lbl sec" style="margin-top:16px">${t}</div><div class="card sm" style="line-height:1.5">${body}</div>`;
-  const due = (d.payment_due || []).map(x => x.name), qn = d.lapsed ? d.lapsed.count : 0, nx = d.next || {}, empty = (nx.empty || []).map(x => x.name + ' ' + x.at);
-  const cmp = d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? ' (' + (d.booked >= d.prev_booked ? 'up' : 'down') + ' from ' + d.prev_booked + ' the week before)' : '';
-  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 0">${wkRange(d)}</div>
-    ${blk('Last week', `<b>${d.booked}</b> bookings across <b>${d.held}</b> classes${cmp}.`)}
-    ${blk('New members', d.new_members ? `<b>${d.new_members}</b> joined: ${names(d.new_names || [])}.` : 'No new sign-ups this week.')}
-    ${due.length || qn ? blk('Worth a message', [due.length ? `<b>${due.length} to pay:</b> ${names(due)}` : '', qn ? `<b>${qn} haven't booked in 3+ weeks:</b> ${names(d.lapsed.names || [])}` : ''].filter(Boolean).join('<br><br>')) : ''}
-    ${blk('Coming up', `<b>${nx.classes || 0}</b> classes next week, <b>${nx.booked || 0}</b> spots booked so far.${empty.length ? `<div class="mut" style="margin-top:4px">Nobody booked yet: ${names(empty)}</div>` : ''}`)}
-    ${d.sales && d.sales.count ? blk('Sales', `<b>${money(d.sales.cents / 100)}</b> from ${d.sales.count} purchase${d.sales.count === 1 ? '' : 's'}. Only you see this.`) : ''}
-    <p class="mut sm" style="margin:12px 0 0">A copy is emailed to ${esc(me().email || 'you')} every Monday morning.</p>
+  const st = (n, l, sub) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div>${sub || ''}</div>`;
+  const hd = t => `<div class="lbl sec" style="margin-top:18px">${t}</div>`;
+  const chip = t => `<span class="pill g" style="padding:7px 14px;font-size:14px;margin:0 6px 6px 0;display:inline-block">${esc(t)}</span>`;
+  const rows = a => `<div class="card" style="padding:2px 14px">${a.map(([n, tag, hot], i) => `<div class="row" style="gap:10px;padding:11px 0;${i ? 'border-top:1px solid #2A2124' : ''}"><div class="sp" style="font-weight:600;min-width:0;overflow-wrap:anywhere">${esc(n)}</div><span class="pill ${hot ? '' : 'q'}" style="white-space:nowrap">${esc(tag)}</span></div>`).join('')}</div>`;
+  const due = (d.payment_due || []).map(x => [x.name, 'Payment due', 1]), qn = d.lapsed ? d.lapsed.count : 0, quiet = ((d.lapsed && d.lapsed.names) || []).map(n => [n, '3+ weeks away', 0]), nx = d.next || {};
+  const nudge = due.length + qn, msg = due.concat(quiet);
+  const delta = d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? (d.booked === d.prev_booked ? '<div class="mut sm" style="font-weight:700">same as before</div>' : `<div class="sm" style="font-weight:700;color:${d.booked > d.prev_booked ? 'var(--good)' : 'var(--red)'}">${d.booked > d.prev_booked ? '▲' : '▼'} ${Math.abs(d.booked - d.prev_booked)} ${d.booked > d.prev_booked ? 'more' : 'fewer'}</div>`) : '';
+  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 12px">${wkRange(d)}</div>
+    <div class="grid3">${st(d.booked, 'bookings', delta)}${st(d.new_members, 'new members')}${st(nudge, 'to follow up')}</div>
+    ${(d.new_names || []).length ? hd('New members') + '<div>' + d.new_names.slice(0, 10).map(chip).join('') + '</div>' : ''}
+    ${msg.length ? hd('Worth a message') + rows(msg) + (qn > quiet.length ? `<div class="mut sm" style="margin-top:6px">+${qn - quiet.length} more not shown</div>` : '') : ''}
+    ${hd('Coming up')}<div class="grid3">${st(nx.classes || 0, 'classes')}${st(nx.booked || 0, 'spots booked')}${st(nx.open || 0, 'open spots')}</div>
+    ${(nx.empty || []).length ? '<div class="mut sm" style="margin:12px 0 6px">Nobody booked yet</div>' + rows(nx.empty.slice(0, 6).map(x => [x.name, x.at, 0])) : ''}
+    ${d.sales && d.sales.count ? hd('Sales') + `<div class="card stat" style="margin-top:0"><div class="hd big">${money(d.sales.cents / 100)}</div><div class="mut sm">from ${d.sales.count} purchase${d.sales.count === 1 ? '' : 's'} · only you see this</div></div>` : ''}
+    <p class="mut sm" style="margin:14px 0 0">A copy is emailed to ${esc(me().email || 'you')} every Monday morning.</p>
     <button class="btn o full" data-act="close" style="margin-top:12px">Close</button>`);
   ui.sheetKind = 'week';
 }
@@ -3364,7 +3368,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261208050000';
+const APP_VERSION = '20261209040000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
