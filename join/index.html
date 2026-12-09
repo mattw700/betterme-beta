@@ -102,20 +102,30 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 </div></section>
 <section id="plans"><h2>Memberships &amp; pricing</h2><p class="lead">Pick what fits your schedule. Start with the intro trial if you're new.</p>
 <div class="plans">
-<div class="card plan hot"><span class="tag">BEST VALUE</span><h3>Founder Membership</h3><div class="price">$99<small> /month</small></div><ul><li>Unlimited classes, Monday to Friday</li><li>1 free guest pass every month</li><li>25% off challenge entry</li></ul><a class="btn" href="../?app=join">Join</a></div>
-<div class="card plan"><h3>5 Day Intro Trial</h3><div class="price">$19.99</div><ul><li>5 consecutive days of workouts</li><li>Perfect first week</li><li>Once per person</li></ul><a class="btn o" href="../?app=join">Start trial</a></div>
+<div class="card plan hot"><span class="tag">BEST VALUE</span><h3>Founder Membership</h3><div class="price"><span data-price="founder">&nbsp;</span><small> /month</small></div><ul><li>Unlimited classes, Monday to Friday</li><li>1 free guest pass every month</li><li id="li-off" hidden><span data-off></span>% off challenge entry</li></ul><a class="btn" href="../?app=join">Join</a></div>
+<div class="card plan"><h3>5 Day Intro Trial</h3><div class="price"><span data-price="trial">&nbsp;</span></div><ul><li>5 consecutive days of workouts</li><li>Perfect first week</li><li>Once per person</li></ul><a class="btn o" href="../?app=join">Start trial</a></div>
 </div>
 <div class="small-plans">
-<div class="card"><div><h3>Drop-in</h3><p>1 class</p></div><b>$10</b></div>
-<div class="card"><div><h3>8 Class Package</h3><p>Valid 1 month</p></div><b>$70</b></div>
-<div class="card"><div><h3>12 Class Package</h3><p>Valid 1 month</p></div><b>$90</b></div>
+<div class="card"><div><h3>Drop-in</h3><p>1 class</p></div><b data-price="dropin">&nbsp;</b></div>
+<div class="card"><div><h3>8 Class Package</h3><p>Valid 1 month</p></div><b data-price="pack8">&nbsp;</b></div>
+<div class="card"><div><h3>12 Class Package</h3><p>Valid 1 month</p></div><b data-price="pack12">&nbsp;</b></div>
 </div></section>
 <section><h2>Getting started is easy</h2><p class="lead">Three steps and you're in your first class.</p>
 <div class="steps"><div class="card step"><h3>Create your account</h3><p>Enter your email and we'll send you a sign-in code. No password.</p></div><div class="card step"><h3>Pick a membership</h3><p>Start with the intro trial or go all in as a Founder.</p></div><div class="card step"><h3>Book your class</h3><p>Choose a time, sign the waiver in the app and show up ready.</p></div></div></section>
 <section id="follow"><div class="followhd"><span></span><h2>Follow Coach Kwan</h2><span></span></div><p class="lead">Workouts, class clips and gym life.</p><div class="pills"><a class="pill2" href="https://www.instagram.com/betterme_fp" target="_blank" rel="noopener" aria-label="Instagram"><span class="sic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><b>Instagram</b></a><a class="pill2" href="https://www.tiktok.com/@betterme_fp" target="_blank" rel="noopener" aria-label="TikTok"><span class="sic"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/></svg></span><b>TikTok</b></a><a class="pill2" href="https://youtube.com/@mr_betterme" target="_blank" rel="noopener" aria-label="YouTube"><span class="sic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></span><b>YouTube</b></a><a class="pill2" href="https://www.facebook.com/share/1JhGfXsvjD/" target="_blank" rel="noopener" aria-label="Facebook"><span class="sic"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span><b>Facebook</b></a></div></section>
 <section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="../?app=join">Join &amp; create account</a></div></section>
 <footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br><a href="https://www.instagram.com/betterme_fp" style="color:inherit">Instagram</a> · <a href="https://www.facebook.com/share/1JhGfXsvjD/" style="color:inherit">Facebook</a> · <a href="https://youtube.com/@mr_betterme" style="color:inherit">YouTube</a> · <a href="https://www.tiktok.com/@betterme_fp" style="color:inherit">TikTok</a></footer>
-</div><div class="mod" id="simod" role="dialog" aria-modal="true" aria-labelledby="si-h"><div class="mbox">
+</div><script>
+/* prices come live from Kwan's Shop prices (public_prices function); nothing is hard-coded here */
+(function(){var U='https://bxgukawnchpgbauiofmc.supabase.co',K='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf';
+function m(c){var d=c/100;return '$'+(Math.abs(d-Math.round(d))<.001?Math.round(d):d.toFixed(2))}
+function fail(){document.querySelectorAll('[data-price]').forEach(function(e){e.innerHTML='<small style="font-size:14px">See in app</small>'})}
+fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:'{}'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+ var any=false;document.querySelectorAll('[data-price]').forEach(function(e){var v=j&&j.prices&&j.prices[e.getAttribute('data-price')];if(typeof v==='number'){e.textContent=m(v);any=true}else e.innerHTML='<small style="font-size:14px">See in app</small>'});
+ var o=j&&Number(j.founderOff);if(o>0){document.querySelector('[data-off]').textContent=o;document.getElementById('li-off').hidden=false}
+ if(!any)fail()}).catch(fail)})();
+</script>
+<div class="mod" id="simod" role="dialog" aria-modal="true" aria-labelledby="si-h"><div class="mbox">
 <button class="mx" type="button" id="si-x" aria-label="Close">&times;</button>
 <form id="si-f1" novalidate><h2 id="si-h">Member sign in</h2><p>Enter your email and we'll send you a 6-digit code. No password needed.</p>
 <label for="si-em">Email</label><input id="si-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
