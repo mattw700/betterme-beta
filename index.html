@@ -45,6 +45,31 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mcal{padding:12px 12px 10px}
+.mch{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.mch .mt{flex:1;text-align:center;font-family:'Russo One',Inter,sans-serif;font-size:17px;letter-spacing:.03em}
+.mcn{width:40px;height:40px;border-radius:12px;background:#1D1D20;border:1px solid #4A1D1F;color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mcn[disabled]{opacity:.3;cursor:default}
+.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mcw{font-size:14px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
+.mcd{position:relative;height:44px;border-radius:12px;background:transparent;border:1px solid transparent;color:#fff;font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0}
+.mcd i{width:5px;height:5px;border-radius:3px;background:transparent}
+.mcd.has{background:#1D1D20;border-color:#2A2A2E}
+.mcd.has i{background:#ABABB0}
+.mcd.bk{background:#3A1214;border-color:var(--red)}
+.mcd.bk i{background:var(--red)}
+.mcd.off{color:#55555B;cursor:default;font-weight:400}
+.mcd.td{box-shadow:inset 0 0 0 2px #fff}
+.mcd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#0B0B0C}
+.mcd[aria-pressed=true] i{background:#0B0B0C}
+.mcd.ph{visibility:hidden}
+.mcl{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mut)}
+.mcl span{display:inline-flex;align-items:center;gap:5px}
+.mcl b{width:9px;height:9px;border-radius:5px;display:inline-block}
+.mctg{display:inline-flex;align-items:center;gap:6px}
+.mcpop{max-width:380px;margin:0 auto}
+@media (max-height:480px) and (orientation:landscape){ .mcd{height:34px;gap:1px} .mcl{margin-top:4px} .mcn{width:36px;height:36px} .mcal{padding:8px} .mcw{padding:1px 0} .mch{margin-bottom:2px} }
 </style>
 <style>
 /* coach desktop: class cards show how full they are; wide screens get a roster side panel; Members is a table */
@@ -1088,6 +1113,29 @@ function planCard(u) {
   return `<div class="card row plancard">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday</div><div class="mut sm" style="margin-top:2px">Renews <span style="white-space:nowrap;color:var(--tx,#fff);font-weight:600">' + fmtDate(addDays(p.end, 1)) + '</span>' + (founderPriceFor(u, addDays(p.end, 1)) < priceOf('founder') ? (x => '</div><div class="sm discln">Your price: <b>' + money(founderPriceFor(u, addDays(p.end, 1))) + '/month</b> <span class="mut">(' + discLabel(x) + (x.until === NEVER ? '' : ', ' + discUntil(x)) + ')</span>')(discOf(u)) : '') : 'Unlimited classes until ' + fmtDate(p.end)}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div style="margin-top:10px"><span class="sm" style="display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:#d8d8dc;line-height:1.3">${used ? 'Guest pass used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : 'Guest pass: <span style="white-space:nowrap">1 <b style="color:#fff">FREE</b> / month</span>'}</span></div>`; })() : ''}</div></div>`;
 }
 
+
+function miniCal(){
+  const u=S.me,t=today(),last=addDays(t,R('ahead')-1);
+  const base=parse(t); ui.cm=ui.cm||0;
+  const maxM=(parse(last).getFullYear()-base.getFullYear())*12+parse(last).getMonth()-base.getMonth();
+  ui.cm=Math.max(0,Math.min(ui.cm,maxM));
+  const f=new Date(base.getFullYear(),base.getMonth()+ui.cm,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+  const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let h='<div class="card mcal" role="group" aria-label="Choose a day from the month"><div class="mch"><button class="mcn" data-act="mcm" data-n="-1" aria-label="Previous month"'+(ui.cm<=0?' disabled':'')+'>&#8249;</button><div class="mt" aria-live="polite">'+MF[f.getMonth()]+' '+f.getFullYear()+'</div><button class="mcn" data-act="mcm" data-n="1" aria-label="Next month"'+(ui.cm>=maxM?' disabled':'')+'>&#8250;</button></div><div class="mcg">';
+  ['S','M','T','W','T','F','S'].forEach(x=>h+='<div class="mcw" aria-hidden="true">'+x+'</div>');
+  for(let i=0;i<f.getDay();i++) h+='<div class="mcd ph"></div>';
+  for(let d=1;d<=n;d++){
+    const ds=ymd(new Date(f.getFullYear(),f.getMonth(),d)),inw=ds>=t&&ds<=last,cl=S.classes.filter(c=>c.date===ds),has=inw&&cl.length>0,bk=has&&cl.some(c=>c.booked.some(b=>b.u===u));
+    h+='<button class="mcd'+(has?' has':' off')+(bk?' bk':'')+(ds===t?' td':'')+'" '+(has?'data-act="day" data-d="'+ds+'"':'disabled')+' aria-pressed="'+(ds===ui.day)+'" aria-label="'+fmtDate(ds)+(bk?', booked':has?', classes':', no classes')+'">'+d+'<i></i></button>';
+  }
+  h+='</div><div class="mcl"><span><b style="background:#ABABB0"></b>Classes</span><span><b style="background:var(--red)"></b>You are booked</span><span><b style="box-shadow:inset 0 0 0 2px #fff"></b>Today</span></div></div>';
+  return h;
+}
+function mcPop(){ openSheet('<div class="mcpop"><div class="hd" style="font-size:24px;padding-right:44px;margin-bottom:10px">Pick a week</div>'+miniCal()+'<p class="mut sm" style="margin:10px 0 0">Tap any day to see that week.</p></div>'); }
+function calHead(){
+  return '<div class="sechd"><div class="lbl sec">'+(ui.calOpen?'Pick a day':'This week')+'</div><button class="btn o s mctg" data-act="mctog" aria-expanded="'+!!ui.calOpen+'">'+(ui.calOpen?'Week view':'Month view')+'</button></div>';
+}
+
 /* ---------- client screens ---------- */
 function dueBanner() {
   const u = me(); if (!u || u.role !== 'client' || !isDue(u.id)) return '';
@@ -1227,8 +1275,9 @@ function cClasses() {
   let h = viewOnly() ? '' : dueBanner() + titleBlock('With Coach Kwan Sadler', 'Book a class');
   h += voNote('Booking is');
   if (ui.day >= addDays(today(), R('ahead'))) ui.day = today();
-  if (isDesk()) return h + weekGrid(false) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
-  h += dayStrip(R('ahead'), d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
+  if (isDesk()) return h + (true ? '<div style="position:relative"><button class="btn o s mctg" style="position:absolute;right:0;top:0" data-act="mcpop" aria-haspopup="dialog">Month view</button>'+weekGrid(false)+'</div>' : weekGrid(false)) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
+  const strip = dayStrip(R('ahead'), d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
+  h += calHead() + (ui.calOpen ? miniCal() : strip);
   h += `<div class="lbl sec">${fmtDate(ui.day)}</div><div class="stack">` + (day.length ? day.map(clsRow).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   const p = S.plans[u];
   if (!viewOnly()) h += `<p class="mut sm" style="margin-top:14px">${p && p.end >= today() ? (p.credits !== undefined ? 'Each booking uses 1 class from your package. ' + cutText().replace(', no late fee.', ' and it comes back.') : 'Your plan covers these classes. ' + cutText()) : 'You need a membership or class package to book.'}</p>`;
@@ -2782,7 +2831,10 @@ document.addEventListener('click', e => {
     case 'sview': ui.sview = d.v === 'member' ? 'member' : 'manage'; render(); break;
     case 'kview': ui.kview = d.v === 'money' ? 'money' : 'profile'; render(); mainEl.scrollTop = 0; break;
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
-    case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
+    case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
+    case 'mcpop': ui.cm = 0; mcPop(); break;
+    case 'mctog': ui.calOpen = !ui.calOpen; render(); break;
+    case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const w = Math.floor(daysBetween(today(), d.d) / 7); ui.wk = Math.max(0, w); } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
@@ -3755,7 +3807,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209084500';
+const APP_VERSION = '20261209052013';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
