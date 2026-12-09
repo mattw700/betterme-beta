@@ -2120,16 +2120,16 @@ function gwEmail(cid) {
   return sb.authed('/functions/v1/send-guest-waiver', {method: 'POST', body: JSON.stringify({class_id: cid})}).then(() => true, e => { ui.gwMailErr = e.message; return false; });
 }
 function gwSendNote(cid, email) {
-  (isLive() ? rpc('guest_waiver_status', {p_class: cid}).then(r => (r || []).filter(x => !x.signed).length, () => 1) : Promise.resolve(1)).then(n => n > 1 ? false : gwEmail(cid)).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
+  (isLive() ? rpc('guest_waiver_status', {p_class: cid}).then(r => (r || []).filter(x => !x.signed).length, () => 1) : Promise.resolve(1)).then(n => n > 1 ? false : gwEmail(cid)).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Already emailed to ' + email + ' automatically.' : 'We couldn\'t email it automatically. Share the link below instead.'; });
 }
 function gwShareSheet(g) {
   const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
   const body = 'Hi ' + g.name + ', ' + userName(g.host || S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
   ui.gwShare = {url, body, email: g.email};
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
-    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p><p id="gw-sent" class="sm mut" style="margin:0 0 12px">${isLive() ? 'Emailing the link…' : 'The email goes out automatically in the live app.'}</p>
-    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Or email it yourself (${esc(g.email)})</a>
-    ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
+    <p id="gw-sent" class="sm" style="margin:0 0 8px;font-weight:600${isLive() ? ';color:var(--mut)' : ''}">${isLive() ? 'Sending the waiver email…' : 'In the live app, the waiver is emailed to ' + esc(g.email) + ' automatically.'}</p>
+    <p class="mut sm" style="margin:0 0 14px">${esc(g.name)} signs on their phone, no account needed. You'll see "Waiver signed" here when it's done. The buttons below are extra ways to share the same link, like in a text message.</p>
+    <div class="stack">${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
   ui.sheetKind = 'gwshare';
   if (isLive() && g.cls) gwSendNote(g.cls, g.email);
 }
@@ -3751,7 +3751,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209073000';
+const APP_VERSION = '20261209074500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
