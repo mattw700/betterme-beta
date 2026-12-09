@@ -33,8 +33,8 @@ with sync_playwright() as p:
         noscroll(pg,tag+' sheet'); pg.screenshot(path=f'{SHOTS}/sheet_{tag}.png'); pg.click('#sheetIn .xbtn'); pg.wait_for_timeout(100)
         check(tag+' no errors',not errs,errs)
         if w in (320,375,1280):
-            pg.evaluate("S.users.find(u=>u.id==='coach').live=true; ui.wk=null; render()"); pg.wait_for_timeout(600)
-            check(tag+' live card from RPC', pg.evaluate("ui.wk&&ui.wk.d&&ui.wk.d.booked")==50 and '50' in pg.inner_text('#main'))
+            pg.evaluate("S.users.find(u=>u.id==='coach').live=true; ui.wsum=null; render()"); pg.wait_for_timeout(600)
+            check(tag+' live card from RPC', pg.evaluate("ui.wsum&&ui.wsum.d&&ui.wsum.d.booked")==50 and '50' in pg.inner_text('#main'))
             n=len(calls); pg.evaluate("render();render();render()"); check(tag+' cached, no refetch loop', len(calls)==n)
             pg.click('[data-act=weeksum]'); pg.wait_for_timeout(200); st=pg.inner_text('#sheetIn')
             check(tag+' live sheet values','$189.50' in st and '8 more' in st and '3+ weeks away' in st and 'Payment due' in st and 'Sam R.' in st and 'Yoga' in st and 'Fri 6:00 PM' in st and 'Best times' not in st and '% full' not in st,st)
