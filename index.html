@@ -2504,7 +2504,7 @@ function pushSheet() {
 const setupOf = u => (S.setup && S.setup[u]) || {};
 const setupDone = u => !!setupOf(u).done;
 function setupSheet() {
-  const u = S.me, st = setupOf(u), ios = isIOS(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u), pushDone = push || !!st.pushSkip;
+  const u = S.me, st = setupOf(u), ios = isIOS(), inTab = !isStandalone(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u), pushDone = push || !!st.pushSkip;
   const badge = (n, ok) => `<span class="nb" style="${ok ? 'background:#1F8F4E;box-shadow:0 0 10px rgba(31,143,78,.5)' : ''}">${ok ? ico('check', 18) : n}</span>`;
   const how = ios
     ? `<ol class="steps"><li><span class="n s">a</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n s">b</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n s">c</span><span>Open BetterMe from your Home Screen</span></li></ol>`
@@ -2514,9 +2514,9 @@ function setupSheet() {
     <div class="card stack" style="gap:12px"><div class="row" style="gap:12px">${badge(1, home)}<div class="hd" style="font-size:19px">Add to your Home Screen</div></div>
       ${home ? '<div class="mut sm">Done. BetterMe is on your Home Screen.</div>' : how + '<button class="btn o" data-act="setuphome">I added it</button>'}</div>
     <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
-      ${push ? '<div class="mut sm">Done. You\'ll get class changes and messages from Coach Kwan.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>'}</div>
-    <button class="btn full" data-act="setupgo" style="margin-top:16px" ${home && pushDone ? '' : 'disabled'}>${home && pushDone ? 'Continue' : 'Finish both steps to continue'}</button>
-    ${livePush() && !push && !st.pushSkip ? '<button class="btn o" data-act="setupskip" style="border:0;margin-top:6px">Skip notifications for now</button>' : ''}
+      ${push ? '<div class="mut sm">Done. You\'ll get class changes and messages from Coach Kwan.</div>' : (ios && inTab ? '<div class="mut sm">Notifications only work in the Home Screen app. Open <b>BetterMe</b> from your Home Screen icon to turn them on.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>')}</div>
+    <button class="btn full" data-act="setupgo" style="margin-top:16px">${home && push ? 'Continue' : 'Continue for now'}</button>
+    ${home && push ? '' : '<p class="mut sm" style="text-align:center;margin:8px 0 0">You can set this up any time from Profile.</p>'}
     ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
   ui.sheetKind = 'setup';
 }
@@ -2779,8 +2779,8 @@ document.addEventListener('click', e => {
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
     case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
-    case 'setupgo': { const st = setupOf(S.me), ok = (st.home || isStandalone()) && (st.push || st.pushSkip || pushOn(S.me)); if (!ok) { toast('Finish both steps first.'); break; }
-      S.setup = S.setup || {}; S.setup[S.me] = {...st, home:true, push:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
+    case 'setupgo': { const st = setupOf(S.me);
+      S.setup = S.setup || {}; S.setup[S.me] = {...st, home: !!(st.home || isStandalone()), push: !!(st.push || pushOn(S.me)), pushSkip:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
     case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {};
@@ -3628,7 +3628,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209011500';
+const APP_VERSION = '20261209015000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
