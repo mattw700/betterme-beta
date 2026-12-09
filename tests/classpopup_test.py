@@ -22,7 +22,7 @@ async def main():
       for w,h in [(320,640),(360,740),(375,812),(390,844),(430,932),(812,375),(768,1024),(1280,800),(1440,900)]:
         pg=await setup(w,h,who); t=f'{who} {w}x{h}'
         await pg.evaluate("ui.tab='schedule'; render()"); await pg.wait_for_timeout(150)
-        sel='.wkc [data-act=toggle]' if w>=1024 and h>=561 else '[data-act=toggle]'
+        sel='.wkc [data-act=toggle],.wkm[data-act=selcls]' if w>=1024 and h>=561 else '[data-act=toggle]'
         await pg.evaluate("S.classes.forEach(c=>{if(c.date===today()&&!c.booked.length)c.booked.push({u:'u1',via:'plan'})})") if False else None
         btn=pg.locator(sel).first
         if not await btn.count(): check(t+' has a class button',False); continue

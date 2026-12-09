@@ -12,7 +12,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
-    for (const c of list) if ('focus' in c) return c.focus();
+    for (const c of list) if ('focus' in c) { if (/[?&]checkin=/.test(url)) c.postMessage({checkin: 1}); return c.focus(); }
     return self.clients.openWindow(url);
   }));
 });

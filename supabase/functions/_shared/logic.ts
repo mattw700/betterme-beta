@@ -95,6 +95,7 @@ export function invoiceSubscription(inv: { subscription?: string | { id: string 
 export type Action =
   | { kind: 'grant'; sessionId: string; mode: string; plan: string; userId: string | null; guest: Record<string, string> | null; amount: number; paymentIntent: string | null; subscription: string | null }
   | { kind: 'renew'; invoiceId: string; subscription: string; amount: number; periodEnd: number | null }
+  | { kind: 'failed'; subscription: string }
   | { kind: 'ignore'; why: string };
 
 // deno-lint-ignore no-explicit-any
@@ -115,6 +116,11 @@ export function decide(event: { type: string; data: { object: any } }): Action {
     if (!sub) return { kind: 'ignore', why: 'no subscription' };
     const end = o.lines?.data?.[0]?.period?.end ?? null;
     return { kind: 'renew', invoiceId: o.id, subscription: sub, amount: o.amount_paid ?? 0, periodEnd: end };
+  }
+  if (event.type === 'invoice.payment_failed') {
+    if (o.billing_reason !== 'subscription_cycle') return { kind: 'ignore', why: 'first invoice is handled by checkout' };
+    const sub = invoiceSubscription(o);
+    return sub ? { kind: 'failed', subscription: sub } : { kind: 'ignore', why: 'no subscription' };
   }
   return { kind: 'ignore', why: 'event not used' };
 }
