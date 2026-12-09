@@ -98,6 +98,16 @@ button.mgrid:hover{background:#18181B}.mgrid.sel{box-shadow:inset 0 0 0 2px var(
 <body>
 <div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
 <script>/* public visitors without a session land on the marketing page; the Home Screen app, signed-in browsers, email links and ?app skip it */(function(){try{var l=location,q=l.search;if(/[?&]app\b/.test(q)){sessionStorage.setItem("bm_app","1");return}if(/index\.html$/.test(l.pathname)||/[?&](v|email)=/.test(q)||l.hash||sessionStorage.getItem("bm_app")||localStorage.getItem("betterme-auth-v1")||navigator.standalone||matchMedia("(display-mode:standalone)").matches)return;l.replace("join/")}catch(e){}})();</script>
+<script>/* error monitoring (Sentry free plan). Off until SENTRY_KEY is filled in. Sends only the error text, file and line, app version and browser type: no names, emails, sign-in tokens, page addresses with # or ?, clicks or network calls. */
+(function(){var SENTRY_KEY="";if(!SENTRY_KEY)return;var h=location.hostname;if(h==="localhost"||h==="127.0.0.1")return;
+function clean(t){return String(t||"").replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,"[email]").replace(/(access_token|refresh_token|token|code)=[^&\s]+/gi,"$1=[x]")}
+window.sentryOnLoad=function(){Sentry.init({release:APP_VER_FOR_ERRORS(),environment:h==="bettermefitness.app"?"live":"beta",sendDefaultPii:false,maxBreadcrumbs:0,beforeBreadcrumb:function(){return null},
+ignoreErrors:["ResizeObserver loop","Non-Error promise rejection captured","Load failed","Failed to fetch","NetworkError","AbortError","Can't reach"],
+beforeSend:function(ev){try{delete ev.user;delete ev.breadcrumbs;if(ev.request){ev.request={url:location.origin+location.pathname};}
+if(ev.message)ev.message=clean(ev.message);var ex=ev.exception&&ev.exception.values||[];for(var i=0;i<ex.length;i++)ex[i].value=clean(ex[i].value);
+ev.tags=Object.assign({},ev.tags,{standalone:String(!!(navigator.standalone||matchMedia("(display-mode:standalone)").matches))});ev.server_name=undefined}catch(e){}return ev}})};
+function APP_VER_FOR_ERRORS(){try{return window.APP_VERSION_PUB||"unknown"}catch(e){return"unknown"}}
+var sc=document.createElement("script");sc.src="https://js.sentry-cdn.com/"+SENTRY_KEY+".min.js";sc.crossOrigin="anonymous";document.head.appendChild(sc)})();</script>
 <script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
@@ -3866,7 +3876,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209092000';
+const APP_VERSION = '20261209100500'; window.APP_VERSION_PUB = APP_VERSION;
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
