@@ -248,6 +248,8 @@ p.mut{text-wrap:pretty;overflow-wrap:break-word}
 .sechd .lbl{margin:0}
 textarea{font:inherit;min-height:96px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);resize:vertical}
 textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0;display:none}
 .optional{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;border:1px solid #4A4A50;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
 .pendmail{margin:8px 0 2px;padding:12px 14px;border:1px solid var(--red);border-radius:12px;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,45,45,.08)}
 .addphone{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--red);font-size:14px;font-weight:600;cursor:pointer}
@@ -3858,7 +3860,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209062018';
+const APP_VERSION = '20261209063500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -3902,6 +3904,7 @@ function healApp() {
 }
 window.addEventListener('resize', fitApp);
 window.addEventListener('orientationchange', () => { maxVH = 0; fitApp(); requestAnimationFrame(fitApp); setTimeout(fitApp, 120); setTimeout(fitApp, 350); });
+document.addEventListener('wheel', e => { const t = document.activeElement; if (t && t.type === 'number' && t === e.target) t.blur(); }, {passive:true});   /* wheel never nudges a number */
 document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea')) setTimeout(healApp, 150); });   /* a drop-down brings no keyboard, so it needs no layout repair */
 sheetIn.addEventListener('animationend', () => sheetIn.classList.add('noanim'));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(healApp, 100); });
