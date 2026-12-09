@@ -2172,7 +2172,7 @@ function rulesSheet() {
 /* ---------- sign in ---------- */
 function login() {
   const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['tt', 'TikTok', LINKS.tt], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
-  return `<div class="login lg"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
+  return `<div class="login lg"><a href="join/" style="display:block" aria-label="Back to the BetterMe Fitness home page"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></a><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
     <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>${SIGNUPS_OPEN ? '' : '<p class="mut sm" style="margin:-4px 0 0">New sign-ups open soon. Coach Kwan will let you know.</p>'}<fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit"${SIGNUPS_OPEN ? '' : ' disabled'}>
@@ -3125,7 +3125,7 @@ function appEntry() {
     if (a === 'resume') { const x = sb.sess(); if (x && !S.me) finishLogin(x.email).catch(() => { sb.out(); signinSheet(); }); return; }
     if (sb.sess() || S.me) return;
     if (a === 'signin') signinSheet();
-    else setTimeout(() => { const f = document.getElementById('signup'); if (f) { f.scrollIntoView({block: 'center', behavior: 'smooth'}); const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
+    else setTimeout(() => { const f = document.getElementById('signup'); if (f) { const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
   } catch (e) {}
 }
 async function hashLogin() {
@@ -3628,7 +3628,7 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const APP_VERSION = '20261209013000';
+const APP_VERSION = '20261209021500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
