@@ -26,10 +26,17 @@ Deno.serve(async (req) => {
       if (!data?.user) return json({ error: 'Please sign in again.' }, 401);
       const uid = data.user.id;
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-      const [signed, trials] = await Promise.all([
+      const [signed, trials, disc, subs] = await Promise.all([
         admin.rpc('has_signed', { uid }),
         admin.from('plans').select('ends_on').eq('user_id', uid).eq('plan_id', 'trial'),
+        admin.from('member_discounts').select('ends_on').eq('user_id', uid),
+        admin.from('plans').select('ends_on').eq('user_id', uid).not('stripe_subscription_id', 'is', null).gte('ends_on', today),
       ]);
+      if (plan === 'founder') {
+        // A discounted member must not be charged the full monthly price, and Checkout can't end a discount, so Kwan starts those by hand.
+        if ((disc.data || []).some((d: { ends_on: string | null }) => !d.ends_on || d.ends_on >= today)) return json({ error: 'Please contact Coach Kwan to start your membership.' }, 400);
+        if ((subs.data || []).length) return json({ error: 'You already have a monthly membership.' }, 400);
+      }
       const rows = trials.data || [];
       user = { id: uid, email: data.user.email || '', signed: signed.data === true, hadTrial: rows.length > 0, onTrial: rows.some((r: { ends_on: string }) => r.ends_on >= today) };
     }

@@ -3,6 +3,7 @@
 export const PLAN_NAMES: Record<string, string> = {
   founder: 'Founder Membership',
   trial: '5 Day Intro Trial',
+  dropin: 'Drop-in Class',
   pack8: '8 Class Package',
   pack12: '12 Class Package',
 };

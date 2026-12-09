@@ -1176,6 +1176,16 @@ function ciCard(c) {
   return `<div class="card stack cicard"><div class="row"><span class="pill">${started ? 'Starting now' : 'Starts soon'}</span><span class="sp"></span><span class="mut sm">${fmtTime(c.time)}</span></div><div><div class="hd" style="font-size:28px">${esc(c.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${esc(locOf(c).name)}</div></div><button class="btn" data-act="checkin" data-id="${c.id}">✓ Check in</button></div>`;
 }
 function checkinSheet() { const c = ciClass(); if (!c || myBk(c).ci) return; openSheet(`<div class="hd" style="font-size:24px;padding-right:44px">Check in for class</div><div class="mut sm" style="margin:2px 0 16px">${esc(c.name)} · ${fmtTime(c.time)} with Coach Kwan</div><button class="btn full" data-act="checkin" data-id="${c.id}">✓ Check me in</button>`); }
+const PAY_RET = (location.search.match(/[?&](paid|checkout)=([a-z0-9]+)/) || [])[1] ? {paid: /[?&]paid=/.test(location.search)} : null;
+if (PAY_RET) { try { const u = new URL(location.href); u.searchParams.delete('paid'); u.searchParams.delete('checkout'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
+let PAY_DONE = false;
+function payRet() {
+  if (!PAY_RET || PAY_DONE || !me()) return; PAY_DONE = true;
+  if (!PAY_RET.paid) return toast('Checkout cancelled. You were not charged.');
+  toast('Thank you! Confirming your payment…');
+  const before = JSON.stringify(S.plans[S.me] || null); let n = 0; const tick = () => { hydrate(true).then(() => { render(); if (JSON.stringify(S.plans[S.me] || null) !== before) return toast('Payment received. Your plan is active.'); if (++n < 5) setTimeout(tick, 2500); else toast('Payment received. It can take a minute to show up. Pull down or reopen the app if it is missing.'); }).catch(() => {}); };
+  setTimeout(tick, 2000);
+}
 let CK_WANT = /[?&]checkin=/.test(location.search);
 if (CK_WANT) { try { const u = new URL(location.href); u.searchParams.delete('checkin'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
 function ckOpen() { if (!CK_WANT || !me() || sheet.classList.contains('on')) return; const c = ciClass(); if (!c) { CK_WANT = false; return; } CK_WANT = false; if (!myBk(c).ci) checkinSheet(); }
@@ -2381,11 +2391,13 @@ function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
     <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div style="text-align:right">${id === 'founder' && founderPriceFor(S.me) < priceOf(id) ? `<div class="mut sm"><s>${money(priceOf(id))}</s> · ${discLabel(discOf(S.me))}</div>` : ''}<div class="hd" style="font-size:24px;color:var(--red)">${money(id === 'founder' ? founderPriceFor(S.me) : priceOf(id))}</div></div></div>
-    <div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
+    ${isLive() ? `<div class="stack"><button class="btn" data-act="pay" data-p="${id}" data-m="">Continue to secure checkout</button>
+    <button class="btn o" data-act="close" style="border:0">Not now</button></div>
+    <p class="mut sm">You pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>` : `<div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Card">Debit or credit card</button>
     <button class="btn o" data-act="close" style="border:0">Not now</button></div>
-    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
+    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`}`);
 }
 const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function acDates(date, time, daysStr, weeks) {
@@ -2783,6 +2795,7 @@ function render() {
   upgradeThumbs(); fitMail();
   if (ui.stripJump) { ui.stripJump = false; document.querySelectorAll('.days').forEach(el => { const b = el.querySelector('.day[aria-pressed=true]'); if (b) el.scrollLeft += b.getBoundingClientRect().left - el.getBoundingClientRect().left; }); }
   if (CK_WANT) setTimeout(ckOpen, 0);
+  if (PAY_RET) setTimeout(payRet, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'client' && !viewingAs() && isDue(u.id) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Membership payment due</div><p class="mut" style="margin:0">Your Founder Membership payment was due ${fmtDate(addDays(S.plans[u.id].end, 1))}. Pay now to keep booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="founder">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
@@ -2866,7 +2879,7 @@ document.addEventListener('click', e => {
     case 'doleavewl': { const c = findCls(d.id); if (c) leaveWait(c); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
-    case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
+    case 'pay': { if (isLive()) { if (viewingAs() || S.me === 'coach' || S.me === 'admin') { toast('Only members can buy.'); break; } const b = e.target.closest('button'); if (b) { b.disabled = true; b.textContent = 'Opening checkout…'; } sb.authed('/functions/v1/create-checkout', {method: 'POST', body: JSON.stringify({plan: d.p})}).then(r => { if (r && r.url) location.href = r.url; else throw new Error('Checkout could not start.'); }).catch(err => { toast((err && err.message) || 'Checkout could not start. Please try again.'); if (b) { b.disabled = false; b.textContent = 'Continue to secure checkout'; } }); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
@@ -3845,7 +3858,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209054905';
+const APP_VERSION = '20261209062018';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
