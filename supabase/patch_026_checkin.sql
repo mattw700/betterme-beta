@@ -1,4 +1,4 @@
--- patch_026: member check-in + "Check in for class" push at class start.
+-- patch_026: member check-in, "Check in for class" push 5 min before class, and a recap alert to Kwan after class.
 -- Additive only. No drops, no changes to existing rows. Rollback: patch_026_rollback.sql
 -- Check-in opens 15 minutes before class and closes 90 minutes after it starts. No location is used. Push goes out 5 minutes before class.
 
@@ -61,3 +61,44 @@ revoke all on function public.send_checkin_prompts() from public, anon, authenti
 grant execute on function public.send_checkin_prompts() to service_role;
 
 select cron.schedule('betterme-checkin-prompts', '* * * * *', 'select public.send_checkin_prompts()');
+
+-- Coach recap: about an hour after class starts, Kwan gets one alert + push saying who checked in.
+-- "Boot Camp: all 14 checked in." or "Boot Camp: 11 of 14 checked in. Missing: Sam R., Dana K." (long lists are cut with "+N more").
+-- Sent once per class, only for classes with at least one booking. Guests (+1) are not counted.
+create table if not exists public.class_recaps (
+  class_id uuid primary key references public.classes (id) on delete cascade,
+  sent_at timestamptz not null default now()
+);
+alter table public.class_recaps enable row level security;
+revoke all on public.class_recaps from anon, authenticated;
+
+create or replace function public.send_checkin_recaps() returns int
+language plpgsql security definer set search_path = public as $$
+declare c record; n int := 0; got int; tot int; ins int; miss text[]; msg text; coach uuid := coach_id();
+begin
+  if coach is null then return 0; end if;
+  for c in
+    select id, name from classes
+    where cancelled_at is null and starts_at <= now() - interval '60 minutes' and starts_at > now() - interval '6 hours'
+      and not exists (select 1 from class_recaps x where x.class_id = classes.id)
+  loop
+    select count(*), count(b.checked_in_at), coalesce(array_agg(split_part(p.name, ' ', 1) || coalesce(' ' || left(nullif(split_part(p.name, ' ', 2), ''), 1) || '.', '') order by p.name) filter (where b.checked_in_at is null), '{}')
+      into tot, ins, miss
+      from bookings b join profiles p on p.id = b.user_id where b.class_id = c.id;
+    if tot = 0 then continue; end if;
+    insert into class_recaps (class_id) values (c.id) on conflict do nothing;
+    get diagnostics got = row_count;
+    if got = 1 then
+      if ins = tot then msg := c.name || ': all ' || tot || ' checked in.';
+      else msg := c.name || ': ' || ins || ' of ' || tot || ' checked in. Missing: ' || array_to_string(miss[1:4], ', ') || case when array_length(miss, 1) > 4 then ' +' || (array_length(miss, 1) - 4) || ' more' else '' end || '.';
+      end if;
+      perform notify(coach, 'checkinrecap', msg, json_build_object('class', c.id)::jsonb);
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.send_checkin_recaps() from public, anon, authenticated;
+grant execute on function public.send_checkin_recaps() to service_role;
+
+select cron.schedule('betterme-checkin-recaps', '*/5 * * * *', 'select public.send_checkin_recaps()');
