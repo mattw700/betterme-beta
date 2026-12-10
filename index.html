@@ -2850,9 +2850,12 @@ function toast(msg, type) {
 
 /* ---------- events ---------- */
 const findCls = id => S.classes.find(c => c.id === id);
+/* backdrop closes only if the press STARTED on the backdrop too (a text-select drag that ends outside must not close) */
+let DOWN_T = null;
+document.addEventListener('pointerdown', e => { DOWN_T = e.target; }, true);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!el) { if (e.target === sheet && !sheetLocked()) closeSheet(); return; }
+  if (!el) { if (e.target === sheet && DOWN_T === sheet && !sheetLocked()) closeSheet(); return; }
   const d = el.dataset;
   if (['book', 'checkout', 'chjoin', 'chleave', 'cmlike', 'mybook', 'askcancel', 'docancel', 'pay', 'chpay', 'rmguest'].includes(d.act) && viewOnly()) { toast('View only. The webmaster can\'t book, join or buy.'); return; }
   if (['comp', 'give', 'credit', 'endplan', 'discsheet', 'rmdisc', 'editprice', 'rules', 'noshow', 'compose', 'readall', 'askremove'].includes(d.act) && S.me !== 'coach' && !superReal()) { toast('Only Coach Kwan can do that.'); return; }
@@ -3866,14 +3869,14 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (annZoomClose()) return; if (sheet.classList.contains('on') && !sheetLocked()) closeSheet(); } });
-document.addEventListener('click', e => { const b = document.getElementById('annbox'); if (b && e.target === b) annZoomClose(); });
+document.addEventListener('click', e => { const b = document.getElementById('annbox'); if (b && e.target === b && DOWN_T === b) annZoomClose(); });
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261210080000';
+const APP_VERSION = '20261210082500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

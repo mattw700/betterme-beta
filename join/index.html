@@ -148,7 +148,7 @@ function tsToken(){return tsLoad().then(function(t){if(!t)return null;return new
 function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
 function open(){$('si-f1').hidden=false;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
 function close(){mod.classList.remove('open')}
-$('open-si').onclick=open;$('si-x').onclick=close;mod.onclick=function(e){if(e.target===mod)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+$('open-si').onclick=open;$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="../?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
 function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
  var done=function(){btn.disabled=false};
