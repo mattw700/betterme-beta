@@ -1138,8 +1138,16 @@ function miniCal(){
   return h;
 }
 function mcPop(){ openSheet('<div class="mcpop"><div class="hd" style="font-size:24px;padding-right:44px;margin-bottom:10px">Pick a week</div>'+miniCal()+'<p class="mut sm" style="margin:10px 0 0">Tap any day to see that week.</p></div>'); }
+function dayHead(){
+  const t=today(),d=ui.day;
+  if(!d||d<t) return 'This week';
+  const wk=x=>{const q=parse(x);return addDays(x,-((q.getDay()+6)%7))},a=wk(t),b=wk(d);
+  if(a===b) return 'This week';
+  if(b===addDays(a,7)) return 'Next week';
+  return ['January','February','March','April','May','June','July','August','September','October','November','December'][parse(d).getMonth()];
+}
 function calHead(){
-  return '<div class="sechd"><div class="lbl sec">'+(ui.calOpen?'Pick a day':'This week')+'</div><button class="btn o s mctg" data-act="mctog" aria-expanded="'+!!ui.calOpen+'">'+(ui.calOpen?'Week view':'Month view')+'</button></div>';
+  return '<div class="sechd"><div class="lbl sec">'+(ui.calOpen?'Pick a day':dayHead())+'</div><button class="btn o s mctg" data-act="mctog" aria-expanded="'+!!ui.calOpen+'">'+(ui.calOpen?'Week view':'Month view')+'</button></div>';
 }
 
 /* ---------- client screens ---------- */
@@ -3876,7 +3884,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261210082500';
+const APP_VERSION = '20261210215000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
