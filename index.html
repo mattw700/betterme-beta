@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0B0B0C}#boot{position:fixed;inset:0;z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s ease}#boot img{width:min(78vw,420px,90vh);max-width:none;height:auto;display:block}#boot img{transition:opacity .25s ease}#boot.dim img{opacity:0}#boot.off{opacity:0}@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none}}</style>
+<style>html,body{background:#0B0B0C}#boot{position:fixed;inset:0;z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s ease}#boot img{width:min(78vw,420px,90vh);max-width:none;height:auto;display:block}#boot img{transition:opacity .25s ease}#boot.dim img{opacity:0}#boot.off{opacity:0}@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none}}.tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}
+</style>
 <meta name="theme-color" content="#0B0B0C">
 <link rel="preload" as="image" href="logo.png" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3095,21 +3096,27 @@ document.addEventListener('click', e => {
 /* ---------- real sign-in (Supabase email code) ---------- */
 const SB = {url:'https://bxgukawnchpgbauiofmc.supabase.co', key:'sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf'};
 const AUTHK = 'betterme-auth-v1';
+const TS_KEY = '0x4AAAAAAGo5sMBdk5nHse19';
+let tsP = null;
+function tsLoad() { return tsP || (tsP = new Promise(res => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = () => res(window.turnstile || null); s.onerror = () => { tsP = null; res(null); }; document.head.appendChild(s); })); }
+/* Fresh single-use Turnstile token for each sign-in request. Null if it cannot load; the server decides whether one is required. */
+function tsToken() { return tsLoad().then(t => { if (!t) return null; return new Promise(res => { const box = document.createElement('div'); box.className = 'tsbox'; document.body.appendChild(box); let done = false, id; const fin = v => { if (done) return; done = true; try { t.remove(id); } catch (e) {} box.remove(); res(v); }; id = t.render(box, {sitekey: TS_KEY, appearance: 'interaction-only', callback: fin, 'error-callback': () => fin(null), 'timeout-callback': () => fin(null)}); setTimeout(() => fin(null), 60000); }); }); }
+function tsSec(ct) { return ct ? {gotrue_meta_security: {captcha_token: ct}} : {}; }
 const sb = {
   sess() { try { return JSON.parse(localStorage.getItem(AUTHK)); } catch (e) { return null; } },
   keep(x) { try { x ? localStorage.setItem(AUTHK, JSON.stringify(x)) : localStorage.removeItem(AUTHK); } catch (e) {} },
   async call(path, opt) {
     let r; try { r = await fetch(SB.url + path, Object.assign({}, opt, {headers: Object.assign({apikey: SB.key, 'Content-Type': 'application/json'}, opt && opt.headers)})); } catch (e) { throw new Error("Can't reach sign-in. Check your connection and try again."); }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'));
+    if (!r.ok) { const m = (j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'); throw new Error(/captcha/i.test(m) ? "We couldn't confirm you're a person. Refresh the page and try again." : m); }
     return j;
   },
   async pwLogin(email, password) {
-    const j = await this.call('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify({email, password})});
+    const ct = await tsToken(); const j = await this.call('/auth/v1/token?grant_type=password', {method: 'POST', body: JSON.stringify(Object.assign({email, password}, tsSec(ct)))});
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
     return j;
   },
-  sendCode(email, meta, existing) { return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify({email, create_user: !existing, data: meta || {}})}); },
+  async sendCode(email, meta, existing) { const ct = await tsToken(); return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify(Object.assign({email, create_user: !existing, data: meta || {}}, tsSec(ct)))}); },
   async isImported(email) { return (await this.call('/rest/v1/rpc/is_imported_member', {method: 'POST', body: JSON.stringify({p_email: email})})) === true; },
   async verify(email, token) {
     const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
@@ -3866,7 +3873,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261209085555';
+const APP_VERSION = '20261210080000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

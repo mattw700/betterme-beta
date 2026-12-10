@@ -72,7 +72,8 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 .mbox label{display:block;font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox input{width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;padding:0 12px;margin-bottom:14px}.mbox input:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}
 .mbox input.code{letter-spacing:8px;font-size:24px;text-align:center}.mbox .btn{width:100%;border:0;cursor:pointer;font-size:15px}.mbox .btn.o{border:1.5px solid rgba(255,255,255,.3);margin-top:10px}.mbox .btn:disabled{opacity:.6}
 .merr{color:#ff8a8e;font-size:14px;min-height:20px;margin:-6px 0 10px}.mlink{display:block;text-align:center;margin-top:14px;color:#cdbfc3;font-size:14px}.mlink a{color:#ff6a6f}
-</style></head><body data-bg="1">
+
+.tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}</style></head><body data-bg="1">
 <div class="art">
 <!-- dumbbell -->
 <svg style="top:70px;right:-40px;width:300px;transform:rotate(-18deg)" viewBox="0 0 120 50"><rect x="6" y="14" width="10" height="22" rx="3"/><rect x="16" y="8" width="10" height="34" rx="3"/><rect x="26" y="22" width="68" height="6" rx="3"/><rect x="94" y="8" width="10" height="34" rx="3"/><rect x="104" y="14" width="10" height="22" rx="3"/></svg>
@@ -140,16 +141,20 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 (function(){
 var URL_='https://bxgukawnchpgbauiofmc.supabase.co',KEY='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf',AUTHK='betterme-auth-v1';
 var $=function(i){return document.getElementById(i)},mod=$('simod'),email='';
-function call(path,body){return fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok){var e=new Error((j&&(j.msg||j.error_description||j.message))||('Something went wrong ('+r.status+')'));e.status=r.status;throw e}return j})},function(){throw new Error("Can't reach sign-in. Check your connection and try again.")})}
+function call(path,body){return fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok){var m=(j&&(j.msg||j.error_description||j.message))||('Something went wrong ('+r.status+')');var e=new Error(/captcha/i.test(m)?"We couldn't confirm you're a person. Refresh the page and try again.":m);e.status=r.status;throw e}return j})},function(){throw new Error("Can't reach sign-in. Check your connection and try again.")})}
+var TSK='0x4AAAAAAGo5sMBdk5nHse19',tsP=null;
+function tsLoad(){return tsP||(tsP=new Promise(function(res){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=function(){res(window.turnstile||null)};s.onerror=function(){tsP=null;res(null)};document.head.appendChild(s)}))}
+function tsToken(){return tsLoad().then(function(t){if(!t)return null;return new Promise(function(res){var box=document.createElement('div');box.className='tsbox';document.body.appendChild(box);var done=false,id;function fin(v){if(done)return;done=true;try{t.remove(id)}catch(e){}box.remove();res(v)}id=t.render(box,{sitekey:TSK,appearance:'interaction-only',callback:fin,'error-callback':function(){fin(null)},'timeout-callback':function(){fin(null)}});setTimeout(function(){fin(null)},60000)})})}
+function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
 function open(){$('si-f1').hidden=false;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
 function close(){mod.classList.remove('open')}
 $('open-si').onclick=open;$('si-x').onclick=close;mod.onclick=function(e){if(e.target===mod)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="../?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
 function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
  var done=function(){btn.disabled=false};
- call('/auth/v1/otp',{email:em,create_user:false,data:{}}).then(function(){next()},function(err){
+ otp(em,false).then(function(){next()},function(err){
   if(!/signups? not allowed|not found|no user|otp/i.test(err.message||'')){errEl.textContent=err.message;return}
-  return call('/rest/v1/rpc/is_imported_member',{p_email:em}).then(function(y){if(y===true)return call('/auth/v1/otp',{email:em,create_user:true,data:{}}).then(next);noAcct()},function(){noAcct()})
+  return call('/rest/v1/rpc/is_imported_member',{p_email:em}).then(function(y){if(y===true)return otp(em,true).then(next);noAcct()},function(){noAcct()})
  }).catch(function(e){errEl.textContent=e.message}).then(done)}
 function fitEm(e){e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize);while(f>10&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}}
 function toCode(){$('si-to').textContent=email;$('si-f1').hidden=true;$('si-f2').hidden=false;fitEm($('si-to'));$('si-cd').value='';$('si-e2').textContent='';setTimeout(function(){$('si-cd').focus()},50)}
