@@ -1144,7 +1144,7 @@ function dayHead(){
   const wk=x=>{const q=parse(x);return addDays(x,-((q.getDay()+6)%7))},a=wk(t),b=wk(d);
   if(a===b) return 'This week';
   if(b===addDays(a,7)) return 'Next week';
-  return fmtDate(d);
+  return ['January','February','March','April','May','June','July','August','September','October','November','December'][parse(d).getMonth()];
 }
 function calHead(){
   return '<div class="sechd"><div class="lbl sec">'+(ui.calOpen?'Pick a day':dayHead())+'</div><button class="btn o s mctg" data-act="mctog" aria-expanded="'+!!ui.calOpen+'">'+(ui.calOpen?'Week view':'Month view')+'</button></div>';
