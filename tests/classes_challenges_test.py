@@ -1,7 +1,7 @@
 import asyncio, os
 from playwright.async_api import async_playwright
 SHOTS=os.environ.get('SHOTS')
-SIZES=[(320,568),(360,740),(375,667),(390,844),(430,932),(768,1024),(1280,800),(844,390)]
+SIZES=[(320,568),(360,740),(375,667),(390,844),(430,932),(768,1024),(1024,768),(1280,800),(1440,900),(1920,1080),(844,390)]
 async def main():
   res=[]
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n,'' if c else str(x)[:300])
@@ -13,9 +13,9 @@ async def main():
     await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
     await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
     await pg.evaluate("document.querySelector('[data-act=as][data-u=\"coach\"]').click()"); await pg.wait_for_timeout(300)
-    check('default cap 30', await pg.evaluate("R('cap')")==30)
+    check('default cap 40', await pg.evaluate("R('cap')")==40)
     await pg.evaluate("ui.day=today(); addSheet()"); await pg.wait_for_timeout(200)
-    check('spots field defaults 30', await pg.input_value('#ac-cap')=='30')
+    check('spots field defaults 40', await pg.input_value('#ac-cap')=='40')
     check('7 day chips', await pg.locator('.dchip').count()==7)
     check('one day preselected', await pg.locator('.dchip[aria-pressed=true]').count()==1)
     await pg.select_option('#ac-weeks','3'); await pg.wait_for_timeout(100)
@@ -32,7 +32,7 @@ async def main():
     check('classes created = summary', after==n and n>=3, (after,n,sel))
     dows=await pg.evaluate("[...new Set(S.classes.filter(c=>c.name==='Multi Test').map(c=>dow(c.date)))].sort().join(',')")
     check('only chosen weekdays', set(dows.split(','))<=set(sel.split(',')), (dows,sel))
-    check('cap 30 saved', await pg.evaluate("S.classes.filter(c=>c.name==='Multi Test').every(c=>c.cap===30)"))
+    check('cap 40 saved', await pg.evaluate("S.classes.filter(c=>c.name==='Multi Test').every(c=>c.cap===40)"))
     # none selected
     await pg.evaluate("addSheet()"); await pg.wait_for_timeout(100)
     await pg.click('.dchip[aria-pressed=true]'); await pg.fill('#ac-name','Zero'); await pg.click('#addcls button[type=submit]'); await pg.wait_for_timeout(200)

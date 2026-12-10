@@ -21,6 +21,8 @@ const TITLES: Record<string, string> = {
   remind: "Class reminder",
   checkin: "Check in for class",
   checkinrecap: "Class check-ins",
+  low: "Low on classes",
+  renew: "Membership renewal",
 };
 
 webpush.setVapidDetails("https://bettermefitness.app", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);

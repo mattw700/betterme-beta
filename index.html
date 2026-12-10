@@ -46,6 +46,31 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mcal{padding:12px 12px 10px}
+.mch{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.mch .mt{flex:1;text-align:center;font-family:'Russo One',Inter,sans-serif;font-size:17px;letter-spacing:.03em}
+.mcn{width:40px;height:40px;border-radius:12px;background:#1D1D20;border:1px solid #4A1D1F;color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mcn[disabled]{opacity:.3;cursor:default}
+.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mcw{font-size:14px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
+.mcd{position:relative;height:44px;border-radius:12px;background:transparent;border:1px solid transparent;color:#fff;font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0}
+.mcd i{width:5px;height:5px;border-radius:3px;background:transparent}
+.mcd.has{background:#1D1D20;border-color:#2A2A2E}
+.mcd.has i{background:#ABABB0}
+.mcd.bk{background:#3A1214;border-color:var(--red)}
+.mcd.bk i{background:var(--red)}
+.mcd.off{color:#55555B;cursor:default;font-weight:400}
+.mcd.td{box-shadow:inset 0 0 0 2px #fff}
+.mcd[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#0B0B0C}
+.mcd[aria-pressed=true] i{background:#0B0B0C}
+.mcd.ph{visibility:hidden}
+.mcl{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mut)}
+.mcl span{display:inline-flex;align-items:center;gap:5px}
+.mcl b{width:9px;height:9px;border-radius:5px;display:inline-block}
+.mctg{display:inline-flex;align-items:center;gap:6px}
+.mcpop{max-width:380px;margin:0 auto}
+@media (max-height:480px) and (orientation:landscape){ .mcd{height:34px;gap:1px} .mcl{margin-top:4px} .mcn{width:36px;height:36px} .mcal{padding:8px} .mcw{padding:1px 0} .mch{margin-bottom:2px} }
 </style>
 <style>
 /* coach desktop: class cards show how full they are; wide screens get a roster side panel; Members is a table */
@@ -211,6 +236,8 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
 p.mut{text-wrap:pretty;overflow-wrap:break-word}
+.stdl{display:flex;flex-direction:column;gap:8px}.stdc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #3A3A3F;border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px;font-weight:600}.stdc:focus-visible{outline:2px solid var(--red);outline-offset:2px}.stdc.on{border-color:var(--red);background:rgba(230,55,60,.12)}.stdbox{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #5A5A60;display:flex;align-items:center;justify-content:center;color:#fff}.stdc.on .stdbox{background:var(--red);border-color:var(--red)}.stdn{min-width:0;overflow-wrap:anywhere}.lnk{all:unset;cursor:pointer;color:var(--red);font-weight:600;text-decoration:underline}.lnk:focus-visible{outline:2px solid var(--red);outline-offset:2px}@media(min-width:900px){.stdl{flex-direction:row;flex-wrap:wrap}}
+.cls .sp{flex:1 1 0;min-width:0}.cls .cdesc{flex:1 0 100%;margin-top:-2px}.cdesc{margin-top:6px}.cdesc summary{cursor:pointer;color:var(--red);font-size:14px;font-weight:600;list-style:none;min-height:24px;display:flex;align-items:center;gap:4px}.cdesc summary::-webkit-details-marker{display:none}.cdesc summary::after{content:'+';font-weight:700}.cdesc[open] summary::after{content:'\2212'}.cdesc p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;hyphens:manual;text-align:left}
 .row{display:flex;align-items:center;gap:12px}
 .sp{flex:1}
 .plancard{flex-wrap:wrap}.plancard>.sp{min-width:min(100%,170px)}
@@ -222,6 +249,8 @@ p.mut{text-wrap:pretty;overflow-wrap:break-word}
 .sechd .lbl{margin:0}
 textarea{font:inherit;min-height:96px;border-radius:12px;border:1px solid #3A3A3F;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);resize:vertical}
 textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0;display:none}
 .optional{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;border:1px solid #4A4A50;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
 .pendmail{margin:8px 0 2px;padding:12px 14px;border:1px solid var(--red);border-radius:12px;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(255,45,45,.08)}
 .addphone{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--red);font-size:14px;font-weight:600;cursor:pointer}
@@ -268,7 +297,7 @@ textarea:focus{outline:2px solid var(--red);outline-offset:1px}
 .day[aria-pressed=true]{background:var(--red);color:#0B0B0C;font-weight:600}
 .day[aria-pressed=true] b{color:#0B0B0C}
 .day[aria-pressed=true] i.on{background:#0B0B0C}
-.cls{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
+.cls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:18px;padding:12px 14px}
 .cls .t{width:72px;flex:none;font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:18px;line-height:1.1;white-space:nowrap}
 .cls .t span{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--mut)}
 .cls.past{opacity:.6}
@@ -414,20 +443,19 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .login.lg .card.stack{padding:14px 16px;gap:8px}.login.lg .card.stack .hd{font-size:20px!important;margin:0}
 .login.lg .card.stack label.f{gap:4px;font-size:14px}.login.lg .card.stack input{padding:9px 12px;min-height:42px}.login.lg .card.stack .btn{margin-top:2px}
 .followrow{margin-top:10px}.followhd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.followhd span{flex:1;height:1px;background:#3A3A3F}.followhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:14px;letter-spacing:.06em;color:#fff;text-shadow:0 0 10px rgba(230,55,60,.6)}
-.followrow .soc{flex-direction:row;min-height:42px;gap:6px;padding:6px;border-radius:25px;font-size:12.5px}.followrow .sic{width:28px;height:28px;border-radius:14px;margin:0;flex:none}.followrow .sic svg{width:15px;height:15px}
+.followrow .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.followrow .soc{flex-direction:row;justify-content:flex-start;min-width:0;overflow:hidden;min-height:42px;gap:8px;padding:6px 12px 6px 8px;border-radius:25px;font-size:12.5px;white-space:nowrap}.followrow .sic{width:28px;height:28px;border-radius:14px;margin:0;flex:none}.followrow .sic svg{width:15px;height:15px}
 .login.lg .legalfoot{margin:6px 0 0}
 .testbox{margin-top:14px;padding:10px 10px 12px;border-radius:16px;border:1px solid #4A1D1F;background:linear-gradient(160deg,rgba(230,55,60,.14),rgba(230,55,60,.04))}
 .testhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}.testhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:12px;letter-spacing:.1em;color:#FF8A8D}.testhd span{font-size:11.5px;color:var(--mut)}
 .testbox .btn{min-height:40px;padding:6px 4px;font-size:13px}
 .follow .soc .mut{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:359px){.follow .hd{font-size:23px!important}.follow .soc .mut{font-size:10.5px!important}}
-@media (max-width:369px){.followrow .soc b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-height:835px){.login.lg img{max-width:285px}}
 @media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
 @media (max-height:765px){.login.lg img{max-width:215px}}
-@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.login.lg:has(.testbox) .followhd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
+@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
 /* without the testing box (the live app) the intro lines fit down to 728px tall; hide them only below that */
-@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}.login.lg .followhd{display:none}}
+@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}}
 /* desktop windows scroll, so the intro lines always stay */
 @media (min-width:1024px) and (min-height:561px){.login.lg .tag{display:block!important;white-space:normal;font-size:16px}.login.lg .card.stack .hd{display:block!important}.login.lg .followhd{display:flex!important}.login.lg img{max-width:320px}}
 /* desktop sign-in: no sidebar yet, so one centred column */
@@ -442,6 +470,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .phcard{display:flex;align-items:center;gap:12px 16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 14px rgba(230,55,60,.8)}
+.em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.emhero{font-size:16px;font-weight:700;color:var(--ink)}
 .emrow{flex-direction:column;align-items:stretch;gap:2px}.emval{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .phcard{position:relative}
 .phmail{min-width:0;margin-top:3px;font-size:14px;line-height:1.3;color:var(--mut);white-space:nowrap;overflow:hidden}
@@ -479,6 +508,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .wkn{font-weight:600;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.5em}
 .wkc>.sm{line-height:19px;height:19px;overflow:hidden;white-space:nowrap}
 .wkb{display:block;height:36px;margin-top:4px}
+.wkabout{all:unset;box-sizing:border-box;cursor:pointer;color:var(--red);font-size:13px;font-weight:600;line-height:18px;min-height:24px;display:block}.wkabout:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .wkc .btn,.wkc .pill{height:36px;min-height:0;box-sizing:border-box}
 .wkc .btn,.wkc .pill{margin-top:4px;align-self:stretch;text-align:center;justify-content:center}
 .wkno{padding:14px 4px;text-align:center;font-size:12.5px;color:var(--mut)}
@@ -724,14 +754,14 @@ const LINKS = new Proxy({}, {get: (o, k) => (S && S.links && S.links[k]) || LINK
 const MAIN_ADDR = '15691 FM 423, Suite 300, Frisco, TX 75033';
 /* Business rules Coach Kwan sets himself (Account > Business settings). Defaults keep today's Vagaro behaviour. */
 const CONTACT_EMAIL = 'info@bettermefitness.app';   /* shown wherever the business contact email is needed, until Kwan sets another in Rules */
-const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:30, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
+const RULE0 = {cutoff:0, credit:'vagaro', trialOnce:true, founderOff:25, ahead:14, cap:40, weeklyEmail:true, biz:'BetterMe Fitness', email:CONTACT_EMAIL, phone:''};
 const contactEmail = () => CONTACT_EMAIL;   /* members always see info@, whatever an older Rules value says */
 const R = k => (S && S.rules && S.rules[k] !== undefined) ? S.rules[k] : RULE0[k];
 const NEVER = '9999-12-31';
 const RULE_OPTS = {
   cutoff:[[0, 'Up to the start of class'], [1, '1 hour before class'], [2, '2 hours before class'], [4, '4 hours before class'], [12, '12 hours before class'], [24, '24 hours before class']],
   credit:[['vagaro', 'Same as Vagaro now'], [30, '30 days after purchase'], [60, '60 days after purchase'], [90, '90 days after purchase'], ['never', 'Never expire']],
-  ahead:[[7, '1 week ahead'], [14, '2 weeks ahead'], [21, '3 weeks ahead'], [28, '4 weeks ahead']]
+  ahead:[[7, '1 week ahead'], [14, '2 weeks ahead'], [21, '3 weeks ahead'], [28, '4 weeks ahead'], [30, '30 days ahead']]
 };
 const optLabel = (k, v) => (RULE_OPTS[k].find(o => String(o[0]) === String(v)) || [v, String(v)])[1];
 const closedText = () => 'Online cancelling closes ' + R('cutoff') + (R('cutoff') === 1 ? ' hour' : ' hours') + ' before class, so this class counts as used. Message Coach Kwan if you can\'t make it.';
@@ -918,7 +948,7 @@ function seed() {
   S.notices = [{id:newId(), to:'coach', kind:'cancel', text:'Sam R. cancelled HIIT, ' + fmtDate(t) + ' 12:00 PM. 1 spot is open.', at:now - 2 * 36e5, read:false}];
 }
 /* Starting setup taken from Kwan's real prices, rules and workout videos (backup of 2026-12-05). New installs begin here. */
-const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:30,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
+const SETUP0 = {prices:{pack12:90}, rules:{biz:"BetterMe Fitness & Performance",email:"info@bettermefitness.app",phone:"",cap:40,cutoff:2,credit:"vagaro",ahead:14,trialOnce:true,founderOff:25},
   videos:[{id:"v1",t:"Full Body Workout",c:"Strength",m:9,at:2,url:"https://youtu.be/rzF0rNWmNXM?is=h1xjIHZrmdONgyAv"},{id:"v2",t:"Full Body HIIT",c:"HIIT",m:17,at:5,url:"https://youtu.be/Mt4TYO3XoSw?is=cRxjfqHsQtiXhSnm"},{id:"v3",t:"Beginner Leg, Core & Cardio Workout",c:"Strength",m:9,at:8,url:"https://youtu.be/hn2gLbU26PE?is=dv1yft-Z6ADf6iMa"},{id:"v4",t:"Core Workout / Intermittent Fasting",c:"Core",m:13,at:11,url:"https://youtu.be/kz1y5H39dNU?is=z-Rcf8TB_tocmeTw"},{id:"v5",t:"Shoulders",c:"Strength",m:9,at:15,url:"https://youtu.be/d54aQ_Le2tM?is=Or0pXALaQgz-wfnh"},{id:"v6",t:"Dumbbell Arm Circuit",c:"Strength",m:11,at:19,url:"https://youtu.be/kKkVj3GMCt0?is=Os5ePjAkgVLouW6P"},{id:"v7",t:"Chest & Back",c:"Strength",m:11,at:23,url:"https://youtu.be/KIw5w9J7JQw?is=ysvuTAac6lRH6dj2"},{id:"v8",t:"Senior Fit Strength Workout 55+",c:"Strength",m:14,at:27,url:"https://youtu.be/Y0jcmJ5QdLU?is=TkP1mbmLnSutqZmH"},{id:"v830utls",t:"Core & Cardio Blaster",c:"Core",m:25,url:"https://youtu.be/QPa8EkP7M7M?is=QpVyzfPPlDJJ9Y4z"}]};
 const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 const me = () => S.users.find(u => u.id === S.me);
@@ -961,7 +991,7 @@ const isPast = c => { const n = new Date(); const [h, m] = c.time.split(':').map
 const notify = (to, kind, text, meta) => { S.notices.unshift({id:newId(), to, kind, text, at:Date.now(), read:false, ...(meta || {})}); pruneNotices(); };
 /* Alerts are only notices; the real records live elsewhere. Read alerts are kept 30 days, unread ones at most 90. */
 function pruneNotices() { const now = Date.now(); S.notices = S.notices.filter(n => now - n.at < 90 * 864e5 && !(n.read && now - n.at > 30 * 864e5)); }
-const pref = (u, k) => { const p = S.prefs[u] || {}; return k in p ? p[k] : k !== 'renew'; };
+const pref = (u, k) => { const p = S.prefs[u] || {}; return k in p ? p[k] : true; };
 
 const extraLeft = (p, d) => p && p.extra && p.extra.n > 0 && p.extra.end >= (d || today()) ? p.extra.n : 0;
 function useCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits--; else if (p.extra) p.extra.n--; }
@@ -1089,6 +1119,29 @@ function planCard(u) {
   return `<div class="card row plancard">${ring(left, total, p.id === 'founder' ? 'Founder member, ' + left + ' days until renewal' : left + ' days left', p.id === 'founder')}<div class="sp"><div class="hd" style="font-size:22px">${esc(pl.name)}</div><div class="mut sm">${p.id === 'founder' ? 'Unlimited Monday to Friday</div><div class="mut sm" style="margin-top:2px">Renews <span style="white-space:nowrap;color:var(--tx,#fff);font-weight:600">' + fmtDate(addDays(p.end, 1)) + '</span>' + (founderPriceFor(u, addDays(p.end, 1)) < priceOf('founder') ? (x => '</div><div class="sm discln">Your price: <b>' + money(founderPriceFor(u, addDays(p.end, 1))) + '/month</b> <span class="mut">(' + discLabel(x) + (x.until === NEVER ? '' : ', ' + discUntil(x)) + ')</span>')(discOf(u)) : '') : 'Unlimited classes until ' + fmtDate(p.end)}</div>${p.id === 'founder' && extraLeft(p) ? `<div class="mut sm" style="margin-top:4px">Bonus classes: ${extraLeft(p)} left${p.extra.end === NEVER ? '' : ', use by ' + fmtDate(p.extra.end)}. Good for any day, weekends too.</div>` : ''}${p.id === 'founder' ? (() => { const t0 = today(), used = S.classes.find(c => gKey(c) === t0.slice(0, 7) && c.booked.some(b => b.u === u && b.guest)); return `<div style="margin-top:10px"><span class="sm" style="display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:#d8d8dc;line-height:1.3">${used ? 'Guest pass used for ' + monthName(used) + ' with ' + esc(guestOf(used, u)) : 'Guest pass: <span style="white-space:nowrap">1 <b style="color:#fff">FREE</b> / month</span>'}</span></div>`; })() : ''}</div></div>`;
 }
 
+
+function miniCal(){
+  const u=S.me,t=today(),K=ui.mcK==='coach',last=addDays(t,(K?Math.max(14,R('ahead')):R('ahead'))-1);
+  const base=parse(t); ui.cm=ui.cm||0;
+  const maxM=(parse(last).getFullYear()-base.getFullYear())*12+parse(last).getMonth()-base.getMonth();
+  ui.cm=Math.max(0,Math.min(ui.cm,maxM));
+  const f=new Date(base.getFullYear(),base.getMonth()+ui.cm,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+  const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let h='<div class="card mcal" role="group" aria-label="Choose a day from the month"><div class="mch"><button class="mcn" data-act="mcm" data-n="-1" aria-label="Previous month"'+(ui.cm<=0?' disabled':'')+'>&#8249;</button><div class="mt" aria-live="polite">'+MF[f.getMonth()]+' '+f.getFullYear()+'</div><button class="mcn" data-act="mcm" data-n="1" aria-label="Next month"'+(ui.cm>=maxM?' disabled':'')+'>&#8250;</button></div><div class="mcg">';
+  ['S','M','T','W','T','F','S'].forEach(x=>h+='<div class="mcw" aria-hidden="true">'+x+'</div>');
+  for(let i=0;i<f.getDay();i++) h+='<div class="mcd ph"></div>';
+  for(let d=1;d<=n;d++){
+    const ds=ymd(new Date(f.getFullYear(),f.getMonth(),d)),inw=ds>=t&&ds<=last,cl=S.classes.filter(c=>c.date===ds),has=inw&&cl.length>0,bk=has&&(K?cl.some(c=>!c.key):cl.some(c=>c.booked.some(b=>b.u===u)));
+    h+='<button class="mcd'+(has?' has':' off')+(bk?' bk':'')+(ds===t?' td':'')+'" '+(has?'data-act="day" data-d="'+ds+'"':'disabled')+' aria-pressed="'+(ds===ui.day)+'" aria-label="'+fmtDate(ds)+(bk?', booked':has?', classes':', no classes')+'">'+d+'<i></i></button>';
+  }
+  h+='</div><div class="mcl"><span><b style="background:#ABABB0"></b>Classes</span><span><b style="background:var(--red)"></b>'+(K?'Extra class':'You are booked')+'</span><span><b style="box-shadow:inset 0 0 0 2px #fff"></b>Today</span></div></div>';
+  return h;
+}
+function mcPop(){ openSheet('<div class="mcpop"><div class="hd" style="font-size:24px;padding-right:44px;margin-bottom:10px">Pick a week</div>'+miniCal()+'<p class="mut sm" style="margin:10px 0 0">Tap any day to see that week.</p></div>'); }
+function calHead(){
+  return '<div class="sechd"><div class="lbl sec">'+(ui.calOpen?'Pick a day':'This week')+'</div><button class="btn o s mctg" data-act="mctog" aria-expanded="'+!!ui.calOpen+'">'+(ui.calOpen?'Week view':'Month view')+'</button></div>';
+}
+
 /* ---------- client screens ---------- */
 function dueBanner() {
   const u = me(); if (!u || u.role !== 'client' || !isDue(u.id)) return '';
@@ -1111,7 +1164,7 @@ function shareCard(u) {
   sh.in.forEach(x => { h += `<div class="sm"><b>${esc(x.name)}</b> shares their classes with you (${x.credits} left). They are used when you book.</div>`; });
   if (has || sh.out.length) {
     h += '<p class="mut sm" style="margin:0">Friends with an account can book using your package classes. Each class they book uses one of yours.</p>';
-    sh.out.forEach(x => { h += `<div class="row" style="gap:10px"><div class="sp"><div style="font-weight:600">${esc(x.name)}</div><div class="mut sm">${esc(x.email)}</div></div><button class="btn o s" data-act="unsharecr" data-u="${esc(x.id)}">Stop</button></div>`; });
+    sh.out.forEach(x => { h += `<div class="row" style="gap:10px"><div class="sp"><div style="font-weight:600">${esc(x.name)}</div><div class="mut sm em1">${esc(x.email)}</div></div><button class="btn o s" data-act="unsharecr" data-u="${esc(x.id)}">Stop</button></div>`; });
     if (has) h += '<form id="sharecr" class="stack" novalidate><label class="f" for="sc-email">Friend\'s email<input id="sc-email" name="email" type="email" inputmode="email" autocomplete="off" placeholder="friend@email.com" required></label><button class="btn s" type="submit">Share my classes</button><p class="mut sm" style="margin:0">They need a BetterMe account (and a signed waiver) before they can book.</p></form>';
   }
   return h + '</div>';
@@ -1126,6 +1179,16 @@ function ciCard(c) {
   return `<div class="card stack cicard"><div class="row"><span class="pill">${started ? 'Starting now' : 'Starts soon'}</span><span class="sp"></span><span class="mut sm">${fmtTime(c.time)}</span></div><div><div class="hd" style="font-size:28px">${esc(c.name)}</div><div class="mut sm">with Coach Kwan Sadler · ${esc(locOf(c).name)}</div></div><button class="btn" data-act="checkin" data-id="${c.id}">✓ Check in</button></div>`;
 }
 function checkinSheet() { const c = ciClass(); if (!c || myBk(c).ci) return; openSheet(`<div class="hd" style="font-size:24px;padding-right:44px">Check in for class</div><div class="mut sm" style="margin:2px 0 16px">${esc(c.name)} · ${fmtTime(c.time)} with Coach Kwan</div><button class="btn full" data-act="checkin" data-id="${c.id}">✓ Check me in</button>`); }
+const PAY_RET = (location.search.match(/[?&](paid|checkout)=([a-z0-9]+)/) || [])[1] ? {paid: /[?&]paid=/.test(location.search)} : null;
+if (PAY_RET) { try { const u = new URL(location.href); u.searchParams.delete('paid'); u.searchParams.delete('checkout'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
+let PAY_DONE = false;
+function payRet() {
+  if (!PAY_RET || PAY_DONE || !me()) return; PAY_DONE = true;
+  if (!PAY_RET.paid) return toast('Checkout cancelled. You were not charged.');
+  toast('Thank you! Confirming your payment…');
+  const before = JSON.stringify(S.plans[S.me] || null); let n = 0; const tick = () => { hydrate(true).then(() => { render(); if (JSON.stringify(S.plans[S.me] || null) !== before) return toast('Payment received. Your plan is active.'); if (++n < 5) setTimeout(tick, 2500); else toast('Payment received. It can take a minute to show up. Pull down or reopen the app if it is missing.'); }).catch(() => {}); };
+  setTimeout(tick, 2000);
+}
 let CK_WANT = /[?&]checkin=/.test(location.search);
 if (CK_WANT) { try { const u = new URL(location.href); u.searchParams.delete('checkin'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
 function ckOpen() { if (!CK_WANT || !me() || sheet.classList.contains('on')) return; const c = ciClass(); if (!c) { CK_WANT = false; return; } CK_WANT = false; if (!myBk(c).ci) checkinSheet(); }
@@ -1195,14 +1258,14 @@ function clsRow(c) {
     : full ? waitBtn(c)
     : viewOnly() ? voBtn('Book')
     : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
-  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}</div>`;
+  return `<div class="cls${past ? ' past' : ''}"><div class="t">${fmtTime(c.time).replace(/ (AM|PM)/, '')}<span>${fmtTime(c.time).slice(-2)} · ${DN[dow(c.date)]}</span></div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${past ? '' : full ? waitSub(c) : left + (left === 1 ? ' spot' : ' spots') + ' left'}</div>${locBtn(c)}${c.note ? `<div class="mut sm" style="margin-top:2px">Meet: ${esc(c.note)}</div>` : ''}</div>${btn}${c.desc ? `<details class="cdesc"><summary>About this class</summary><p>${esc(c.desc)}</p></details>` : ''}</div>`;
 }
 const DESK_Q = '(min-width:1024px) and (min-height:561px)';
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width:1600px) and (min-height:561px)').matches;
 const isDesk = () => typeof matchMedia !== 'undefined' && matchMedia(DESK_Q).matches;
 function wkBar(manage) {
-  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)), w = Math.min(ui.wk || 0, n - 1), a = addDays(today(), w * 7), z = addDays(a, 6);
-  return `<div class="wkbar"><button class="btn o s" data-act="wk" data-d="-1" aria-label="Previous week"${w <= 0 ? ' disabled style="opacity:.4"' : ''}>${ico('back', 16)}</button><div class="hd">${w === 0 ? 'This week' : fmtDate(a) + ' to ' + fmtDate(z)}</div><button class="btn o s" data-act="wk" data-d="1" aria-label="Next week"${w >= n - 1 ? ' disabled style="opacity:.4"' : ''}><span style="display:inline-block;transform:scaleX(-1)">${ico('back', 16)}</span></button></div>`;
+  const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)), w = Math.min(ui.wk || 0, n - 1), a = addDays(today(), w * 7 + (ui.wd || 0)), z = addDays(a, 6);
+  return `<div class="wkbar"><button class="btn o s" data-act="wk" data-d="-1" aria-label="Previous week"${w <= 0 && !ui.wd ? ' disabled style="opacity:.4"' : ''}>${ico('back', 16)}</button><div class="hd">${w === 0 && !ui.wd ? 'This week' : fmtDate(a) + ' to ' + fmtDate(z)}</div><button class="btn o s" data-act="wk" data-d="1" aria-label="Next week"${w >= n - 1 ? ' disabled style="opacity:.4"' : ''}><span style="display:inline-block;transform:scaleX(-1)">${ico('back', 16)}</span></button></div>`;
 }
 function wkCard(c, manage) {
   const u = S.me, mineB = c.booked.some(b => b.u === u), full = count(c) >= c.cap, past = isPast(c), left = c.cap - count(c);
@@ -1211,25 +1274,27 @@ function wkCard(c, manage) {
     : past ? '<span class="wkb"></span>' : mineB ? (!isFounder(u) && !cancelOpen(c) ? `<span class="pill k">Booked</span>` : `<button class="btn o s" data-act="${isFounder(u) ? 'mybook' : 'askcancel'}" data-id="${c.id}" style="border-color:var(--red);color:var(--red)">Booked${guestOf(c, u) ? ' +1' : ''}</button>`)
     : full ? waitBtn(c) : viewOnly() ? voBtn('Book') : `<button class="btn s" data-act="book" data-id="${c.id}">Book</button>`;
   if (manage) { const n = count(c), pct = Math.min(100, Math.round(n / Math.max(1, c.cap) * 100)); return `<button class="wkc wkm${past ? ' past' : ''}${ui.selCls === c.id ? ' sel' : ''}" data-act="selcls" data-id="${c.id}" aria-haspopup="dialog"><span class="hd wkt">${fmtTime(c.time)}</span><span class="wkn" title="${esc(c.name)}">${esc(c.name)}</span><span class="wkfill" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="mut sm">${n} / ${c.cap} booked</span></button>`; }
-  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${btn}</div>`;
+  return `<div class="wkc${past ? ' past' : ''}${mineB && !manage ? ' mine' : ''}"><div class="hd wkt">${fmtTime(c.time)}</div><div class="wkn" title="${esc(c.name)}">${esc(c.name)}</div><div class="mut sm">${sub}</div>${c.desc && !manage ? `<button class="wkabout" data-act="clsabout" data-id="${c.id}">About this class</button>` : ''}${btn}</div>`;
 }
 function weekGrid(manage, noBar) {
   const n = Math.max(1, Math.ceil((manage ? Math.max(14, R('ahead')) : R('ahead')) / 7)); ui.wk = Math.max(0, Math.min(ui.wk || 0, n - 1));
   let h = (noBar ? '' : wkBar(manage)) + '<div class="wkgrid">';
   for (let i = 0; i < 7; i++) {
-    const d = addDays(today(), ui.wk * 7 + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
+    const d = addDays(today(), ui.wk * 7 + (ui.wd || 0) + i), list = S.classes.filter(c => c.date === d).sort(byWhen);
     h += `<div class="wkcol"><div class="wkhd${d === today() ? ' on' : ''}">${d === today() ? 'Today' : DN[dow(d)]}<b>${parse(d).getDate()}</b></div>${list.length ? list.map(c => wkCard(c, manage)).join('') : '<div class="wkno">No classes</div>'}</div>`;
   }
   return h + '</div>';
 }
 function cClasses() {
+  ui.mcK = '';
   const u = S.me;
   const day = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = viewOnly() ? '' : dueBanner() + titleBlock('With Coach Kwan Sadler', 'Book a class');
   h += voNote('Booking is');
   if (ui.day >= addDays(today(), R('ahead'))) ui.day = today();
-  if (isDesk()) return h + weekGrid(false) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
-  h += dayStrip(R('ahead'), d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
+  if (isDesk()) return h + (true ? '<div style="position:relative"><button class="btn o s mctg" style="position:absolute;right:0;top:0" data-act="mcpop" aria-haspopup="dialog">Month view</button>'+weekGrid(false)+'</div>' : weekGrid(false)) + (viewOnly() ? '' : `<p class="mut sm" style="margin-top:14px">${(S.plans[u] && S.plans[u].end >= today()) ? 'Your plan covers these classes. ' + cutText() : 'You need a membership or class package to book.'}</p>`);
+  const strip = dayStrip(R('ahead'), d => S.classes.some(c => c.date === d && c.booked.some(b => b.u === u)));
+  h += calHead() + (ui.calOpen ? miniCal() : strip);
   h += `<div class="lbl sec">${fmtDate(ui.day)}</div><div class="stack">` + (day.length ? day.map(clsRow).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   const p = S.plans[u];
   if (!viewOnly()) h += `<p class="mut sm" style="margin-top:14px">${p && p.end >= today() ? (p.credits !== undefined ? 'Each booking uses 1 class from your package. ' + cutText().replace(', no late fee.', ' and it comes back.') : 'Your plan covers these classes. ' + cutText()) : 'You need a membership or class package to book.'}</p>`;
@@ -1288,7 +1353,7 @@ function socials() {
     [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 function toggles(list) {
-  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
+  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : k === 'weeklymail' ? R('weeklyEmail') !== false : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
 const pushCard = () => { if (isDesk()) return ''; const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
 /* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
@@ -1323,9 +1388,10 @@ function cProfile() {
   h += '</div><div><div class="lbl sec" style="margin-top:4px">Reminders</div>' + toggles([
     ...(isDesk() ? [] : [['push', 'Phone notifications', 'Messages from Coach Kwan. On iPhone, add the app to your Home Screen first']]),
     ['remind', 'Class reminder', '12 hours before your class'],
+    ['checkin', 'Check-in reminder', '5 minutes before class, so you can check in'],
     ['confirm', 'Booking confirmation', 'When you book or cancel'],
-    ['low', 'Low on classes', 'Coming soon'],
-    ['renew', 'Membership renewal', 'Coming soon']]);
+    ['low', 'Low on classes', 'When you have 1 class left on your package'],
+    ['renew', 'Membership renewal', '3 days before your membership renews']]);
   h += '<p class="mut sm">Reminders and confirmations show up in your alerts, and on your phone when phone notifications are on.</p>';
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
@@ -1358,7 +1424,7 @@ function classSheet(id) {
   openSheet(classBody(c, acts));
 }
 function classActs(c) { return !isPast(c) && S.me === 'coach' ? `<div class="grid3" style="margin-top:14px"><button class="btn o s" data-act="compose" data-id="${c.id}">Message</button><button class="btn o s" data-act="editcls" data-id="${c.id}">Edit</button><button class="btn o s" data-act="askremove" data-id="${c.id}">Cancel</button></div>` : ''; }
-function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
+function classBody(c, acts) { return `<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 4px">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${count(c)} / ${c.cap} booked</div><div style="margin:6px 0">${locBtn(c)}</div>${c.desc ? `<p class="mut sm" style="margin:6px 0;line-height:1.5;white-space:pre-line;text-wrap:pretty">${esc(c.desc)}</p>` : ''}${me() && me().role === 'coach' && !isPast(c) && gwPend(c) ? `<div class="card" style="border-color:var(--red);padding:10px 14px;margin:8px 0"><span class="warn">${gwPend(c)} guest${gwPend(c) === 1 ? '' : 's'} ha${gwPend(c) === 1 ? 's' : 've'}n't signed the waiver yet.</span></div>` : ''}<div class="lbl sec">Booked</div>${roster(c)}${waitRoster(c)}${acts}`; }
 function coachCls(c, removable) {
   const open = false;
   const done = isPast(c);
@@ -1806,6 +1872,62 @@ async function annLive(work, msg) {
   catch (e) { toast(e.message || 'Could not save. Try again.'); return false; }
 }
 const annRow = a => ({title: a.title, body: a.body, image_url: a.img || null, link_url: a.url || null, link_label: a.label, starts_on: a.start || null, ends_on: a.end || null, hidden: !!a.hidden});
+/* ---------- Weekly summary (Coach Kwan only) ---------- */
+function wkMonday() { const d = parse(today()); const iso = (d.getDay() + 6) % 7; return addDays(today(), -7 - iso); }
+function wkDemo() {
+  const s = wkMonday(), e = addDays(s, 6), ns = addDays(s, 7), ne = addDays(s, 13), t = today(), now = new Date();
+  const inR = (c, a, b) => c.date >= a && c.date <= b, past = c => new Date(c.date + 'T' + (c.time || '00:00')) <= now;
+  const held = S.classes.filter(c => inR(c, s, e) && past(c)), nx = S.classes.filter(c => inR(c, ns, ne));
+  const booked = held.reduce((a, c) => a + count(c), 0), capacity = held.reduce((a, c) => a + c.cap, 0);
+  const best = held.slice().sort((a, b) => count(b) - count(a))[0];
+  const nw = S.users.filter(u => u.role === 'client' && u.since && u.since >= s && u.since <= e);
+  const sales = S.sales.filter(x => { const d = ymd(new Date(x.at)); return d >= s && d <= e; });
+  return {start: s, end: e, next_start: ns, next_end: ne, held: held.length, booked, capacity, prev_booked: null, prev_fill_pct: null, slots: {best: [], weakest: null}, lapsed: {count: 0, names: []}, fill_pct: capacity ? Math.round(100 * booked / capacity) : 0,
+    avg: held.length ? Math.round(10 * booked / held.length) / 10 : 0, empty_classes: held.filter(c => !count(c)).length,
+    busiest: best && count(best) ? {name: best.name, at: fmtDate(best.date), booked: count(best), cap: best.cap} : null,
+    new_members: nw.length, new_names: nw.map(u => u.name), clients: S.users.filter(u => u.role === 'client').length,
+    payment_due: S.users.filter(u => u.role === 'client' && isDue(u.id)).map(u => ({name: u.name})),
+    sales: {count: sales.length, cents: Math.round(sales.reduce((a, x) => a + (+x.amount || 0), 0) * 100)},
+    next: {classes: nx.length, booked: nx.reduce((a, c) => a + count(c), 0), open: nx.reduce((a, c) => a + Math.max(c.cap - count(c), 0), 0), empty: nx.filter(c => !count(c)).map(c => ({name: c.name, at: fmtDate(c.date)}))}};
+}
+function wkData() {
+  if (!isLive()) return wkDemo();
+  const w = ui.wsum;
+  if (!w || (Date.now() - w.at > 300000 && !w.busy)) {
+    ui.wsum = {at: Date.now(), busy: true, d: w && w.d, err: w && w.err};
+    rpc('coach_weekly_summary').then(r => { ui.wsum = {at: Date.now(), d: r}; render(); if (ui.sheetKind === 'week') weekSheet(); }).catch(() => { ui.wsum = {at: Date.now(), d: w && w.d, err: 1}; });
+  }
+  return ui.wsum && ui.wsum.d || null;
+}
+const wkRange = d => { const a = parse(d.start), b = parse(d.end), f = x => MN[x.getMonth()] + ' ' + x.getDate(); return f(a) + ' to ' + f(b); };
+function weekCard() {
+  if (!me() || me().role !== 'coach') return '';
+  const d = wkData();
+  if (!d) return `<div class="card row" style="margin-top:16px;justify-content:center;padding:18px"><span class="mut sm">Loading last week…</span></div>`;
+  const st = (n, l) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div></div>`;
+  const nudge = (d.payment_due ? d.payment_due.length : 0) + (d.lapsed ? d.lapsed.count : 0);
+  return `<div class="sechd" style="margin-top:16px"><div class="lbl sec">Last week</div><button class="btn o s" data-act="weeksum">Details</button></div><div class="grid3">${st(d.booked, 'bookings')}${st(d.new_members, 'new members')}${st(nudge, 'to follow up')}</div>`;
+}
+function weekSheet() {
+  const d = wkData(); if (!d) { openSheet('<div class="hd" style="font-size:24px">Weekly summary</div><p class="mut sm">Loading…</p>'); ui.sheetKind = 'week'; return; }
+  const st = (n, l, sub) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${l}</div>${sub || ''}</div>`;
+  const hd = t => `<div class="lbl sec" style="margin-top:18px">${t}</div>`;
+  const chip = t => `<span class="pill g" style="padding:7px 14px;font-size:14px;margin:0 6px 6px 0;display:inline-block">${esc(t)}</span>`;
+  const rows = a => `<div class="card" style="padding:2px 14px">${a.map(([n, tag, hot], i) => `<div class="row" style="gap:10px;padding:11px 0;${i ? 'border-top:1px solid #2A2124' : ''}"><div class="sp" style="font-weight:600;min-width:0;overflow-wrap:anywhere">${esc(n)}</div><span class="pill ${hot ? '' : 'q'}" style="white-space:nowrap">${esc(tag)}</span></div>`).join('')}</div>`;
+  const due = (d.payment_due || []).map(x => [x.name, 'Payment due', 1]), qn = d.lapsed ? d.lapsed.count : 0, quiet = ((d.lapsed && d.lapsed.names) || []).map(n => [n, '3+ weeks away', 0]), nx = d.next || {};
+  const nudge = due.length + qn, msg = due.concat(quiet);
+  const delta = d.prev_fill_pct !== null && d.prev_fill_pct !== undefined ? (d.booked === d.prev_booked ? '<div class="mut sm" style="font-weight:700">same as before</div>' : `<div class="sm" style="font-weight:700;color:${d.booked > d.prev_booked ? 'var(--good)' : 'var(--red)'}">${d.booked > d.prev_booked ? '▲' : '▼'} ${Math.abs(d.booked - d.prev_booked)} ${d.booked > d.prev_booked ? 'more' : 'fewer'}</div>`) : '';
+  openSheet(`<div class="hd" style="font-size:24px">Weekly summary</div><div class="mut sm" style="margin:2px 0 12px">${wkRange(d)}</div>
+    <div class="grid3">${st(d.booked, 'bookings', delta)}${st(d.new_members, 'new members')}${st(nudge, 'to follow up')}</div>
+    ${(d.new_names || []).length ? hd('New members') + '<div>' + d.new_names.slice(0, 10).map(chip).join('') + '</div>' : ''}
+    ${msg.length ? hd('Worth a message') + rows(msg) + (qn > quiet.length ? `<div class="mut sm" style="margin-top:6px">+${qn - quiet.length} more not shown</div>` : '') : ''}
+    ${hd('Coming up')}<div class="grid3">${st(nx.classes || 0, 'classes')}${st(nx.booked || 0, 'spots booked')}${st(nx.open || 0, 'open spots')}</div>
+    ${(nx.empty || []).length ? '<div class="mut sm" style="margin:12px 0 6px">Nobody booked yet</div>' + rows(nx.empty.slice(0, 6).map(x => [x.name, x.at, 0])) : ''}
+    ${d.sales && d.sales.count ? hd('Sales') + `<div class="card stat" style="margin-top:0"><div class="hd big">${money(d.sales.cents / 100)}</div><div class="mut sm">from ${d.sales.count} purchase${d.sales.count === 1 ? '' : 's'} · only you see this</div></div>` : ''}
+    <p class="mut sm" style="margin:14px 0 0">${R('weeklyEmail') === false ? 'The Monday email is off.' : 'A copy is emailed to ' + esc(me().email || 'you') + ' every Monday at 7 AM.'} Change this in Profile.</p>
+    <button class="btn o full" data-act="close" style="margin-top:12px">Close</button>`);
+  ui.sheetKind = 'week';
+}
 function kToday() {
   const t = today(), list = S.classes.filter(c => c.date === t).sort(byWhen);
   const booked = list.reduce((a, c) => a + count(c), 0), open = list.reduce((a, c) => a + c.cap - count(c), 0);
@@ -1816,6 +1938,7 @@ function kToday() {
   let h = (dk ? titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(me().name.split(' ')[0]), 'Today<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(t) + '</span>') : titleBlock(fmtDate(t), 'Today')) + '<div class="cols"><div>' + (dk ? '<div class="lbl sec">At a glance</div>' : '');
   h += `<div class="grid3"><div class="card stat"><div class="hd big">${booked}</div><div class="mut sm">booked</div></div><div class="card stat"><div class="hd big">${open}</div><div class="mut sm">open spots</div></div><div class="card stat${cancels ? ' hot' : ''}"><div class="hd big">${cancels}</div><div class="mut sm">cancelled</div></div></div>`;
   if (me().role === 'coach') { leadsLoad(); const ln = leadNew(), lt = leadRows().length; if (lt) h += `<button class="btn o full" data-act="leads" style="margin-top:12px${ln ? ';border-color:var(--red);color:var(--red)' : ''}">${ico('user', 20)}Guest leads${ln ? ' · ' + ln + ' new' : ''}</button>`; h += gwDueCard(); }
+  h += weekCard();
   h += `<button class="btn full" data-act="compose" style="margin-top:16px">${ico('bell', 20)}Send a notification</button><button class="btn o full" data-act="annmgr" style="margin-top:10px">${ico('upload', 20)}Announcements${annList().length ? ' · ' + annList().length : ''}</button>`;
   h += `<div class="sechd"><div class="lbl sec">New alerts${unreadN.length ? ' · ' + unreadN.length : ''}</div><button class="btn o s" data-act="alerts">See all</button></div>`;
   h += groups.length ? `<div class="hint">${ico('back', 14)}Swipe left on an alert to clear it</div><div class="acard">` + groups.slice(0, 3).map(g => alertRow(g)).join('') + '</div>' : `<div class="card row" style="justify-content:center;gap:10px;padding:18px"><span style="color:var(--good)">${ico('check', 22)}</span><span style="font-weight:600">All caught up</span></div>`;
@@ -1824,13 +1947,14 @@ function kToday() {
 }
 function kSchedule() {
   if (viewOnly() && ui.sview === 'member') return titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + schedSeg() + cClasses();
+  ui.mcK = 'coach';
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
   let h = titleBlock(isDesk() ? '' : 'Fixed weekly classes plus extras', 'Schedule') + (viewOnly() ? schedSeg() : '');
   if (isDesk()) {
-    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + (wide() ? wkBar(true) + '<div class="schedcols"><div>' + weekGrid(true, true) + '</div><aside class="card mpanel schedpanel" aria-label="Class details">' + (c => c ? classBody(c, classActs(c)) : '<div class="mut sm" style="padding:20px 4px;text-align:center">Select a class to see who is booked.</div>')(findCls(ui.selCls)) + '</aside></div>' : weekGrid(true));
+    h += `<div class="sechd"><div class="lbl sec">Week at a glance</div><div class="row" style="gap:8px"><button class="btn o s" data-act="mcpop" aria-haspopup="dialog">Month view</button><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>` + (wide() ? wkBar(true) + '<div class="schedcols"><div>' + weekGrid(true, true) + '</div><aside class="card mpanel schedpanel" aria-label="Class details">' + (c => c ? classBody(c, classActs(c)) : '<div class="mut sm" style="padding:20px 4px;text-align:center">Select a class to see who is booked.</div>')(findCls(ui.selCls)) + '</aside></div>' : weekGrid(true));
     return h + '<p class="mut sm" style="margin-top:14px">Select a class to see who is booked. A red dot marks a day with an extra class you added.</p>';
   }
-  h += dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key));
+  h += calHead() + (ui.calOpen ? miniCal() : dayStrip(Math.max(14, R('ahead')), d => S.classes.some(c => c.date === d && !c.key)));
   h += `<div class="sechd"><div class="lbl sec">${fmtDate(ui.day)}</div><div class="row" style="gap:8px"><button class="btn o s" data-act="locs">${ico('pin', 16)}Locations</button><button class="btn s" data-act="addform">Add class</button></div></div>`;
   h += '<div class="stack">' + (list.length ? list.map(c => coachCls(c, true)).join('') : '<div class="card empty">No classes on this day.</div>') + '</div>';
   return h + '<p class="mut sm" style="margin-top:14px">A red dot marks a day with an extra class you added.</p>';
@@ -1976,7 +2100,7 @@ function importSheet() {
     h += `<div class="card stack" style="margin:12px 0"><div class="mut sm">${esc(m.file)}</div><div class="hd big">${fresh.length}</div><div class="sm">new client${fresh.length === 1 ? '' : 's'} to add</div>
       ${fresh.some(c => c.founder) ? `<div class="sm">${fresh.filter(c => c.founder).length} with a membership get Founder when they sign in<span class="mut"> (${esc([...new Set(fresh.filter(c => c.founder).map(c => c.memb))].slice(0, 4).join(', '))})</span></div>` : ''}${fresh.some(c => c.gender) || fresh.some(c => c.since) ? `<div class="mut sm">${fresh.filter(c => c.gender).length} with gender, ${fresh.filter(c => c.since).length} with a customer-since date</div>` : ''}
       ${dup.length ? `<div class="mut sm">${dup.length} already in the app, skipped</div>` : ''}${m.bad ? `<div class="mut sm">${m.bad} row${m.bad === 1 ? '' : 's'} without a name or valid email, skipped</div>` : ''}</div>`;
-    if (fresh.length) h += '<div class="lbl" style="margin-top:0">First few</div><div class="card" style="padding:4px 16px">' + fresh.slice(0, 5).map(c => `<div class="li"><div class="ini">${esc(initials(c.name))}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm">${esc(c.email)}</div></div></div>`).join('') + '</div>';
+    if (fresh.length) h += '<div class="lbl" style="margin-top:0">First few</div><div class="card" style="padding:4px 16px">' + fresh.slice(0, 5).map(c => `<div class="li"><div class="ini">${esc(initials(c.name))}</div><div class="sp"><div style="font-weight:600">${esc(c.name)}</div><div class="mut sm em1">${esc(c.email)}</div></div></div>`).join('') + '</div>';
     h += `<p class="mut sm">Clients are saved to your Members list. They are not emailed. Each signs the waiver and terms the first time they sign in with this email.</p><div class="stack">${fresh.length ? `<button class="btn" data-act="doimport">Add ${fresh.length} client${fresh.length === 1 ? '' : 's'}</button>` : ''}<button class="btn o" data-act="reimport">Choose a different file</button></div>`;
   }
   openSheet(h);
@@ -2006,7 +2130,7 @@ function kSales() {
   let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p><button class="btn o" data-act="tab" data-t="shopprev">Preview the Shop</button>';
   B += promoCard();
   const C = rulesCard();
-  const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot']]);
+  const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot'], ['weeklymail', 'Weekly summary email', 'Mondays at 7 AM: last week\'s bookings, new members and who to message']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
   return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols pcols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
@@ -2065,16 +2189,16 @@ function gwEmail(cid) {
   return sb.authed('/functions/v1/send-guest-waiver', {method: 'POST', body: JSON.stringify({class_id: cid})}).then(() => true, e => { ui.gwMailErr = e.message; return false; });
 }
 function gwSendNote(cid, email) {
-  (isLive() ? rpc('guest_waiver_status', {p_class: cid}).then(r => (r || []).filter(x => !x.signed).length, () => 1) : Promise.resolve(1)).then(n => n > 1 ? false : gwEmail(cid)).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.className = 'sm ' + (ok ? '' : 'mut'); el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Emailed to ' + email + '.' : 'We couldn\'t email it automatically. Use one of these instead.'; });
+  (isLive() ? rpc('guest_waiver_status', {p_class: cid}).then(r => (r || []).filter(x => !x.signed).length, () => 1) : Promise.resolve(1)).then(n => n > 1 ? false : gwEmail(cid)).then(ok => { const el = document.getElementById('gw-sent'); if (!el) return; el.style.color = ok ? 'var(--good)' : ''; el.textContent = ok ? 'Already emailed to ' + email + ' automatically.' : 'We couldn\'t email it automatically. Share the link below instead.'; });
 }
 function gwShareSheet(g) {
   const url = gwUrl(g.token), c = g.cls && findCls(g.cls), when = c ? c.name + ', ' + fmtDate(c.date) + ' ' + fmtTime(c.time) : 'class';
   const body = 'Hi ' + g.name + ', ' + userName(g.host || S.me).split(' ')[0] + ' invited you to ' + when + ' at ' + R('biz') + '. Please sign the waiver before you come: ' + url;
   ui.gwShare = {url, body, email: g.email};
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="hd" style="font-size:24px;padding-right:44px">Send ${esc(g.name)} the waiver</div>
-    <p class="mut sm" style="margin:0 0 12px">${esc(g.name)} signs on their phone. No account needed. You'll see "Waiver signed" here when it's done.</p><p id="gw-sent" class="sm mut" style="margin:0 0 12px">${isLive() ? 'Emailing the link…' : 'The email goes out automatically in the live app.'}</p>
-    <div class="stack"><a class="btn" href="mailto:${esc(g.email)}?subject=${encodeURIComponent('Your waiver for ' + R('biz'))}&body=${encodeURIComponent(body)}" style="text-decoration:none;text-align:center">Or email it yourself (${esc(g.email)})</a>
-    ${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
+    <p id="gw-sent" class="sm" style="margin:0 0 8px;font-weight:600${isLive() ? ';color:var(--mut)' : ''}">${isLive() ? 'Sending the waiver email…' : 'In the live app, the waiver is emailed to ' + esc(g.email) + ' automatically.'}</p>
+    <p class="mut sm" style="margin:0 0 14px">${esc(g.name)} signs on their phone, no account needed. You'll see "Waiver signed" here when it's done. The buttons below are extra ways to share the same link, like in a text message.</p>
+    <div class="stack">${navigator.share ? '<button class="btn o" data-act="gwnative">Share a link…</button>' : ''}<button class="btn o" data-act="gwcopy">Copy link</button></div>`);
   ui.sheetKind = 'gwshare';
   if (isLive() && g.cls) gwSendNote(g.cls, g.email);
 }
@@ -2271,11 +2395,13 @@ function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
     <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div style="text-align:right">${id === 'founder' && founderPriceFor(S.me) < priceOf(id) ? `<div class="mut sm"><s>${money(priceOf(id))}</s> · ${discLabel(discOf(S.me))}</div>` : ''}<div class="hd" style="font-size:24px;color:var(--red)">${money(id === 'founder' ? founderPriceFor(S.me) : priceOf(id))}</div></div></div>
-    <div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
+    ${isLive() ? `<div class="stack"><button class="btn" data-act="pay" data-p="${id}" data-m="">Continue to secure checkout</button>
+    <button class="btn o" data-act="close" style="border:0">Not now</button></div>
+    <p class="mut sm">You pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>` : `<div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Card">Debit or credit card</button>
     <button class="btn o" data-act="close" style="border:0">Not now</button></div>
-    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
+    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`}`);
 }
 const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function acDates(date, time, daysStr, weeks) {
@@ -2293,16 +2419,24 @@ function addSheet() {
   ui.clsDraft = null;
   const ec = d.eid ? findCls(d.eid) : null, n = ec ? count(ec) : 0;
   openSheet(`<form id="addcls" class="stack" novalidate><input type="hidden" name="eid" value="${esc(ec ? ec.id : '')}"><div class="hd" style="font-size:24px">${ec ? 'Edit class' : 'Add a class'}</div>${ec && n ? `<p class="mut sm" style="margin:0">${n} ${n === 1 ? 'client is' : 'clients are'} booked. If you change the day, time or location, they get an alert.</p>` : ''}
+    ${ec || !(S.std || []).length ? '' : `<div class="f" role="group" aria-labelledby="std-l"><span id="std-l">Standard classes</span><div class="stdl">${S.std.map((x, i) => `<button type="button" class="stdc${d.std === x.name ? ' on' : ''}" data-act="stdpick" data-i="${i}" aria-pressed="${d.std === x.name}"><span class="stdbox">${d.std === x.name ? ico('check', 14) : ''}</span><span class="stdn">${esc(x.name)}</span></button>`).join('')}</div><div class="mut sm" style="margin-top:6px">Tap one to fill in the name, description and spots (40). You can still change them.${S.me === 'coach' ? ' <button type="button" class="lnk" data-act="stdedit">Edit standard classes</button>' : ''}</div></div>`}
     <label class="f" for="ac-name">Class name<input id="ac-name" name="name" value="${esc(d.name)}" required></label>
     <div class="grid2"><label class="f" for="ac-date">Date<input id="ac-date" name="date" type="date" value="${esc(d.date)}" min="${today()}" required></label>
     <label class="f" for="ac-time">Time<input id="ac-time" name="time" type="time" value="${esc(d.time)}" required></label></div>
     <label class="f" for="ac-loc">Location<select id="ac-loc" name="loc">${S.locations.map(l => `<option value="${esc(l.id)}" ${l.id === d.loc ? 'selected' : ''}>${esc(l.name)}${l.address ? ' · ' + esc(l.address) : l.lat != null ? ' · dropped pin' : ''}</option>`).join('')}<option value="__new">+ New location (address or pin)</option></select></label>
     <label class="f" for="ac-cap">Spots<input id="ac-cap" name="cap" type="number" min="${Math.max(1, n)}" max="60" value="${esc(d.cap)}" required></label>
+    <label class="f" for="ac-desc">Description (optional)<textarea id="ac-desc" name="desc" maxlength="1000" rows="4" placeholder="What members can expect in this class">${esc(d.desc || '')}</textarea></label>
     <label class="f" for="ac-note">Meeting point (optional)<input id="ac-note" name="note" maxlength="120" placeholder="e.g. North pavilion, parking lot 2" value="${esc(d.note || '')}"></label>
     ${ec ? '' : (() => { const days = (d.days || String(dow(d.date))).split(',').filter(Boolean); return `<div class="f" role="group" aria-labelledby="ac-days-l"><span id="ac-days-l">Days of the week</span><input type="hidden" name="days" id="ac-days" value="${esc(days.join(','))}"><div class="dpick">${DAYN.map((n, i) => `<button type="button" class="dchip" data-act="acday" data-d="${i}" aria-pressed="${days.includes(String(i))}" aria-label="${DAYF[i]}">${n}</button>`).join('')}</div></div>
     <label class="f" for="ac-weeks">How many weeks ahead<select id="ac-weeks" name="weeks">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${String(d.weeks || 1) === String(i + 1) ? 'selected' : ''}>${i + 1} ${i ? 'weeks' : 'week'}</option>`).join('')}</select></label><p class="mut sm" id="ac-sum" style="margin:-6px 0 0"></p>`; })()}
     <button class="btn" type="submit">${ec ? 'Save changes' : 'Publish class'}</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
   acSum();
+}
+function stdSheet() {
+  openSheet(`<form id="stdform" class="stack" novalidate><div class="hd" style="font-size:24px;padding-right:46px">Standard classes</div>
+    <p class="mut sm" style="margin:0">These fill in the name and description when you add a class. They are also what the daily schedule uses for new classes. Classes already on the schedule don't change.</p>
+    ${(S.std || []).map((x, i) => `<div class="card stack" style="margin:0;gap:10px"><label class="f" for="sd-n${i}">Name<input id="sd-n${i}" name="n${i}" maxlength="60" value="${esc(x.name)}" required></label><label class="f" for="sd-d${i}">Description<textarea id="sd-d${i}" name="d${i}" maxlength="1000" rows="4">${esc(x.desc || '')}</textarea></label></div>`).join('')}
+    <button class="btn" type="submit">Save</button><button class="btn o" type="button" data-act="stdback" style="border:0">Back</button></form>`);
 }
 let leafletP = null;
 function loadLeaflet() {
@@ -2467,12 +2601,12 @@ function fixEmailSheet(uid) {
 }
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
-  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm em1">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${dupCard(u)}${welcomeBlock(u)}
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Remove from list</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm em1">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
@@ -2649,12 +2783,17 @@ function fitMail() {
 }
 window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
-function render() {
+let uiRestored = false;
+function saveUi() { try { if (S && S.me) localStorage.setItem('betterme-ui-v1', JSON.stringify({u: S.me, tab: ui.tab, day: ui.day, wk: ui.wk || 0, wd: ui.wd || 0, t: Date.now()})); } catch (e) {} }
+function render() { try { return render0(); } finally { saveUi(); } }
+function render0() {
   if (OPT_TOK) return optPage();
   if (GW_TOK) return gwPage();
   const u = me();
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
   const tabs = TABS[u.role];
+  /* a reload (app update, iPhone freeing the page while idle) must not send people back to the first tab: restore the last tab and day for the same account */
+  if (!uiRestored) { uiRestored = true; try { const r = JSON.parse(localStorage.getItem('betterme-ui-v1') || 'null'); if (r && r.u === S.me && Date.now() - r.t < 864e5 && tabs.some(t => t[0] === r.tab)) { ui.tab = r.tab; if (r.day && r.day >= today()) ui.day = r.day; ui.wk = r.wk || 0; ui.wd = r.wd || 0; } } catch (e) {} }
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab))) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
@@ -2663,9 +2802,11 @@ function render() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
+  if (ui.stripJump) { ui.stripJump = false; document.querySelectorAll('.days').forEach(el => { const b = el.querySelector('.day[aria-pressed=true]'); if (b) el.scrollLeft += b.getBoundingClientRect().left - el.getBoundingClientRect().left; }); }
   if (CK_WANT) setTimeout(ckOpen, 0);
+  if (PAY_RET) setTimeout(payRet, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
-  if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !sheet.classList.contains('on')) setupSheet();
+  if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !isDesk() && !sheet.classList.contains('on')) setupSheet();
   if (u.role === 'client' && !viewingAs() && isDue(u.id) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Membership payment due</div><p class="mut" style="margin:0">Your Founder Membership payment was due ${fmtDate(addDays(S.plans[u.id].end, 1))}. Pay now to keep booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="founder">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
@@ -2726,7 +2867,10 @@ document.addEventListener('click', e => {
     case 'sview': ui.sview = d.v === 'member' ? 'member' : 'manage'; render(); break;
     case 'kview': ui.kview = d.v === 'money' ? 'money' : 'profile'; render(); mainEl.scrollTop = 0; break;
     case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
-    case 'day': ui.day = d.d; if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
+    case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
+    case 'mcpop': ui.cm = 0; mcPop(); break;
+    case 'mctog': ui.calOpen = !ui.calOpen; ui.stripJump = true; render(); break;
+    case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const g = Math.max(0, daysBetween(today(), d.d)); ui.wk = Math.floor(g / 7); ui.wd = g % 7; } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
@@ -2736,6 +2880,7 @@ document.addEventListener('click', e => {
       break; }
     case 'mybook': if (d.id) bookSheet(d.id); else bookingsSheet(); break;
     case 'rmguest': { const c = findCls(d.id), b = c && c.booked.find(x => x.u === S.me); if (!b) break; if (!cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (isLive()) { rpc('remove_guest_with_waiver', {p_class: c.id}).then(() => { if (ui.gws) delete ui.gws[c.id]; return hydrate(true); }).then(() => { render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); }).catch(e => toast(e.message)); break; } delete b.guest; S.gw = (S.gw || []).filter(x => !(x.cls === c.id && x.host === S.me && !x.at)); DB.save(); render(); bookSheet(c.id); toast('Guest removed. Your guest pass is back.'); break; }
+    case 'weeksum': weekSheet(); break;
     case 'gwcopy': case 'gwnative': case 'gwshare': case 'gwnow': case 'gwremind': case 'gwback': case 'leads': case 'leadst': case 'leadmail': gwAction(d); break;
     case 'askcancel': { const c = findCls(d.id); if (c && !cancelOpen(c)) { closeSheet(); toast(closedText()); break; } if (c) confirmSheet('Cancel ' + esc(c.name) + ' on ' + fmtDate(c.date) + ' at ' + fmtTime(c.time) + '? Your class goes back to your account.', 'docancel', c.id, 'Cancel booking'); break; }
     case 'joinwl': { const c = findCls(d.id); if (c) joinWait(c); break; }
@@ -2743,7 +2888,7 @@ document.addEventListener('click', e => {
     case 'doleavewl': { const c = findCls(d.id); if (c) leaveWait(c); break; }
     case 'docancel': { const c = findCls(d.id); if (c) cancel(c); break; }
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
-    case 'pay': { if (isLive()) { closeSheet(); toast('Payments are not switched on yet. Coach Kwan will let you know.'); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
+    case 'pay': { if (isLive()) { if (viewingAs() || S.me === 'coach' || S.me === 'admin') { toast('Only members can buy.'); break; } const b = e.target.closest('button'); if (b) { b.disabled = true; b.textContent = 'Opening checkout…'; } sb.authed('/functions/v1/create-checkout', {method: 'POST', body: JSON.stringify({plan: d.p})}).then(r => { if (r && r.url) location.href = r.url; else throw new Error('Checkout could not start.'); }).catch(err => { toast((err && err.message) || 'Checkout could not start. Please try again.'); if (b) { b.disabled = false; b.textContent = 'Continue to secure checkout'; } }); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
     case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
     case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
@@ -2754,15 +2899,21 @@ document.addEventListener('click', e => {
     case 'rprange': { ui.rprange = d.k; if (d.k === 'custom' && !ui.rpa) { ui.rpa = addDays(today(), -29); ui.rpb = today(); } render(); break; }
     case 'rpcsv': if (canReports()) rpDownload(); break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
-    case 'pref': { if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if ((k === 'remind' || k === 'confirm') && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'pref': { if (d.k === 'weeklymail') { if (me().role !== 'coach') break; const on = R('weeklyEmail') === false; S.rules = Object.assign({}, S.rules, {weeklyEmail: on}); if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()}); DB.save(); el.setAttribute('aria-checked', on); toast(on ? 'Weekly summary email on.' : 'Weekly summary email off.'); break; } if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if (['remind', 'confirm', 'checkin', 'low', 'renew'].includes(k) && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
-    case 'wk': ui.wk = Math.max(0, (ui.wk || 0) + (+d.d || 0)); render(); break;
+    case 'wk': { const k = (ui.wk || 0) + (+d.d || 0); if (k < 0) { ui.wk = 0; ui.wd = 0; } else ui.wk = k; render(); break; }
     case 'mfilter': ui.mf = d.k; render(); break;
+    case 'stdpick': { const x = (S.std || [])[+d.i], f = document.getElementById('addcls'); if (!x || !f) break;
+      f.querySelectorAll('.stdc').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.stdbox').innerHTML = on ? ico('check', 14) : ''; });
+      f.elements.name.value = x.name; f.elements.desc.value = x.desc || ''; if (f.elements.cap) f.elements.cap.value = String(x.cap || 40); break; }
+    case 'stdedit': { if (S.me !== 'coach') break; const f = document.getElementById('addcls'); if (f) { const v = Object.fromEntries(new FormData(f)); ui.clsDraft = {name: v.name || '', date: v.date, time: v.time, cap: v.cap, days: v.days || '', weeks: v.weeks || '1', loc: v.loc, note: v.note || '', desc: v.desc || ''}; } stdSheet(); break; }
+    case 'stdback': addSheet(); break;
+    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;text-align:left">${esc(c.desc)}</p><button class="btn o" data-act="close">Close</button>`); break; }
     case 'selcls': if (wide() && ui.tab === 'schedule') { ui.selCls = d.id; gwLoad(d.id, () => { if (ui.selCls === d.id && ui.tab === 'schedule') render(); }); render(); } else { gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); } break;
     case 'toggle': gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); break;
     case 'addform': addSheet(); break;
     case 'editcls': { const c = findCls(d.id); if (!c) break; if (S.me !== 'coach') { toast('Only Coach Kwan can edit classes.'); break; } if (isPast(c)) { toast('This class has already happened.'); break; }
-      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || ''}; addSheet(); break; }
+      ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || '', desc:c.desc || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
@@ -2935,7 +3086,7 @@ document.addEventListener('click', e => {
     case 'signin': signinSheet(); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
-    case 'signout': if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
+    case 'signout': try { localStorage.removeItem('betterme-ui-v1'); } catch (e) {} if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
@@ -2985,7 +3136,7 @@ const sb = {
 };
 function codeSheet(email, note) {
   openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
-    <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'} <b style="color:var(--ink)">${esc(email)}</b>. Type it below. It can take a minute, and it may land in spam.</p>
+    <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'}:</p><div class="em1 emhero">${esc(email)}</div><p class="mut sm" style="margin:0">Type the code below. It can take a minute, and it may land in spam.</p>
     <input type="hidden" name="email" value="${esc(email)}"><label class="f" for="si-code">Code<input id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
     <button class="btn" type="submit">Verify</button><button class="btn o" type="button" data-act="resendcode" data-email="${esc(email)}">Send a new code</button></form>`);
 }
@@ -3103,8 +3254,8 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur] = await Promise.all([
-      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500'),
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
+      q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
       q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
@@ -3112,7 +3263,7 @@ async function hydrate(force) {
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at,imported,imported_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
       q('/notices?select=id,kind,body,created_at,read&order=created_at.desc&limit=100'),
-      q('/notice_prefs?select=remind,confirm'),
+      q('/notice_prefs?select=remind,confirm,checkin,low,renew').then(r => r || q('/notice_prefs?select=remind,confirm')),
       q('/signatures?select=user_id,doc,version,signed_at,signed_name&' + (staff ? 'limit=10000&' : 'user_id=eq.' + x.uid + '&') + 'order=signed_at.asc'),   /* staff read everyone's signatures so the members list shows who has signed */
       q('/business_settings?select=rules,prices&id=eq.1'),
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
@@ -3123,8 +3274,10 @@ async function hydrate(force) {
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null,
-      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
+      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null,   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
+      staff ? q('/class_templates?select=id,dow,name,description,cap&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name,cap&active=eq.true&order=dow.asc')) : null
     ]);
+    if (Array.isArray(tpl) && tpl.length) S.std = tpl.map(t => ({id: t.id, dow: t.dow, name: t.name, desc: t.description || '', cap: t.cap || 40}));
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
@@ -3145,7 +3298,7 @@ async function hydrate(force) {
       S.classes = cls.map(c => {
         const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}, b.checked_in_at ? {ci: b.checked_in_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', desc: c.description || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
       });
     }
     if (pls) {
@@ -3159,7 +3312,7 @@ async function hydrate(force) {
     if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, cr: r.credits_off, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
-    if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm});
+    if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm, ...('checkin' in np[0] ? {checkin: !!np[0].checkin, low: !!np[0].low, renew: !!np[0].renew} : {})});
     if (sg) { const all = {}; sg.forEach(r => { const id = staff && r.user_id ? (idMap[r.user_id] || r.user_id) : self.id, o = all[id] = all[id] || {}; o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, all); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
     try { await chLoad(self, idMap); } catch (e) {}
@@ -3408,7 +3561,7 @@ document.addEventListener('submit', e => {
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
-    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0)))};
+    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0))), weeklyEmail:R('weeklyEmail') !== false};
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
@@ -3570,8 +3723,22 @@ document.addEventListener('submit', e => {
     if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
     else { ui.locDraft = null; locManageSheet(); }
   }
+  if (f.id === 'stdform') {
+    if (S.me !== 'coach') return toast('Only Coach Kwan can change these.');
+    const next = (S.std || []).map((x, i) => ({...x, name: String(v['n' + i] || '').trim(), desc: String(v['d' + i] || '').trim().slice(0, 1000)}));
+    if (next.some(x => !x.name)) return toast('Every standard class needs a name.');
+    const changed = next.filter((x, i) => x.name !== S.std[i].name || x.desc !== (S.std[i].desc || ''));
+    const done = () => { S.std = next; DB.save(); toast(changed.length ? 'Standard classes saved.' : 'Nothing changed.'); addSheet(); };
+    if (isLive() && changed.length) {
+      const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      Promise.all(changed.filter(x => isUuid(x.id)).map(x => sb.rest('/class_templates?id=eq.' + x.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({name: x.name, description: x.desc || null})})))
+        .then(done).catch(e => { if (btn) btn.disabled = false; toast(e.message || 'Could not save.'); });
+      return;
+    }
+    return done();
+  }
   if (f.id === 'addcls') {
-    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 30));
+    const name = String(v.name || '').trim(), cap = Math.max(1, Math.min(60, parseInt(v.cap, 10) || 40));
     if (!name || !v.date || !v.time) return toast('Fill in the name, date and time.');
     if (v.date < today()) return toast('Pick today or a later date.');
     const ec = v.eid ? findCls(v.eid) : null;
@@ -3583,12 +3750,13 @@ document.addEventListener('submit', e => {
       if (isLive()) {
         const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
         rpc('edit_class', {p_class: ec.id, p_name: name, p_starts: chiISO(v.date, v.time), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+          .then(() => rpc('set_class_description', {p_class: ec.id, p_desc: String(v.desc || '').trim().slice(0, 1000)}))
           .then(() => hydrate(true)).then(() => { ui.day = v.date; closeSheet(); render(); toast('Class updated.'); }).catch(e => toast(e.message));
         return;
       }
       const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', note = String(v.note || '').trim().slice(0, 120);
       const moved = ec.date !== v.date || ec.time !== v.time || (ec.loc || 'main') !== loc, was = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
-      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note});
+      Object.assign(ec, {name, date:v.date, time:v.time, cap, loc, note, desc:String(v.desc || '').trim().slice(0, 1000)});
       const where = S.locations.find(l => l.id === loc).name, when = fmtDate(ec.date) + ' at ' + fmtTime(ec.time);
       if (moved) ec.booked.forEach(b => notify(b.u, 'classmove', name + ' (was ' + was + ') is now ' + when + ' at ' + where + (note ? ', meet at ' + note : '') + '. You\'re still booked.'));
       ui.day = ec.date; DB.save(); closeSheet(); render();
@@ -3602,12 +3770,13 @@ document.addEventListener('submit', e => {
       const lc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main';
       const btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
       rpc('add_classes', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_cap: cap, p_location: realLoc(lc), p_note: String(v.note || '').trim().slice(0, 120) || null})
+        .then(() => { const ds = String(v.desc || '').trim().slice(0, 1000); return ds ? rpc('set_class_description_at', {p_name: name, p_starts: dates.map(x => chiISO(x, v.time)), p_desc: ds}) : null; })
         .then(() => hydrate(true)).then(() => { ui.day = dates[0]; closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : '')); }).catch(e => { if (btn) btn.disabled = false; toast(e.message); });
       return;
     }
     const loc = S.locations.some(l => l.id === v.loc) ? v.loc : 'main', locName = S.locations.find(l => l.id === loc).name;
     const note = String(v.note || '').trim().slice(0, 120);
-    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, date:dt, time:v.time, name, cap, booked:[], extra:0}));
+    dates.forEach(dt => S.classes.push({id:newId(), key:null, loc, note, desc:String(v.desc || '').trim().slice(0, 1000), date:dt, time:v.time, name, cap, booked:[], extra:0}));
     if (S.me === 'admin') notify('coach', 'class', 'Your webmaster added ' + name + ' at ' + locName + ', ' + fmtDate(dates[0]) + ' at ' + fmtTime(v.time) + (n > 1 ? ', ' + n + ' classes in all.' : '.') + ' Only you can cancel it.');
     ui.day = dates[0]; DB.save(); closeSheet(); render(); toast(said + (S.me === 'admin' ? ' Coach Kwan has been notified.' : ''));
   }
@@ -3701,6 +3870,9 @@ document.addEventListener('click', e => { const b = document.getElementById('ann
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
 /* ---------- auto-update: reload when a newer version is published ---------- */
+
+function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
+{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
 const APP_VERSION = '20261210080000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
@@ -3745,6 +3917,7 @@ function healApp() {
 }
 window.addEventListener('resize', fitApp);
 window.addEventListener('orientationchange', () => { maxVH = 0; fitApp(); requestAnimationFrame(fitApp); setTimeout(fitApp, 120); setTimeout(fitApp, 350); });
+document.addEventListener('wheel', e => { const t = document.activeElement; if (t && t.type === 'number' && t === e.target) t.blur(); }, {passive:true});   /* wheel never nudges a number */
 document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('input,textarea')) setTimeout(healApp, 150); });   /* a drop-down brings no keyboard, so it needs no layout repair */
 sheetIn.addEventListener('animationend', () => sheetIn.classList.add('noanim'));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(healApp, 100); });
@@ -3790,7 +3963,9 @@ if (!S.gifts) {   // earlier gifts were logged as $0 sales: move them to the gif
   S.sales = S.sales.filter(x => { if (x.method === 'Coach' && !x.amount) { S.gifts.push({id:newId(), u:x.u, plan:x.plan, by:'Coach Kwan', at:x.at}); return false; } return true; });
 }
 pruneNotices();
+const STD0 = [{id:'std1', dow:1, name:"Lower Body & Guns", cap:40, desc:"This class focuses on strengthening and toning the lower body and arms through a combination of resistance training and targeted exercises. Participants will enhance their muscle definition, improve endurance, and boost overall fitness levels."},{id:'std2', dow:2, name:"Upper Body Assault", cap:40, desc:"Upper Body Assault focuses on strengthening and toning the muscles of the upper body through a combination of resistance training and high-intensity interval workouts. Participants will engage in exercises targeting the chest, back, and abs, enhancing both muscular endurance and overall fitness. This class is designed to challenge individuals of all fitness levels, providing modifications to suit varying abilities. Expect to build functional strength while improving posture and stability. The dynamic environment fosters motivation and camaraderie among participants, making for an engaging workout experience. Join this class to achieve a well-defined upper body and boost your overall physical performance."},{id:'std3', dow:3, name:"Power & Performance", cap:40, desc:"Unleash your potential with a dynamic blend of power and performance. This class empowers you to break through barriers and elevate your strength to new heights. Engage in high-energy workouts designed to ignite your passion and push your limits. Build muscle, enhance endurance, and develop agility through targeted exercises that inspire growth. Embrace the challenge, and experience the thrill of achieving your fitness goals. Join us to redefine what you thought was possible and transform your body and mind!"},{id:'std4', dow:4, name:"Total Body Takeover", cap:40, desc:"Total Body Takeover is a comprehensive fitness program designed to engage all major muscle groups while promoting overall strength and endurance. Participants will experience a dynamic blend of strength training, cardiovascular exercises, and flexibility routines, ensuring a well-rounded workout. Each session emphasizes proper form and technique to maximize effectiveness and minimize injury risk. The program is suitable for various fitness levels, offering modifications to meet individual needs. Participants will not only enhance their physical fitness but also improve their mental resilience and confidence. Join this transformative experience to achieve your health and fitness goals."},{id:'std5', dow:5, name:"ABS, STRENGTH & CONDITIONING", cap:40, desc:"This course focuses on developing core strength and overall physical conditioning through targeted exercises. Participants will engage in a variety of training techniques designed to enhance abdominal strength and improve functional fitness. Emphasis will be placed on proper form and technique to maximize effectiveness and minimize the risk of injury. Additionally, the program includes progressive challenges to accommodate varying fitness levels. Participants will benefit from a structured regimen that promotes endurance, stability, and overall performance. This comprehensive approach ensures that individuals build a strong foundation for their fitness journey."}];
 if (!S.challenges) S.challenges = seedChallenges();
+if (!S.std) S.std = STD0.map(x => ({...x}));
 if (!S.locations) S.locations = [{id:'main', name:'BetterMe Fitness', address:MAIN_ADDR, lat:null, lng:null}];
 { const m = S.locations.find(l => l.id === 'main'); if (m && !m.address && m.lat == null) m.address = MAIN_ADDR; }
 if (!S.setup) { S.setup = {}; S.users.filter(u => u.role === 'client').forEach(u => { S.setup[u.id] = {home:true, push:true, done:true, at:Date.now()}; }); }
