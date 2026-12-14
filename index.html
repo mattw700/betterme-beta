@@ -2006,7 +2006,7 @@ function mrowDesk(u, cat) {
   return `<button class="mgrid${u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" data-q="${esc((u.name + ' ' + plan).toLowerCase())}"><span class="mn">${esc(u.name)}</span><span class="mpl">${esc(plan)}</span><span class="mcr">${cr !== '—' ? cr : ex}</span><span class="mwv">${wv}</span><span class="pill ${k}">${st}</span></button>`;
 }
 function kMembers() {
-  const cl = S.users.filter(u => u.role === 'client').sort((a, b) => isDue(b.id) - isDue(a.id)), dk = isDesk();
+  const cl = S.users.filter(u => u.role === 'client').sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, {sensitivity:'base', numeric:true})), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members');
   const dues = cl.filter(u => isDue(u.id));
