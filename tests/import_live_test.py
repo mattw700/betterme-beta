@@ -10,9 +10,9 @@ async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch()
     for role, uid in [('coach', C), ('admin', A)]:
-     for w, hgt in [(390, 844), (320, 640), (360, 740), (375, 812), (430, 932), (820, 1180), (1280, 800), (844, 390)]:
+     for w, hgt in [(390, 844), (320, 640), (360, 740), (375, 812), (430, 932), (820, 1180), (1280, 800), (844, 390), (1024, 768), (1440, 900), (1920, 1080)]:
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt}, device_scale_factor=1)).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-      src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+      src = open(ROOT + '/index.html', encoding='utf-8').read().replace('let IMPORT_UI = false;','let IMPORT_UI = true;').replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
       calls = []; store = [{'email': 'old@x.com', 'name': 'Old Client', 'phone': '4695550101', 'gender': 'female', 'member_since': '2025-03-04', 'founder': True, 'created_at': '2026-12-06T10:00:00Z'}, {'email': 'added@x.com', 'name': 'Added Person', 'phone': '4695550102', 'gender': 'male', 'member_since': None, 'founder': False, 'created_at': '2026-12-06T10:30:00Z'}]
       async def h(r):
@@ -65,7 +65,7 @@ async def main():
         await pg.evaluate("memberSheet('imp:old@x.com')"); await pg.wait_for_timeout(300)
         st = await pg.evaluate("document.getElementById('sheet').innerText")
         check(f'{role}: imported sheet shows gender, member since, founder', 'Female' in st and 'Member since Mar 4, 2025' in st and 'Founder Member' in st, st[:300])
-        check(f'{role}: imported detail sheet has no plan/gift controls', 'Imported from Vagaro' in st and 'Give at no charge' not in st and 'Remove from list' in st, st[:300])
+        check(f'{role}: imported detail sheet has no plan/gift controls', 'Imported from Vagaro' in st and 'Give at no charge' not in st and 'Delete User' in st and 'Remove from list' not in st, st[:300])
         check(f'{role}: founder renewal shown and welcome button present', 'Founder Member · renews' in st and 'Send again' in st or 'Send welcome email' in st, st[:300])
         if SH: await pg.screenshot(path=f'{SH}/imp_sheet_{role}_{w}.png')
         calls.clear(); await pg.evaluate("document.querySelector('[data-act=welcome]').click()"); await pg.wait_for_timeout(600)
@@ -75,18 +75,18 @@ async def main():
         if SH: await pg.screenshot(path=f'{SH}/imp_sheet2_{role}_{w}.png')
         await pg.evaluate("memberSheet('imp:old@x.com')")
         calls.clear(); await pg.click('[data-act=rmimp]'); await pg.wait_for_timeout(500)
+        cs = await pg.evaluate("document.getElementById('sheet').innerText")
+        check(f'{role}: confirm prompt names the user, nothing deleted yet', 'Delete ' in cs and 'old@x.com' in cs and "can't be undone" in cs and await has() and not [c for c in calls if 'remove_imported_member' in c[0]], cs[:200])
+        if SH: await pg.screenshot(path=f'{SH}/delete_confirm_{role}_{w}.png')
+        await pg.click('#sheet [data-act=close]:has-text("Cancel")'); await pg.wait_for_timeout(300)
+        check(f'{role}: cancel keeps the user', await has() and not [c for c in calls if 'remove_imported_member' in c[0]])
+        await pg.evaluate("memberSheet('imp:old@x.com')"); await pg.click('[data-act=rmimp]'); await pg.wait_for_timeout(300)
+        await pg.click('[data-act=dormimp]'); await pg.wait_for_timeout(500)
         check(f'{role}: remove calls remove_imported_member and drops row', [c for c in calls if 'remove_imported_member' in c[0]] and not await has())
         await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(500); check(f'{role}: stays removed', not await has())
         await pg.evaluate("ui.tab='members'; render()")
         await pg.evaluate("ui.imp={file:'v.csv',bad:0,list:[{name:'Z One',email:'z1@x.com',phone:''}]}; importSheet()"); await pg.click('[data-act=doimport]'); await pg.wait_for_timeout(700)
-        check(f'{role}: delete-all button shows count', 'Delete all imported clients (' in await pg.evaluate("document.body.innerText"))
-        await pg.click('[data-act=clrimp]'); await pg.wait_for_timeout(300)
-        check(f'{role}: confirm button disabled until DELETE typed', await pg.evaluate("document.getElementById('clr-go').disabled"))
-        await pg.fill('#clr-txt', 'nope'); check(f'{role}: wrong text keeps it disabled', await pg.evaluate("document.getElementById('clr-go').disabled"))
-        await pg.fill('#clr-txt', 'delete'); check(f'{role}: typing delete enables it', not await pg.evaluate("document.getElementById('clr-go').disabled"))
-        if SH: await pg.screenshot(path=f'{SH}/imp_clear_{role}_{w}.png')
-        calls.clear(); await pg.click('#clr-go'); await pg.wait_for_timeout(600)
-        check(f'{role}: calls clear_imported_members and list is empty', [c for c in calls if 'rpc/clear_imported_members' in c[0]] and not await pg.evaluate("S.users.some(u=>u.pending)") and 'Delete all imported' not in await pg.evaluate("document.body.innerText"))
+        check(f'{role}: no delete-all button', 'Delete all imported' not in await pg.evaluate("document.body.innerText"))
         check(f'{role}: real members untouched', await pg.evaluate("S.users.some(u=>u.email==='one@x.com')"))
         await pg.evaluate("compose()") if await pg.evaluate("typeof compose==='function'") else None
       if SH:
