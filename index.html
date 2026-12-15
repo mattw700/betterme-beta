@@ -219,7 +219,7 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .titlerow .title{min-width:0}
 .titlerow .addmem{flex:none;white-space:nowrap}
-@media (min-width:1024px) and (min-height:561px){.titlerow{justify-content:flex-start;align-items:flex-end;gap:18px}.titlerow .title{margin-bottom:14px}.titlerow .addmem{margin-bottom:12px}}
+@media (min-width:1024px) and (min-height:561px){.titlerow{justify-content:flex-start;align-items:flex-end;gap:18px;margin-bottom:14px;--hs:clamp(32px,2.3vw,46px)}.titlerow .title{margin-bottom:0}.titlerow .addmem{margin-bottom:calc(var(--hs)*.26)}}
 .title{margin:16px 0 14px}
 .title small{display:block;color:var(--mut);font-size:14px;font-family:Inter,sans-serif;font-weight:400;margin-bottom:2px}
 .title h1{font-size:28px;text-wrap:balance}
@@ -3884,7 +3884,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215055820';
+const APP_VERSION = '20261215063607';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
