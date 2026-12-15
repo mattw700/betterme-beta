@@ -3282,7 +3282,7 @@ async function hydrate(force) {
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null,
-      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : self.role === 'client' ? q('/purchases?select=*&user_id=eq.' + self.uid + '&order=created_at.desc&limit=500') : null,   /* a member only ever gets their own rows */   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
+      (self.role === 'coach' || self.super) ? q('/purchases?select=*&order=created_at.desc&limit=5000') : self.role === 'client' ? q('/purchases?select=*&user_id=eq.' + self.uid + '&order=created_at.desc&limit=500') : null,   /* a member only ever gets their own rows */   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
       staff ? q('/class_templates?select=id,dow,name,description,cap&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name,cap&active=eq.true&order=dow.asc')) : null
     ]);
     if (Array.isArray(tpl) && tpl.length) S.std = tpl.map(t => ({id: t.id, dow: t.dow, name: t.name, desc: t.description || '', cap: t.cap || 40}));
@@ -3881,7 +3881,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215050000';
+const APP_VERSION = '20261215050050';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
