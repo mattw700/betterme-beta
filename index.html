@@ -2131,8 +2131,8 @@ function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
   const view = ui.kview === 'money' ? 'money' : 'profile';
   let A = '<div class="lbl sec" style="margin-top:4px">Sales</div>';
-  A += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'} · simulated in this beta</div>
-    <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">When live, your sales totals, payouts and refunds are in your Stripe account only, not in this app. This total is for the preview.</div>
+  A += `<div class="card"><div class="mut sm">Sales this month</div><div class="hd big">${money(month.reduce((a, s) => a + s.amount, 0))}</div><div class="mut sm">${month.length} purchase${month.length === 1 ? '' : 's'}</div>
+    <div class="sm" style="margin-top:10px;padding-top:10px;border-top:1px solid #4A1D1F">Payouts and refunds are in your Stripe account, not in this app. This total covers purchases made in the app.</div>
     <a class="btn o s" href="https://dashboard.stripe.com" target="_blank" rel="noopener" style="margin-top:10px">Open Stripe dashboard</a></div>`;
   A += '<div class="lbl sec">Recent purchases</div><div class="card" style="padding:4px 16px">' + (S.sales.length ? S.sales.slice(0, 10).map(s => `<div class="li"><div class="sp"><div style="font-weight:600">${esc(userName(s.u))}</div><div class="mut sm">${esc(planById(s.plan).name)} · ${esc(s.method)}</div></div><div style="text-align:right"><div class="hd" style="font-size:18px">${money(s.amount)}</div><div class="mut" style="font-size:12px">${ago(s.at)}</div></div></div>`).join('') : '<div class="empty">No purchases yet.</div>') + '</div>';
   const gl = S.gifts || [];
@@ -2398,8 +2398,7 @@ function chPaySheet(id) {
     <div class="stack"><button class="btn w" data-act="chpay" data-id="${esc(ch.id)}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Card">Debit or credit card</button>
-    <button class="btn o" data-act="chopen" data-id="${esc(ch.id)}" style="border:0">Not now</button></div>
-    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
+    <button class="btn o" data-act="chopen" data-id="${esc(ch.id)}" style="border:0">Not now</button></div>`);
 }
 function checkoutSheet(id) {
   const p = planById(id);
@@ -2410,8 +2409,7 @@ function checkoutSheet(id) {
     <p class="mut sm">You pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>` : `<div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Card">Debit or credit card</button>
-    <button class="btn o" data-act="close" style="border:0">Not now</button></div>
-    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`}`);
+    <button class="btn o" data-act="close" style="border:0">Not now</button></div>`}`);
 }
 const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function acDates(date, time, daysStr, weeks) {
@@ -2679,7 +2677,7 @@ function composeSheet(pre) {
     <label class="f" for="cm-title">Title<input id="cm-title" name="title" maxlength="50" placeholder="Class moved to 6:30" required></label>
     <label class="f" for="cm-msg">Message<textarea id="cm-msg" name="msg" maxlength="200" required></textarea></label>
     <button class="btn" type="submit">Send</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button>
-    <p class="mut sm" style="margin:0">Beta: messages appear on clients' Home screen. The full version also sends them as phone notifications.</p></form>`);
+    <p class="mut sm" style="margin:0">${livePush() ? 'Messages appear on clients\' Home screen and are also sent as phone notifications.' : 'Messages appear on clients\' Home screen.'}</p></form>`);
 }
 const isIOS = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const isStandalone = () => { try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } };
@@ -3881,7 +3879,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215050050';
+const APP_VERSION = '20261215054200';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
