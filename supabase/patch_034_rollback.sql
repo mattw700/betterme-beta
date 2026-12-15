@@ -1,0 +1,1 @@
+-- Rollback for patch_034: put the patch_010 version of coach_apply_membership back (supabase/patch_010_billing.sql lines 44-65).
