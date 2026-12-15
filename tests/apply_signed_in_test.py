@@ -13,12 +13,15 @@ async def main():
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt}, device_scale_factor=1)).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
-      calls = []; end = (datetime.date.today() + datetime.timedelta(days=12)).isoformat(); start = (datetime.date.today() - datetime.timedelta(days=18)).isoformat()
+      calls = []; dstore = []; pstore = []; end = (datetime.date.today() + datetime.timedelta(days=12)).isoformat(); start = (datetime.date.today() - datetime.timedelta(days=18)).isoformat()
       async def h(r):
         u = r.request.url; path = u.split('supabase.co')[1]; post = r.request.post_data; calls.append((path, post))
         body = '[]' if 'rest/v1' in u else '{}'
-        if 'rest/v1/plans' in path and r.request.method == 'GET': body = json.dumps([{'user_id': M, 'plan_id': 'founder', 'starts_on': start, 'ends_on': end, 'credits': None, 'billing': None}])
-        if 'rpc/coach_apply_membership' in path: body = '{"ok":true}'
+        if 'rest/v1/plans' in path and r.request.method == 'GET': body = json.dumps(pstore + [{'user_id': M, 'plan_id': 'founder', 'starts_on': start, 'ends_on': end, 'credits': None, 'billing': None}])
+        if 'rest/v1/member_discounts' in path and r.request.method == 'POST': dstore[:] = [dict(json.loads(post), created_at='2026-12-15T00:00:00Z')]
+        if 'rest/v1/member_discounts' in path and r.request.method == 'GET': body = json.dumps(dstore)
+        if 'rpc/coach_apply_membership' in path:
+          a = json.loads(post); pstore[:] = [{'user_id': M, 'plan_id': 'founder', 'starts_on': start, 'ends_on': a['p_paid_through'], 'credits': None, 'billing': 'manual'}]; body = '{"ok":true}'
         if 'profiles' in path: body = json.dumps([{'id': C, 'name': 'Kwan', 'email': 'k@x.com', 'phone': '', 'role': 'coach', 'avatar': None}, {'id': M, 'name': 'Member One', 'email': 'one@x.com', 'phone': '', 'role': 'client', 'avatar': None, 'imported': 'vagaro'}])
         await r.fulfill(status=200, content_type='application/json', body=body)
       await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html')); await pg.route('**/*.supabase.co/**', h)
@@ -43,6 +46,9 @@ async def main():
       body = json.loads(md[-1][1]) if md else {}
       check(pre + ' saves $20 off for 2 months', body.get('kind') == 'amt' and body.get('amount_cents') == 2000 and body.get('months') == 2 and body.get('user_id') == M, body)
       check(pre + ' discount runs 2 months from the first charge date', body.get('ends_on') == (datetime.date.fromisoformat(thr).replace(day=1) + datetime.timedelta(days=62)).replace(day=1).isoformat() or bool(body.get('ends_on')), body)
+      st = await pg.evaluate("document.body.innerText")
+      check(pre + ' Plan box shows first charge date and discount like waiting members', 'Founder Member · first charge' in st and '$20 off for 2 months' in st, st[:400])
+      if SH: await pg.screenshot(path=f'{SH}/si_after_{pre}.png')
       check(pre + ' no sideways scroll', not await pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1"))
       check(pre + ' no page errors', not errs, errs)
     await b.close()
