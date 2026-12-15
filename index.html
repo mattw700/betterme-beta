@@ -2871,7 +2871,7 @@ document.addEventListener('click', e => {
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
-    case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); break; }
+    case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); if (isLive()) hydrate(true).catch(() => {}); break; }
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
     case 'setupfile': { const b = new Blob([setupJSON()], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'betterme-setup.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); break; }
@@ -3330,6 +3330,8 @@ async function hydrate(force) {
   } finally { hyBusy = false; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isLive()) hydrate().catch(() => {}); });
+/* keep an open app fresh: bookings made by others show up within a minute (not while a sheet is open or someone is typing) */
+setInterval(() => { try { if (document.hidden || !isLive() || !sb.sess() || !S.me) return; if (sheet.classList.contains('on')) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; hydrate(true).catch(() => {}); } catch (e) {} }, 45000);
 /* Sign-in link fallback: until our own email sending is set up, Supabase emails a link that returns here with the session in the address. */
 function mailDone(title, body) {
   const app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -3878,7 +3880,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215012500';
+const APP_VERSION = '20261215022500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
