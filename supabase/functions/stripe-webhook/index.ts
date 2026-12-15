@@ -52,9 +52,22 @@ Deno.serve(async (req) => {
       }
       const { data, error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
       if (error) throw error;
+      // remember which promo code / discount this purchase used (the purchase row exists now; a failure here must not undo the plan)
+      if (act.promoId || act.discount > 0) {
+        const rp = await admin.rpc('record_promo_use', { p_ref: act.sessionId, p_user: uid, p_promo: act.promoId, p_code: act.promoCode, p_discount: act.discount });
+        if (rp.error) console.error('record_promo_use', rp.error);
+      }
       // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
       const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
       if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '');
+    } else if (act.kind === 'challenge') {
+      let method = 'Card';
+      if (act.paymentIntent) {
+        const pi = await stripe.paymentIntents.retrieve(act.paymentIntent, { expand: ['latest_charge'] });
+        method = methodName((pi.latest_charge as Stripe.Charge | null)?.payment_method_details as never);
+      }
+      const { error } = await admin.rpc('enroll_paid', { p_challenge: act.challengeId, p_user: act.userId, p_cents: act.amount, p_method: method, p_ref: act.sessionId });
+      if (error) throw error;
     } else if (act.kind === 'renew') {
       const ends = act.periodEnd ? dayInChicago(act.periodEnd) : null;
       if (ends) {
