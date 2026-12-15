@@ -629,7 +629,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 @media (min-width:1024px) and (min-height:561px) {
   .title small{font-size:clamp(18px,1.25vw,24px);margin-bottom:4px}
   .title h1{font-size:clamp(32px,2.3vw,46px)}
-  .title h1 span{font-size:clamp(24px,1.7vw,34px)!important;margin-top:8px!important}
+  .title h1 span.lockdate{font-size:clamp(24px,1.7vw,34px)!important;margin-top:8px!important}
   .cols.hcols{display:block}
   .hcols>div:first-child>.card{padding:28px 32px;gap:16px}
   .hcols>div:first-child .card .hd{font-size:clamp(34px,2.5vw,48px)!important}
@@ -1208,7 +1208,7 @@ function cHome() {
   const next = mine[0], cic = ciClass(), nx = mine.find(c => !cic || c.id !== cic.id);
   const hr = new Date().getHours();
   let h = dueBanner() + titleBlock((hr < 12 ? 'Good morning, ' : hr < 18 ? 'Good afternoon, ' : 'Good evening, ') + esc(u.name.split(' ')[0]),
-    next ? 'You\'re locked in<span style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
+    next ? 'You\'re locked in<span class="lockdate" style="display:block;color:var(--red);font-size:22px;margin-top:6px">' + fullDate(next.date) + ' · ' + fmtTime(next.time) + '</span>' : 'Ready to <span style="color:var(--red)">train?</span>');
   h += '<div class="cols hcols"><div>';
   if (cic) h += ciCard(cic);
   if (nx) {
@@ -3881,7 +3881,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215045500';
+const APP_VERSION = '20261215050000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
