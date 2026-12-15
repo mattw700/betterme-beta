@@ -216,6 +216,10 @@ nav button[aria-current=page] .nbadge{background:#fff;color:var(--red)}
 nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:4px;background:var(--red);box-shadow:0 0 0 2px #141416}
 @media (max-width:399px){nav button{font-size:10.5px}}
 @media (max-width:359px){nav{padding-left:3px;padding-right:3px}nav button{flex:1 1 auto;min-width:0;padding:0;letter-spacing:-.15px}}
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.titlerow .title{min-width:0}
+.titlerow .addmem{flex:none;white-space:nowrap}
+@media (min-width:1024px) and (min-height:561px){.titlerow{justify-content:flex-start;align-items:flex-end;gap:18px}.titlerow .title{margin-bottom:14px}.titlerow .addmem{margin-bottom:12px}}
 .title{margin:16px 0 14px}
 .title small{display:block;color:var(--mut);font-size:14px;font-family:Inter,sans-serif;font-weight:400;margin-bottom:2px}
 .title h1{font-size:28px;text-wrap:balance}
@@ -2011,6 +2015,7 @@ function kMembers() {
   const cl = S.users.filter(u => u.role === 'client').sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, {sensitivity:'base', numeric:true})), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
   let h = titleBlock(cl.length + (cl.length === 1 ? ' client' : ' clients'), 'Members');
+  if (S.me === 'coach') h = `<div class="titlerow">${h}<button class="btn s addmem" data-act="addmember">${ico('plus', 18)}Add member</button></div>`;
   const dues = cl.filter(u => isDue(u.id));
   const mcat = u => u.pending ? 'x' : isDue(u.id) ? 'due' : (S.plans[u.id] && S.plans[u.id].credits !== undefined && S.plans[u.id].credits <= 1 && S.plans[u.id].end >= today()) ? 'low' : 'ok', mnw = u => !u.pending && !signed(u.id);
   const mfs = {all:['All', () => true], due:['Payment due', u => mcat(u) === 'due'], low:['Low credits', u => mcat(u) === 'low'], nw:['No waiver', mnw]};
@@ -2023,7 +2028,7 @@ function kMembers() {
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">' + (u.src === 'added' ? 'Added' : 'Imported') + ' · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending ? '' : signed(u.id) ? '<div class="sm" style="color:var(--good)">Waiver signed ✓</div>' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem, true) + '</aside></div>';
-  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p>${IMPORT_UI ? `<button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>` : ''}${S.me === 'coach' ? `<button class="btn full" data-act="addmember" style="margin-top:10px">${ico('plus', 18)}Add a member</button>` : ''}`;
+  return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p>${IMPORT_UI ? `<button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>` : ''}`;
 }
 /* ---------- Vagaro import ---------- */
 function parseCSV(text) {
@@ -3879,7 +3884,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215054200';
+const APP_VERSION = '20261215055820';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
