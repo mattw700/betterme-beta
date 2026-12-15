@@ -2398,8 +2398,7 @@ function chPaySheet(id) {
     <div class="stack"><button class="btn w" data-act="chpay" data-id="${esc(ch.id)}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="chpay" data-id="${esc(ch.id)}" data-m="Card">Debit or credit card</button>
-    <button class="btn o" data-act="chopen" data-id="${esc(ch.id)}" style="border:0">Not now</button></div>
-    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`);
+    <button class="btn o" data-act="chopen" data-id="${esc(ch.id)}" style="border:0">Not now</button></div>`);
 }
 function checkoutSheet(id) {
   const p = planById(id);
@@ -2410,8 +2409,7 @@ function checkoutSheet(id) {
     <p class="mut sm">You pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>` : `<div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Cash App Pay" style="border-color:var(--red)">Pay with Cash App Pay</button>
     <button class="btn o" data-act="pay" data-p="${id}" data-m="Card">Debit or credit card</button>
-    <button class="btn o" data-act="close" style="border:0">Not now</button></div>
-    <p class="mut sm">Beta: no money is charged. In the full version this opens Stripe's secure checkout.</p>`}`);
+    <button class="btn o" data-act="close" style="border:0">Not now</button></div>`}`);
 }
 const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function acDates(date, time, daysStr, weeks) {
@@ -3881,7 +3879,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215053500';
+const APP_VERSION = '20261215054200';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
