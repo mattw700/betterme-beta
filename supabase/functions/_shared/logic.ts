@@ -14,6 +14,8 @@ export const cors = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+export type Promo = { id: string; code: string; percent_off: number | null; amount_off_cents: number | null; credits_off: number | null; months: number | null };
+export type MemberDiscount = { pct: number | null; amount_cents: number | null; payments: number | null };   // payments null = until Kwan removes it
 export type CheckoutInput = {
   plan: string;
   prices: Record<string, number>;          // cents, from business_settings.prices
@@ -22,17 +24,29 @@ export type CheckoutInput = {
   user?: { id: string; email: string; signed: boolean; hadTrial: boolean; onTrial: boolean } | null;
   guest?: { name?: string; email?: string; signName?: string; agreed?: boolean; guardian?: boolean } | null;
   legal: { waiver: string; terms: string };
+  promo?: Promo | null;
+  memberDiscount?: MemberDiscount | null;
+  challenge?: { id: string; title: string; cents: number } | null;   // plan 'chal:<id>': cents already includes the Founder discount
 };
+export type Coupon = { percent_off?: number; amount_off?: number; currency?: string; duration: 'once' | 'repeating' | 'forever'; duration_in_months?: number };
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-// Returns the Stripe Checkout Session parameters, or an error message to show the client.
-export function buildSession(i: CheckoutInput): { params: Record<string, unknown> } | { error: string } {
-  const name = PLAN_NAMES[i.plan];
+// Number of monthly payments (starting today) that fall on or before the last discounted day.
+export function paymentsUntil(today: string, endsOn: string): number {
+  const [ty, tm, td] = today.split('-').map(Number), [ey, em, ed] = endsOn.split('-').map(Number);
+  const k = (ey - ty) * 12 + (em - tm) - (ed < td ? 1 : 0);
+  return Math.max(1, k + 1);
+}
+
+// Returns the Stripe Checkout Session parameters (and a coupon to create first, for monthly plans), or an error message to show the client.
+export function buildSession(i: CheckoutInput): { params: Record<string, unknown>; coupon?: Coupon } | { error: string } {
+  const ch = i.challenge || null;
+  const name = ch ? 'Challenge entry: ' + ch.title : PLAN_NAMES[i.plan];
   if (!name) return { error: 'Unknown plan.' };
-  const cents = Math.round(Number(i.prices?.[i.plan]));
-  if (!(cents >= 100 && cents <= 500000)) return { error: 'That plan has no price set.' };
-  const meta: Record<string, string> = { plan: i.plan };
+  let cents = ch ? Math.round(ch.cents) : Math.round(Number(i.prices?.[i.plan]));
+  if (!(cents >= 100 && cents <= 500000)) return { error: ch ? 'That challenge has no entry fee.' : 'That plan has no price set.' };
+  const meta: Record<string, string> = ch ? { plan: 'challenge', challenge_id: ch.id } : { plan: i.plan };
   let email: string;
   if (i.user) {
     if (!i.user.signed) return { error: 'Please sign the waiver and terms first.' };
@@ -41,6 +55,7 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
     meta.user_id = i.user.id;
     email = i.user.email;
   } else {
+    if (ch) return { error: 'Please sign in to join a challenge.' };
     const g = i.guest || {};
     const gname = String(g.name || '').trim(), gmail = String(g.email || '').trim().toLowerCase(), sname = String(g.signName || '').trim().replace(/\s+/g, ' ');
     if (!gname || !EMAIL.test(gmail)) return { error: 'Enter your name and a valid email.' };
@@ -48,17 +63,39 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
     Object.assign(meta, { guest_email: gmail, guest_name: gname.slice(0, 200), sign_name: sname.slice(0, 200), guardian: g.guardian ? '1' : '0', waiver_v: i.legal.waiver, terms_v: i.legal.terms });
     email = gmail;
   }
+  const monthly = i.plan === 'founder' && !ch;
+  let coupon: Coupon | undefined;
+  const d = i.memberDiscount;
+  if (d && monthly) {
+    if (i.promo) return { error: 'You already have a member discount, so a promo code can\'t be added.' };
+    if (d.pct && d.pct >= 100) return { error: 'Please contact Coach Kwan to start your membership.' };
+    if (d.pct) coupon = { percent_off: d.pct, duration: 'forever' };
+    else if (d.amount_cents && cents - d.amount_cents >= 100) coupon = { amount_off: d.amount_cents, currency: 'usd', duration: 'forever' };
+    else if (d.amount_cents) return { error: 'Please contact Coach Kwan to start your membership.' };
+    if (coupon && d.payments) { coupon.duration = d.payments === 1 ? 'once' : 'repeating'; if (d.payments > 1) coupon.duration_in_months = d.payments; }
+  } else if (i.promo && !ch) {
+    const p = i.promo;
+    if (p.credits_off) return { error: 'That code gives free classes. Enter it under Redeem on Home instead.' };
+    const off = p.percent_off ? Math.round(cents * p.percent_off / 100) : Math.min(p.amount_off_cents || 0, cents);
+    if (cents - off < 100) return { error: 'That code would bring the total below $1. Ask Coach Kwan.' };
+    meta.promo_id = p.id; meta.promo_code = p.code;
+    if (monthly) {
+      const n = Math.max(1, Math.min(24, p.months || 1));
+      coupon = p.percent_off ? { percent_off: p.percent_off, duration: n === 1 ? 'once' : 'repeating' } : { amount_off: off, currency: 'usd', duration: n === 1 ? 'once' : 'repeating' };
+      if (n > 1) coupon.duration_in_months = n;
+    } else cents -= off;
+  }
   const base = i.siteUrl.replace(/\/$/, '');
-  const product = { name: 'BetterMe Fitness · ' + name };
+  const product = { name: 'BetterMe Fitness \u00b7 ' + name };
   const common = {
     customer_email: email,
     metadata: meta,
-    success_url: base + '/?paid=' + i.plan,
+    success_url: base + '/?paid=' + (ch ? 'challenge' : i.plan),
     cancel_url: base + '/?checkout=cancelled',
     allow_promotion_codes: false,
   };
-  if (i.plan === 'founder') {
-    return { params: { ...common, mode: 'subscription', subscription_data: { metadata: meta },
+  if (monthly) {
+    return { coupon, params: { ...common, mode: 'subscription', subscription_data: { metadata: meta },
       line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, recurring: { interval: 'month' }, product_data: product } }] } };
   }
   return { params: { ...common, mode: 'payment', payment_intent_data: { metadata: meta },
@@ -94,9 +131,11 @@ export function invoiceSubscription(inv: { subscription?: string | { id: string 
 
 // What the webhook should do with an event.
 export type Action =
-  | { kind: 'grant'; sessionId: string; mode: string; plan: string; userId: string | null; guest: Record<string, string> | null; amount: number; paymentIntent: string | null; subscription: string | null }
+  | { kind: 'grant'; sessionId: string; mode: string; plan: string; userId: string | null; guest: Record<string, string> | null; amount: number; paymentIntent: string | null; subscription: string | null; promoId: string | null; promoCode: string | null; discount: number }
+  | { kind: 'challenge'; sessionId: string; userId: string; challengeId: string; amount: number; paymentIntent: string | null }
   | { kind: 'renew'; invoiceId: string; subscription: string; amount: number; periodEnd: number | null }
   | { kind: 'failed'; subscription: string }
+  | { kind: 'refund'; paymentIntent: string | null; invoice: string | null; refunded: number }
   | { kind: 'ignore'; why: string };
 
 // deno-lint-ignore no-explicit-any
@@ -105,11 +144,15 @@ export function decide(event: { type: string; data: { object: any } }): Action {
   if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     if (o.payment_status !== 'paid' && o.payment_status !== 'no_payment_required') return { kind: 'ignore', why: 'not paid yet' };
     const m = o.metadata || {};
+    if (m.challenge_id && m.user_id) {
+      const cpi = typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent?.id ?? null;
+      return { kind: 'challenge', sessionId: o.id, userId: m.user_id, challengeId: m.challenge_id, amount: o.amount_total ?? 0, paymentIntent: cpi };
+    }
     if (!PLAN_NAMES[m.plan]) return { kind: 'ignore', why: 'not a BetterMe plan' };
     const guest = m.user_id ? null : { email: m.guest_email, name: m.guest_name, sign_name: m.sign_name, guardian: m.guardian, waiver_v: m.waiver_v, terms_v: m.terms_v };
     const pi = typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent?.id ?? null;
     const sub = typeof o.subscription === 'string' ? o.subscription : o.subscription?.id ?? null;
-    return { kind: 'grant', sessionId: o.id, mode: o.mode, plan: m.plan, userId: m.user_id || null, guest, amount: o.amount_total ?? 0, paymentIntent: pi, subscription: sub };
+    return { kind: 'grant', sessionId: o.id, mode: o.mode, plan: m.plan, userId: m.user_id || null, guest, amount: o.amount_total ?? 0, paymentIntent: pi, subscription: sub, promoId: m.promo_id || null, promoCode: m.promo_code || null, discount: o.total_details?.amount_discount ?? 0 };
   }
   if (event.type === 'invoice.paid' || event.type === 'invoice.payment_succeeded') {
     if (o.billing_reason !== 'subscription_cycle') return { kind: 'ignore', why: 'first invoice is handled by checkout' };
@@ -122,6 +165,11 @@ export function decide(event: { type: string; data: { object: any } }): Action {
     if (o.billing_reason !== 'subscription_cycle') return { kind: 'ignore', why: 'first invoice is handled by checkout' };
     const sub = invoiceSubscription(o);
     return sub ? { kind: 'failed', subscription: sub } : { kind: 'ignore', why: 'no subscription' };
+  }
+  if (event.type === 'charge.refunded') {
+    const pi = typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent?.id ?? null;
+    const inv = typeof o.invoice === 'string' ? o.invoice : o.invoice?.id ?? null;
+    return { kind: 'refund', paymentIntent: pi, invoice: inv, refunded: o.amount_refunded ?? 0 };
   }
   return { kind: 'ignore', why: 'event not used' };
 }

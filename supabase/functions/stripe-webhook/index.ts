@@ -52,13 +52,43 @@ Deno.serve(async (req) => {
       }
       const { data, error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
       if (error) throw error;
+      // remember which promo code / discount this purchase used (the purchase row exists now; a failure here must not undo the plan)
+      if (act.promoId || act.discount > 0) {
+        const rp = await admin.rpc('record_promo_use', { p_ref: act.sessionId, p_user: uid, p_promo: act.promoId, p_code: act.promoCode, p_discount: act.discount });
+        if (rp.error) console.error('record_promo_use', rp.error);
+      }
       // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
       const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
       if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '');
+    } else if (act.kind === 'challenge') {
+      let method = 'Card';
+      if (act.paymentIntent) {
+        const pi = await stripe.paymentIntents.retrieve(act.paymentIntent, { expand: ['latest_charge'] });
+        method = methodName((pi.latest_charge as Stripe.Charge | null)?.payment_method_details as never);
+      }
+      const { error } = await admin.rpc('enroll_paid', { p_challenge: act.challengeId, p_user: act.userId, p_cents: act.amount, p_method: method, p_ref: act.sessionId });
+      if (error) throw error;
     } else if (act.kind === 'renew') {
       const ends = act.periodEnd ? dayInChicago(act.periodEnd) : null;
       if (ends) {
         const { error } = await admin.rpc('renew_membership', { p_sub: act.subscription, p_ends_on: ends, p_ref: act.invoiceId, p_amount_cents: act.amount });
+        if (error) throw error;
+      }
+    } else if (act.kind === 'refund') {
+      // Kwan refunded a payment in Stripe: find the purchase (stored under the Checkout session id, or the invoice id for renewals) and mark it
+      const refs: string[] = [];
+      if (act.invoice) refs.push(act.invoice);
+      if (act.paymentIntent) {
+        const l = await stripe.checkout.sessions.list({ payment_intent: act.paymentIntent, limit: 1 });
+        if (l.data[0]) refs.push(l.data[0].id);
+      }
+      if (act.invoice && refs.length < 2) {
+        const inv = await stripe.invoices.retrieve(act.invoice) as unknown as { subscription?: string | { id: string } | null; parent?: { subscription_details?: { subscription?: string } } };
+        const sid = typeof inv.subscription === 'string' ? inv.subscription : inv.subscription?.id ?? inv.parent?.subscription_details?.subscription;
+        if (sid) { const l = await stripe.checkout.sessions.list({ subscription: sid, limit: 1 }); if (l.data[0]) refs.push(l.data[0].id); }
+      }
+      if (refs.length) {
+        const { error } = await admin.rpc('record_refund', { p_refs: refs, p_refunded_cents: act.refunded });
         if (error) throw error;
       }
     } else if (act.kind === 'failed') {

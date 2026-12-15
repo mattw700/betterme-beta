@@ -20,7 +20,7 @@ async def run(b, w, h):
     # demo mode keeps the simulated buttons
     await pg.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.me='u1'; render(); checkoutSheet('dropin')"); await pg.wait_for_timeout(250)
     txt = await pg.inner_text('#sheet')
-    check(t + 'demo still simulates', 'Apple Pay' in txt and 'Beta: no money' in txt)
+    check(t + 'demo still simulates', 'Apple Pay' in txt and 'Cash App Pay' in txt)
     await pg.evaluate('closeSheet()')
     # live mode: one button, calls create-checkout with the plan
     await pg.evaluate("""S.users.find(x=>x.id==='u1').live=true; window._calls=[]; sb.authed=(p,o)=>{window._calls.push([p,JSON.parse(o.body)]); return Promise.resolve({url:'http://localhost:8794/stripe.html#go'})}; checkoutSheet('dropin')"""); await pg.wait_for_timeout(250)
