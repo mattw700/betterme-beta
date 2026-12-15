@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
     if (out.coupon) {
       const c = await stripe.coupons.create(out.coupon as Stripe.CouponCreateParams);
       params.discounts = [{ coupon: c.id }];
+      delete params.allow_promotion_codes;   // Stripe refuses discounts and allow_promotion_codes together, even when it is false
     }
     const session = await stripe.checkout.sessions.create(params);
     return json({ url: session.url });
