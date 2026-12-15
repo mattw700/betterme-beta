@@ -1002,8 +1002,8 @@ const extraLeft = (p, d) => p && p.extra && p.extra.n > 0 && p.extra.end >= (d |
 function useCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits--; else if (p.extra) p.extra.n--; }
 function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits++; else if (p.extra) p.extra.n++; }
 const isDue = u => { const p = S.plans[u]; return !!(p && p.man && p.end < today()); };
-/* a membership Kwan set up by hand (no recurring payment yet): from 5 days before its end date, the member is asked to set up payment */
-const payNear = u => { const p = S.plans[u]; return !!(p && p.man && p.end >= today() && p.end <= addDays(today(), 5)); };
+/* a membership Kwan set up by hand (no recurring payment yet): the member is asked to set up payment from 5 days before its end date, or from first sign-in (pf) when Kwan set it up before they signed in */
+const payNear = u => { const p = S.plans[u]; return !!(p && p.man && p.end >= today() && (p.pf ? p.pf <= today() : p.end <= addDays(today(), 5))); };
 const dueMsg = 'Setup payment for membership to keep booking. Open the Shop and tap Join.';
 /* shared credits: a member with no credits of their own draws from the member Kwan linked them to */
 function sharedOwner(u, c) { const x = (S.shares || []).find(h => { const p = S.plans[h.owner]; return h.friend === u && p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial'; }); return x ? x.owner : null; }
@@ -1523,6 +1523,7 @@ const nextPay = u => { const p = S.plans[u]; return p && p.id === 'founder' && p
 const discPrice = (x, base) => Math.max(0, Math.round((base - (x.kind === 'pct' ? Math.round(base * x.val) / 100 : x.val)) * 100) / 100);
 const founderPriceFor = (u, on) => { const b = priceOf('founder'), x = discOf(u); return x && (on || today()) <= x.until ? discPrice(x, b) : b; };
 const discLabel = x => x.kind === 'pct' ? x.val + '% off' : money(x.val) + ' off';
+const discSuffix = x => ' · ' + discLabel(x) + (x.n ? ' for ' + x.n + ' month' + (x.n === 1 ? '' : 's') : '');
 const discUntil = x => x.until === NEVER ? 'no end date' : 'through ' + fmtDate(x.until);
 function discPreview(f) {
   const b = priceOf('founder'), val = parseFloat(f.val.value), kind = f.kind.value, len = f.len.value, uid = f.uid.value, first = nextPay(uid);
@@ -2538,6 +2539,14 @@ function pinSheet() {
     ui.putPin = (ll) => { put(ll); r.map.setView([ll.lat, ll.lng], 17); };
   }).catch(() => { const m = document.getElementById('pinmsg'); if (m) m.textContent = 'The map can\'t load here. Use your location, or go back and type the address.'; });
 }
+/* the Plan box in a signed-in member's sheet reads like a waiting member's Membership box: first charge date and discount */
+function planLine(uid, line) {
+  const p = S.plans[uid], x = me().role === 'coach' ? discOf(uid) : null, t = today();
+  if (!p || p.id !== 'founder') return line;
+  if (p.man && p.end < t) return 'Founder Member · payment due' + (x ? discSuffix(x) : '');
+  if (p.man) return 'Founder Member · first charge ' + fmtDate(p.end) + (x ? discSuffix(x) : '');
+  return line + (x && p.end >= t ? discSuffix(x) : '');
+}
 function memberSheet(uid) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   const [line] = memberLine(u), p = S.plans[uid];
@@ -2571,7 +2580,7 @@ function memCard(uid) {
     ${due ? '<div class="sm" style="color:var(--red);font-weight:600">Payment is due. They can\'t book until they pay or you set a new date.</div>' : ''}
     <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
     <label class="f amdate" for="am-date">First charge date (they can book through this day)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${pu && pu.memThrough ? pu.memThrough : addDays(t, 30)}"></label>
-    ${(() => { const x = pu ? pu.disc : discOf(uid), pre = pu && x; return `<div class="f amdate"><span id="am-dk-l">Monthly discount <span class="optional">Optional</span></span><div class="row" style="gap:8px"><select name="dk" aria-labelledby="am-dk-l"><option value="none"${pre ? '' : ' selected'}>${!pu && x ? 'Keep current' : 'None'}</option><option value="pct"${pre && x.kind === 'pct' ? ' selected' : ''}>% off</option><option value="amt"${pre && x.kind === 'amt' ? ' selected' : ''}>$ off</option></select><input name="dv" type="number" inputmode="decimal" min="1" step="any" placeholder="Amount" aria-label="Discount amount" value="${pre ? x.val : ''}"><input name="dm" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="Months" aria-label="Number of months, blank for no end" value="${pre && x.n ? x.n : ''}"></div><span class="mut sm">${!pu && x ? 'Now: ' + discLabel(x) + (x.n ? ' for ' + x.n + ' month' + (x.n === 1 ? '' : 's') : x.until && x.until !== NEVER ? ', ' + discUntil(x) : '') + '. Pick a type to replace it. ' : ''}Months: blank keeps it until you remove it. Starts with their first charge.</span></div>`; })()}
+    ${(() => { const x = pu ? pu.disc : discOf(uid), pre = pu && x; return `<div class="f amdate"><span id="am-dk-l">Monthly discount <span class="optional">Optional</span></span><div class="row" style="gap:8px"><select name="dk" aria-labelledby="am-dk-l"><option value="none"${pre ? '' : ' selected'}>${!pu && x ? 'Keep' : 'None'}</option><option value="pct"${pre && x.kind === 'pct' ? ' selected' : ''}>% off</option><option value="amt"${pre && x.kind === 'amt' ? ' selected' : ''}>$ off</option></select><input name="dv" type="number" inputmode="decimal" min="1" step="any" placeholder="Amount" aria-label="Discount amount" value="${pre ? x.val : ''}"><input name="dm" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="Months" aria-label="Number of months, blank for no end" value="${pre && x.n ? x.n : ''}"></div><span class="mut sm">${!pu && x ? 'Now: ' + discLabel(x) + (x.n ? ' for ' + x.n + ' month' + (x.n === 1 ? '' : 's') : x.until && x.until !== NEVER ? ', ' + discUntil(x) : '') + '. Pick a type to replace it. ' : ''}Months: blank keeps it until you remove it. Starts with their first charge.</span></div>`; })()}
     <button class="btn s" type="submit">${pu ? (pu.memDue || pu.memThrough ? 'Change Founder Membership' : 'Apply Founder Membership') : 'Apply Founder Membership'}</button>${pu && (pu.memDue || pu.memThrough || pu.founder) ? `<button class="btn o s" type="button" data-act="rmpendmem" data-u="${esc(uid)}" style="color:var(--red)">Remove membership</button>` : ''}
     ${pu ? '<p class="mut sm" style="margin:0">They have not signed in yet. This starts the first time they sign in with this email. They are asked to set up payment for the membership, and billing starts on the first charge date (at least 3 days away; sooner and they pay at sign-up).</p>' : ''}<p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their first charge is due. They book until then and are asked to set up payment from 5 days before it. This replaces a membership that isn't on Stripe yet.</p></form>`;
 }
@@ -2624,12 +2633,12 @@ function fixEmailSheet(uid) {
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm em1">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · first charge ' + fmtDate(u.memThrough) + (u.disc ? ' · ' + (u.disc.kind === 'pct' ? u.disc.val + '% off' : money(u.disc.val) + ' off') + (u.disc.n ? ' for ' + u.disc.n + ' month' + (u.disc.n === 1 ? '' : 's') : '') : '') : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) : ''}${dupCard(u)}${welcomeBlock(u)}
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · first charge ' + fmtDate(u.memThrough) + (u.disc ? discSuffix(u.disc) : '') : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) : ''}${dupCard(u)}${welcomeBlock(u)}
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Delete User</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
   return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm em1">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(line)}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
+    <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(planLine(uid, line))}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
     ${me().role !== 'coach' ? '<div class="stack" style="margin-top:14px"><p class="mut sm" style="margin:0">Plan changes are handled by Coach Kwan.</p><button class="btn s" data-act="close">Done</button></div>' : `${u.role === 'client' && tabs ? '<div class="mtabs" role="tablist">' + [['m', 'Membership'], ['d', 'Discount'], ['g', 'Give']].map(t => `<button type="button" role="tab" class="mtab${(ui.memTab || 'm') === t[0] ? ' on' : ''}" aria-selected="${(ui.memTab || 'm') === t[0]}" data-act="memtab" data-u="${esc(uid)}" data-t="${t[0]}">${t[1]}</button>`).join('') + '</div>' : ''}${u.role === 'client' ? '<div class="mt mt-m">' + memCard(uid) + '</div><div class="mt mt-d">' + discCard(uid) + '</div>' : ''}<div class="mt mt-g"><div class="lbl">Give at no charge</div><div class="stack"><label class="f" for="gv-plan">Choose what to give<select id="gv-plan">${PLANS.map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label><label class="f" for="gv-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="gv-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label><button class="btn" data-act="give" data-u="${esc(uid)}">Give, no charge</button>
@@ -3282,7 +3291,7 @@ async function hydrate(force) {
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
-      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
+      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing,prompt_from&order=created_at.desc&limit=2000').then(r => r || q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000')),
       rpc('class_counts').catch(() => null),
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at,imported,imported_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
@@ -3329,7 +3338,7 @@ async function hydrate(force) {
     }
     if (pls) {
       const t = today(), best = {};
-      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.billing === 'manual') row.man = true; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
+      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.billing === 'manual') row.man = true; if (p.prompt_from) row.pf = p.prompt_from; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
         const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
       S.plans = best;
     }
@@ -3913,7 +3922,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215084500';
+const APP_VERSION = '20261215093000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
