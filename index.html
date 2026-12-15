@@ -2006,6 +2006,7 @@ const impOnly = u => u.role === 'client' && (u.pending || (u.imported && !u.live
 function mrowDesk(u, cat) {
   const p = S.plans[u.id], t = today(), pl = p && planById(p.id);
   let plan = u.pending ? (u.founder ? 'Founder Membership' : 'No plan yet') : !p ? 'No plan' : pl.name, cr = '—', ex = '—';
+  if (u.pending) ex = u.memDue ? 'Payment due' : u.memThrough ? fmtDate(u.memThrough) : '—';
   if (p && !u.pending) { if (p.credits !== undefined) cr = p.credits + ' left'; else ex = p.end < t ? 'Ended ' + fmtDate(p.end) : fmtDate(p.end); }
   const st = u.pending ? (u.src === 'added' ? 'Added' : 'Imported') : cat === 'due' ? 'Payment due' : !p || p.end < t ? 'None' : cat === 'low' ? 'Low' : 'Active', k = cat === 'due' || cat === 'low' ? '' : 'q';
   const wv = u.pending ? '<span class="mut">Not signed in</span>' : signed(u.id) ? '<span style="color:var(--good)">Signed ✓</span>' : '<span class="warn">Not signed</span>';
@@ -2024,7 +2025,7 @@ function kMembers() {
   if (dk && cl.length) h += '<div class="mtools"><input type="search" id="mq" class="mq" placeholder="Search members" aria-label="Search members" autocomplete="off"><div class="mchips">' + Object.keys(mfs).map(k => `<button class="mchip${ui.mf === k ? ' on' : ''}" data-act="mfilter" data-k="${k}">${mfs[k][0]} <b>${cl.filter(mfs[k][1]).length}</b></button>`).join('') + '</div></div>';
   if (S.me === 'coach' && dues.length) h += `<div class="card" style="border-color:var(--red);margin-bottom:12px" role="status"><div style="font-weight:600;color:var(--red)">${dues.length} ${dues.length === 1 ? 'member needs' : 'members need'} to pay</div><div class="mut sm">${dues.map(u => esc(u.name)).join(' and ')} can't book until paid. Tap a name below to call or message.</div></div>`;
   if (dk && cl.length) h += '<div class="memcols"><div>';
-  h += cl.length ? `<div class="card${dk ? ' mtable' : ''}" style="padding:4px ${dk ? 6 : 16}px">${dk ? '<div class="mgrid mhead" aria-hidden="true"><span>Member</span><span>Plan</span><span>Credits / renews</span><span>Waiver</span><span>Status</span></div>' : ''}` + cl.filter(mf).map(u => { if (dk) return mrowDesk(u, mcat(u)); const [line0, k0] = memberLine(u); const line = u.pending ? (u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? (u.src === 'added' ? 'Added' : 'Imported') : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
+  h += cl.length ? `<div class="card${dk ? ' mtable' : ''}" style="padding:4px ${dk ? 6 : 16}px">${dk ? '<div class="mgrid mhead" aria-hidden="true"><span>Member</span><span>Plan</span><span>Credits / renews</span><span>Waiver</span><span>Status</span></div>' : ''}` + cl.filter(mf).map(u => { if (dk) return mrowDesk(u, mcat(u)); const [line0, k0] = memberLine(u); const line = u.pending ? (u.memDue ? 'Founder · payment due' : u.memThrough ? 'Founder · through ' + fmtDate(u.memThrough) : u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? (u.src === 'added' ? 'Added' : 'Imported') : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
     return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">' + (u.src === 'added' ? 'Added' : 'Imported') + ' · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending ? '' : signed(u.id) ? '<div class="sm" style="color:var(--good)">Waiver signed ✓</div>' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem, true) + '</aside></div>';
@@ -2558,13 +2559,13 @@ function promoSheet(id) {
     <button class="btn" type="submit">${id ? 'Save code' : 'Add code'}</button>${id ? `<button class="btn o" type="button" data-act="promodel" data-id="${esc(id)}" style="color:var(--red)">Delete code</button>` : ''}<button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 function memCard(uid) {
-  const t = today(), due = isDue(uid);
+  const t = today(), pu = S.users.find(x => x.id === uid && x.pending), due = pu ? !!pu.memDue : isDue(uid);
   return `<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
     ${due ? '<div class="sm" style="color:var(--red);font-weight:600">Payment is due. They can\'t book until they pay or you set a new date.</div>' : ''}
     <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
     <label class="f amdate" for="am-date">Paid through (last day they can book)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${addDays(t, 30)}"></label>
-    <button class="btn s" type="submit">Apply Founder Membership</button>
-    <p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
+    <button class="btn s" type="submit">${pu ? (pu.memDue || pu.memThrough ? 'Change Founder Membership' : 'Apply Founder Membership') : 'Apply Founder Membership'}</button>${pu && (pu.memDue || pu.memThrough || pu.founder) ? `<button class="btn o s" type="button" data-act="rmpendmem" data-u="${esc(uid)}" style="color:var(--red)">Remove membership</button>` : ''}
+    ${pu ? '<p class="mut sm" style="margin:0">They have not signed in yet. This starts the first time they sign in with this email.</p>' : ''}<p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
 const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
 /* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
@@ -2615,7 +2616,7 @@ function fixEmailSheet(uid) {
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm em1">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${dupCard(u)}${welcomeBlock(u)}
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · paid through ' + fmtDate(u.memThrough) : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) : ''}${dupCard(u)}${welcomeBlock(u)}
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Delete User</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
@@ -2954,6 +2955,9 @@ document.addEventListener('click', e => {
       if (!isLive()) { done(Date.now()); toast('Demo only: no email is sent in the beta.'); break; }
       if (e.target.closest('button')) e.target.closest('button').disabled = true; toast('Sending…');
       sb.authed('/functions/v1/send-welcome', {method: 'POST', body: JSON.stringify({email: em})}).then(r => { done(Date.parse(r && r.sent_at) || Date.now()); toast('Welcome email sent to ' + em + '.'); }).catch(err => { toast(err.message || 'Could not send. Try again.'); memberSheet(u.id); }); break; }
+    case 'rmpendmem': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending); if (!pu) break;
+      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: 'none'}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Membership removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
+      else { pu.founder = false; pu.memDue = false; pu.memThrough = ''; DB.save(); memberSheet(d.u); toast('Membership removed.'); } break; }
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break;
       openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Delete ${esc(u.name)}?</div>
         <p class="mut sm" style="margin:0">This permanently deletes <b style="color:var(--ink)">${esc(u.name)}</b> (${esc(u.email)}) from Members. This can't be undone.</p>
@@ -3265,7 +3269,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
@@ -3280,6 +3284,7 @@ async function hydrate(force) {
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
       staff ? rpc('list_imported_members').catch(() => null) : null,
       staff ? rpc('imported_member_sources').catch(() => null) : null,
+      S.me === 'coach' || superReal() ? rpc('imported_memberships').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
@@ -3297,6 +3302,7 @@ async function hydrate(force) {
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', src: (Array.isArray(impsrc) && (impsrc.find(z => z.email === m.email) || {}).source) || 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
+      if (Array.isArray(impms)) impms.forEach(z => { const u = S.users.find(y => y.id === 'imp:' + z.email); if (u) { u.founder = true; if (z.due_now) u.memDue = true; else if (z.paid_through) u.memThrough = z.paid_through; } });
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
@@ -3468,6 +3474,10 @@ document.addEventListener('submit', e => {
     if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
     const uid = v.uid, due = !!v.due, through = String(v.through || ''), t = today();
     if (!due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
+    { const pu = S.users.find(x => x.id === uid && x.pending); if (pu) {
+      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: due ? 'due' : 'through', p_through: due ? null : through}).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Saved. Payment is due when they first sign in.' : 'Saved. Founder through ' + fmtDate(through) + ' once they sign in.'); }).catch(e => toast((e && e.message) || 'Could not save.'));
+      else { pu.founder = true; pu.memDue = due; pu.memThrough = due ? '' : through; DB.save(); memberSheet(uid); toast('Saved.'); }
+      return; } }
     if (isLive() && isUuid(uid)) { rpc('coach_apply_membership', {p_user: uid, p_paid_through: due ? null : through, p_due_now: due}).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Membership added. Payment is due.' : 'Membership added through ' + fmtDate(through) + '.'); }).catch(e => toast(e.message)); return; }
     const cur = S.plans[uid]; if (cur && cur.id === 'founder' && cur.end >= t && !due) return toast('They already have an active membership. End it first to change the date.');
     S.plans[uid] = {id:'founder', start:t, end:due ? addDays(t, -1) : through, man:true};
@@ -3884,7 +3894,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215063607';
+const APP_VERSION = '20261215065000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
