@@ -35,6 +35,9 @@ Deno.serve(async (req) => {
         admin.from('plans').select('ends_on').eq('user_id', uid).not('stripe_subscription_id', 'is', null).gte('ends_on', today),
       ]);
       if (plan === 'founder') {
+        // Members imported from Vagaro keep their old price, so Coach Kwan starts their membership by hand.
+        const prof = await admin.from('profiles').select('imported').eq('id', uid).maybeSingle();
+        if (prof.data?.imported === 'vagaro') return json({ error: 'Please contact Coach Kwan to start your membership.' }, 400);
         if ((subs.data || []).length) return json({ error: 'You already have a monthly membership.' }, 400);
         const d = disc.data as { kind: string; pct: number | null; amount_cents: number | null; ends_on: string | null; months: number | null } | null;
         if (d && (!d.ends_on || d.ends_on >= today)) {
