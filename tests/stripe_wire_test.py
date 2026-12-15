@@ -40,7 +40,7 @@ async def run(b, w, h):
     # --- demo challenge sheet unchanged
     pg4 = await mk(b, w, h)
     await pg4.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.me='u1'; S.challenges.forEach(c=>{c.fee=2500; delete c.entries[S.me]}); render(); chPaySheet(S.challenges[0].id)"); await pg4.wait_for_timeout(200)
-    check(t + 'demo challenge sheet still simulated', 'Beta: no money' in await pg4.inner_text('#sheet'))
+    check(t + 'demo challenge sheet still simulated', 'Pay with Cash App Pay' in await pg4.inner_text('#sheet'))
     # --- coach promo form: months field
     pg5 = await mk(b, w, h)
     await pg5.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.me='coach'; S.promos=[]; render(); promoSheet('')"); await pg5.wait_for_timeout(250)
