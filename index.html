@@ -1505,7 +1505,7 @@ const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founder
 /* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
    Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
 /* TEMPORARY: Create account is shown but locked until Coach Kwan opens sign-ups. REMOVE (set true) when fully live. */
-const SIGNUPS_OPEN = /[?&]signups=1/.test(location.search);   /* ?signups=1 unlocks it for testing */
+const SIGNUPS_OPEN = true;   /* sign-ups open (Dec 15) */
 let IMPORT_UI = false; // Vagaro import button hidden for now; set true to restore
 let DISC_LIVE = true;   // member_discounts table applied Dec 5 2026
 const discOn = () => !isLive() || DISC_LIVE;
@@ -2367,7 +2367,7 @@ function login() {
   return `<div class="login lg"><a href="join/" style="display:block" aria-label="Back to the BetterMe Fitness home page"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></a><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
-    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>${SIGNUPS_OPEN ? '' : '<p class="mut sm" style="margin:-4px 0 0">New sign-ups open soon. Coach Kwan will let you know.</p>'}<fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit"${SIGNUPS_OPEN ? '' : ' disabled'}>
+    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div><fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit">
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
       <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
@@ -3410,7 +3410,6 @@ document.addEventListener('submit', e => {
     return;
   }
   if (f.id === 'signup') {
-    if (!SIGNUPS_OPEN) return toast('New sign-ups open soon.');
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
@@ -3879,7 +3878,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261214235500';
+const APP_VERSION = '20261215012500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
