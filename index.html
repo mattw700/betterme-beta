@@ -2574,6 +2574,15 @@ function promoSheet(id) {
     <label class="chk" for="pm-on"><input id="pm-on" name="on" type="checkbox" ${p.on ? 'checked' : ''}>Code is active</label>
     <button class="btn" type="submit">${id ? 'Save code' : 'Add code'}</button>${id ? `<button class="btn o" type="button" data-act="promodel" data-id="${esc(id)}" style="color:var(--red)">Delete code</button>` : ''}<button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
+function pendGiveCard(u) {
+  const gl = u.gifts || [];
+  return `<div class="lbl">Give at no charge</div><div class="card stack" style="margin-bottom:12px">
+    ${gl.length ? `<div class="mut sm" style="margin-bottom:-4px">Waiting for them</div>` + gl.map(g => `<div class="li" style="padding:6px 0"><div class="sp"><div style="font-weight:600">${esc((planById(g.plan) || {name: g.plan}).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><button class="btn o s" data-act="rmpendgift" data-u="${esc(u.id)}" data-id="${esc(g.id)}" style="color:var(--red)">Remove</button></div>`).join('') : ''}
+    <label class="f" for="pg-plan">Choose what to give<select id="pg-plan">${PLANS.filter(pl => pl.id !== 'founder').map(pl => `<option value="${pl.id}"${pl.id === 'dropin' ? ' selected' : ''}>${pl.name}</option>`).join('')}</select></label>
+    <label class="f" for="pg-note">Note${isDesk() ? '' : ', for your records'} (optional)<input id="pg-note" maxlength="300" autocomplete="off" placeholder="Why you're giving it"></label>
+    <button class="btn s" data-act="givepend" data-u="${esc(u.id)}">Give, no charge</button>
+    <p class="mut sm" style="margin:0">They have not signed in yet. It is added to their account the first time they sign in with this email. A trial's 5 days and a package's time to use it start then.</p></div>`;
+}
 function memCard(uid) {
   const t = today(), pu = S.users.find(x => x.id === uid && x.pending), due = pu ? !!pu.memDue : isDue(uid);
   return `<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
@@ -2633,7 +2642,7 @@ function fixEmailSheet(uid) {
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm em1">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · first charge ' + fmtDate(u.memThrough) + (u.disc ? discSuffix(u.disc) : '') : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) : ''}${dupCard(u)}${welcomeBlock(u)}
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · first charge ' + fmtDate(u.memThrough) + (u.disc ? discSuffix(u.disc) : '') : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) + pendGiveCard(u) : ''}${dupCard(u)}${welcomeBlock(u)}
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Delete User</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
@@ -2976,6 +2985,13 @@ document.addEventListener('click', e => {
     case 'rmpendmem': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending); if (!pu) break;
       if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: 'none'}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: 'none'})).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Membership removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
       else { pu.founder = false; pu.memDue = false; pu.memThrough = ''; pu.disc = null; DB.save(); memberSheet(d.u); toast('Membership removed.'); } break; }
+    case 'givepend': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending), el = document.getElementById('pg-plan'), nf = document.getElementById('pg-note'); if (!pu || !el) break;
+      const plan = el.value, note = nf ? nf.value.trim() : '', msg = planById(plan).name + ' will be added when ' + pu.name + ' first signs in.';
+      if (isLive()) rpc('add_imported_gift', {p_email: pu.email, p_plan: plan, p_note: note}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast(msg); }).catch(e => toast((e && e.message) || 'Could not save.'));
+      else { (pu.gifts = pu.gifts || []).push({id: 'g' + Date.now(), plan, note}); DB.save(); memberSheet(d.u); toast(msg); } break; }
+    case 'rmpendgift': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending); if (!pu) break;
+      if (isLive()) rpc('remove_imported_gift', {p_id: d.id}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
+      else { pu.gifts = (pu.gifts || []).filter(g => g.id !== d.id); DB.save(); memberSheet(d.u); toast('Removed.'); } break; }
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break;
       openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Delete ${esc(u.name)}?</div>
         <p class="mut sm" style="margin:0">This permanently deletes <b style="color:var(--ink)">${esc(u.name)}</b> (${esc(u.email)}) from Members. This can't be undone.</p>
@@ -3287,7 +3303,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
@@ -3303,6 +3319,7 @@ async function hydrate(force) {
       staff ? rpc('list_imported_members').catch(() => null) : null,
       staff ? rpc('imported_member_sources').catch(() => null) : null,
       S.me === 'coach' || superReal() ? rpc('imported_membership_details').catch(() => null) : null,
+      S.me === 'coach' ? rpc('imported_gift_list').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
@@ -3321,6 +3338,7 @@ async function hydrate(force) {
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', src: (Array.isArray(impsrc) && (impsrc.find(z => z.email === m.email) || {}).source) || 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
       if (Array.isArray(impms)) impms.forEach(z => { const u = S.users.find(y => y.id === 'imp:' + z.email); if (u) { u.founder = true; if (z.due_now) u.memDue = true; else if (z.paid_through) u.memThrough = z.paid_through; if (z.disc_kind) u.disc = {kind: z.disc_kind, val: z.disc_kind === 'pct' ? z.disc_pct : z.disc_amount_cents / 100, n: z.disc_months || 0}; } });
+      if (Array.isArray(gfl)) gfl.forEach(g => { const u = S.users.find(y => y.id === 'imp:' + g.email); if (u) (u.gifts = u.gifts || []).push({id: g.id, plan: g.plan_id, note: g.note || ''}); });
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
@@ -3922,7 +3940,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215093000';
+const APP_VERSION = '20261215021233';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
