@@ -1002,8 +1002,8 @@ const extraLeft = (p, d) => p && p.extra && p.extra.n > 0 && p.extra.end >= (d |
 function useCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits--; else if (p.extra) p.extra.n--; }
 function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits++; else if (p.extra) p.extra.n++; }
 const isDue = u => { const p = S.plans[u]; return !!(p && p.man && p.end < today()); };
-/* a membership Kwan set up by hand (no recurring payment yet): from 5 days before its end date, the member is asked to set up payment */
-const payNear = u => { const p = S.plans[u]; return !!(p && p.man && p.end >= today() && p.end <= addDays(today(), 5)); };
+/* a membership Kwan set up by hand (no recurring payment yet): the member is asked to set up payment from 5 days before its end date, or from first sign-in (pf) when Kwan set it up before they signed in */
+const payNear = u => { const p = S.plans[u]; return !!(p && p.man && p.end >= today() && (p.pf ? p.pf <= today() : p.end <= addDays(today(), 5))); };
 const dueMsg = 'Setup payment for membership to keep booking. Open the Shop and tap Join.';
 /* shared credits: a member with no credits of their own draws from the member Kwan linked them to */
 function sharedOwner(u, c) { const x = (S.shares || []).find(h => { const p = S.plans[h.owner]; return h.friend === u && p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial'; }); return x ? x.owner : null; }
@@ -3291,7 +3291,7 @@ async function hydrate(force) {
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
-      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000'),
+      q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing,prompt_from&order=created_at.desc&limit=2000').then(r => r || q('/plans?select=user_id,plan_id,starts_on,ends_on,credits,billing&order=created_at.desc&limit=2000')),
       rpc('class_counts').catch(() => null),
       q(staff ? '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at,imported,imported_at' : '/profiles?select=id,name,email,phone,role,avatar,super_user,gender,member_since,created_at&id=eq.' + x.uid),
       q('/videos?select=id,title,category,minutes,url,sort_order&order=sort_order.asc'),
@@ -3338,7 +3338,7 @@ async function hydrate(force) {
     }
     if (pls) {
       const t = today(), best = {};
-      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.billing === 'manual') row.man = true; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
+      pls.forEach(p => { const id = idMap[p.user_id]; if (!id) return; const row = {id: p.plan_id, start: p.starts_on, end: p.ends_on}; if (p.billing === 'manual') row.man = true; if (p.prompt_from) row.pf = p.prompt_from; if (p.credits !== null && p.credits !== undefined) row.credits = p.credits;
         const live = p.ends_on >= t, cur = best[id]; if (!cur || (live && !(cur.end >= t))) best[id] = row; });
       S.plans = best;
     }
@@ -3922,7 +3922,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215090500';
+const APP_VERSION = '20261215093000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
