@@ -1506,7 +1506,7 @@ const chFeeFor = (ch, u) => isFounder(u) ? Math.round(chFee(ch) * (100 - founder
 /* Coach discount on a member's monthly (Founder) membership. S.discounts[uid] = {kind:'pct'|'amt', val, n (months, 0 = to a date or no end), until (last day a monthly payment gets it; NEVER = no end), note, at}.
    Coach only: the webmaster never sees it. Separate from the Founder % off challenge fees, so the two never stack on the same charge. */
 /* TEMPORARY: Create account is shown but locked until Coach Kwan opens sign-ups. REMOVE (set true) when fully live. */
-const SIGNUPS_OPEN = /[?&]signups=1/.test(location.search);   /* ?signups=1 unlocks it for testing */
+const SIGNUPS_OPEN = true;   /* sign-ups open (Dec 15) */
 let IMPORT_UI = false; // Vagaro import button hidden for now; set true to restore
 let DISC_LIVE = true;   // member_discounts table applied Dec 5 2026
 const discOn = () => !isLive() || DISC_LIVE;
@@ -2368,7 +2368,7 @@ function login() {
   return `<div class="login lg"><a href="join/" style="display:block" aria-label="Back to the BetterMe Fitness home page"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></a><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
     <button class="btn full" type="button" data-act="signin">Sign in</button>
     <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
-    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div>${SIGNUPS_OPEN ? '' : '<p class="mut sm" style="margin:-4px 0 0">New sign-ups open soon. Coach Kwan will let you know.</p>'}<fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit"${SIGNUPS_OPEN ? '' : ' disabled'}>
+    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div><fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit">
       <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
       <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
       <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
@@ -2872,7 +2872,7 @@ document.addEventListener('click', e => {
   if (viewingAs() && !['tab', 'tab-reset', 'close', 'sview', 'kview', 'day', 'wk', 'chopen', 'member', 'peek', 'cmmore', 'loc', 'locs', 'locback', 'afilter', 'alerts', 'vcat', 'play', 'legal', 'guide', 'signout', 'viewas', 'vasheet', 'pick', 'bell', 'diag'].includes(d.act)) { toast('View only while viewing as someone else.'); return; }
   switch (d.act) {
     case 'vasheet': { const cl = S.users.filter(u => u.role === 'client' && u.live).slice(0, 40); openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">View as</div><button class="btn o" data-act="viewas" data-u="super">Webmaster</button><button class="btn o" data-act="viewas" data-u="coach">Coach Kwan</button>${cl.length ? '<p class="mut sm" style="margin:4px 0 0">Members (what they see)</p>' + cl.map(u => `<button class="btn o" data-act="viewas" data-u="${esc(u.id)}">${esc(u.name)}</button>`).join('') : '<p class="mut sm">No members yet.</p>'}<p class="mut sm" style="margin:0">Temporary super login. Full access as Webmaster or Coach; member screens are look-only.</p></div>`); break; }
-    case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); break; }
+    case 'viewas': { const t = S.users.find(u => u.id === d.u); if (!t || !superReal()) break; S.me = t.id; ui.tab = t.role === 'coach' ? 'today' : t.role === 'admin' ? 'schedule' : 'home'; ui.day = today(); closeSheet(); DB.save(); render(); if (isLive()) hydrate(true).catch(() => {}); break; }
     case 'backup': backupSheet(); break;
     case 'setupcopy': { const t = setupJSON(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Setup copied'), () => { const a = document.getElementById('setupin'); if (a) { a.value = t; a.select(); } toast('Copy it from the box'); }); break; }
     case 'setupfile': { const b = new Blob([setupJSON()], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'betterme-setup.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); break; }
@@ -3282,7 +3282,7 @@ async function hydrate(force) {
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null,
-      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : null,   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
+      self.role === 'coach' ? q('/purchases?select=*&order=created_at.desc&limit=5000') : self.role === 'client' ? q('/purchases?select=*&user_id=eq.' + self.uid + '&order=created_at.desc&limit=500') : null,   /* a member only ever gets their own rows */   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
       staff ? q('/class_templates?select=id,dow,name,description,cap&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name,cap&active=eq.true&order=dow.asc')) : null
     ]);
     if (Array.isArray(tpl) && tpl.length) S.std = tpl.map(t => ({id: t.id, dow: t.dow, name: t.name, desc: t.description || '', cap: t.cap || 40}));
@@ -3331,6 +3331,8 @@ async function hydrate(force) {
   } finally { hyBusy = false; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isLive()) hydrate().catch(() => {}); });
+/* keep an open app fresh: bookings made by others show up within a minute (not while a sheet is open or someone is typing) */
+setInterval(() => { try { if (document.hidden || !isLive() || !sb.sess() || !S.me) return; if (sheet.classList.contains('on')) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; hydrate(true).catch(() => {}); } catch (e) {} }, 45000);
 /* Sign-in link fallback: until our own email sending is set up, Supabase emails a link that returns here with the session in the address. */
 function mailDone(title, body) {
   const app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -3411,7 +3413,6 @@ document.addEventListener('submit', e => {
     return;
   }
   if (f.id === 'signup') {
-    if (!SIGNUPS_OPEN) return toast('New sign-ups open soon.');
     const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
     if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
@@ -3880,7 +3881,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215013000';
+const APP_VERSION = '20261215045500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
