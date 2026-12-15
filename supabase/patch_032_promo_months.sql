@@ -1,4 +1,5 @@
 -- patch_032: promo codes can last a number of monthly payments; checkout records which code/discount a purchase used.
+-- Also: record_refund (webhook) marks refunds on the purchase and alerts Kwan.
 -- Run in Supabase > SQL Editor. Rollback: patch_032_rollback.sql. Safe to re-run.
 --  * promos.months: for percent/dollar codes on the monthly Founder Membership, how many monthly payments get the discount
 --    (1 = first payment only, up to 24). One-time purchases (packages, drop-in, trial) just use it once.
@@ -12,6 +13,8 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 alter table public.purchases add column if not exists promo_code text;
 alter table public.purchases add column if not exists discount_cents int;
+-- refunds Kwan makes in Stripe (total refunded on the payment, in cents); filled in by the Stripe webhook
+alter table public.purchases add column if not exists refunded_cents int not null default 0;
 
 create or replace function public.coach_save_promo(p_id uuid, p_code text, p_percent int, p_amount_cents int, p_credits int, p_expires date, p_max_uses int, p_active boolean, p_months int) returns uuid
 language plpgsql security definer set search_path = public as $$
@@ -49,3 +52,21 @@ begin
 end $$;
 revoke all on function public.record_promo_use(text, uuid, uuid, text, int) from public, anon, authenticated;
 grant execute on function public.record_promo_use(text, uuid, uuid, text, int) to service_role;
+
+-- Stripe webhook, when a payment is refunded in Stripe: show it on the purchase and tell Kwan. p_refs = the Stripe ids this payment may be stored under.
+-- Credits and plans are NOT taken back automatically; Kwan ends a plan from Members if he wants to.
+create or replace function public.record_refund(p_refs text[], p_refunded_cents int) returns json
+language plpgsql security definer set search_path = public as $$
+declare pu purchases; who text; nm text;
+begin
+  select * into pu from purchases where stripe_ref = any(p_refs) order by created_at desc limit 1;
+  if not found then return json_build_object('ok', false, 'reason', 'no purchase for that payment'); end if;
+  if coalesce(p_refunded_cents, 0) <= pu.refunded_cents then return json_build_object('ok', true, 'duplicate', true); end if;
+  update purchases set refunded_cents = p_refunded_cents where id = pu.id;
+  select name into who from profiles where id = pu.user_id;
+  nm := case pu.plan_id when 'founder' then 'Founder Membership' when 'trial' then '5 Day Intro Trial' when 'dropin' then 'Drop-in Class' when 'pack8' then '8 Class Package' when 'pack12' then '12 Class Package' else 'purchase' end;
+  perform notify(coach_id(), 'sale', coalesce(nullif(btrim(who), ''), 'A member') || ' was refunded $' || to_char((p_refunded_cents - pu.refunded_cents) / 100.0, 'FM999990.00') || ' (' || nm || '). Their classes and plan are unchanged.');
+  return json_build_object('ok', true);
+end $$;
+revoke all on function public.record_refund(text[], int) from public, anon, authenticated;
+grant execute on function public.record_refund(text[], int) to service_role;

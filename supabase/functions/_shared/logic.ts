@@ -135,6 +135,7 @@ export type Action =
   | { kind: 'challenge'; sessionId: string; userId: string; challengeId: string; amount: number; paymentIntent: string | null }
   | { kind: 'renew'; invoiceId: string; subscription: string; amount: number; periodEnd: number | null }
   | { kind: 'failed'; subscription: string }
+  | { kind: 'refund'; paymentIntent: string | null; invoice: string | null; refunded: number }
   | { kind: 'ignore'; why: string };
 
 // deno-lint-ignore no-explicit-any
@@ -164,6 +165,11 @@ export function decide(event: { type: string; data: { object: any } }): Action {
     if (o.billing_reason !== 'subscription_cycle') return { kind: 'ignore', why: 'first invoice is handled by checkout' };
     const sub = invoiceSubscription(o);
     return sub ? { kind: 'failed', subscription: sub } : { kind: 'ignore', why: 'no subscription' };
+  }
+  if (event.type === 'charge.refunded') {
+    const pi = typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent?.id ?? null;
+    const inv = typeof o.invoice === 'string' ? o.invoice : o.invoice?.id ?? null;
+    return { kind: 'refund', paymentIntent: pi, invoice: inv, refunded: o.amount_refunded ?? 0 };
   }
   return { kind: 'ignore', why: 'event not used' };
 }

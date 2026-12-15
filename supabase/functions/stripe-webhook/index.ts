@@ -74,6 +74,23 @@ Deno.serve(async (req) => {
         const { error } = await admin.rpc('renew_membership', { p_sub: act.subscription, p_ends_on: ends, p_ref: act.invoiceId, p_amount_cents: act.amount });
         if (error) throw error;
       }
+    } else if (act.kind === 'refund') {
+      // Kwan refunded a payment in Stripe: find the purchase (stored under the Checkout session id, or the invoice id for renewals) and mark it
+      const refs: string[] = [];
+      if (act.invoice) refs.push(act.invoice);
+      if (act.paymentIntent) {
+        const l = await stripe.checkout.sessions.list({ payment_intent: act.paymentIntent, limit: 1 });
+        if (l.data[0]) refs.push(l.data[0].id);
+      }
+      if (act.invoice && refs.length < 2) {
+        const inv = await stripe.invoices.retrieve(act.invoice) as unknown as { subscription?: string | { id: string } | null; parent?: { subscription_details?: { subscription?: string } } };
+        const sid = typeof inv.subscription === 'string' ? inv.subscription : inv.subscription?.id ?? inv.parent?.subscription_details?.subscription;
+        if (sid) { const l = await stripe.checkout.sessions.list({ subscription: sid, limit: 1 }); if (l.data[0]) refs.push(l.data[0].id); }
+      }
+      if (refs.length) {
+        const { error } = await admin.rpc('record_refund', { p_refs: refs, p_refunded_cents: act.refunded });
+        if (error) throw error;
+      }
     } else if (act.kind === 'failed') {
       const { error } = await admin.rpc('stripe_payment_failed', { p_sub: act.subscription });
       if (error) throw error;

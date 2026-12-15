@@ -1366,14 +1366,14 @@ function toggles(list) {
 }
 const pushCard = () => { if (isDesk()) return ''; const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
 /* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
-const billRows = u => [...S.sales.filter(x => x.u === u).map(x => ({at:x.at, plan:x.plan, amount:+x.amount || 0, method:x.method || '', gift:false})),
+const billRows = u => [...S.sales.filter(x => x.u === u).map(x => ({at:x.at, plan:x.plan, amount:+x.amount || 0, method:x.method || '', gift:false, ref:+x.ref || 0})),
   ...(S.gifts || []).filter(g => g.u === u).map(g => ({at:g.at, plan:g.plan, amount:0, method:'Gift from Coach Kwan', gift:true}))].sort((p, q) => q.at - p.at);
 function billCard(u) {
-  const rows = billRows(u), paid = rows.filter(r => !r.gift), total = paid.reduce((a, r) => a + r.amount, 0), N = 6, all = !!ui.billAll;
+  const rows = billRows(u), paid = rows.filter(r => !r.gift), total = paid.reduce((a, r) => a + r.amount - (r.ref || 0), 0), N = 6, all = !!ui.billAll;
   if (!rows.length) return '<div class="card bill"><div class="empty sm" style="padding:6px 0;text-align:center"><b style="font-weight:600;color:#fff">No purchases yet</b><div class="mut sm" style="margin-top:2px">When you buy a membership or class package, it shows up here.</div></div></div>';
   const shown = all ? rows : rows.slice(0, N);
   return `<div class="card bill"><div class="billtop"><div><div class="mut sm">Total paid</div><div class="hd" style="font-size:26px">$${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div></div><div class="mut sm" style="text-align:right">${paid.length} purchase${paid.length === 1 ? '' : 's'}${rows.length > paid.length ? '<br>' + (rows.length - paid.length) + ' gift' + (rows.length - paid.length === 1 ? '' : 's') : ''}</div></div>` +
-    shown.map(r => `<div class="li bill-row"><div class="sp"><div class="bn">${esc(planById(r.plan).name)}</div><div class="mut sm">${esc(new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}))}${r.method ? ' · ' + esc(r.method) : ''}</div></div>${r.gift ? '<span class="pill g">Free</span>' : `<div class="hd bamt">${money(r.amount)}</div>`}</div>`).join('') +
+    shown.map(r => `<div class="li bill-row"><div class="sp"><div class="bn">${esc(planById(r.plan).name)}</div><div class="mut sm">${esc(new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}))}${r.method ? ' · ' + esc(r.method) : ''}</div></div>${r.gift ? '<span class="pill g">Free</span>' : `<div class="hd bamt">${money(r.amount)}${r.ref ? `<div class="mut sm" style="font-family:inherit;font-weight:400;font-size:13px">${r.ref >= r.amount ? 'Refunded' : 'Refunded ' + money(r.ref)}</div>` : ''}</div>`}</div>`).join('') +
     (rows.length > N ? `<button class="btn o s full" data-act="billall" style="margin:10px 0 4px">${all ? 'Show fewer' : 'Show all (' + rows.length + ')'}</button>` : '') + '</div>';
 }
 /* Founder renewal = Member Since + 30 days, rolled forward in 30-day steps to the next one that is not in the past */
@@ -3320,7 +3320,7 @@ async function hydrate(force) {
       S.plans = best;
     }
     if (Array.isArray(lks)) S.myShares = {out: lks.filter(r => r.dir === 'out').map(r => ({id: r.other_id, name: r.other_name, email: r.other_email})), in: lks.filter(r => r.dir === 'in').map(r => ({id: r.other_id, name: r.other_name, credits: r.credits}))};
-    if (Array.isArray(pur)) S.sales = pur.map(r => ({u: idMap[r.user_id] || null, plan: r.plan_id, amount: (+r.amount_cents || 0) / 100, method: r.method || '', at: Date.parse(r.created_at) || 0, promo: r.promo_code || '', disc: (+r.discount_cents || 0) / 100}));
+    if (Array.isArray(pur)) S.sales = pur.map(r => ({u: idMap[r.user_id] || null, plan: r.plan_id, amount: (+r.amount_cents || 0) / 100, method: r.method || '', at: Date.parse(r.created_at) || 0, promo: r.promo_code || '', disc: (+r.discount_cents || 0) / 100, ref: (+r.refunded_cents || 0) / 100}));
     if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, cr: r.credits_off, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active, months: r.months || 1}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
     if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
@@ -3886,7 +3886,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215050405';
+const APP_VERSION = '20261215050800';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
