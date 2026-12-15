@@ -19,7 +19,12 @@ async def main():
         u = r.request.url; path = u.split('supabase.co')[1]; post = r.request.post_data; calls.append((path, post))
         body = '[]' if 'rest/v1' in u else '{}'
         if 'rpc/list_imported_members' in path: body = json.dumps(store)
-        if 'rpc/imported_memberships' in path: body = json.dumps([dict(email=e, **v) for e, v in mem.items()])
+        if 'rpc/imported_membership_details' in path: body = json.dumps([{**{'email': e, 'disc_kind': None, 'disc_pct': None, 'disc_amount_cents': None, 'disc_months': None}, **v} for e, v in mem.items()])
+        if 'rpc/set_imported_discount' in path:
+          a = json.loads(post)
+          if a['p_email'] in mem:
+            m = mem[a['p_email']]; m.update({'disc_kind': a['p_kind'] if a['p_kind'] != 'none' else None, 'disc_pct': int(a['p_val']) if a['p_kind'] == 'pct' else None, 'disc_amount_cents': round(a['p_val'] * 100) if a['p_kind'] == 'amt' else None, 'disc_months': a.get('p_months')})
+          body = 'null'
         if 'rpc/set_imported_membership' in path:
           a = json.loads(post)
           if a['p_kind'] == 'none': mem.pop(a['p_email'], None)
@@ -41,11 +46,15 @@ async def main():
       check(pre + ' starts as No Active Membership', 'No Active Membership' in st, st[:300])
       if SH: await pg.screenshot(path=f'{SH}/pm_form_{pre}.png')
       thr = (datetime.date.today() + datetime.timedelta(days=20)).isoformat()
-      await pg.evaluate(f"document.getElementById('am-date').value='{thr}'"); await pg.evaluate("document.getElementById('applymem').requestSubmit()"); await pg.wait_for_timeout(900)
+      await pg.evaluate(f"document.getElementById('am-date').value='{thr}'"); await pg.select_option('select[name=dk]', 'pct'); await pg.fill('input[name=dv]', '15'); await pg.fill('input[name=dm]', '3'); await pg.evaluate("document.getElementById('applymem').requestSubmit()"); await pg.wait_for_timeout(900)
       sc = [c for c in calls if 'rpc/set_imported_membership' in c[0]]
       check(pre + ' saves paid-through via RPC', sc and json.loads(sc[-1][1]) == {'p_email': 'old@x.com', 'p_kind': 'through', 'p_through': thr}, sc)
+      dc = [c for c in calls if 'rpc/set_imported_discount' in c[0]]
+      check(pre + ' saves 15% x3 discount via RPC', dc and json.loads(dc[-1][1]) == {'p_email': 'old@x.com', 'p_kind': 'pct', 'p_val': 15, 'p_months': 3, 'p_note': None}, dc)
       st = await pg.evaluate("document.body.innerText")
-      check(pre + ' sheet shows paid through, after reload', 'paid through' in st.lower() and 'Remove membership' in st, st[:400])
+      check(pre + ' sheet shows discount', '15% off for 3 months' in st, st[:500])
+      st = await pg.evaluate("document.body.innerText")
+      check(pre + ' sheet shows paid through, after reload', 'first charge' in st.lower() and 'Remove membership' in st, st[:400])
       if SH: await pg.screenshot(path=f'{SH}/pm_saved_{pre}.png')
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
       row = await pg.evaluate("[...document.querySelectorAll('[data-act=member]')].map(b=>b.innerText).join('|')")
@@ -56,6 +65,8 @@ async def main():
       check(pre + ' payment due now saves', json.loads(sc[-1][1])['p_kind'] == 'due', sc[-1])
       await pg.evaluate("document.querySelector('[data-act=rmpendmem]').click()"); await pg.wait_for_timeout(900)
       st = await pg.evaluate("document.body.innerText")
+      dc = [c for c in calls if 'rpc/set_imported_discount' in c[0]]
+      check(pre + ' remove membership also clears discount', json.loads(dc[-1][1])['p_kind'] == 'none', dc[-1])
       check(pre + ' remove membership works', json.loads([c for c in calls if 'rpc/set_imported_membership' in c[0]][-1][1])['p_kind'] == 'none' and 'No Active Membership' in st, st[:300])
       ov = await pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
       check(pre + ' no sideways scroll', not ov)

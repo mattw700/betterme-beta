@@ -26,6 +26,7 @@ export type CheckoutInput = {
   legal: { waiver: string; terms: string };
   promo?: Promo | null;
   memberDiscount?: MemberDiscount | null;
+  trial?: { end: number; days: number } | null;   // first charge date: Stripe trial_end (unix seconds) and days from today. Founder plan only.
   challenge?: { id: string; title: string; cents: number } | null;   // plan 'chal:<id>': cents already includes the Founder discount
 };
 export type Coupon = { percent_off?: number; amount_off?: number; currency?: string; duration: 'once' | 'repeating' | 'forever'; duration_in_months?: number };
@@ -85,6 +86,11 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
       if (n > 1) coupon.duration_in_months = n;
     } else cents -= off;
   }
+  const trial = monthly && i.trial && i.trial.days > 0 ? i.trial : null;
+  if (trial && coupon && coupon.duration !== 'forever') {
+    // A Stripe coupon lasts for months from the day it is applied, and the free days before the first charge use some of them.
+    coupon = { ...coupon, duration: 'repeating', duration_in_months: (coupon.duration === 'repeating' ? coupon.duration_in_months || 1 : 1) + Math.floor(trial.days / 30) };
+  }
   const base = i.siteUrl.replace(/\/$/, '');
   const product = { name: 'BetterMe Fitness \u00b7 ' + name };
   const common = {
@@ -95,7 +101,7 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
     allow_promotion_codes: false,
   };
   if (monthly) {
-    return { coupon, params: { ...common, mode: 'subscription', subscription_data: { metadata: meta },
+    return { coupon, params: { ...common, mode: 'subscription', subscription_data: trial ? { metadata: meta, trial_end: trial.end } : { metadata: meta },
       line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, recurring: { interval: 'month' }, product_data: product } }] } };
   }
   return { params: { ...common, mode: 'payment', payment_intent_data: { metadata: meta },

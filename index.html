@@ -1002,7 +1002,9 @@ const extraLeft = (p, d) => p && p.extra && p.extra.n > 0 && p.extra.end >= (d |
 function useCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits--; else if (p.extra) p.extra.n--; }
 function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !== undefined) p.credits++; else if (p.extra) p.extra.n++; }
 const isDue = u => { const p = S.plans[u]; return !!(p && p.man && p.end < today()); };
-const dueMsg = 'Your membership payment is due. Open the Shop to pay, then you can book again.';
+/* a membership Kwan set up by hand (no recurring payment yet): from 5 days before its end date, the member is asked to set up payment */
+const payNear = u => { const p = S.plans[u]; return !!(p && p.man && p.end >= today() && p.end <= addDays(today(), 5)); };
+const dueMsg = 'Setup payment for membership to keep booking. Open the Shop and tap Join.';
 /* shared credits: a member with no credits of their own draws from the member Kwan linked them to */
 function sharedOwner(u, c) { const x = (S.shares || []).find(h => { const p = S.plans[h.owner]; return h.friend === u && p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial'; }); return x ? x.owner : null; }
 function cover(u, c) {
@@ -1157,8 +1159,9 @@ function calHead(){
 
 /* ---------- client screens ---------- */
 function dueBanner() {
-  const u = me(); if (!u || u.role !== 'client' || !isDue(u.id)) return '';
-  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px" role="status"><div class="sp"><div style="font-weight:600;color:var(--red)">Payment due</div><div class="mut sm">Pay to keep booking.</div></div><button class="btn s" data-act="checkout" data-p="founder">Pay now</button></div>`;
+  const u = me(); if (!u || u.role !== 'client' || !(isDue(u.id) || payNear(u.id))) return '';
+  const p = S.plans[u.id], due = isDue(u.id);
+  return `<div class="card row" style="border-color:var(--red);margin-bottom:12px" role="status"><div class="sp"><div style="font-weight:600;color:var(--red)">Setup payment for membership</div><div class="mut sm">${due ? 'Set it up to keep booking.' : 'Your first charge is ' + fmtDate(p.end) + '. Set it up to keep booking after that.'}</div></div><button class="btn s" data-act="checkout" data-p="founder">Set up</button></div>`;
 }
 function redeemCard() {
   const u = me(); if (!u || u.role !== 'client' || ui.tab === 'shopprev') return '';
@@ -2412,6 +2415,7 @@ function checkoutSheet(id) {
   const p = planById(id);
   openSheet(`<div class="hd" style="font-size:24px">Checkout</div>
     <div class="card row" style="margin:12px 0"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div style="text-align:right">${id === 'founder' && founderPriceFor(S.me) < priceOf(id) ? `<div class="mut sm"><s>${money(priceOf(id))}</s> · ${discLabel(discOf(S.me))}</div>` : ''}<div class="hd" style="font-size:24px;color:var(--red)">${money(id === 'founder' ? founderPriceFor(S.me) : priceOf(id))}</div></div></div>
+    ${id === 'founder' && S.plans[S.me] && S.plans[S.me].man && S.plans[S.me].end >= addDays(today(), 3) ? `<p class="sm" style="margin:0 0 10px">Your first monthly charge is ${fmtDate(S.plans[S.me].end)}. Nothing is charged before then.</p>` : ''}
     ${isLive() ? `<label class="f" for="co-promo" style="margin:0 0 10px">Promo code (optional)<input id="co-promo" autocomplete="off" autocapitalize="characters" maxlength="20" style="text-transform:uppercase;letter-spacing:.06em"></label><div class="stack"><button class="btn" data-act="pay" data-p="${id}" data-m="">Continue to secure checkout</button>
     <button class="btn o" data-act="close" style="border:0">Not now</button></div>
     <p class="mut sm">You pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>` : `<div class="stack"><button class="btn w" data-act="pay" data-p="${id}" data-m="Apple Pay">Pay with Apple Pay</button>
@@ -2566,9 +2570,10 @@ function memCard(uid) {
   return `<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
     ${due ? '<div class="sm" style="color:var(--red);font-weight:600">Payment is due. They can\'t book until they pay or you set a new date.</div>' : ''}
     <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
-    <label class="f amdate" for="am-date">Paid through (last day they can book)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${addDays(t, 30)}"></label>
+    <label class="f amdate" for="am-date">${pu ? 'First charge date (they can book through this day)' : 'Paid through (last day they can book)'}<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${pu && pu.memThrough ? pu.memThrough : addDays(t, 30)}"></label>
+    ${pu ? `<div class="f amdate"><span id="am-dk-l">Monthly discount <span class="optional">Optional</span></span><div class="row" style="gap:8px"><select name="dk" aria-labelledby="am-dk-l"><option value="none"${!pu.disc ? ' selected' : ''}>None</option><option value="pct"${pu.disc && pu.disc.kind === 'pct' ? ' selected' : ''}>Percent off</option><option value="amt"${pu.disc && pu.disc.kind === 'amt' ? ' selected' : ''}>Dollars off</option></select><input name="dv" type="number" inputmode="decimal" min="1" step="any" placeholder="Amount" aria-label="Discount amount" value="${pu.disc ? pu.disc.val : ''}"><input name="dm" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="Months" aria-label="Number of months, blank for no end" value="${pu.disc && pu.disc.n ? pu.disc.n : ''}"></div><span class="mut sm">Months: blank keeps it until you remove it. Starts with their first charge.</span></div>` : ''}
     <button class="btn s" type="submit">${pu ? (pu.memDue || pu.memThrough ? 'Change Founder Membership' : 'Apply Founder Membership') : 'Apply Founder Membership'}</button>${pu && (pu.memDue || pu.memThrough || pu.founder) ? `<button class="btn o s" type="button" data-act="rmpendmem" data-u="${esc(uid)}" style="color:var(--red)">Remove membership</button>` : ''}
-    ${pu ? '<p class="mut sm" style="margin:0">They have not signed in yet. This starts the first time they sign in with this email.</p>' : ''}<p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
+    ${pu ? '<p class="mut sm" style="margin:0">They have not signed in yet. This starts the first time they sign in with this email. They are asked to set up payment for the membership, and billing starts on the first charge date (at least 3 days away; sooner and they pay at sign-up).</p>' : ''}<p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their next charge is due. They book until then, then you get an alert and they must pay in the app.</p></form>`;
 }
 const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
 /* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
@@ -2619,7 +2624,7 @@ function fixEmailSheet(uid) {
 function memberHTML(uid, tabs) {
   const u = S.users.find(x => x.id === uid); if (!u) return '';
   if (u.pending) return `<div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div><div class="mut sm em1">${esc(u.email)}</div>${isLive() ? '<div class="mut sm">Last login: never</div>' : ''}${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).length ? `<div class="mut sm">${[GENDERS[u.gender], sinceTxt(u) && 'Member since ' + sinceTxt(u)].filter(Boolean).join(' · ')}</div>` : ''}${u.phone && me().role === 'coach' ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
-    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · paid through ' + fmtDate(u.memThrough) : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) : ''}${dupCard(u)}${welcomeBlock(u)}
+    <div class="card" style="margin:12px 0"><div class="mut sm">Membership</div><div style="font-weight:600">${u.memDue ? 'Founder Member · payment due when they sign in' : u.memThrough ? 'Founder Member · first charge ' + fmtDate(u.memThrough) + (u.disc ? ' · ' + (u.disc.kind === 'pct' ? u.disc.val + '% off' : money(u.disc.val) + ' off') + (u.disc.n ? ' for ' + u.disc.n + ' month' + (u.disc.n === 1 ? '' : 's') : '') : '') : u.founder ? 'Founder Member · renews ' + fmtDate(renewOf(u.since)) : 'No Active Membership'}</div><div class="mut sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${u.src === 'added' ? 'Added to Members.' : 'Imported from Vagaro.'} Hasn't signed in yet.${welcomedAt(u) ? '' : ' Not emailed yet.'} ${u.founder ? 'Their Founder membership shows on their account when they first sign in with this email. ' : ''}</div></div>${S.me === 'coach' ? memCard(uid) : ''}${dupCard(u)}${welcomeBlock(u)}
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Delete User</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
@@ -2824,7 +2829,7 @@ function render0() {
   if (PAY_RET) setTimeout(payRet, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
   if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !isDesk() && !sheet.classList.contains('on')) setupSheet();
-  if (u.role === 'client' && !viewingAs() && isDue(u.id) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Membership payment due</div><p class="mut" style="margin:0">Your Founder Membership payment was due ${fmtDate(addDays(S.plans[u.id].end, 1))}. Pay now to keep booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="founder">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
+  if (u.role === 'client' && !viewingAs() && (isDue(u.id) || payNear(u.id)) && !ui.dueAsked && !sheet.classList.contains('on')) { ui.dueAsked = true; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Setup payment for membership</div><p class="mut" style="margin:0">${isDue(u.id) ? 'Your Founder Membership payment was due ' + fmtDate(addDays(S.plans[u.id].end, 1)) + '. Set up recurring payments to keep booking classes. You can close this and look around, but you can\'t book until it\'s set up.' : 'Your first monthly charge is ' + fmtDate(S.plans[u.id].end) + '. Set up recurring payments now to keep booking classes after that date.'}</p><button class="btn" data-act="checkout" data-p="founder">Setup payment for membership</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
 }
 try { matchMedia(DESK_Q).addEventListener('change', () => { if (me()) render(); }); } catch (e) {}
 let tt;
@@ -2960,8 +2965,8 @@ document.addEventListener('click', e => {
       if (e.target.closest('button')) e.target.closest('button').disabled = true; toast('Sending…');
       sb.authed('/functions/v1/send-welcome', {method: 'POST', body: JSON.stringify({email: em})}).then(r => { done(Date.parse(r && r.sent_at) || Date.now()); toast('Welcome email sent to ' + em + '.'); }).catch(err => { toast(err.message || 'Could not send. Try again.'); memberSheet(u.id); }); break; }
     case 'rmpendmem': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending); if (!pu) break;
-      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: 'none'}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Membership removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
-      else { pu.founder = false; pu.memDue = false; pu.memThrough = ''; DB.save(); memberSheet(d.u); toast('Membership removed.'); } break; }
+      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: 'none'}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: 'none'})).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Membership removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
+      else { pu.founder = false; pu.memDue = false; pu.memThrough = ''; pu.disc = null; DB.save(); memberSheet(d.u); toast('Membership removed.'); } break; }
     case 'rmimp': { const u = S.users.find(x => x.id === d.u); if (!u || !u.pending || (S.me !== 'coach' && S.me !== 'admin' && !superReal())) break;
       openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div><div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Delete ${esc(u.name)}?</div>
         <p class="mut sm" style="margin:0">This permanently deletes <b style="color:var(--ink)">${esc(u.name)}</b> (${esc(u.email)}) from Members. This can't be undone.</p>
@@ -3127,7 +3132,7 @@ const sb = {
   async call(path, opt) {
     let r; try { r = await fetch(SB.url + path, Object.assign({}, opt, {headers: Object.assign({apikey: SB.key, 'Content-Type': 'application/json'}, opt && opt.headers)})); } catch (e) { throw new Error("Can't reach sign-in. Check your connection and try again."); }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) { const m = (j && (j.msg || j.error_description || j.message)) || ('Something went wrong (' + r.status + ')'); throw new Error(/captcha/i.test(m) ? "We couldn't confirm you're a person. Refresh the page and try again." : m); }
+    if (!r.ok) { const m = (j && (j.msg || j.error_description || j.message || j.error)) || ('Something went wrong (' + r.status + ')'); throw new Error(/captcha/i.test(m) ? "We couldn't confirm you're a person. Refresh the page and try again." : m); }
     return j;
   },
   async pwLogin(email, password) {
@@ -3288,7 +3293,7 @@ async function hydrate(force) {
       DISC_LIVE ? q('/member_discounts?select=user_id,kind,pct,amount_cents,ends_on,months,note,created_at') : null,
       staff ? rpc('list_imported_members').catch(() => null) : null,
       staff ? rpc('imported_member_sources').catch(() => null) : null,
-      S.me === 'coach' || superReal() ? rpc('imported_memberships').catch(() => null) : null,
+      S.me === 'coach' || superReal() ? rpc('imported_membership_details').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
@@ -3306,7 +3311,7 @@ async function hydrate(force) {
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', src: (Array.isArray(impsrc) && (impsrc.find(z => z.email === m.email) || {}).source) || 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
-      if (Array.isArray(impms)) impms.forEach(z => { const u = S.users.find(y => y.id === 'imp:' + z.email); if (u) { u.founder = true; if (z.due_now) u.memDue = true; else if (z.paid_through) u.memThrough = z.paid_through; } });
+      if (Array.isArray(impms)) impms.forEach(z => { const u = S.users.find(y => y.id === 'imp:' + z.email); if (u) { u.founder = true; if (z.due_now) u.memDue = true; else if (z.paid_through) u.memThrough = z.paid_through; if (z.disc_kind) u.disc = {kind: z.disc_kind, val: z.disc_kind === 'pct' ? z.disc_pct : z.disc_amount_cents / 100, n: z.disc_months || 0}; } });
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
@@ -3480,8 +3485,12 @@ document.addEventListener('submit', e => {
     const uid = v.uid, due = !!v.due, through = String(v.through || ''), t = today();
     if (!due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
     { const pu = S.users.find(x => x.id === uid && x.pending); if (pu) {
-      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: due ? 'due' : 'through', p_through: due ? null : through}).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Saved. Payment is due when they first sign in.' : 'Saved. Founder through ' + fmtDate(through) + ' once they sign in.'); }).catch(e => toast((e && e.message) || 'Could not save.'));
-      else { pu.founder = true; pu.memDue = due; pu.memThrough = due ? '' : through; DB.save(); memberSheet(uid); toast('Saved.'); }
+      const dk = v.dk === 'pct' || v.dk === 'amt' ? v.dk : 'none', dv = parseFloat(v.dv), dm = v.dm ? parseInt(v.dm, 10) : null;
+      if (dk !== 'none' && !(dv > 0)) return toast('Enter the discount amount.');
+      if (dk === 'pct' && (dv < 1 || dv > 99 || dv !== Math.floor(dv))) return toast('Percent must be a whole number from 1 to 99.');
+      if (dm !== null && !(dm >= 1 && dm <= 24)) return toast('Months must be 1 to 24, or blank.');
+      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: due ? 'due' : 'through', p_through: due ? null : through}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: dk, p_val: dk === 'none' ? null : dv, p_months: dk === 'none' ? null : dm, p_note: null})).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Saved. Payment is due when they first sign in.' : 'Saved. Founder through ' + fmtDate(through) + ' once they sign in.'); }).catch(e => toast((e && e.message) || 'Could not save.'));
+      else { pu.founder = true; pu.memDue = due; pu.memThrough = due ? '' : through; pu.disc = dk === 'none' ? null : {kind: dk, val: dv, n: dm || 0}; DB.save(); memberSheet(uid); toast('Saved.'); }
       return; } }
     if (isLive() && isUuid(uid)) { rpc('coach_apply_membership', {p_user: uid, p_paid_through: due ? null : through, p_due_now: due}).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Membership added. Payment is due.' : 'Membership added through ' + fmtDate(through) + '.'); }).catch(e => toast(e.message)); return; }
     const cur = S.plans[uid]; if (cur && cur.id === 'founder' && cur.end >= t && !due) return toast('They already have an active membership. End it first to change the date.');
@@ -3899,7 +3908,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261215064915';
+const APP_VERSION = '20261215075500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

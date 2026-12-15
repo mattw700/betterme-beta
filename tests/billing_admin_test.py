@@ -32,12 +32,12 @@ async def main():
       check(f'{w}: coach alert created', await pg.evaluate("S.notices.some(n=>n.to==='coach'&&n.kind==='due')"))
       # member side
       await pg.evaluate(f"S.me='{uid}'; S.signs=S.signs||{{}}; ui.tab='home'; ui.dueAsked=false; render()"); await pg.wait_for_timeout(300)
-      check(f'{w}: pay prompt sheet', 'Membership payment due' in await pg.evaluate("document.body.innerText"))
+      check(f'{w}: pay prompt sheet', 'Setup payment for membership' in await pg.evaluate("document.body.innerText"))
       await pg.screenshot(path=f'{SHOTS}/duesheet_{w}.png')
       await pg.evaluate("closeSheet()")
-      check(f'{w}: home banner', 'Pay now' in await pg.evaluate("document.getElementById('main').innerText"))
+      check(f'{w}: home banner', 'Setup payment for membership' in await pg.evaluate("document.getElementById('main').innerText"))
       r=await pg.evaluate(f"cover('{uid}', S.classes.find(c=>c.date>=today()))")
-      check(f'{w}: booking blocked while due', r['ok'] is False and 'payment is due' in r['why'], r)
+      check(f'{w}: booking blocked while due', r['ok'] is False and 'Setup payment' in r['why'], r)
       await pg.screenshot(path=f'{SHOTS}/memhome_{w}.png')
       # paid through future: can book
       await pg.evaluate(f"S.me='coach'; S.plans['{uid}']={{id:'founder',start:today(),end:addDays(today(),20),man:true}}")
