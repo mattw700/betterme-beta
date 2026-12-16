@@ -38,7 +38,9 @@ Deno.serve(async (req) => {
       if (plan === 'founder') {
         // Members imported from Vagaro keep their old price, so Coach Kwan starts their membership by hand.
         const prof = await admin.from('profiles').select('imported').eq('id', uid).maybeSingle();
-        if (prof.data?.imported === 'vagaro') return json({ error: 'Please contact Coach Kwan to start your membership.' }, 400);
+        // ...unless Kwan already set up their membership in the app (payment due / first charge date): then they are asked to set up payment, so let them.
+        const kwanSet = await admin.from('plans').select('id').eq('user_id', uid).eq('plan_id', 'founder').eq('billing', 'manual').is('stripe_subscription_id', null).limit(1);
+        if (prof.data?.imported === 'vagaro' && !(kwanSet.data || []).length) return json({ error: 'Please contact Coach Kwan to start your membership.' }, 400);
         if ((subs.data || []).length) return json({ error: 'You already have a monthly membership.' }, 400);
         // Coach set a first charge date (a member moving over from Vagaro): the subscription starts then, so they aren't charged early.
         // Stripe needs the first charge at least 2 days out; sooner than that they pay now.
