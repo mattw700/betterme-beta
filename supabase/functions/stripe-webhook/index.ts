@@ -4,7 +4,8 @@
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { sendVagaroNotice } from '../_shared/vagaro_notice.ts';
-import { dayInChicago, decide, methodName, periodEnd } from '../_shared/logic.ts';
+import { sendPaymentEmails } from '../_shared/payment_notice.ts';
+import { PLAN_NAMES, dayInChicago, decide, methodName, periodEnd } from '../_shared/logic.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_KEY')!, { httpClient: Stripe.createFetchHttpClient() });
 const crypto = Stripe.createSubtleCryptoProvider();
@@ -19,6 +20,14 @@ Deno.serve(async (req) => {
     return new Response('Bad signature', { status: 400 });
   }
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  // Looks up the member and emails Kwan + the member about a saved payment (never throws).
+  const notify = async (userId: string | null | undefined, plan: string, cents: number, kind: 'new' | 'renewal' | 'challenge') => {
+    try {
+      if (!userId) return;
+      const { data: pr } = await admin.from('profiles').select('name,email').eq('id', userId).maybeSingle();
+      await sendPaymentEmails({ memberName: pr?.name ?? '', memberEmail: pr?.email ?? '', plan, cents, kind });
+    } catch (e) { console.error('payment email lookup', e); }
+  };
   const act = decide(event as unknown as { type: string; data: { object: unknown } });
   try {
     if (act.kind === 'grant') {
@@ -60,19 +69,29 @@ Deno.serve(async (req) => {
       // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
       const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
       if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '');
+      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new');
     } else if (act.kind === 'challenge') {
       let method = 'Card';
       if (act.paymentIntent) {
         const pi = await stripe.paymentIntents.retrieve(act.paymentIntent, { expand: ['latest_charge'] });
         method = methodName((pi.latest_charge as Stripe.Charge | null)?.payment_method_details as never);
       }
-      const { error } = await admin.rpc('enroll_paid', { p_challenge: act.challengeId, p_user: act.userId, p_cents: act.amount, p_method: method, p_ref: act.sessionId });
+      const { data: en, error } = await admin.rpc('enroll_paid', { p_challenge: act.challengeId, p_user: act.userId, p_cents: act.amount, p_method: method, p_ref: act.sessionId });
       if (error) throw error;
+      if (!(en as { repeat?: boolean } | null)?.repeat) {
+        const { data: ch } = await admin.from('challenges').select('title').eq('id', act.challengeId).maybeSingle();
+        await notify(act.userId, 'Challenge: ' + (ch?.title ?? 'entry'), act.amount, 'challenge');
+      }
     } else if (act.kind === 'renew') {
       const ends = act.periodEnd ? dayInChicago(act.periodEnd) : null;
       if (ends) {
-        const { error } = await admin.rpc('renew_membership', { p_sub: act.subscription, p_ends_on: ends, p_ref: act.invoiceId, p_amount_cents: act.amount });
+        const { data: rn, error } = await admin.rpc('renew_membership', { p_sub: act.subscription, p_ends_on: ends, p_ref: act.invoiceId, p_amount_cents: act.amount });
         if (error) throw error;
+        const r = rn as { ok?: boolean; duplicate?: boolean } | null;
+        if (r?.ok && !r.duplicate) {
+          const { data: pl } = await admin.from('plans').select('user_id').eq('stripe_subscription_id', act.subscription).order('created_at', { ascending: false }).limit(1).maybeSingle();
+          await notify(pl?.user_id, PLAN_NAMES.founder, act.amount, 'renewal');
+        }
       }
     } else if (act.kind === 'refund') {
       // Kwan refunded a payment in Stripe: find the purchase (stored under the Checkout session id, or the invoice id for renewals) and mark it
