@@ -276,6 +276,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .btn{min-height:46px;border-radius:14px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:15px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.o{background:transparent;border:1px solid #4A4A50}
 .btn.w{background:#fff;color:#000}
+.btn.cl{background:var(--card2);border:1px solid #6A6A72;color:#fff;min-height:48px}
 .btn.s{min-height:38px;font-size:14px;padding:0 14px;border-radius:12px}
 .btn.full{width:100%}
 .btn:disabled{opacity:.45;cursor:default}
@@ -1946,7 +1947,7 @@ function weekSheet() {
     ${(nx.empty || []).length ? '<div class="mut sm" style="margin:12px 0 6px">Nobody booked yet</div>' + rows(nx.empty.slice(0, 6).map(x => [x.name, x.at, 0])) : ''}
     ${d.sales && d.sales.count ? hd('Sales') + `<div class="card stat" style="margin-top:0"><div class="hd big">${money(d.sales.cents / 100)}</div><div class="mut sm">from ${d.sales.count} purchase${d.sales.count === 1 ? '' : 's'} · only you see this</div></div>` : ''}
     <p class="mut sm" style="margin:14px 0 0">${R('weeklyEmail') === false ? 'The Monday email is off.' : 'A copy is emailed to ' + esc(me().email || 'you') + ' every Monday at 7 AM.'} Change this in Profile.</p>
-    <button class="btn o full" data-act="close" style="margin-top:12px">Close</button>`);
+    <button class="btn cl full" data-act="close" style="margin-top:12px">Close</button>`);
   ui.sheetKind = 'week';
 }
 function kToday() {
@@ -2138,7 +2139,7 @@ function backupSheet() {
     <div class="lbl sec" style="margin-top:18px">Restore from a backup</div>
     <textarea id="setupin" rows="3" placeholder="Paste a copied setup here" style="width:100%"></textarea>
     <button class="btn o full" data-act="setuprestore" style="margin-top:10px">Restore</button>
-    <button class="btn o full" data-act="close" style="border:0;margin-top:6px">Close</button>`);
+    <button class="btn cl full" data-act="close" style="margin-top:10px">Close</button>`);
 }
 function kSales() {
   const t = today(), month = S.sales.filter(s => ymd(new Date(s.at)).slice(0, 7) === t.slice(0, 7));
@@ -2510,7 +2511,7 @@ function locSheet(id, cid) {
     ${note ? `<div class="card" style="margin-top:12px;padding:12px 14px;border-color:var(--red)"><div class="mut sm" style="margin-bottom:2px">Where to meet</div><div style="font-weight:600;font-size:17px">${esc(note)}</div></div>` : ''}
     <div class="mapbox" id="locmap">${mapArt()}</div>
     ${d ? `<div class="grid2" style="margin-top:12px"><a class="btn" href="${esc(d.apple)}" target="_blank" rel="noopener">Apple Maps</a><a class="btn o" href="${esc(d.google)}" target="_blank" rel="noopener">Google Maps</a></div>` : '<p class="mut sm" style="margin:12px 0 0">Directions appear here once the address is added.</p>'}
-    <button class="btn o full" data-act="close" style="margin-top:8px;border:0">Close</button>`);
+    <button class="btn cl full" data-act="close" style="margin-top:10px">Close</button>`);
   if (l.lat != null) drawMap('locmap', l, false).then(r => { if (r) r.L.marker([l.lat, l.lng], {icon:pinIcon(r.L)}).addTo(r.map); }).catch(() => {});
 }
 function locManageSheet() {
@@ -2956,7 +2957,7 @@ document.addEventListener('click', e => {
       f.elements.name.value = x.name; f.elements.desc.value = x.desc || ''; if (f.elements.cap) f.elements.cap.value = String(x.cap || 40); break; }
     case 'stdedit': { if (S.me !== 'coach') break; const f = document.getElementById('addcls'); if (f) { const v = Object.fromEntries(new FormData(f)); ui.clsDraft = {name: v.name || '', date: v.date, time: v.time, cap: v.cap, days: v.days || '', weeks: v.weeks || '1', loc: v.loc, note: v.note || '', desc: v.desc || ''}; } stdSheet(); break; }
     case 'stdback': addSheet(); break;
-    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;text-align:left">${esc(c.desc)}</p><button class="btn o" data-act="close">Close</button>`); break; }
+    case 'clsabout': { const c = findCls(d.id); if (!c) break; openSheet(`<div class="hd" style="font-size:24px">${esc(c.name)}</div><div class="mut sm" style="margin:2px 0 8px">${fmtDate(c.date)} · ${fmtTime(c.time)}</div><p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#c4c4ca;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;text-align:left">${esc(c.desc)}</p><button class="btn cl" data-act="close">Close</button>`); break; }
     case 'selcls': if (wide() && ui.tab === 'schedule') { ui.selCls = d.id; gwLoad(d.id, () => { if (ui.selCls === d.id && ui.tab === 'schedule') render(); }); render(); } else { gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); } break;
     case 'toggle': gwLoad(d.id, () => { if (sheet.classList.contains('on') && ui.clsId === d.id) classSheet(d.id); }); classSheet(d.id); break;
     case 'addform': addSheet(); break;
@@ -3948,7 +3949,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261218003000';
+const APP_VERSION = '20261218071500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
