@@ -1939,10 +1939,11 @@ const campPub = c => c.pub || 'email';
 const campMail = c => campPub(c) !== 'web';
 const campWeb = c => campPub(c) !== 'email';
 const campUrl = c => new URL('news/?c=' + encodeURIComponent(c.id), location.href.split(/[?#]/)[0]).href;
+const campHome = () => new URL('news/', location.href.split(/[?#]/)[0]).href;
 const campTo = c => campPub(c) === 'web' ? 'Web page' : campAud(c.aud) + (campPub(c) === 'both' ? ' + web page' : '');
 const campBody = c => c.blocks.map(x => x.k === 'head' ? (x.t ? `<h1>${esc(x.t)}</h1>` : '') : x.k === 'text' ? (x.t || '').split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') : x.k === 'pic' ? (x.img ? `<figure><img src="${esc(x.img)}" alt="">${x.t ? `<figcaption>${esc(x.t)}</figcaption>` : ''}</figure>` : '<div class="nopic">Your picture</div>') : (x.t ? `<div class="ebtn"><span>${esc(x.t)}</span></div>` : '')).join('') || '<p>Your words and pictures show here.</p>';
 const campPage = c => `<div class="emp web"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${campBody(c)}</div><div class="ejoin"><b>Ready to get better?</b><span>Join BetterMe Fitness</span><u>Already a member? Sign in</u></div></div>`;
-const campLinkBox = c => `<div class="clink"><b>${c.status === 'sent' ? 'Public web page' : 'Web link (live once published)'}</b><span class="u">${esc(campUrl(c))}</span><div class="grid2"><button type="button" class="btn o s" data-act="campcopy" data-id="${c.id}">${c.status === 'sent' ? 'Copy link' : 'Copy'}</button><a class="btn o s" href="${esc(campUrl(c))}" target="_blank" rel="noopener">Open page</a></div></div>`;
+const campLinkBox = c => `<div class="clink"><b>${c.status === 'sent' ? 'Link to this page' : 'Link to this page (live once published)'}</b><span class="u">${esc(campUrl(c))}</span><div class="grid2"><button type="button" class="btn o s" data-act="campcopy" data-id="${c.id}">${c.status === 'sent' ? 'Copy link' : 'Copy'}</button><a class="btn o s" href="${esc(campUrl(c))}" target="_blank" rel="noopener">Open page</a></div></div>`;
 const campSide = c => (campMail(c) ? `<div class="lbl sec" style="margin-top:0">Email</div>${campInbox(c)}${campEmail(c)}` : '') + (campWeb(c) ? `<div class="lbl sec"${campMail(c) ? '' : ' style="margin-top:0"'}>Web page</div>${campPage(c)}` : '');
 function msgMenu() {
   const row = (act, ic, t, sub) => `<button type="button" class="msgrow" data-act="${act}"><span class="mi">${ico(ic, 22)}</span><span class="sp"><b>${t}</b><span class="mut sm">${sub}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`;
@@ -1952,7 +1953,7 @@ function campSheet() {
   const l = campList(); DB.save();
   const row = c => `<div class="annrow"><div class="sp"><div class="t">${esc(c.subject || 'No subject yet')}</div><div class="mut sm">${c.status === 'sent' ? (campMail(c) ? 'Sent ' : 'Published ') + campWhen(c.when) + ' · ' + (campMail(c) ? c.stats.opened + ' of ' + c.stats.n + ' opened' : 'Web page') : c.status === 'sched' ? (campMail(c) ? 'Sends ' : 'Publishes ') + campWhen(c.when) + ' · ' + campTo(c) : 'Draft · ' + campTo(c)}</div></div><button class="btn o s" data-act="${c.status === 'sent' ? 'campreport' : 'campedit'}" data-id="${c.id}">${c.status === 'sent' ? 'View' : 'Edit'}</button></div>`;
   const sec = (k, t) => { const x = l.filter(c => c.status === k).sort((a, b) => k === 'sent' ? String(b.when).localeCompare(a.when) : String(a.when).localeCompare(b.when)); return x.length ? `<div class="lbl sec" style="margin:8px 0 0">${t}</div>${x.map(row).join('')}` : ''; };
-  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Email campaigns</div><p class="campnote">Beta preview: you can try everything, but no email is sent. Names and numbers are samples.</p><button class="btn" data-act="campnew">${ico('mail', 18)}New campaign</button>${sec('sched', 'Scheduled')}${sec('draft', 'Drafts')}${sec('sent', 'Sent')}${l.length ? '' : '<div class="card empty">No campaigns yet.</div>'}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
+  openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Email campaigns</div><p class="campnote">Beta preview: you can try everything, but no email is sent. Names and numbers are samples.</p><div class="clink"><b>Your permanent link</b><span class="mut sm">Always shows your newest web page. Good for your social bios.</span><span class="u">${esc(campHome())}</span><div class="grid2"><button type="button" class="btn o s" data-act="campcopy" data-id="home">Copy link</button><a class="btn o s" href="${esc(campHome())}" target="_blank" rel="noopener">Open page</a></div></div><button class="btn" data-act="campnew">${ico('mail', 18)}New campaign</button>${sec('sched', 'Scheduled')}${sec('draft', 'Drafts')}${sec('sent', 'Sent')}${l.length ? '' : '<div class="card empty">No campaigns yet.</div>'}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
 }
 function campEmail(c) {
   return `<div class="emp"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${campBody(c)}</div><div class="ef">BetterMe Fitness &amp; Performance<br>[Studio mailing address]<br>You get this because you are a BetterMe member.<br><u>Unsubscribe</u></div></div>`;
@@ -2026,7 +2027,7 @@ function campClick(act, d) {
   if (act === 'campnew') { ui.camp = {id: newId(), status:'draft', subject:'', aud:'all', when:'', blocks:[{k:'head', t:''}, {k:'text', t:''}]}; ui.campMode = 'now'; return campForm(); }
   if (act === 'campedit') { const x = campGet(d.id); return x && campOpen(x); }
   if (act === 'campreport') return campReport(d.id);
-  if (act === 'campcopy') { const x = campGet(d.id) || c; if (!x) return; const no = () => toast('Could not copy. Press and hold the link to copy it.', 'error'); try { navigator.clipboard.writeText(campUrl(x)).then(() => toast('Link copied.'), no); } catch (e) { no(); } return; }
+  if (act === 'campcopy') { const x = d.id === 'home' ? null : campGet(d.id) || c; if (d.id !== 'home' && !x) return; const no = () => toast('Could not copy. Press and hold the link to copy it.', 'error'); try { navigator.clipboard.writeText(x ? campUrl(x) : campHome()).then(() => toast('Link copied.'), no); } catch (e) { no(); } return; }
   if (act === 'campdup') { const x = campGet(d.id); if (!x) return; const n = JSON.parse(JSON.stringify(x)); n.id = newId(); n.status = 'draft'; n.when = ''; delete n.stats; ui.camp = n; campKeep(); return campOpen(n); }
   if (!c) return;
   const i = +d.i;
@@ -4111,7 +4112,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261221230000';
+const APP_VERSION = '20261221231500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

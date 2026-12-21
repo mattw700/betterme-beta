@@ -100,10 +100,12 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 // Beta preview: the page reads the campaign saved on this device. The real one will come from the server.
 (function () {
   var id = new URLSearchParams(location.search).get('c'), c = null;
-  try { c = (JSON.parse(localStorage.getItem('betterme-beta-v1')).camps || []).filter(function (x) { return x.id === id && x.pub && x.pub !== 'email'; })[0]; } catch (e) {}
+  // no ?c= is the permanent link: the newest published page
+  try { var web = (JSON.parse(localStorage.getItem('betterme-beta-v1')).camps || []).filter(function (x) { return x.pub && x.pub !== 'email'; });
+    c = id ? web.filter(function (x) { return x.id === id; })[0] : web.filter(function (x) { return x.status === 'sent'; }).sort(function (a, b) { return String(b.when).localeCompare(a.when); })[0]; } catch (e) {}
   var box = document.getElementById('news');
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; box.appendChild(e); return e; }
-  if (!c) { el('h1', 'Page not found'); el('p', 'In this beta preview a campaign page only opens on the device that made it.').style.textAlign = 'center'; return; }
+  if (!c) { el('h1', id ? 'Page not found' : 'Nothing new right now'); el('p', id ? 'In this beta preview a campaign page only opens on the device that made it.' : 'Check back soon for news from Coach Kwan.'); return; }
   document.title = (c.subject || 'News') + ' | BetterMe Fitness';
   c.blocks.forEach(function (b) {
     if (b.k === 'head' && b.t) el('h1', b.t);
