@@ -21,11 +21,11 @@ Deno.serve(async (req) => {
   }
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   // Looks up the member and emails Kwan + the member about a saved payment (never throws).
-  const notify = async (userId: string | null | undefined, plan: string, cents: number, kind: 'new' | 'renewal' | 'challenge') => {
+  const notify = async (userId: string | null | undefined, plan: string, cents: number, kind: 'new' | 'renewal' | 'challenge', firstChargeOn: string | null = null) => {
     try {
       if (!userId) return;
       const { data: pr } = await admin.from('profiles').select('name,email').eq('id', userId).maybeSingle();
-      await sendPaymentEmails({ memberName: pr?.name ?? '', memberEmail: pr?.email ?? '', plan, cents, kind });
+      await sendPaymentEmails({ memberName: pr?.name ?? '', memberEmail: pr?.email ?? '', plan, cents, kind, firstChargeOn });
     } catch (e) { console.error('payment email lookup', e); }
   };
   const act = decide(event as unknown as { type: string; data: { object: unknown } });
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
         }
       }
       if (!uid) throw new Error('no user for session ' + act.sessionId);
-      let method = 'Card', ends: string | null = null;
+      let method = 'Card', ends: string | null = null, firstCharge: string | null = null;
       if (act.paymentIntent) {
         const pi = await stripe.paymentIntents.retrieve(act.paymentIntent, { expand: ['latest_charge'] });
         method = methodName((pi.latest_charge as Stripe.Charge | null)?.payment_method_details as never);
@@ -58,6 +58,8 @@ Deno.serve(async (req) => {
         const sub = await stripe.subscriptions.retrieve(act.subscription);
         const pe = periodEnd(sub as never);
         if (pe) ends = dayInChicago(pe);
+        // card saved with nothing charged yet: the subscription is trialing until its first charge date
+        if (act.amount === 0 && sub.trial_end) firstCharge = dayInChicago(sub.trial_end);
       }
       const { data, error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
       if (error) throw error;
@@ -68,8 +70,8 @@ Deno.serve(async (req) => {
       }
       // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
       const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
-      if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '');
-      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new');
+      if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '', firstCharge);
+      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new', firstCharge);
     } else if (act.kind === 'challenge') {
       let method = 'Card';
       if (act.paymentIntent) {

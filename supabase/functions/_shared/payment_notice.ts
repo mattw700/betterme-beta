@@ -6,7 +6,15 @@ const APP = "https://bettermefitness.app";
 
 export const money = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 
-export type Pay = { memberName: string; memberEmail: string; plan: string; cents: number; kind: "new" | "renewal" | "challenge" };
+export type Pay = { memberName: string; memberEmail: string; plan: string; cents: number; kind: "new" | "renewal" | "challenge"; firstChargeOn?: string | null };
+
+// "2026-12-29" -> "Dec 29, 2026". Built from the parts so no time zone can shift the day.
+export function niceDay(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1] + " " + d + ", " + y;
+}
+// Card saved but nothing charged yet (the first charge is on a later date).
+export const setupOnly = (x: Pay) => x.cents === 0 && !!x.firstChargeOn;
 
 function shell(title: string, bodyHtml: string, button: string): string {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(title)}</title></head>
@@ -23,12 +31,20 @@ const p = (s: string) => `<p style="margin:0 0 8px;font-size:16px;line-height:1.
 const row = (a: string, b: string) => `<tr><td style="padding:10px 0;border-top:1px solid #2A2A2E;font-size:14px;color:#ABABB0;text-align:left;">${a}</td><td style="padding:10px 0;border-top:1px solid #2A2A2E;font-size:15px;color:#FFFFFF;font-weight:700;text-align:right;word-break:break-word;">${b}</td></tr>`;
 
 export function coachHtml(x: Pay): string {
+  if (setupOnly(x)) {
+    const r = row("Member", esc(x.memberName || x.memberEmail)) + row("Email", esc(x.memberEmail)) + row("For", esc(x.plan)) + row("First charge", esc(niceDay(x.firstChargeOn!)));
+    return shell("Payment method set up", p("No charge yet. Their card is saved in the BetterMe app.") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${r}</table>`, "Open the app");
+  }
   const what = x.kind === "renewal" ? "Membership renewal" : x.kind === "challenge" ? "Challenge entry" : "New payment";
   const rows = row("Member", esc(x.memberName || x.memberEmail)) + row("Email", esc(x.memberEmail)) + row("For", esc(x.plan)) + row("Amount", esc(money(x.cents)));
   return shell("Payment received", p(esc(what) + " in the BetterMe app.") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${rows}</table>`, "Open the app");
 }
 export function memberHtml(x: Pay): string {
   const first = (x.memberName || "").trim().split(/\s+/)[0];
+  if (setupOnly(x)) {
+    const r = row("For", esc(x.plan)) + row("First charge", esc(niceDay(x.firstChargeOn!)));
+    return shell("Payment method saved", p(first ? "Hi " + esc(first) + "," : "Hi,") + p("Your card is saved and you're all set. You won't be charged until " + esc(niceDay(x.firstChargeOn!)) + ".") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${r}</table>`, "Open BetterMe");
+  }
   const line = x.kind === "renewal" ? "Your membership payment went through. Thank you!" : x.kind === "challenge" ? "You're in! Your challenge entry is confirmed." : "Your payment went through and you're all set.";
   const rows = row("For", esc(x.plan)) + row("Amount", esc(money(x.cents)));
   return shell("Payment confirmed", p(first ? "Hi " + esc(first) + "," : "Hi,") + p(line) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${rows}</table>`, "Open BetterMe");
@@ -47,7 +63,8 @@ export async function sendPaymentEmails(x: Pay): Promise<void> {
   try {
     const coach = Deno.env.get("COACH_NOTICE_TO") ?? "kwan@bettermefitness.app";
     const who = (x.memberName || x.memberEmail).trim();
-    await send(coach, `Payment received: ${who}`, coachHtml(x)).catch((e) => console.error("coach payment email", e));
-    if (x.memberEmail) await send(x.memberEmail, "Payment confirmed: " + x.plan, memberHtml(x)).catch((e) => console.error("member payment email", e));
+    const setup = setupOnly(x);
+    await send(coach, (setup ? "Payment method set up: " : "Payment received: ") + who, coachHtml(x)).catch((e) => console.error("coach payment email", e));
+    if (x.memberEmail) await send(x.memberEmail, (setup ? "Payment method saved: " : "Payment confirmed: ") + x.plan, memberHtml(x)).catch((e) => console.error("member payment email", e));
   } catch (e) { console.error("payment notice failed", e); }
 }
