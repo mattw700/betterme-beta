@@ -2028,6 +2028,7 @@ function kMembers() {
   const dues = cl.filter(u => isDue(u.id));
   const mcat = u => u.pending ? 'x' : isDue(u.id) ? 'due' : (S.plans[u.id] && S.plans[u.id].credits !== undefined && S.plans[u.id].credits <= 1 && S.plans[u.id].end >= today()) ? 'low' : 'ok', mnw = u => !u.pending && !signed(u.id);
   const mfs = {all:['All', () => true], due:['Payment due', u => mcat(u) === 'due'], low:['Low credits', u => mcat(u) === 'low'], nw:['No waiver', mnw]};
+  if (cl.some(u => u.homeAt !== undefined)) mfs.nh = ['No Home Screen app', u => !u.pending && u.homeAt === 0];
   if (!mfs[ui.mf]) ui.mf = 'all';
   const mf = mfs[ui.mf][1];
   if (dk && cl.length) h += '<div class="mtools"><input type="search" id="mq" class="mq" placeholder="Search members" aria-label="Search members" autocomplete="off"><div class="mchips">' + Object.keys(mfs).map(k => `<button class="mchip${ui.mf === k ? ' on' : ''}" data-act="mfilter" data-k="${k}">${mfs[k][0]} <b>${cl.filter(mfs[k][1]).length}</b></button>`).join('') + '</div></div>';
@@ -2599,6 +2600,11 @@ function memCard(uid) {
 }
 const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
 /* staff only: memberHTML is only ever opened from the Members list, which members cannot reach */
+function homeLine(u) {
+  if (!['coach', 'admin'].includes(me().role) && !superReal()) return '';
+  if (u.homeAt === undefined || u.pending) return '';
+  return '<div class="mut sm">Home Screen app: ' + (u.homeAt ? 'last opened ' + new Date(u.homeAt).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : 'not seen yet') + '</div>';
+}
 function lastLoginLine(u) {
   if (!['coach', 'admin'].includes(me().role) && !superReal()) return '';
   if (u.lastLogin === undefined) return '';
@@ -2650,7 +2656,7 @@ function memberHTML(uid, tabs) {
     <div class="stack">${(S.me === 'coach' || S.me === 'admin') ? `<button class="btn o s" data-act="fixemail" data-u="${esc(uid)}">Fix email</button>` : ''}<button class="btn o s" data-act="rmimp" data-u="${esc(uid)}" style="color:var(--red)">Delete User</button><button class="btn s" data-act="close">Done</button></div>`;
   const [line] = memberLine(u), p = S.plans[uid];
   const booked = S.classes.filter(c => c.booked.some(b => b.u === uid) && !isPast(c)).sort(byWhen);
-  return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm em1">${esc(u.email)}</div>${lastLoginLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
+  return (`<div data-mt="${u.role === 'client' ? (ui.memTab || 'm') : 'g'}"><div class="row">${avi(u, 56, 'ring')}<div class="sp"><div class="hd" style="font-size:26px">${esc(u.name)}</div>${titleOf(u) ? `<div class="ttl">${titleOf(u)}</div>` : ''}<div class="mut sm em1">${esc(u.email)}</div>${lastLoginLine(u)}${homeLine(u)}${me().role === 'coach' && u.phone ? `<a class="sm" href="tel:${esc(phoneDigits(u.phone))}" style="color:var(--red);font-weight:600;text-decoration:none">${esc(fmtPhone(u.phone))}</a>` : ''}</div></div>
     <div class="card" style="margin:12px 0"><div class="mut sm">Plan</div><div style="font-weight:600">${esc(planLine(uid, line))}</div><div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F">${waiverLine(uid)}</div>${nsRow(uid)}${vagaroTag(u) ? '<div class="mut sm" style="margin-top:4px">Imported from Vagaro</div>' : ''}</div>${dupCard(u)}
     ${me().role === 'coach' && (S.gifts || []).some(g => g.u === uid) ? `<div class="lbl">Gifts given</div><div class="card" style="padding:4px 14px;margin-bottom:12px">${S.gifts.filter(g => g.u === uid).slice(0, 8).map(g => `<div class="li"><div class="sp"><div class="sm" style="font-weight:600">${esc(planById(g.plan).name)}</div>${g.note ? `<div class="mut sm">${esc(g.note)}</div>` : ''}</div><div class="mut sm">${fmtDate(ymd(new Date(g.at)))}</div></div>`).join('')}</div>` : ''}
     ${booked.length ? `<div class="lbl">Upcoming</div>${booked.slice(0, 3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${booked.length > 3 ? `<details class="upmore"><summary>+${booked.length - 3} more</summary>${booked.slice(3).map(c => `<div class="sm" style="padding:2px 0">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}</details>` : ''}` : '<div class="mut sm upnone">Upcoming: no bookings.</div>'}
@@ -3300,6 +3306,16 @@ async function dropPush() {
 const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on in your phone Settings, then try again.' : r === 'unsupported' ? (isIOS() && !isStandalone() ? 'Add the app to your Home Screen first, then open it from there.' : 'This browser cannot receive notifications.') : 'Could not turn on notifications. Please try again.';
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
 let hyBusy = false, hyAt = 0;
+/* when the app runs from the Home Screen, tell the server (at most once an hour); staff see it on the member's page */
+function noteHomeScreen() {
+  try {
+    if (!isStandalone() || !sb.sess()) return;
+    const k = 'betterme-home-at', last = +localStorage.getItem(k) || 0;
+    if (Date.now() - last < 36e5) return;
+    localStorage.setItem(k, String(Date.now()));
+    rpc('note_home_screen').catch(() => localStorage.removeItem(k));
+  } catch (e) {}
+}
 async function hydrate(force) {
   const x = sb.sess(), self = superReal() || S.users.find(a => a.id === S.me);
   if (!x || !self || !self.live) return;
@@ -3310,8 +3326,9 @@ async function hydrate(force) {
     /* the sign-in account is the truth for the email (profiles.email can lag after an email change) */
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
+    noteHomeScreen();
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, hso, pur, tpl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
@@ -3333,6 +3350,7 @@ async function hydrate(force) {
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active,months&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null,
+      staff ? rpc('member_home_screen').catch(() => null) : null,
       (self.role === 'coach' || self.super) ? q('/purchases?select=*&order=created_at.desc&limit=5000') : self.role === 'client' ? q('/purchases?select=*&user_id=eq.' + self.uid + '&order=created_at.desc&limit=500') : null,   /* a member only ever gets their own rows */   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
       staff ? q('/class_templates?select=id,dow,name,description,cap&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name,cap&active=eq.true&order=dow.asc')) : null
     ]);
@@ -3341,6 +3359,7 @@ async function hydrate(force) {
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
       S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      if (Array.isArray(hso)) { const hm = Object.fromEntries(hso.map(r => [r.user_id, Date.parse(r.last_at) || 0])); S.users.forEach(u => { if (u.uid) u.homeAt = hm[u.uid] || 0; }); }   /* staff only: when each member last opened the app from their Home Screen */
       if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
@@ -3949,7 +3968,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261218071500';
+const APP_VERSION = '20261221220000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
