@@ -161,15 +161,19 @@ header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px
 .cbb{all:unset;width:40px;height:36px;display:grid;place-items:center;border-radius:10px;border:1px solid #3A3A3F;font-size:18px;cursor:pointer}.cbb:disabled{opacity:.3}
 .cadd{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cadd button{all:unset;box-sizing:border-box;min-height:44px;display:grid;place-items:center;border:1px dashed #55555c;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer}
 .campside{display:none}
+.emp .ejoin{display:grid;gap:8px;justify-items:center;text-align:center;margin:0 16px 18px;padding:18px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(135deg,rgba(201,42,48,.45),rgba(255,255,255,.05))}.emp .ejoin b{font-size:18px}.emp .ejoin span{background:#C92A30;font-weight:700;padding:12px 22px;border-radius:14px}.emp .ejoin u{font-size:14px;color:#d3c8cb}
+.cpubrow{display:grid;gap:4px;font-size:14px;color:var(--mut)}.cpubrow .seg button{font-size:14px}
+.clink{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px solid #3A3A3F;background:#151517}.clink .u{font-size:14px;color:var(--mut);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.clink a.btn{text-decoration:none}
+.cprow>:only-child{grid-column:1/-1}
 .einbox{padding:10px 12px;border-radius:12px;background:#1D1D20;font-size:14px;overflow-wrap:anywhere;margin-bottom:8px}
-.emp{border-radius:18px;overflow:hidden;border:1px solid #2A2A2E;background:#151517;overflow-wrap:anywhere;text-align:left}
-.emp .eh{background:#120C0D;border-bottom:1px solid #E6373C;padding:20px 16px 14px;text-align:center}.emp .eh img{width:200px;max-width:80%;height:auto}
+.emp{border-radius:18px;overflow:hidden;border:1px solid #3A2A30;background:#150f14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='420' fill='none' stroke='white' stroke-opacity='.07' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(175 30) rotate(-18 60 25)'%3E%3Crect x='6' y='14' width='10' height='22' rx='3'/%3E%3Crect x='16' y='8' width='10' height='34' rx='3'/%3E%3Crect x='26' y='22' width='68' height='6' rx='3'/%3E%3Crect x='94' y='8' width='10' height='34' rx='3'/%3E%3Crect x='104' y='14' width='10' height='22' rx='3'/%3E%3C/g%3E%3Cg transform='translate(10 230) rotate(12 50 55)'%3E%3Cpath d='M34 34c-4-22 8-28 16-28s20 6 16 28'/%3E%3Cpath d='M28 44c-14 10-16 38 2 52 12 9 28 9 40 0 18-14 16-42 2-52-14-8-30-8-44 0z'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(600px 400px at 90% 0%,#4a1418 0%,transparent 60%),radial-gradient(500px 400px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12);overflow-wrap:anywhere;text-align:left}
+.emp .eh{border-bottom:1px solid #E6373C;padding:20px 16px 14px;text-align:center}.emp .eh img{width:200px;max-width:80%;height:auto}
 .emp .eb{padding:22px 20px;display:grid;gap:14px}.emp h1{margin:0;font-size:24px}.emp p{margin:0;color:#ABABB0;line-height:1.55}
 .emp figure{margin:0}.emp figure img{display:block;width:100%;height:auto;border-radius:14px}.emp figcaption{margin-top:6px;font-size:14px;color:#ABABB0}
 .emp .nopic{padding:44px 10px;border-radius:14px;border:1px dashed #55555c;text-align:center;color:#ABABB0}
 .emp .ebtn{text-align:center}.emp .ebtn span{display:inline-block;padding:14px 30px;border-radius:14px;background:#E6373C;font-weight:700;max-width:100%}
-.emp .ef{background:#0F0F11;border-top:1px solid #2A2A2E;padding:16px;text-align:center;font-size:14px;line-height:1.6;color:#8A8A90}
-@media (min-width:1024px) and (min-height:561px){#sheet .in:has(#campform){max-width:980px}.campcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.campside{display:block;position:sticky;top:0;align-self:start;max-height:calc(88vh - 110px);overflow-y:auto}.campprevbtn{display:none}#campform .grid2:has(.campprevbtn){grid-template-columns:1fr}}
+.emp .ef{background:rgba(8,4,6,.55);border-top:1px solid #2A2A2E;padding:16px;text-align:center;font-size:14px;line-height:1.6;color:#8A8A90}
+@media (min-width:1024px) and (min-height:561px){#sheet .in:has(#campform){max-width:980px}.campcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.campside{display:block;position:sticky;top:0;align-self:start;max-height:calc(88vh - 110px);overflow-y:auto}.campprevbtn{display:none}#campform .cprow{grid-template-columns:1fr}#campform .cprow:not(:has([data-act=camptest])){display:none}}
 .annct{font-size:13px;color:var(--mut);text-align:right;margin-top:2px}
 .chcard:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chphoto{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#1b1b1e}
@@ -1930,19 +1934,28 @@ function campList() {
   return S.camps;
 }
 const campGet = id => campList().find(c => c.id === id);
+const CPUB = [['email','Email'],['web','Web page'],['both','Both']];
+const campPub = c => c.pub || 'email';
+const campMail = c => campPub(c) !== 'web';
+const campWeb = c => campPub(c) !== 'email';
+const campUrl = c => new URL('news/?c=' + encodeURIComponent(c.id), location.href.split(/[?#]/)[0]).href;
+const campTo = c => campPub(c) === 'web' ? 'Web page' : campAud(c.aud) + (campPub(c) === 'both' ? ' + web page' : '');
+const campBody = c => c.blocks.map(x => x.k === 'head' ? (x.t ? `<h1>${esc(x.t)}</h1>` : '') : x.k === 'text' ? (x.t || '').split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') : x.k === 'pic' ? (x.img ? `<figure><img src="${esc(x.img)}" alt="">${x.t ? `<figcaption>${esc(x.t)}</figcaption>` : ''}</figure>` : '<div class="nopic">Your picture</div>') : (x.t ? `<div class="ebtn"><span>${esc(x.t)}</span></div>` : '')).join('') || '<p>Your words and pictures show here.</p>';
+const campPage = c => `<div class="emp web"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${campBody(c)}</div><div class="ejoin"><b>Ready to get better?</b><span>Join BetterMe Fitness</span><u>Already a member? Sign in</u></div></div>`;
+const campLinkBox = c => `<div class="clink"><b>${c.status === 'sent' ? 'Public web page' : 'Web link (live once published)'}</b><span class="u">${esc(campUrl(c))}</span><div class="grid2"><button type="button" class="btn o s" data-act="campcopy" data-id="${c.id}">${c.status === 'sent' ? 'Copy link' : 'Copy'}</button><a class="btn o s" href="${esc(campUrl(c))}" target="_blank" rel="noopener">Open page</a></div></div>`;
+const campSide = c => (campMail(c) ? `<div class="lbl sec" style="margin-top:0">Email</div>${campInbox(c)}${campEmail(c)}` : '') + (campWeb(c) ? `<div class="lbl sec"${campMail(c) ? '' : ' style="margin-top:0"'}>Web page</div>${campPage(c)}` : '');
 function msgMenu() {
   const row = (act, ic, t, sub) => `<button type="button" class="msgrow" data-act="${act}"><span class="mi">${ico(ic, 22)}</span><span class="sp"><b>${t}</b><span class="mut sm">${sub}</span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`;
   openSheet(`<div class="stack"><div class="hd" style="font-size:24px">Message members</div>${row('compose', 'bell', 'Push notification', 'Short alert on their phone')}${row('annmgr', 'upload', 'Announcement', 'Banner on members\' Home')}${row('camps', 'mail', 'Email campaigns', 'Branded emails, send now or schedule')}</div>`);
 }
 function campSheet() {
   const l = campList(); DB.save();
-  const row = c => `<div class="annrow"><div class="sp"><div class="t">${esc(c.subject || 'No subject yet')}</div><div class="mut sm">${c.status === 'sent' ? 'Sent ' + campWhen(c.when) + ' · ' + c.stats.opened + ' of ' + c.stats.n + ' opened' : c.status === 'sched' ? 'Sends ' + campWhen(c.when) + ' · ' + campAud(c.aud) : 'Draft · ' + campAud(c.aud)}</div></div><button class="btn o s" data-act="${c.status === 'sent' ? 'campreport' : 'campedit'}" data-id="${c.id}">${c.status === 'sent' ? 'View' : 'Edit'}</button></div>`;
+  const row = c => `<div class="annrow"><div class="sp"><div class="t">${esc(c.subject || 'No subject yet')}</div><div class="mut sm">${c.status === 'sent' ? (campMail(c) ? 'Sent ' : 'Published ') + campWhen(c.when) + ' · ' + (campMail(c) ? c.stats.opened + ' of ' + c.stats.n + ' opened' : 'Web page') : c.status === 'sched' ? (campMail(c) ? 'Sends ' : 'Publishes ') + campWhen(c.when) + ' · ' + campTo(c) : 'Draft · ' + campTo(c)}</div></div><button class="btn o s" data-act="${c.status === 'sent' ? 'campreport' : 'campedit'}" data-id="${c.id}">${c.status === 'sent' ? 'View' : 'Edit'}</button></div>`;
   const sec = (k, t) => { const x = l.filter(c => c.status === k).sort((a, b) => k === 'sent' ? String(b.when).localeCompare(a.when) : String(a.when).localeCompare(b.when)); return x.length ? `<div class="lbl sec" style="margin:8px 0 0">${t}</div>${x.map(row).join('')}` : ''; };
   openSheet(`<div class="annmgr"><div class="hd" style="font-size:24px;padding-right:44px">Email campaigns</div><p class="campnote">Beta preview: you can try everything, but no email is sent. Names and numbers are samples.</p><button class="btn" data-act="campnew">${ico('mail', 18)}New campaign</button>${sec('sched', 'Scheduled')}${sec('draft', 'Drafts')}${sec('sent', 'Sent')}${l.length ? '' : '<div class="card empty">No campaigns yet.</div>'}<button class="btn o" data-act="close" style="border:0">Done</button></div>`);
 }
 function campEmail(c) {
-  const b = c.blocks.map(x => x.k === 'head' ? (x.t ? `<h1>${esc(x.t)}</h1>` : '') : x.k === 'text' ? (x.t || '').split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') : x.k === 'pic' ? (x.img ? `<figure><img src="${esc(x.img)}" alt="">${x.t ? `<figcaption>${esc(x.t)}</figcaption>` : ''}</figure>` : '<div class="nopic">Your picture</div>') : (x.t ? `<div class="ebtn"><span>${esc(x.t)}</span></div>` : '')).join('');
-  return `<div class="emp"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${b || '<p>Your words and pictures show here.</p>'}</div><div class="ef">BetterMe Fitness &amp; Performance<br>[Studio mailing address]<br>You get this because you are a BetterMe member.<br><u>Unsubscribe</u></div></div>`;
+  return `<div class="emp"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${campBody(c)}</div><div class="ef">BetterMe Fitness &amp; Performance<br>[Studio mailing address]<br>You get this because you are a BetterMe member.<br><u>Unsubscribe</u></div></div>`;
 }
 const campInbox = c => `<div class="einbox"><div><b>BetterMe Fitness</b></div><div>${esc(c.subject || 'No subject yet')}</div></div>`;
 function campBlock(x, i, n) {
@@ -1953,23 +1966,25 @@ function campBlock(x, i, n) {
     : `<input data-f="t" data-i="${i}" value="${esc(x.t)}" maxlength="30" placeholder="Button words" aria-label="Button words"><input data-f="url" data-i="${i}" type="url" inputmode="url" value="${esc(x.url || '')}" maxlength="300" placeholder="https://" aria-label="Button link">`;
   return `<div class="cblk"><div class="ct"><b>${CBLK[x.k]}</b>${b('campup', 'Move up', '&uarr;', !i)}${b('campdown', 'Move down', '&darr;', i === n - 1)}${b('camprm', 'Remove ' + CBLK[x.k], '&times;')}</div>${body}</div>`;
 }
-const campGoLabel = c => ui.campMode === 'later' ? 'Schedule for ' + campPeople(c.aud) + ' members' : 'Send now to ' + campPeople(c.aud) + ' members';
+const campGoLabel = c => { const later = ui.campMode === 'later', n = campPeople(c.aud), k = campPub(c); return k === 'web' ? (later ? 'Schedule web page' : 'Publish web page') : k === 'both' ? (later ? 'Schedule page + email to ' + n : 'Publish page + email ' + n) : (later ? 'Schedule for ' + n + ' members' : 'Send now to ' + n + ' members'); };
 function campForm(keep) {
   const c = ui.camp, y = sheetIn.scrollTop, later = ui.campMode === 'later';
   const w = c.when || addDays(today(), 1) + 'T09:00';
   openSheet(`<form id="campform" novalidate><div class="hd" style="font-size:24px;padding-right:44px">${c.status === 'sched' ? 'Scheduled campaign' : 'Campaign'}</div>
     <div class="campcols"><div class="stack">
-      <label class="f">Subject line<input id="camp-subject" data-f="subject" value="${esc(c.subject)}" maxlength="90" placeholder="What members see in their inbox"></label>
-      <label class="f">Send to<select id="camp-aud" data-f="aud">${CAUD.map(([k, t]) => `<option value="${k}"${c.aud === k ? ' selected' : ''}>${t} (${campPeople(k)})</option>`).join('')}</select></label>
+      <div class="cpubrow"><span>Publish to</span><div class="seg" style="margin:0">${CPUB.map(([k, t]) => `<button type="button" data-act="camppub" data-m="${k}" class="${campPub(c) === k ? 'on' : ''}" aria-pressed="${campPub(c) === k}">${t}</button>`).join('')}</div></div>
+      <label class="f">${campMail(c) ? 'Subject line' : 'Page title'}<input id="camp-subject" data-f="subject" value="${esc(c.subject)}" maxlength="90" placeholder="${campMail(c) ? 'What members see in their inbox' : 'Shown when the link is shared'}"></label>
+      ${campMail(c) ? `<label class="f">Email to<select id="camp-aud" data-f="aud">${CAUD.map(([k, t]) => `<option value="${k}"${c.aud === k ? ' selected' : ''}>${t} (${campPeople(k)})</option>`).join('')}</select></label>` : ''}
       ${c.blocks.map((x, i) => campBlock(x, i, c.blocks.length)).join('')}
       <div class="cadd">${Object.entries(CBLK).map(([k, t]) => `<button type="button" data-act="campadd" data-k="${k}">+ ${t}</button>`).join('')}</div>
-      <div class="grid2"><button type="button" class="btn o campprevbtn" data-act="camppreview">Preview email</button><button type="button" class="btn o" data-act="camptest">Send me a test</button></div>
+      <div class="grid2 cprow"><button type="button" class="btn o campprevbtn" data-act="camppreview">Preview</button>${campMail(c) ? '<button type="button" class="btn o" data-act="camptest">Send me a test</button>' : ''}</div>
+      ${campWeb(c) ? campLinkBox(c) : ''}
       <div class="lbl sec" style="margin:6px 0 0">When</div>
-      <div class="seg" style="margin:0"><button type="button" data-act="campmode" data-m="now" class="${later ? '' : 'on'}" aria-pressed="${!later}">Send now</button><button type="button" data-act="campmode" data-m="later" class="${later ? 'on' : ''}" aria-pressed="${later}">Schedule</button></div>
+      <div class="seg" style="margin:0"><button type="button" data-act="campmode" data-m="now" class="${later ? '' : 'on'}" aria-pressed="${!later}">${campMail(c) ? 'Send now' : 'Publish now'}</button><button type="button" data-act="campmode" data-m="later" class="${later ? 'on' : ''}" aria-pressed="${later}">Schedule</button></div>
       ${later ? `<div class="grid2"><label class="f">Date<input id="camp-date" type="date" data-f="date" value="${w.slice(0, 10)}" min="${today()}"></label><label class="f">Time<input id="camp-time" type="time" data-f="time" value="${w.slice(11, 16)}"></label></div>` : ''}
       <button type="button" class="btn" id="camp-go" data-act="campgo">${campGoLabel(c)}</button>
       <div class="grid2"><button type="submit" class="btn o">${c.status === 'sched' ? 'Back to drafts' : 'Save draft'}</button><button type="button" class="btn o" data-act="campdel" style="color:var(--red)">Delete</button></div>
-    </div><div class="campside"><div class="lbl sec" style="margin-top:0">Live preview</div>${campInbox(c)}<div id="camp-prev">${campEmail(c)}</div></div></div></form>`);
+    </div><div class="campside" id="camp-prev">${campSide(c)}</div></div></form>`);
   ui.sheetKind = 'camp';
   if (keep) sheetIn.scrollTop = y;
 }
@@ -1986,22 +2001,22 @@ function campInput(el) {
   else if (k === 'date' || k === 'time') { const w = c.when || addDays(today(), 1) + 'T09:00'; c.when = k === 'date' ? (el.value || w.slice(0, 10)) + w.slice(10) : w.slice(0, 11) + (el.value || w.slice(11)); }
   else c[k] = el.value;
   campKeep();
-  const p = document.getElementById('camp-prev'); if (p) { p.innerHTML = campEmail(c); p.previousElementSibling.outerHTML = campInbox(c); }
+  const p = document.getElementById('camp-prev'); if (p) p.innerHTML = campSide(c);
   const g = document.getElementById('camp-go'); if (g) g.textContent = campGoLabel(c);
 }
 function campOpen(c) { ui.camp = JSON.parse(JSON.stringify(c)); ui.campMode = c.status === 'sched' ? 'later' : 'now'; campForm(); }
 function campCheck(c) {
-  if (!c.subject.trim()) return 'Add a subject line.';
+  if (!c.subject.trim()) return campMail(c) ? 'Add a subject line.' : 'Add a page title.';
   if (!c.blocks.some(x => x.k === 'pic' ? x.img : (x.t || '').trim())) return 'Add some words or a picture.';
   if (c.blocks.some(x => x.k === 'btn' && (x.t || '').trim() && !annOk(x.url))) return 'The button needs a link that starts with https://';
-  if (!campPeople(c.aud)) return 'No members are in that group.';
+  if (campMail(c) && !campPeople(c.aud)) return 'No members are in that group.';
   if (ui.campMode === 'later' && !(c.when && c.when > campNow())) return 'Pick a date and time in the future.';
   return '';
 }
 function campReport(id) {
   const c = campGet(id); if (!c) return;
-  const s = c.stats, stat = (n, t) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${t}</div></div>`;
-  openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.subject)}</div><div class="mut sm">Sent ${campWhen(c.when)} · ${campAud(c.aud)}</div><div class="grid3">${stat(s.delivered, 'delivered')}${stat(s.opened, 'opened')}${stat(s.clicked, 'clicked')}</div><p class="campnote">Sample numbers in this preview.</p>${campInbox(c)}${campEmail(c)}<button class="btn" data-act="campdup" data-id="${c.id}">Use again</button><button class="btn o" data-act="camps" style="border:0">Back</button></div>`);
+  const st = c.stats, stat = (n, t) => `<div class="card stat"><div class="hd big">${n}</div><div class="mut sm">${t}</div></div>`;
+  openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${esc(c.subject)}</div><div class="mut sm">${campMail(c) ? 'Sent ' : 'Published '}${campWhen(c.when)} · ${campTo(c)}</div>${campMail(c) ? `<div class="grid3">${stat(st.delivered, 'delivered')}${stat(st.opened, 'opened')}${stat(st.clicked, 'clicked')}</div>` : ''}${campWeb(c) ? `<div class="grid2">${stat(48, 'page views')}${stat(3, 'tapped Join')}</div>${campLinkBox(c)}` : ''}<p class="campnote">Sample numbers in this preview.</p>${campSide(c)}<button class="btn" data-act="campdup" data-id="${c.id}">Use again</button><button class="btn o" data-act="camps" style="border:0">Back</button></div>`);
 }
 function campClick(act, d) {
   if (!campOn()) return;
@@ -2011,14 +2026,16 @@ function campClick(act, d) {
   if (act === 'campnew') { ui.camp = {id: newId(), status:'draft', subject:'', aud:'all', when:'', blocks:[{k:'head', t:''}, {k:'text', t:''}]}; ui.campMode = 'now'; return campForm(); }
   if (act === 'campedit') { const x = campGet(d.id); return x && campOpen(x); }
   if (act === 'campreport') return campReport(d.id);
+  if (act === 'campcopy') { const x = campGet(d.id) || c; if (!x) return; const no = () => toast('Could not copy. Press and hold the link to copy it.', 'error'); try { navigator.clipboard.writeText(campUrl(x)).then(() => toast('Link copied.'), no); } catch (e) { no(); } return; }
   if (act === 'campdup') { const x = campGet(d.id); if (!x) return; const n = JSON.parse(JSON.stringify(x)); n.id = newId(); n.status = 'draft'; n.when = ''; delete n.stats; ui.camp = n; campKeep(); return campOpen(n); }
   if (!c) return;
   const i = +d.i;
   if (act === 'campadd') { c.blocks.push({k: d.k, t:''}); campKeep(); return campForm(true); }
   if (act === 'camprm') { c.blocks.splice(i, 1); campKeep(); return campForm(true); }
   if (act === 'campup' || act === 'campdown') { const j = act === 'campup' ? i - 1 : i + 1; if (c.blocks[j]) [c.blocks[i], c.blocks[j]] = [c.blocks[j], c.blocks[i]]; campKeep(); return campForm(true); }
+  if (act === 'camppub') { c.pub = d.m; campKeep(); return campForm(true); }
   if (act === 'campmode') { ui.campMode = d.m; if (d.m === 'later' && !(c.when > campNow())) { c.when = addDays(today(), 1) + 'T09:00'; campKeep(); } return campForm(true); }
-  if (act === 'camppreview') { openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Preview</div>${campInbox(c)}${campEmail(c)}<button class="btn o" data-act="campback">Back to editing</button></div>`); return; }
+  if (act === 'camppreview') { openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Preview</div>${campSide(c)}<button class="btn o" data-act="campback">Back to editing</button></div>`); return; }
   if (act === 'campback') return campForm();
   if (act === 'camptest') { toast('Preview only: a real test would go to your email.', 'info'); return; }
   if (act === 'campdel') return confirmSheet('Delete this campaign?', 'campdel2', c.id, 'Delete');
@@ -2026,9 +2043,9 @@ function campClick(act, d) {
   if (act === 'campgo') {
     const err = campCheck(c); if (err) return toast(err, 'error');
     if (ui.campMode === 'later') { c.status = 'sched'; campKeep(); campSheet(); return toast('Scheduled for ' + campWhen(c.when) + '.'); }
-    openSheet(`<div class="hd" style="font-size:24px">Send this to ${campPeople(c.aud)} members now?</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="campsend">Send now</button><button class="btn o" data-act="campback">Keep editing</button></div>`); return;
+    openSheet(`<div class="hd" style="font-size:24px">${campPub(c) === 'web' ? 'Publish this web page now?' : campPub(c) === 'both' ? 'Publish the page and email ' + campPeople(c.aud) + ' members now?' : 'Send this to ' + campPeople(c.aud) + ' members now?'}</div><div class="stack" style="margin-top:14px"><button class="btn" data-act="campsend">${campMail(c) ? 'Send now' : 'Publish now'}</button><button class="btn o" data-act="campback">Keep editing</button></div>`); return;
   }
-  if (act === 'campsend') { c.status = 'sent'; c.when = campNow(); c.stats = campStats(campPeople(c.aud)); campKeep(); ui.camp = null; campSheet(); return toast('Sent (preview only, no email left).'); }
+  if (act === 'campsend') { c.status = 'sent'; c.when = campNow(); c.stats = campStats(campPeople(c.aud)); campKeep(); if (campWeb(c)) { ui.camp = null; campReport(c.id); return toast(campMail(c) ? 'Page published. No email left in this preview.' : 'Web page published.'); } ui.camp = null; campSheet(); return toast('Sent (preview only, no email left).'); }
 }
 /* ---------- Weekly summary (Coach Kwan only) ---------- */
 function wkMonday() { const d = parse(today()); const iso = (d.getDay() + 6) % 7; return addDays(today(), -7 - iso); }
@@ -3284,7 +3301,7 @@ document.addEventListener('click', e => {
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
     case 'close': closeSheet(); break;
-    case 'msgmenu': case 'camps': case 'campnew': case 'campedit': case 'campreport': case 'campdup': case 'campadd': case 'camprm': case 'campup': case 'campdown': case 'campmode': case 'camppreview': case 'campback': case 'camptest': case 'campdel': case 'campdel2': case 'campgo': case 'campsend': campClick(d.act, d); break;
+    case 'msgmenu': case 'camps': case 'campnew': case 'campedit': case 'campreport': case 'campdup': case 'campadd': case 'camprm': case 'campup': case 'campdown': case 'campmode': case 'camppreview': case 'campback': case 'camptest': case 'campdel': case 'campdel2': case 'campgo': case 'campsend': case 'camppub': case 'campcopy': campClick(d.act, d); break;
   }
 });
 /* ---------- real sign-in (Supabase email code) ---------- */
@@ -4094,7 +4111,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261221220000';
+const APP_VERSION = '20261221230000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
