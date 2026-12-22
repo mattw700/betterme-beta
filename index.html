@@ -3455,6 +3455,16 @@ async function dropPush() {
 const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on in your phone Settings, then try again.' : r === 'unsupported' ? (isIOS() && !isStandalone() ? 'Add the app to your Home Screen first, then open it from there.' : 'This browser cannot receive notifications.') : 'Could not turn on notifications. Please try again.';
 const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
 let hyBusy = false, hyAt = 0;
+/* when the app runs from the Home Screen, tell the server (at most once an hour); nothing is shown in the app, Matt just asks */
+function noteHomeScreen() {
+  try {
+    if (!isStandalone() || !sb.sess()) return;
+    const k = 'betterme-home-at', last = +localStorage.getItem(k) || 0;
+    if (Date.now() - last < 36e5) return;
+    localStorage.setItem(k, String(Date.now()));
+    rpc('note_home_screen').catch(() => localStorage.removeItem(k));
+  } catch (e) {}
+}
 async function hydrate(force) {
   const x = sb.sess(), self = superReal() || S.users.find(a => a.id === S.me);
   if (!x || !self || !self.live) return;
@@ -3465,6 +3475,7 @@ async function hydrate(force) {
     /* the sign-in account is the truth for the email (profiles.email can lag after an email change) */
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
+    noteHomeScreen();
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
@@ -4112,7 +4123,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261221231500';
+const APP_VERSION = '20261222083600';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
