@@ -3,10 +3,9 @@
 // verify_jwt off. Secrets already set: STRIPE_KEY, SITE_URL.
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { buildSession, cors, paymentsUntil, type MemberDiscount } from '../_shared/logic.ts';
+import { buildSession, cors, paymentsUntil, firstCharge, type FirstCharge, type MemberDiscount } from '../_shared/logic.ts';
 import { readToken } from '../_shared/paylink.ts';
 
-const addDaysStr = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -37,13 +36,10 @@ Deno.serve(async (req) => {
     const user = account.data?.user;
     if (!user?.email || !manual.length) return json({ state: 'bad' });
 
-    let firstDay = today, trial: { end: number; days: number } | null = null, memberDiscount: MemberDiscount | null = null;
-    // Stripe needs the first charge at least 2 days out; sooner than that they pay now.
-    if (manual[0] >= addDaysStr(today, 3)) {
-      firstDay = manual[0];
-      const [y, m, d] = firstDay.split('-').map(Number);
-      trial = { end: Math.floor(Date.UTC(y, m - 1, d, 18) / 1000), days: Math.round((Date.UTC(y, m - 1, d) - Date.parse(today + 'T00:00:00Z')) / 864e5) };
-    }
+    let firstDay = today, trial: FirstCharge | null = null, memberDiscount: MemberDiscount | null = null;
+    // nothing is charged until the coach-set date
+    trial = firstCharge(today, manual[0]);
+    if (trial) firstDay = manual[0];
     const x = disc.data as { kind: string; pct: number | null; amount_cents: number | null; ends_on: string | null; months: number | null } | null;
     if (x && (!x.ends_on || x.ends_on >= today)) {
       const payments = x.months ?? (x.ends_on ? paymentsUntil(firstDay, x.ends_on) : null);

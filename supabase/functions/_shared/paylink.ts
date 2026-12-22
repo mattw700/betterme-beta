@@ -39,12 +39,10 @@ export function reminderEmail(o: { first: string; today: string; end: string; li
   const count = n >= 1 ? `<tr><td align="center" bgcolor="#151517" style="${side}padding:14px 20px 0;font-family:${H};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid #E6373C;border-radius:14px;border-collapse:separate;"><tr><td align="center" style="padding:6px 12px 18px;"><div style="font-size:96px;line-height:1.05;color:#E6373C;">${n}</div><div style="font-size:20px;letter-spacing:3px;color:#FFFFFF;">${n === 1 ? 'DAY' : 'DAYS'} LEFT</div></td></tr></table></td></tr>` : '';
   const name = o.first ? esc(o.first) + ', don&rsquo;t' : 'Don&rsquo;t';
   const ends = n >= 1 ? `Your Founder membership ends <b style="color:#FFFFFF">${when}</b>.` : n === 0 ? `Your Founder membership ends <b style="color:#FFFFFF">today</b>.` : `Your Founder membership ended <b style="color:#FFFFFF">${when}</b>.`;
-  // Stripe needs 2 days' notice to put off a first charge (see pay-link), so inside that window they pay at once.
-  const later = n >= 3;
   const steps: [string, string][] = [
     ['Tap Set up payment', 'Secure checkout opens with your Founder price. No sign-in.'],
     ['Add your card', 'Card, Apple Pay or Cash App Pay, on Stripe&rsquo;s page.'],
-    ['You&rsquo;re all set', later ? `Your first charge is ${when}.` : 'Your first payment goes through right away.'],
+    ['You&rsquo;re all set', n >= 1 ? `Your first charge is ${when}.` : n === 0 ? 'Your first charge is today.' : 'Your first payment goes through right away.'],
   ];
   const list = steps.map(([t, d], i) => { const gap = i < steps.length - 1 ? 18 : 0; return `<tr><td width="44" valign="top" style="padding:0 0 ${gap}px;"><div style="width:28px;height:28px;line-height:28px;border-radius:16px;border:2px solid #E6373C;text-align:center;font-weight:700;font-size:14px;color:#FFFFFF;">${i + 1}</div></td><td valign="top" align="left" style="padding:4px 0 ${gap}px;"><div style="font-size:16px;font-weight:700;line-height:1.35;color:#FFFFFF;">${t}</div><div style="margin-top:3px;font-size:14px;line-height:1.45;color:#ABABB0;">${d}</div></td></tr>`; }).join('');
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>

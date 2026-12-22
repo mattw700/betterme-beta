@@ -26,7 +26,7 @@ export type CheckoutInput = {
   legal: { waiver: string; terms: string };
   promo?: Promo | null;
   memberDiscount?: MemberDiscount | null;
-  trial?: { end: number; days: number } | null;   // first charge date: Stripe trial_end (unix seconds) and days from today. Founder plan only.
+  trial?: FirstCharge | null;   // hold the first charge until this date. Founder plan only.
   challenge?: { id: string; title: string; cents: number } | null;   // plan 'chal:<id>': cents already includes the Founder discount
 };
 export type Coupon = { percent_off?: number; amount_off?: number; currency?: string; duration: 'once' | 'repeating' | 'forever'; duration_in_months?: number };
@@ -38,6 +38,17 @@ export function paymentsUntil(today: string, endsOn: string): number {
   const [ty, tm, td] = today.split('-').map(Number), [ey, em, ed] = endsOn.split('-').map(Number);
   const k = (ey - ty) * 12 + (em - tm) - (ed < td ? 1 : 0);
   return Math.max(1, k + 1);
+}
+
+// When to take the first payment for a coach-set membership: noon Frisco time on its last day, however late they set up.
+// A billing anchor has no 2-day minimum (a Stripe trial does). Anchors only reach one billing period, so a far date stays a trial.
+export type FirstCharge = { end: number; days: number; anchor?: boolean };
+export function firstCharge(today: string, endsOn: string, now = Date.now()): FirstCharge | null {
+  const [y, m, d] = endsOn.split('-').map(Number);
+  const at = Date.UTC(y, m - 1, d, 18);
+  if (at < now + 3600_000) return null;   // that moment has passed: they pay now
+  const days = Math.round((Date.UTC(y, m - 1, d) - Date.parse(today + 'T00:00:00Z')) / 864e5);
+  return { end: Math.floor(at / 1000), days, anchor: days <= 27 };
 }
 
 // Returns the Stripe Checkout Session parameters (and a coupon to create first, for monthly plans), or an error message to show the client.
@@ -86,7 +97,7 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
       if (n > 1) coupon.duration_in_months = n;
     } else cents -= off;
   }
-  const trial = monthly && i.trial && i.trial.days > 0 ? i.trial : null;
+  const trial = monthly && i.trial && (i.trial.anchor || i.trial.days > 0) ? i.trial : null;
   if (trial && coupon && coupon.duration !== 'forever') {
     // A Stripe coupon lasts for months from the day it is applied, and the free days before the first charge use some of them.
     coupon = { ...coupon, duration: 'repeating', duration_in_months: (coupon.duration === 'repeating' ? coupon.duration_in_months || 1 : 1) + Math.floor(trial.days / 30) };
@@ -101,7 +112,7 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
     allow_promotion_codes: false,
   };
   if (monthly) {
-    return { coupon, params: { ...common, mode: 'subscription', subscription_data: trial ? { metadata: meta, trial_end: trial.end } : { metadata: meta },
+    return { coupon, params: { ...common, mode: 'subscription', subscription_data: !trial ? { metadata: meta } : trial.anchor ? { metadata: meta, billing_cycle_anchor: trial.end, proration_behavior: 'none' } : { metadata: meta, trial_end: trial.end },
       line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, recurring: { interval: 'month' }, product_data: product } }] } };
   }
   return { params: { ...common, mode: 'payment', payment_intent_data: { metadata: meta },
