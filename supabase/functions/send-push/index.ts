@@ -1,6 +1,7 @@
 // Sends a phone notification for each new row in public.notices. Called by a database trigger, not by the app.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { reminderEmail, signToken } from "../_shared/paylink.ts";
 
 const TITLES: Record<string, string> = {
   book: "New booking",
@@ -25,6 +26,7 @@ const TITLES: Record<string, string> = {
   checkinrecap: "Class check-ins",
   low: "Low on classes",
   renew: "Membership renewal",
+  payremind: "Payment due",
 };
 
 webpush.setVapidDetails("https://bettermefitness.app", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
@@ -47,6 +49,29 @@ function emailHtml(first: string, title: string, body: string, button: string): 
 <tr><td align="center" bgcolor="#0F0F11" style="background:#0F0F11;border:1px solid #2A2A2E;border-radius:0 0 20px 20px;padding:18px 24px;font-family:Inter,Arial,sans-serif;font-size:12px;color:#ABABB0;">BetterMe Fitness &amp; Performance</td></tr>
 </table></td></tr></table></body></html>`;
 }
+// Founder payment reminder: its own design, with a private one-tap checkout link (see pay-link).
+async function emailPayReminder(to_user: string): Promise<void> {
+  try {
+    const key = Deno.env.get("RESEND_API_KEY");
+    if (!key) return;
+    const [{ data: pr }, { data: rows }] = await Promise.all([
+      db.from("profiles").select("name,email,role").eq("id", to_user).maybeSingle(),
+      db.from("plans").select("ends_on,billing,stripe_subscription_id").eq("user_id", to_user).eq("plan_id", "founder"),
+    ]);
+    if (!pr?.email || pr.role !== "client") return;
+    if ((rows ?? []).some((r) => r.stripe_subscription_id)) return; // already saved a card
+    const end = (rows ?? []).filter((r) => r.billing === "manual").map((r) => r.ends_on as string).sort().pop();
+    if (!end) return;
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+    const link = `${APP}/pay/#t=${await signToken(to_user, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!)}`;
+    const mail = reminderEmail({ first: (pr.name ?? "").trim().split(/\s+/)[0], today, end, link, site: APP });
+    const from = Deno.env.get("WELCOME_FROM") ?? "BetterMe Fitness <hello@mail.bettermefitness.app>";
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [pr.email], reply_to: Deno.env.get("WELCOME_REPLY_TO") ?? "kwan@bettermefitness.app", ...mail }) });
+    if (!r.ok) console.error("pay reminder: Resend said", r.status, await r.text());
+    else console.log("pay reminder sent", to_user, (await r.json()).id);
+  } catch (e) { console.error("pay reminder failed", e); }
+}
+
 async function emailNotice(to_user: string, kind: string, body: string): Promise<void> {
   try {
     const subj = EMAIL_KINDS[kind];
@@ -67,7 +92,8 @@ Deno.serve(async (req) => {
   try { n = await req.json(); } catch { return new Response("bad request", { status: 400 }); }
   if (!n.to_user || !n.body) return new Response("nothing to send", { status: 200 });
 
-  await emailNotice(n.to_user, n.kind ?? "", n.body);
+  if (n.kind === "payremind") await emailPayReminder(n.to_user);
+  else await emailNotice(n.to_user, n.kind ?? "", n.body);
 
   const { data: subs, error } = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.to_user);
   if (error) return new Response("lookup failed", { status: 500 });

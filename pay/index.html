@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0B0C">
+<title>BetterMe Fitness | Payment</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0B0B0C;color:#fff;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;background:#151517;border:1px solid #2A2A2E;border-radius:18px;padding:28px 22px;text-align:center}
+img{width:180px;max-width:70%;height:auto;margin-bottom:18px}
+h1{font-size:22px;line-height:1.3;margin-bottom:8px}
+p{color:#ABABB0}
+a,button{display:block;width:100%;margin-top:20px;background:#E6373C;color:#fff;border:0;border-radius:12px;padding:16px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer}
+@media (max-height:460px){main{padding:16px 22px}img{width:110px;margin-bottom:8px}a,button{margin-top:12px;padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<img src="../logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355">
+<div id="box" role="status"><h1>Opening secure checkout…</h1><p>This takes a few seconds.</p></div>
+</main>
+<script>
+(function(){
+  var FN='https://bxgukawnchpgbauiofmc.supabase.co/functions/v1/pay-link';
+  var box=document.getElementById('box'), q=new URLSearchParams(location.search), t=(location.hash.match(/[#&]t=([^&]+)/)||[])[1];
+  var APP='<a href="../?app=signin">Open BetterMe</a>';
+  function show(h,p,extra){box.innerHTML='<h1>'+h+'</h1><p>'+p+'</p>'+(extra||'')}
+  var MSG={
+    done:['You\u2019re all set','Your payment is set up. See you in class.',APP],
+    expired:['This link has expired','Open BetterMe, sign in, and tap Set up on your Home screen.',APP],
+    bad:['This link no longer works','Open BetterMe to check your membership.',APP],
+    contact:['Let\u2019s finish this together','Please reply to the email or message Coach Kwan to start your membership.',APP]
+  };
+  function start(){
+    show('Opening secure checkout\u2026','This takes a few seconds.');
+    fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t})})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(d.url&&/^https:\/\/checkout\.stripe\.com\//.test(d.url)){location.replace(d.url);return}
+        if(MSG[d.state])show.apply(null,MSG[d.state]);else fail();
+      }).catch(fail);
+  }
+  function retry(h,p,label){show(h,p,'<button type="button" id="go">'+label+'</button>');document.getElementById('go').onclick=start}
+  function fail(){retry('Checkout didn\u2019t open','Check your connection and try again.','Try again')}
+  if(q.get('s')==='done')show.apply(null,MSG.done);
+  else if(!t)show.apply(null,MSG.bad);
+  else if(q.get('s')==='cancelled')retry('No card saved yet','Nothing was charged. You can finish whenever you\u2019re ready.','Set up payment');
+  else start();
+  // coming back from Stripe with the back button: offer the button again
+  addEventListener('pageshow',function(e){if(e.persisted&&t)retry('No card saved yet','You can finish whenever you\u2019re ready.','Set up payment')});
+})();
+</script>
+</body>
+</html>
