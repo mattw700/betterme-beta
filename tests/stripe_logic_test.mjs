@@ -1,4 +1,4 @@
-import { buildSession, decide, paymentsUntil } from '../../tmp_logic/logic.js';
+import { buildSession, decide, paymentsUntil, firstCharge } from '../../tmp_logic/logic.js';
 let ok = 0, bad = 0; const t = (n, c, e) => { c ? ok++ : (bad++, console.log('FAIL', n, JSON.stringify(e))); };
 const base = { prices: { founder: 9900, dropin: 1000, pack8: 7000, trial: 1999 }, rules: {}, siteUrl: 'https://x.app', legal: { waiver: '1', terms: '1' }, user: { id: 'u1', email: 'a@b.c', signed: true, hadTrial: false, onTrial: false } };
 let r = buildSession({ ...base, plan: 'dropin' }); t('dropin', r.params.line_items[0].price_data.unit_amount === 1000 && r.params.mode === 'payment', r);
@@ -24,4 +24,11 @@ r = buildSession({ ...base, plan: 'founder', trial: { end: 1800000000, days: 20 
 r = buildSession({ ...base, plan: 'founder', trial: { end: 1800000000, days: 45 }, memberDiscount: { pct: 20, amount_cents: null, payments: 3 } }); t('trial 45 days + 3 payments', r.coupon.duration_in_months === 4, r);
 r = buildSession({ ...base, plan: 'founder', trial: { end: 1800000000, days: 20 }, memberDiscount: { pct: 20, amount_cents: null, payments: null } }); t('trial + forever stays forever', r.coupon.duration === 'forever', r);
 r = buildSession({ ...base, plan: 'dropin', trial: { end: 1800000000, days: 20 } }); t('trial ignored for drop-in', r.params.mode === 'payment' && !r.params.subscription_data, r);
+const at = (d) => Date.parse(d);
+let f = firstCharge('2026-12-26', '2026-12-27', at('2026-12-26T12:00:00Z')); t('one day ahead still waits', f.anchor && f.days === 1 && f.end === at('2026-12-27T18:00:00Z') / 1000, f);
+f = firstCharge('2026-12-27', '2026-12-27', at('2026-12-27T12:00:00Z')); t('charge day, before noon', f && f.days === 0, f);
+t('charge day, after noon pays now', firstCharge('2026-12-27', '2026-12-27', at('2026-12-27T19:00:00Z')) === null);
+t('far date stays a trial', firstCharge('2026-12-01', '2027-01-20', at('2026-12-01T12:00:00Z')).anchor === false);
+r = buildSession({ ...base, plan: 'founder', trial: f || { end: 1800000000, days: 0, anchor: true }, memberDiscount: { pct: 20, amount_cents: null, payments: 1 } });
+t('anchor, no proration, no trial', r.params.subscription_data.billing_cycle_anchor && r.params.subscription_data.proration_behavior === 'none' && !r.params.subscription_data.trial_end && r.coupon.duration === 'repeating' && r.coupon.duration_in_months === 1, r);
 console.log(ok + ' passed, ' + bad + ' failed');

@@ -3,9 +3,8 @@
 // Secrets (Supabase > Edge Functions > Secrets): STRIPE_KEY (Kwan's restricted key), SITE_URL.
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { buildSession, cors, paymentsUntil, type MemberDiscount, type Promo } from '../_shared/logic.ts';
+import { buildSession, cors, paymentsUntil, firstCharge, type FirstCharge, type MemberDiscount, type Promo } from '../_shared/logic.ts';
 
-const addDaysStr = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -22,7 +21,7 @@ Deno.serve(async (req) => {
     const { data: settings, error: se } = await admin.from('business_settings').select('prices, rules, legal').eq('id', 1).single();
     if (se || !settings) return json({ error: 'Prices are not set up yet.' }, 500);
 
-    let user = null, trial: { end: number; days: number } | null = null, memberDiscount: MemberDiscount | null = null, challenge = null, promo: Promo | null = null;
+    let user = null, trial: FirstCharge | null = null, memberDiscount: MemberDiscount | null = null, challenge = null, promo: Promo | null = null;
     const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
     if (token && token !== Deno.env.get('SUPABASE_ANON_KEY')) {
@@ -38,14 +37,12 @@ Deno.serve(async (req) => {
       if (plan === 'founder') {
         // Imported Vagaro members check out like everyone else; Kwan has already applied their discount (member_discounts).
         if ((subs.data || []).length) return json({ error: 'You already have a monthly membership.' }, 400);
-        // Coach set a first charge date (a member moving over from Vagaro): the subscription starts then, so they aren't charged early.
-        // Stripe needs the first charge at least 2 days out; sooner than that they pay now.
+        // Coach set a first charge date (a member moving over from Vagaro): nothing is charged until then.
         let firstDay = today;
-        const mp = await admin.from('plans').select('ends_on').eq('user_id', uid).eq('plan_id', 'founder').eq('billing', 'manual').is('stripe_subscription_id', null).gte('ends_on', addDaysStr(today, 3)).order('ends_on', { ascending: false }).limit(1).maybeSingle();
+        const mp = await admin.from('plans').select('ends_on').eq('user_id', uid).eq('plan_id', 'founder').eq('billing', 'manual').is('stripe_subscription_id', null).gte('ends_on', today).order('ends_on', { ascending: false }).limit(1).maybeSingle();
         if (mp.data?.ends_on) {
-          firstDay = mp.data.ends_on as string;
-          const [fy, fm, fd] = firstDay.split('-').map(Number);
-          trial = { end: Math.floor(Date.UTC(fy, fm - 1, fd, 18, 0, 0) / 1000), days: Math.round((Date.UTC(fy, fm - 1, fd) - Date.parse(today + 'T00:00:00Z')) / 864e5) };
+          trial = firstCharge(today, mp.data.ends_on as string);
+          if (trial) firstDay = mp.data.ends_on as string;
         }
         const d = disc.data as { kind: string; pct: number | null; amount_cents: number | null; ends_on: string | null; months: number | null } | null;
         if (d && (!d.ends_on || d.ends_on >= today)) {
