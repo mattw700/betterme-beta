@@ -44,7 +44,7 @@ export function reminderEmail(o: { first: string; today: string; end: string; li
   const steps: [string, string][] = [
     ['Tap Set up payment', 'Secure checkout opens with your Founder price. No sign-in.'],
     ['Add your card', 'Card, Apple Pay or Cash App Pay, on Stripe&rsquo;s page.'],
-    ['You&rsquo;re all set', later ? `Your first charge is ${when}. Stripe may call the days until then a free trial.` : 'Your first payment goes through right away.'],
+    ['You&rsquo;re all set', later ? `Your first charge is ${when}.` : 'Your first payment goes through right away.'],
   ];
   const list = steps.map(([t, d], i) => { const gap = i < steps.length - 1 ? 18 : 0; return `<tr><td width="44" valign="top" style="padding:0 0 ${gap}px;"><div style="width:28px;height:28px;line-height:28px;border-radius:16px;border:2px solid #E6373C;text-align:center;font-weight:700;font-size:14px;color:#FFFFFF;">${i + 1}</div></td><td valign="top" align="left" style="padding:4px 0 ${gap}px;"><div style="font-size:16px;font-weight:700;line-height:1.35;color:#FFFFFF;">${t}</div><div style="margin-top:3px;font-size:14px;line-height:1.45;color:#ABABB0;">${d}</div></td></tr>`; }).join('');
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>

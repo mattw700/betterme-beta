@@ -11,7 +11,7 @@ check('expires after ' + LINK_DAYS + ' days', (await readToken(t, 's3cret', now 
 check('junk refused', (await readToken('hello', 's3cret', now)).error === 'bad');
 const mail = (end, first = 'Jo') => reminderEmail({ first, today: '2026-12-22', end, link: 'https://x/pay/#t=abc', site: 'https://x' });
 check('5 days', mail('2026-12-27').subject.startsWith('5 days') && mail('2026-12-27').html.includes('first charge is Sunday, Dec 27'));
-check('2 days: pays now, no free trial', mail('2026-12-24').html.includes('goes through right away') && !mail('2026-12-24').html.includes('free trial'));
+check('2 days: pays now, no later charge date', mail('2026-12-24').html.includes('goes through right away') && !mail('2026-12-24').html.includes('first charge is'));
 check('1 day singular', mail('2026-12-23').subject.startsWith('1 day ') && mail('2026-12-23').html.includes('>DAY LEFT<'));
 check('ends today: no count', !mail('2026-12-22').html.includes('LEFT<'));
 check('name escaped', !mail('2026-12-27', '<img>').html.includes('<img>,'));
