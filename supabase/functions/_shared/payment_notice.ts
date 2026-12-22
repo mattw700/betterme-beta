@@ -33,7 +33,7 @@ const row = (a: string, b: string) => `<tr><td style="padding:10px 0;border-top:
 export function coachHtml(x: Pay): string {
   if (setupOnly(x)) {
     const r = row("Member", esc(x.memberName || x.memberEmail)) + row("Email", esc(x.memberEmail)) + row("For", esc(x.plan)) + row("First charge", esc(niceDay(x.firstChargeOn!)));
-    return shell("Payment method set up", p("No charge yet. Their card is saved in the BetterMe app.") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${r}</table>`, "Open the app");
+    return shell("Payment method set up", p("No charge yet. Their card is saved securely with Stripe.") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${r}</table>`, "Open the app");
   }
   const what = x.kind === "renewal" ? "Membership renewal" : x.kind === "challenge" ? "Challenge entry" : "New payment";
   const rows = row("Member", esc(x.memberName || x.memberEmail)) + row("Email", esc(x.memberEmail)) + row("For", esc(x.plan)) + row("Amount", esc(money(x.cents)));
@@ -43,7 +43,7 @@ export function memberHtml(x: Pay): string {
   const first = (x.memberName || "").trim().split(/\s+/)[0];
   if (setupOnly(x)) {
     const r = row("For", esc(x.plan)) + row("First charge", esc(niceDay(x.firstChargeOn!)));
-    return shell("Payment method saved", p(first ? "Hi " + esc(first) + "," : "Hi,") + p("Your card is saved and you're all set. You won't be charged until " + esc(niceDay(x.firstChargeOn!)) + ".") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${r}</table>`, "Open BetterMe");
+    return shell("Payment method saved", p(first ? "Hi " + esc(first) + "," : "Hi,") + p("Your card is saved securely with Stripe and you're all set. You won't be charged until " + esc(niceDay(x.firstChargeOn!)) + ".") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${r}</table>`, "Open BetterMe");
   }
   const line = x.kind === "renewal" ? "Your membership payment went through. Thank you!" : x.kind === "challenge" ? "You're in! Your challenge entry is confirmed." : "Your payment went through and you're all set.";
   const rows = row("For", esc(x.plan)) + row("Amount", esc(money(x.cents)));
