@@ -58,8 +58,8 @@ Deno.serve(async (req) => {
         const sub = await stripe.subscriptions.retrieve(act.subscription);
         const pe = periodEnd(sub as never);
         if (pe) ends = dayInChicago(pe);
-        // card saved with nothing charged yet: the subscription is trialing until its first charge date
-        if (act.amount === 0 && sub.trial_end) firstCharge = dayInChicago(sub.trial_end);
+        // card saved with nothing charged yet: the first charge is when the trial or the first billing period ends
+        if (act.amount === 0 && (sub.trial_end || pe)) firstCharge = dayInChicago((sub.trial_end || pe)!);
       }
       const { data, error } = await admin.rpc('grant_plan', { p_user: uid, p_plan: act.plan, p_method: method, p_amount_cents: act.amount, p_ref: act.sessionId, p_ends_on: ends, p_sub: act.subscription });
       if (error) throw error;
