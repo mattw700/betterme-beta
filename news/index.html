@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BetterMe Fitness</title>
-<meta name="theme-color" content="#150f14"><meta property="og:title" content="News from BetterMe Fitness"><meta property="og:description" content="Coach-led classes with Kwan Sadler."><meta property="og:image" content="https://bettermefitness.app/icon-512.png"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#2b1318"><meta property="og:title" content="News from BetterMe Fitness"><meta property="og:description" content="Coach-led classes with Kwan Sadler."><meta property="og:image" content="https://bettermefitness.app/icon-512.png"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 .em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;font-size:16px;font-weight:600;margin:2px 0 8px}
-*{box-sizing:border-box;margin:0}html{overflow-x:hidden;background:#150f14;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{overflow-x:hidden;background:#2b1318;color-scheme:dark}
 body{min-height:100vh;min-height:100dvh;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#fff;background:var(--bg);position:relative;overflow-x:hidden;line-height:1.45}
-.art{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.art{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 160px,#000 calc(100% - 160px),transparent);mask-image:linear-gradient(180deg,transparent,#000 160px,#000 calc(100% - 160px),transparent)}
 .art svg{position:absolute;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.07}
 .B .art svg{opacity:.09;stroke:#ffb3b6}
 .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 20px}
@@ -58,7 +58,8 @@ nav img{height:44px;width:auto;filter:drop-shadow(0 0 8px rgba(230,55,60,.5))}
 .creed span{font:400 15px/1.4 'Russo One',Arial,sans-serif;text-shadow:0 0 10px rgba(230,55,60,.7)}
 /* backgrounds */
 body{background:var(--bg);background-attachment:scroll}
-body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transparent 60%),radial-gradient(900px 600px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12);--card:rgba(255,255,255,.055)}
+/* top and bottom edges fade into the html colour, so pulling past them on a phone shows no seam */
+body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),linear-gradient(0deg,#2b1318,rgba(43,19,24,0) 240px),radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transparent 60%),radial-gradient(900px 600px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12);--card:rgba(255,255,255,.055)}
 .socs{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.soc{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;transition:transform .15s,border-color .15s}.soc:hover{transform:translateY(-2px);border-color:rgba(230,55,60,.7)}.soc .ic{margin:0;flex:none;width:52px;height:52px;border-radius:14px}.soc .ic svg{width:28px;height:28px}.soc h3{font-size:18px}.soc p{margin-top:2px}
 .followhd{display:flex;align-items:center;gap:14px;margin-bottom:6px}.followhd span{flex:1;height:1px;background:#3A3A3F}.followhd h2{margin:0;white-space:nowrap;font-size:22px}
 .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.pill2{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 22px 8px 9px;border-radius:30px;background:#0F0F10;border:1px solid #2A2A2E;color:#fff;text-decoration:none;font:400 16px 'Russo One',Arial,sans-serif;transition:transform .15s,border-color .15s}.pill2:hover{transform:translateY(-2px);border-color:rgba(230,55,60,.7)}
@@ -91,10 +92,10 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 <svg style="top:1700px;left:-60px;width:300px;transform:rotate(-24deg)" viewBox="0 0 120 50"><rect x="6" y="14" width="10" height="22" rx="3"/><rect x="16" y="8" width="10" height="34" rx="3"/><rect x="26" y="22" width="68" height="6" rx="3"/><rect x="94" y="8" width="10" height="34" rx="3"/><rect x="104" y="14" width="10" height="22" rx="3"/></svg>
 <svg style="top:2150px;right:-40px;width:240px;transform:rotate(-10deg)" viewBox="0 0 100 110"><path d="M34 34c-4-22 8-28 16-28s20 6 16 28"/><path d="M28 44c-14 10-16 38 2 52 12 9 28 9 40 0 18-14 16-42 2-52-14-8-30-8-44 0z"/></svg>
 </div>
-<div class="wrap"><nav><a class="btn s o" href="../?app=signin">Sign in</a><a class="btn s" href="../?app=join">Join</a></nav>
+<div class="wrap"><nav><a class="btn s o" href="../?app=signin">Sign in</a></nav>
 <img class="brand" src="../logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355">
 <main class="news" id="news"><p>Loading…</p></main>
-<div class="final" id="joinbox"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="../?app=join">Join BetterMe Fitness</a><p style="margin-top:14px;font-size:14px"><a href="../?app=signin" style="color:#d3c8cb">Already a member? Sign in</a></p></div>
+<div class="final" id="joinbox"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="../?app=join">Join BetterMe Fitness</a></div>
 <footer>BetterMe Fitness &amp; Performance</footer></div>
 <script>
 (function () {
