@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BetterMe Fitness</title>
-<meta name="theme-color" content="#150f14"><meta name="robots" content="noindex"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#150f14"><meta property="og:title" content="News from BetterMe Fitness"><meta property="og:description" content="Coach-led classes with Kwan Sadler."><meta property="og:image" content="https://bettermefitness.app/icon-512.png"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 .em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;font-size:16px;font-weight:600;margin:2px 0 8px}
@@ -93,25 +93,40 @@ body[data-bg="1"]{--bg:radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transp
 </div>
 <div class="wrap"><nav><a class="btn s o" href="../?app=signin">Sign in</a><a class="btn s" href="../?app=join">Join</a></nav>
 <img class="brand" src="../logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355">
-<main class="news" id="news"></main>
+<main class="news" id="news"><p>Loading…</p></main>
 <div class="final" id="joinbox"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="../?app=join">Join BetterMe Fitness</a><p style="margin-top:14px;font-size:14px"><a href="../?app=signin" style="color:#d3c8cb">Already a member? Sign in</a></p></div>
 <footer>BetterMe Fitness &amp; Performance</footer></div>
 <script>
-// Beta preview: the page reads the campaign saved on this device. The real one will come from the server.
 (function () {
-  var id = new URLSearchParams(location.search).get('c'), c = null;
-  // no ?c= is the permanent link: the newest published page
-  try { var web = (JSON.parse(localStorage.getItem('betterme-beta-v1')).camps || []).filter(function (x) { return x.pub && x.pub !== 'email'; });
-    c = id ? web.filter(function (x) { return x.id === id; })[0] : web.filter(function (x) { return x.status === 'sent'; }).sort(function (a, b) { return String(b.when).localeCompare(a.when); })[0]; } catch (e) {}
-  var box = document.getElementById('news');
+  var U = 'https://bxgukawnchpgbauiofmc.supabase.co', K = 'sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf';
+  var id = new URLSearchParams(location.search).get('c'), box = document.getElementById('news'), slug = null;
+  function rpc(n, a) { return fetch(U + '/rest/v1/rpc/' + n, {method: 'POST', keepalive: true, headers: {apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json'}, body: JSON.stringify(a)}); }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; box.appendChild(e); return e; }
-  if (!c) { el('h1', id ? 'Page not found' : 'Nothing new right now'); el('p', id ? 'In this beta preview a campaign page only opens on the device that made it.' : 'Check back soon for news from Coach Kwan.'); return; }
-  document.title = (c.subject || 'News') + ' | BetterMe Fitness';
-  c.blocks.forEach(function (b) {
-    if (b.k === 'head' && b.t) el('h1', b.t);
-    if (b.k === 'text') (b.t || '').split(/\n\s*\n/).forEach(function (t) { if (t.trim()) el('p', t).style.whiteSpace = 'pre-line'; });
-    if (b.k === 'pic' && /^data:image\//.test(b.img || '')) { var f = el('figure'), i = document.createElement('img'); i.src = b.img; i.alt = b.t || ''; f.appendChild(i); if (b.t) { var cap = document.createElement('figcaption'); cap.textContent = b.t; f.appendChild(cap); } }
-    if (b.k === 'btn' && b.t && /^https:\/\/[^\s"'<>]+$/i.test(b.url || '')) { var w = el('div', '', 'ebtn'), a = document.createElement('a'); a.className = 'btn'; a.href = b.url; a.textContent = b.t; w.appendChild(a); }
-  });
+  // Testing login in beta: those campaigns are saved on this device only.
+  function demo() {
+    if (location.hostname === 'bettermefitness.app') return null;
+    try {
+      var web = (JSON.parse(localStorage.getItem('betterme-beta-v1')).camps || []).filter(function (x) { return x.pub && x.pub !== 'email'; });
+      return (id ? web.filter(function (x) { return x.id === id; }) : web.filter(function (x) { return x.status === 'sent'; }).sort(function (a, b) { return String(b.when).localeCompare(a.when); }))[0];
+    } catch (e) { return null; }
+  }
+  function show(c) {
+    box.textContent = '';
+    if (!c) { el('h1', id ? 'This page is no longer available' : 'Nothing new right now'); el('p', 'Check back soon for news from Coach Kwan.'); return; }
+    document.title = (c.subject || 'News') + ' | BetterMe Fitness';
+    (c.blocks || []).forEach(function (b) {
+      if (b.k === 'head' && b.t) el('h1', b.t);
+      if (b.k === 'text') (b.t || '').split(/\n\s*\n/).forEach(function (t) { if (t.trim()) el('p', t.trim()).style.whiteSpace = 'pre-line'; });
+      if (b.k === 'pic' && (/^data:image\//.test(b.img || '') || (b.img || '').indexOf(U + '/storage/v1/object/public/announcements/') === 0)) { var f = el('figure'), i = document.createElement('img'); i.src = b.img; i.alt = b.t || ''; f.appendChild(i); if (b.t) { var cap = document.createElement('figcaption'); cap.textContent = b.t; f.appendChild(cap); } }
+      if (b.k === 'btn' && b.t && /^https:\/\/[^\s"'<>]+$/i.test(b.url || '')) { var w = el('div', '', 'ebtn'), a = document.createElement('a'); a.className = 'btn'; a.href = b.url; a.textContent = b.t; w.appendChild(a); }
+    });
+  }
+  var d = demo(); if (d) { show(d); return; }
+  rpc('campaign_page', {p_slug: id || null}).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (c) {
+    show(c); if (!c) return; slug = c.slug;
+    var k = 'bm-news-' + slug; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+    rpc('campaign_hit', {p_slug: slug}).catch(function () {});
+  }).catch(function () { box.textContent = ''; el('h1', "Couldn't load this page"); el('p', 'Check your connection and try again.'); });
+  document.querySelectorAll('a[href="../?app=join"]').forEach(function (a) { a.addEventListener('click', function () { if (slug) rpc('campaign_hit', {p_slug: slug, p_join: true}).catch(function () {}); }); });
 })();
 </script></body></html>
