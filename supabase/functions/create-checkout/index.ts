@@ -82,6 +82,13 @@ Deno.serve(async (req) => {
         const like = ge.replace(/[\\%_]/g, '\\$&');
         const [pf, im] = await Promise.all([admin.from('profiles').select('id').ilike('email', like).limit(1), admin.from('imported_members').select('email').ilike('email', like).limit(1)]);
         if (pf.data?.length || im.data?.length) return json({ error: 'You already have a BetterMe account. Sign in to buy.', signin: true }, 409);
+        const code = String(body.promo || '').trim();
+        if (code && !chalId) {
+          const { data: pr } = await admin.rpc('check_promo', { p_code: code });
+          if (!pr?.ok) return json({ error: pr?.error || 'That code isn\'t valid.' }, 400);
+          if (pr.credits_off) return json({ error: 'That code gives free classes. Create your account in the app first, then enter it under Redeem on Home.' }, 400);
+          promo = pr as Promo;
+        }
       }
     }
     const prices: Record<string, number> = settings.prices || {};

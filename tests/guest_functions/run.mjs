@@ -17,6 +17,12 @@ t('retry mail still explains sign-in',G.mail.slice(n).some(m=>m.to[0]==='g@x.com
 r=await wh(ev('s5','sub@x.com',{mode:'subscription',subscription:'sub_1',payment_intent:null,metadata:{plan:'founder',guest_email:'sub@x.com'}}));t('founder monthly',r.status===200&&G.rpc.at(-1)[1].p_sub==='sub_1'&&!!G.rpc.at(-1)[1].p_ends_on,G.rpc.at(-1));
 const c=async(b,h={})=>{const r=await cc(new Request('http://x',{method:'POST',headers:h,body:JSON.stringify(b)}));return[r.status,await r.json()]};
 for(const pl of ['founder','trial','dropin','pack8','pack12']){const x=await c({plan:pl,guest:{email:'z@x.com'}});t('checkout guest '+pl,x[0]===200&&x[1].url,x)}
+G.promo={ok:true,id:'p1',code:'TEN',percent_off:10,amount_off_cents:null,credits_off:null,months:1};
+let q=await c({plan:'pack8',promo:'ten',guest:{email:'z@x.com'}}),se=G.sessions.at(-1);t('visitor promo: 10% off the pack, code remembered',q[0]===200&&se.line_items[0].price_data.unit_amount===8999&&se.metadata.promo_id==='p1'&&se.metadata.guest_email==='z@x.com',[q,se]);
+q=await c({plan:'founder',promo:'ten',guest:{email:'z@x.com'}});se=G.sessions.at(-1);t('visitor promo on monthly: Stripe coupon, no allow_promotion_codes',q[0]===200&&se.discounts?.[0]?.coupon==='c'&&!('allow_promotion_codes' in se),[q,se]);
+r=await wh(ev('s6','promo@x.com',{metadata:{plan:'pack8',guest_email:'promo@x.com',promo_id:'p1',promo_code:'TEN'}}));t('paid with promo: use counted for the new account',r.status===200&&G.rpc.some(z=>z[0]==='record_promo_use'&&z[1].p_promo==='p1'&&z[1].p_user===G.t.profiles.find(y=>y.email==='promo@x.com').id));
+G.promo={...G.promo,percent_off:null,credits_off:2};q=await c({plan:'dropin',promo:'FREE',guest:{email:'z@x.com'}});t('free-class code explained',q[0]===400&&/Redeem/.test(q[1].error),q);
+G.promo={ok:false,error:'That code has expired.'};n=G.sessions.length;q=await c({plan:'dropin',promo:'OLD',guest:{email:'z@x.com'}});t('bad code: message, no checkout',q[0]===400&&q[1].error==='That code has expired.'&&G.sessions.length===n,q);
 let x=await c({plan:'trial',guest:{email:'OLD@x.com'}});t('member email -> sign in',x[0]===409&&x[1].signin,x);x=await c({plan:'founder',guest:{email:'imp@x.com'}});t('imported email -> sign in',x[0]===409,x);
 x=await c({plan:'dropin'},{Authorization:'Bearer good'});t('signed-in buy unchanged',x[0]===200&&G.sessions.at(-1).metadata.user_id==='u-old'&&!G.sessions.at(-1).phone_number_collection,x);
 process.exit(bad?1:0)

@@ -17,6 +17,7 @@ async def landing(b, w, h):
         if '/rpc/public_prices' in u: return await r.fulfill(status=200, content_type='application/json', body='{"prices":{"founder":9900,"trial":1999,"dropin":2500,"pack8":9999,"pack12":16500},"founderOff":25}')
         if '/functions/v1/create-checkout' in u:
             pg.cc.append(body); em = body['guest']['email']
+            if body.get('promo') == 'NOPE': return await r.fulfill(status=400, content_type='application/json', body='{"error":"That code isn\'t valid."}')
             if em == 'member@x.test': return await r.fulfill(status=409, content_type='application/json', body='{"error":"You already have a BetterMe account. Sign in to buy.","signin":true}')
             return await r.fulfill(status=200, content_type='application/json', body='{"url":"http://localhost:8795/stripe_stub.html"}')
         if '/auth/v1/otp' in u: pg.otp.append(body); return await r.fulfill(status=200, content_type='application/json', body='{}')
@@ -73,8 +74,11 @@ async def main():
                 check('bad email message', 'valid email' in await pg.inner_text('#by-e'))
                 await pg.fill('#by-em', 'new@person.com'); await type2(pg, 'new@persn.com'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
                 check('mismatch message', 'do not match' in await pg.inner_text('#by-e') and not pg.cc)
-                await type2(pg, ' New@Person.com '); await pg.click('#by-b'); await pg.wait_for_timeout(600)
-                check('create-checkout called with plan + email', pg.cc == [{'plan': 'trial', 'guest': {'email': 'new@person.com'}}], pg.cc)
+                await type2(pg, ' New@Person.com '); await pg.fill('#by-pc', 'nope'); await pg.click('#by-b'); await pg.wait_for_timeout(400)
+                check('bad promo code: message in the popup, button back', "isn't valid" in await pg.inner_text('#by-e') and await pg.is_enabled('#by-b') and pg.cc[-1]['promo'] == 'NOPE', pg.cc)
+                if SH: await pg.screenshot(path=f'{SH}/buy_badpromo.png')
+                await pg.fill('#by-pc', ' ten '); pg.cc.clear(); await pg.click('#by-b'); await pg.wait_for_timeout(600)
+                check('create-checkout called with plan + email + code', pg.cc == [{'plan': 'trial', 'promo': 'TEN', 'guest': {'email': 'new@person.com'}}], pg.cc)
                 check('redirected to Stripe', 'stripe_stub' in pg.url, pg.url)
                 await pg.go_back(); await pg.wait_for_timeout(500)
                 # drop-in from the small cards
@@ -126,13 +130,13 @@ async def main():
             await pg.route('**/*.supabase.co/**', sb); pg.legal = {}
             await pg.goto('http://localhost:8795/index.html'); pg.legal = await pg.evaluate("({waiver:LEGAL.waiver.v,terms:LEGAL.terms.v,privacy:LEGAL.privacy.v})")
             await pg.evaluate("localStorage.clear(); localStorage.setItem('betterme-auth-v1', JSON.stringify({at:'a',rt:'r',exp:Date.now()+36e5,uid:'uid1',email:'m@x.test'}))")
-            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8'); await pg.wait_for_timeout(3000)
+            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8&promo=TEN'); await pg.wait_for_timeout(3000)
             t = await pg.evaluate("document.getElementById('sheetIn').innerText")
-            if sg: check('signed member lands on 8-class checkout', 'Checkout' in t and '8 Class Package' in t, t)
+            if sg: check('signed member lands on 8-class checkout, code filled in', 'Checkout' in t and '8 Class Package' in t and await pg.input_value('#co-promo') == 'TEN' and 'promo' not in pg.url, t)
             else:
                 check('unsigned member sees the waiver first', await pg.evaluate("ui.sheetKind==='sign' && typeof ui.afterSign==='function'"), t)
                 await pg.evaluate("{const n=ui.afterSign; ui.afterSign=null; closeSheet(); n()}"); await pg.wait_for_timeout(500)
-                check('then the 8-class checkout', '8 Class Package' in await pg.evaluate("document.getElementById('sheetIn').innerText"))
+                check('then the 8-class checkout, code filled in', '8 Class Package' in await pg.evaluate("document.getElementById('sheetIn').innerText") and await pg.input_value('#co-promo') == 'TEN')
             await pg.context.close()
         await b.close()
 asyncio.run(main()); srv.kill()
