@@ -1,4 +1,4 @@
-# Buy without an account: landing popup -> create-checkout (mocked), "already a member" path, and the app's signed-out return from Stripe.
+# Buy without an account: landing popup -> create-checkout (mocked), "already a member" path, and the signed-out return from Stripe (the homepage's Payment received pop-up).
 # Usage: python3 tests/guest_buy_test.py   (SHOTS=dir for screenshots at every size)
 import asyncio, subprocess, time, os, json
 from playwright.async_api import async_playwright
@@ -98,25 +98,35 @@ async def main():
                 check('code requested', len(pg.otp) == 1 and pg.otp[0]['email'] == 'member@x.test' and pg.otp[0]['create_user'] is False, pg.otp)
             check(tag + ' no page errors', not pg.errs, pg.errs)
             await pg.context.close()
-        # app: signed-out return from Stripe
-        for w, h in [(320, 640), (375, 812), (430, 932), (844, 390), (1024, 768), (1440, 900)]:
-            ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700); pg = await ctx.new_page(); pg.errs = []
+        # signed-out return from Stripe: the homepage opens a Payment received pop-up, ready to send a code
+        for w, h in SIZES:
+            ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700); pg = await ctx.new_page(); pg.errs = []; pg.otp = []; tag = f'{w}x{h} paid'
             pg.on('pageerror', lambda e: pg.errs.append(str(e)))
-            await pg.route('**/version.json*', lambda r: r.abort())
-            await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
-            await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
-            await pg.goto('http://localhost:8795/join/index.html'); await pg.evaluate('localStorage.clear()')
-            await pg.goto('http://localhost:8795/join/index.html?paid=trial&email=new%40person.com'); await pg.wait_for_timeout(700)
-            await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
-            t = await pg.evaluate("document.getElementById('sheetIn').innerText")
-            check(f'{w}x{h} paid sheet', 'Payment received' in t and 'new@person.com' in t, t)
-            check(f'{w}x{h} url cleaned', await pg.evaluate("!/paid=|email=/.test(location.search)"))
-            check(f'{w}x{h} no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            async def sb(r):
+                if '/auth/v1/otp' in r.request.url:   # the account is still being made at first, then it is there
+                    pg.otp.append(json.loads(r.request.post_data)); first = len(pg.otp) == 1
+                    return await r.fulfill(status=422 if first else 200, content_type='application/json', body='{"msg":"Signups not allowed for otp"}' if first else '{}')
+                await r.fulfill(status=200, content_type='application/json', body='[]')
+            await pg.route('**/*.supabase.co/**', sb); await pg.route('**/challenges.cloudflare.com/**', lambda r: r.abort()); await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+            await pg.goto('http://localhost:8795/?paid=trial&email=New%40Person.com'); await pg.wait_for_timeout(500)
+            t = await pg.inner_text('#simod .mbox')
+            check(f'{tag}: pop-up says so, email filled in', await pg.is_visible('#si-f1') and 'Payment received' in t and 'We made your BetterMe account' in t and await pg.input_value('#si-em') == 'new@person.com', t)
+            check(f'{tag}: url cleaned', await pg.evaluate("location.pathname+location.search") == '/', pg.url)
+            r = await pg.evaluate("(()=>{const m=document.querySelector('#simod .mbox').getBoundingClientRect();return [m.left,m.top,m.right-innerWidth,m.bottom-innerHeight,document.documentElement.scrollWidth-innerWidth]})()")
+            check(f'{tag}: pop-up fits, no sideways scroll', r[0] >= 0 and r[1] >= 0 and r[2] <= 0 and r[3] <= 1 and r[4] <= 0, r)
             if SH: await pg.screenshot(path=f'{SH}/paid_{w}x{h}.png')
-            await pg.click('[data-act="paidsignin"]'); await pg.wait_for_timeout(300)
-            check(f'{w}x{h} sign-in sheet filled', await pg.evaluate("document.getElementById('si-email')&&document.getElementById('si-email').value=='new@person.com'"))
-            check(f'{w}x{h} no page errors', not pg.errs, pg.errs)
+            await pg.click('#si-b1'); await pg.wait_for_timeout(400)
+            check(f'{tag}: account not ready yet, clear message', 'still being set up' in await pg.inner_text('#si-e1') and await pg.is_enabled('#si-b1') and pg.otp[0]['create_user'] is False, await pg.inner_text('#si-e1'))
+            await pg.click('#si-b1'); await pg.wait_for_timeout(400)
+            check(f'{tag}: then the code step', await pg.is_visible('#si-f2') and 'new@person.com' in await pg.inner_text('#si-f2') and pg.otp[-1]['create_user'] is False, pg.otp)
+            check(f'{tag}: no page errors', not pg.errs, pg.errs)
             await ctx.close()
+        pg = await (await b.new_context(viewport={'width': 375, 'height': 812})).new_page(); await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]')); await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        await pg.goto('http://localhost:8795/?paid=founder'); await pg.wait_for_timeout(400); t = await pg.inner_text('#simod .mbox')
+        check('paid in another browser: Payment received, sign in to see the plan', 'Payment received' in t and 'Sign in to see your plan' in t and await pg.input_value('#si-em') == '' and pg.url == 'http://localhost:8795/', t)
+        await pg.goto('http://localhost:8795/?checkout=cancelled'); await pg.wait_for_timeout(500)
+        check('checkout cancelled: back at the plans, no pop-up', not await pg.is_visible('#simod') and pg.url == 'http://localhost:8795/' and abs(await pg.evaluate("document.getElementById('plans').getBoundingClientRect().top")) < 200, pg.url)
+        await pg.context.close()
         # app: member signs in on the landing page, then lands on that plan's checkout (waiver first when unsigned)
         for sg in (True, False):
             pg = await (await b.new_context(viewport={'width': 375, 'height': 812}, is_mobile=True, has_touch=True)).new_page()

@@ -1,11 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>/* This is the public homepage. The app (sign in, create account, members) is at join/. Anyone who belongs in the app is sent there with their link intact:
-the Home Screen app, signed-in browsers, and older links to this address (emails, payment returns, notifications, waivers, #super). ?home and links to a section of this page (like #trial) always show this page. */
-(function(){try{var l=location,q=l.search,h=l.hash;
-if(/[?&]home\b/.test(q)){history.replaceState(null,"",l.pathname+h);return}
-var fwd=/[?&](app|v|email|paid|checkout|checkin)\b/.test(q)||/^#(super$|\/)|=/.test(h);if(!fwd&&/^#(trial|plans|follow|join)$/.test(h))return;
-if(fwd||localStorage.getItem("betterme-auth-v1")||navigator.standalone||matchMedia("(display-mode:standalone)").matches){
-var d=document.documentElement;d.style.cssText="background:#0B0B0C;visibility:hidden";l.replace("join/"+q+h)}}catch(e){}})();</script>
+<script>/* This is the public homepage. Signing in and creating an account happen here, in pop-ups. The app itself, for members, is at join/.
+Signed-in browsers go straight to the app, and so do links only the app can show (waivers, email opt-out, #super, email confirmations), with the link intact.
+?home and links to a section of this page (like #trial) always show this page. */
+(function(){try{var l=location,q=l.search,h=l.hash,APP=/^#(super$|\/)|=/;
+function app(){var d=document.documentElement;d.style.cssText="background:#0B0B0C;visibility:hidden";l.replace("join/"+l.search+l.hash)}
+addEventListener("hashchange",function(){if(APP.test(l.hash))app()});
+if(APP.test(h))return app();
+if(/[?&]home\b/.test(q)){window.BM_HOME=1;history.replaceState(null,"",l.pathname+h);return}
+if(/^#(trial|plans|follow|join)$/.test(h)&&!/[?&](app|v|email|paid|checkout|checkin)\b/.test(q))return;
+if(localStorage.getItem("betterme-auth-v1"))app()}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BetterMe Fitness | Join Coach Kwan</title>
 <meta name="theme-color" content="#2b1318"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetterMe Fitness"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -90,14 +93,16 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.pill2{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 22px 8px 9px;border-radius:30px;background:#0F0F10;border:1px solid #2A2A2E;color:#fff;text-decoration:none;font:400 16px 'Russo One',Arial,sans-serif;transition:transform .15s,border-color .15s}.pill2:hover{transform:translateY(-2px);border-color:rgba(230,55,60,.7)}
 .sic{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:#E6373C;box-shadow:0 0 14px rgba(230,55,60,.55)}.sic svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill2{padding-right:12px;font-size:14.5px}.followhd h2{font-size:19px}}
-/* sign-in popup */
+/* pop-ups: sign in, create account, checkout */
 .mod{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,4,6,.72);backdrop-filter:blur(6px)}.mod.open{display:flex}
 .mbox{max-height:calc(100dvh - 32px);overflow-y:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(180deg,#1f1518,#150f12);border:1px solid #E6373C;border-radius:22px;padding:26px 22px 22px;box-shadow:0 0 28px rgba(230,55,60,.3),0 20px 60px rgba(0,0,0,.6)}
 .mbox h2{text-align:left;font-size:22px;margin:0 40px 6px 0;text-transform:none;letter-spacing:0}.mbox p{color:#cdbfc3;font-size:14.5px;margin-bottom:14px}.mbox p b{color:#fff;word-break:break-all}
 .mx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:20px;border:0;background:#E6373C;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.55)}
 .mbox label{display:block;font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox input{font-family:inherit;width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;padding:0 12px;margin-bottom:14px}.mbox input:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}
 .mbox input:-webkit-autofill,.mbox input:-webkit-autofill:hover,.mbox input:-webkit-autofill:focus{-webkit-text-fill-color:#fff;caret-color:#fff;-webkit-box-shadow:0 0 0 100px #0B0B0C inset;box-shadow:0 0 0 100px #0B0B0C inset;border-color:#3A3A3F;-webkit-background-clip:content-box;background-clip:content-box}.mbox input:-webkit-autofill:focus{border-color:#E6373C;-webkit-box-shadow:0 0 0 2px rgba(230,55,60,.35),0 0 0 100px #0B0B0C inset;box-shadow:0 0 0 2px rgba(230,55,60,.35),0 0 0 100px #0B0B0C inset}.mbox .lab{font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox .typebox{width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;line-height:22px;padding:13px 12px;margin-bottom:14px;white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:text;-webkit-user-select:text;user-select:text}.mbox .typebox::-webkit-scrollbar{display:none}.mbox .typebox:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}.mbox input.pc{text-transform:uppercase;letter-spacing:.06em}.mbox input.code{letter-spacing:8px;font-size:24px;text-align:center}.mbox .btn{width:100%;border:0;padding-left:10px;padding-right:10px;cursor:pointer;font-size:15px}.mbox .btn.o{border:1.5px solid rgba(255,255,255,.3);margin-top:10px}.mbox .btn:disabled{opacity:.6}
-.byplan{display:flex;justify-content:space-between;gap:12px;align-items:center;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.4);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600}.byplan b{font:400 22px 'Russo One',Arial,sans-serif;color:#fff}.merr{color:#ff8a8e;font-size:14px;min-height:20px;margin:-6px 0 10px}.mlink{display:block;text-align:center;margin-top:14px;color:#cdbfc3;font-size:14px}.mlink a{color:#ff6a6f}
+.byplan{display:flex;justify-content:space-between;gap:12px;align-items:center;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.4);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600}.byplan b{font:400 22px 'Russo One',Arial,sans-serif;color:#fff}.merr{color:#ff8a8e;font-size:14px;min-height:20px;margin:-6px 0 10px}.mlink{display:block;text-align:center;margin-top:14px;color:#cdbfc3;font-size:14px}.mlink a{color:#ff6a6f}.nb{white-space:nowrap}.mlegal{font-size:13px}.mlegal a{color:inherit;padding:6px}
+/* Home Screen app: keep clear of the clock and the camera cut-out */
+@media(display-mode:standalone){nav{padding-top:calc(18px + env(safe-area-inset-top,0px))}.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}h1{font-size:min(44px,calc((100vw - max(20px,env(safe-area-inset-left,0px)) - max(20px,env(safe-area-inset-right,0px)))/22))}}
 
 .tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}</style></head><body data-bg="1">
 <div class="art">
@@ -112,12 +117,12 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 <svg style="top:2150px;right:-40px;width:240px;transform:rotate(-10deg)" viewBox="0 0 100 110"><path d="M34 34c-4-22 8-28 16-28s20 6 16 28"/><path d="M28 44c-14 10-16 38 2 52 12 9 28 9 40 0 18-14 16-42 2-52-14-8-30-8-44 0z"/></svg>
 </div>
 <div class="wrap">
-<nav style="justify-content:flex-end;gap:10px"><button class="btn s o" type="button" id="open-si">Sign in</button><a class="btn s" href="join/?app=join">Join</a></nav>
+<nav style="justify-content:flex-end;gap:10px"><button class="btn s o" type="button" id="open-si">Sign in</button><a class="btn s" href="?app=join" data-join>Join</a></nav>
 <div class="hero">
 <img class="brand" src="logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355"><span class="pill">Coach Kwan Sadler</span>
 <h1><span>Train with a coach who knows your name.</span><em>Get better, together.</em></h1>
 <p class="sub">Small, high-energy group classes led by Coach Kwan. Book in seconds, track your progress, and join challenges that keep you going.</p>
-<div class="cta"><a class="btn" href="join/?app=join">Join BetterMe Fitness</a><a class="btn o" href="#plans">See memberships</a></div>
+<div class="cta"><a class="btn" href="?app=join" data-join>Join BetterMe Fitness</a><a class="btn o" href="#plans">See memberships</a></div>
 <div class="creed"><b>The BetterMe way</b><span>Show up. Work hard. Get better, together.</span></div>
 <div class="trust"><span>★ Coach-led classes</span><span>★ Book from your phone</span><span>★ Cancel anytime</span></div>
 </div>
@@ -141,7 +146,7 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 <section><h2>Getting started is easy</h2><p class="lead">Three steps and you're in your first class.</p>
 <div class="steps"><div class="card step"><h3>Create your account</h3><p>Enter your email and we'll send you a sign-in code. No password.</p></div><div class="card step"><h3>Pick a membership</h3><p>Start with the intro trial or go all in as a Founder.</p></div><div class="card step"><h3>Book your class</h3><p>Choose a time, sign the waiver in the app and show up ready.</p></div></div></section>
 <section id="follow"><div class="followhd"><span></span><h2>Follow Coach Kwan</h2><span></span></div><p class="lead">Workouts, class clips and gym life.</p><div class="pills"><a class="pill2" href="https://www.instagram.com/betterme_fp" target="_blank" rel="noopener" aria-label="Instagram"><span class="sic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><b>Instagram</b></a><a class="pill2" href="https://www.tiktok.com/@betterme_fp" target="_blank" rel="noopener" aria-label="TikTok"><span class="sic"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/></svg></span><b>TikTok</b></a><a class="pill2" href="https://youtube.com/@mr_betterme" target="_blank" rel="noopener" aria-label="YouTube"><span class="sic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></span><b>YouTube</b></a><a class="pill2" href="https://www.facebook.com/share/1JhGfXsvjD/" target="_blank" rel="noopener" aria-label="Facebook"><span class="sic"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span><b>Facebook</b></a></div></section>
-<section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="join/?app=join">Join &amp; create account</a></div></section>
+<section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="?app=join" data-join>Join &amp; create account</a></div></section>
 <footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br><a href="https://www.instagram.com/betterme_fp" style="color:inherit">Instagram</a> · <a href="https://www.facebook.com/share/1JhGfXsvjD/" style="color:inherit">Facebook</a> · <a href="https://youtube.com/@mr_betterme" style="color:inherit">YouTube</a> · <a href="https://www.tiktok.com/@betterme_fp" style="color:inherit">TikTok</a></footer>
 </div><script>
 /* #trial link: prices and fonts arrive after the page has scrolled and can push the trial box down, so line it up again until the visitor touches the page */
@@ -172,40 +177,80 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 </div></div>
 <div class="mod" id="simod" role="dialog" aria-modal="true" aria-labelledby="si-h"><div class="mbox">
 <button class="mx" type="button" id="si-x" aria-label="Close">&times;</button>
-<form id="si-f1" novalidate><h2 id="si-h">Member sign in</h2><p>Enter your email and we'll send you a 6-digit code. No password needed.</p>
+<form id="jn-f" novalidate hidden><h2 id="jn-h">Create your account</h2><p>We'll email you a <span class="nb">6-digit</span> code to finish. No password needed.</p>
+<label for="jn-nm">Name</label><input id="jn-nm" type="text" autocomplete="name" autocapitalize="words" maxlength="80" required>
+<label for="jn-em">Email</label><input id="jn-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" required>
+<label for="jn-ph">Phone number</label><input id="jn-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required>
+<div class="merr" id="jn-e" role="alert"></div><button class="btn" type="submit" id="jn-b">Create account</button>
+<span class="mlink">Already have an account? <a href="?app=signin" id="jn-si">Sign in</a></span>
+<span class="mlink mlegal"><a href="join/?legal=terms" target="_blank">Terms</a><a href="join/?legal=privacy" target="_blank">Privacy</a><a href="join/?legal=waiver" target="_blank">Waiver</a></span></form>
+<form id="si-f1" novalidate><h2 id="si-h">Member sign in</h2><p id="si-p">Enter your email and we'll send you a <span class="nb">6-digit</span> code. No password needed.</p>
 <label for="si-em">Email</label><input id="si-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
 <div class="merr" id="si-e1" role="alert"></div><button class="btn" type="submit" id="si-b1">Email me a code</button>
-<span class="mlink">New here? <a href="join/?app=join">Join BetterMe</a></span></form>
-<form id="si-f2" novalidate hidden><h2>Enter your code</h2><p>We emailed a 6-digit code to:</p><div id="si-to" class="em1"></div><p>Type it below. It can take a minute, and it may land in spam.</p>
+<span class="mlink">New here? <a href="?app=join" id="si-jn">Join BetterMe</a></span></form>
+<form id="si-f2" novalidate hidden><h2 id="si-h2">Enter your code</h2><p><span id="si-hi"></span>We emailed a <span class="nb">6-digit</span> code to:</p><div id="si-to" class="em1"></div><p>Type it below. It can take a minute, and it may land in spam.</p>
 <label for="si-cd">Code</label><input id="si-cd" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
 <div class="merr" id="si-e2" role="alert"></div><button class="btn" type="submit" id="si-b2">Verify</button><button class="btn o" type="button" id="si-re">Send a new code</button></form>
+<!-- testing --><style>#testbox:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;padding:10px;border-radius:14px;border:1px solid #4A1D1F;background:rgba(230,55,60,.08);font-size:12px;color:#cdbfc3}#testbox b{color:#ff8a8e;grid-column:1/-1}#testbox span{grid-column:1/-1;margin-top:-6px}#testbox .btn{display:flex;align-items:center;justify-content:center;text-align:center;margin:0;font-size:10px;letter-spacing:0;line-height:1.2;padding:8px 2px;min-height:40px;border-radius:12px}</style><div id="testbox" hidden><b>TESTING ONLY</b><span>Not on the live site</span><a class="btn o" href="join/index.html?as=coach">Coach Kwan</a><a class="btn o" href="join/index.html?as=admin">Webmaster</a><a class="btn o" href="join/index.html?as=u1">Test client</a></div><!-- /testing -->
 </div></div>
 <script>
 (function(){
-var URL_='https://bxgukawnchpgbauiofmc.supabase.co',KEY='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf',AUTHK='betterme-auth-v1';
-var $=function(i){return document.getElementById(i)},mod=$('simod'),email='',buyPlan='',buyCode='';
+var URL_='https://bxgukawnchpgbauiofmc.supabase.co',KEY='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf',AUTHK='betterme-auth-v1',EM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/* signup = {name,email,phone} while creating an account, null while signing in. paid = email of a visitor who just paid. ci = came from a check-in notification */
+var $=function(i){return document.getElementById(i)},mod=$('simod'),email='',signup=null,paid='',ci=false,buyPlan='',buyCode='',busy=false;
 function call(path,body){return fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok){var m=(j&&(j.msg||j.error_description||j.message))||('Something went wrong ('+r.status+')');var e=new Error(/captcha/i.test(m)?"We couldn't confirm you're a person. Refresh the page and try again.":m);e.status=r.status;throw e}return j})},function(){throw new Error("Can't reach sign-in. Check your connection and try again.")})}
 var TSK='0x4AAAAAAGo5sMBdk5nHse19',tsP=null;
 function tsLoad(){return tsP||(tsP=new Promise(function(res){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=function(){res(window.turnstile||null)};s.onerror=function(){tsP=null;res(null)};document.head.appendChild(s)}))}
 function tsToken(){return tsLoad().then(function(t){if(!t)return null;return new Promise(function(res){var box=document.createElement('div');box.className='tsbox';document.body.appendChild(box);var done=false,id;function fin(v){if(done)return;done=true;try{t.remove(id)}catch(e){}box.remove();res(v)}id=t.render(box,{sitekey:TSK,appearance:'interaction-only',callback:fin,'error-callback':function(){fin(null)},'timeout-callback':function(){fin(null)}});setTimeout(function(){fin(null)},60000)})})}
-function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
-function open(em){$('si-f1').hidden=false;if(em)$('si-em').value=em;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
+function otp(em,cu,data){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:data||{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
+/* one pop-up, three steps: create account, sign in, and the code step they share */
+function show(step,head,field){['jn-f','si-f1','si-f2'].forEach(function(i){$(i).hidden=i!==step});var t=$('testbox');if(t)t.hidden=step!=='si-f1'||!/(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+ mod.setAttribute('aria-labelledby',head);mod.classList.add('open');mod.firstElementChild.scrollTop=0;setTimeout(function(){var a=document.activeElement;if(!(a&&a.tagName==='INPUT'&&a.offsetParent&&mod.contains(a)))$(field).focus()},50)} /* never pulls the cursor away from a field someone already tapped */
+function join(em){if(em)$('jn-em').value=em;$('jn-e').textContent='';show('jn-f','jn-h',$('jn-nm').value?($('jn-em').value?'jn-ph':'jn-em'):'jn-nm')}
+/* t = {h,p,b}: other words for the title, the text and the button (welcome email, payment received) */
+var STD={h:$('si-h').textContent,p:$('si-p').innerHTML,b:$('si-b1').textContent};
+function signin(em,t){t=t||STD;$('si-h').textContent=t.h;$('si-p').innerHTML=t.p;$('si-b1').textContent=t.b;if(em)$('si-em').value=em;$('si-e1').textContent='';show('si-f1','si-h','si-em')}
 function close(){mod.classList.remove('open')}
-window.BM_SIGNIN=function(em,plan,code){buyPlan=plan||'';buyCode=code||'';open(em)};$('open-si').onclick=function(){buyPlan=buyCode='';open()};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="join/?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
-function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
- var done=function(){btn.disabled=false};
- otp(em,false).then(function(){next()},function(err){
-  if(!/signups? not allowed|not found|no user|otp/i.test(err.message||'')){errEl.textContent=err.message;return}
-  return call('/rest/v1/rpc/is_imported_member',{p_email:em}).then(function(y){if(y===true)return otp(em,true).then(next);noAcct()},function(){noAcct()})
- }).catch(function(e){errEl.textContent=e.message}).then(done)}
+function fresh(){buyPlan=buyCode='';ci=false}
+window.BM_SIGNIN=function(em,plan,code){fresh();buyPlan=plan||'';buyCode=code||'';signin(em)};
+$('open-si').onclick=function(){fresh();signin()};
+document.querySelectorAll('[data-join]').forEach(function(a){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();fresh();join()})});
+function toJoin(e){e.preventDefault();join($('si-em').value.trim())}
+$('si-jn').onclick=toJoin;$('jn-si').onclick=function(e){e.preventDefault();signin($('jn-em').value.trim())};
+$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+function noAcct(box){box.innerHTML='No account found for that email. Check the spelling, or <a href="?app=join" style="color:#ff6a6f">join BetterMe</a>.';box.querySelector('a').onclick=toJoin}
+/* Signing in never makes an account, except for members Kwan added or imported who have not signed in before */
+function send(btn,errEl,next){btn.disabled=true;errEl.textContent='';var label=btn.textContent;btn.textContent='Sending your code…';
+ (signup?otp(email,true,{name:signup.name}):otp(email,false).catch(function(err){
+  if(!/signups? not allowed|not found|no user|otp/i.test(err.message||''))throw err;
+  if(paid===email)throw new Error('Your account is still being set up. Wait a few seconds and try again.');
+  return call('/rest/v1/rpc/is_imported_member',{p_email:email}).catch(function(){return false}).then(function(y){if(y===true)return otp(email,true);throw null})
+ })).then(next,function(e){if(e)errEl.textContent=e.message;else noAcct(errEl)}).then(function(){btn.disabled=false;btn.textContent=label})}
 function fitEm(e){e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize);while(f>10&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}}
-function toCode(){$('si-to').textContent=email;$('si-f1').hidden=true;$('si-f2').hidden=false;fitEm($('si-to'));$('si-cd').value='';$('si-e2').textContent='';setTimeout(function(){$('si-cd').focus()},50)}
-$('si-f1').onsubmit=function(e){e.preventDefault();var em=$('si-em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('si-e1').textContent='Enter a valid email.';return}email=em;send(em,$('si-b1'),$('si-e1'),toCode)};
-$('si-re').onclick=function(){send(email,$('si-re'),$('si-e2'),function(){$('si-e2').style.color='#4CC38A';$('si-e2').textContent='New code sent.';setTimeout(function(){$('si-e2').style.color=''},3000)})};
-var busy=false;
+function toCode(){$('si-hi').textContent=signup?'Welcome, '+signup.name.split(' ')[0]+'! ':'';$('si-to').textContent=email;$('si-cd').value='';$('si-e2').textContent='';show('si-f2','si-h2','si-cd');fitEm($('si-to'))}
+$('jn-f').onsubmit=function(e){e.preventDefault();var n=$('jn-nm').value.trim(),em=$('jn-em').value.trim().toLowerCase(),d=$('jn-ph').value.replace(/\D/g,''),err=$('jn-e');if(d.length===11&&d[0]==='1')d=d.slice(1);
+ if(!n||!EM.test(em)){err.textContent='Enter your name and a valid email.';return}
+ if(d.length!==10){err.textContent='Enter your 10 digit phone number so Coach Kwan can reach you.';return}
+ email=em;signup={name:n,email:em,phone:'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6)};send($('jn-b'),err,toCode)};
+$('si-f1').onsubmit=function(e){e.preventDefault();var em=$('si-em').value.trim().toLowerCase();if(!EM.test(em)){$('si-e1').textContent='Enter a valid email.';return}email=em;signup=null;send($('si-b1'),$('si-e1'),toCode)};
+$('si-re').onclick=function(){send($('si-re'),$('si-e2'),function(){$('si-e2').style.color='#4CC38A';$('si-e2').textContent='New code sent.';setTimeout(function(){$('si-e2').style.color=''},3000)})};
 $('si-f2').onsubmit=function(e){e.preventDefault();var c=$('si-cd').value.replace(/\D/g,'');if(c.length<6){$('si-e2').textContent='Enter the code from your email.';return}if(busy)return;busy=true;$('si-b2').disabled=true;$('si-b2').textContent='Checking…';$('si-e2').textContent='';
- call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='join/?app=resume'+(buyPlan?'&buy='+buyPlan+(buyCode?'&promo='+encodeURIComponent(buyCode):''):'')},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
+ call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));
+  if(signup)try{sessionStorage.setItem('betterme-signup',JSON.stringify(signup))}catch(x){} /* the app saves the phone number to the new account */
+  $('si-b2').textContent='Opening your account…';location.replace('join/?app=resume'+(ci?'&checkin=1':'')+(buyPlan?'&buy='+buyPlan+(buyCode?'&promo='+encodeURIComponent(buyCode):''):''))
+ }).catch(function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
+/* links that open a pop-up on arrival: ?app=join (where /join sends visitors), ?app=signin, the welcome email (?email=), coming back from paying (?paid=) and check-in notifications.
+   The address is tidied, so a reload is just the homepage. The Home Screen app opens on Sign in: whoever has it is a member */
+(function(){var u=new URL(location.href),q=u.searchParams,a=q.get('app'),em=(q.get('email')||'').trim().toLowerCase(),pd=q.has('paid'),back=q.has('checkout'),ck=q.has('checkin'),had=false;
+['app','email','paid','checkout','checkin','v','buy','promo'].forEach(function(k){if(q.has(k)){q.delete(k);had=true}});
+if(had)history.replaceState(null,'',u.pathname+u.search+u.hash);
+if(!EM.test(em)||em.length>120)em='';
+if(pd){paid=em;signin(em,{h:'Payment received',p:em?'Thank you! We made your BetterMe account with this email. Sign in with a <span class="nb">6-digit</span> code we email you, then sign the waiver and you are ready to book.':'Thank you! Sign in to see your plan.',b:'Send me a code'})}
+else if(em)signin(em,{h:'Welcome to BetterMe',p:'We email you a <span class="nb">6-digit</span> code. No password needed.',b:'Send me a code'});
+else if(back)$('plans').scrollIntoView();
+else if(a==='join'&&!ck)join();
+else if(a||ck||(!had&&!u.hash&&!window.BM_HOME&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches))){ci=ck;signin()}
+})();
 })();
 </script>
 <script>
