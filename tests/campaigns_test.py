@@ -55,7 +55,7 @@ with sync_playwright() as p:
         perm = ctx.new_page(); perm.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort()); perm.goto(URL.replace('app/index.html', 'news/')); check('Open house' in perm.inner_text('#news'), tag + ' permanent link newest'); perm.close()
         pg.click('[data-act=camps]'); check(pg.get_attribute('.clink a', 'href').endswith('/news/'), tag + ' permanent link box'); shot('permlist')
         pub = ctx.new_page(); pub.on('pageerror', lambda e: errs.append(str(e))); pub.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort())
-        pub.goto(href); check('Open house' in pub.inner_text('#news'), tag + ' public page'); check(pub.get_attribute('#joinbox a.btn', 'href') == '../?app=join', tag + ' join link')
+        pub.goto(href); check('Open house' in pub.inner_text('#news'), tag + ' public page'); check(pub.get_attribute('#joinbox a.btn', 'href') == '../app/?app=join', tag + ' join link')
         check(pub.evaluate('document.documentElement.scrollWidth - innerWidth') <= 1, tag + ' public page sideways scroll')
         if SHOTS: pub.screenshot(path=f'{SHOTS}/publicpage_{tag}.png', full_page=True)
         pub.evaluate("(()=>{const k='betterme-beta-v1',s=JSON.parse(localStorage.getItem(k));s.me=null;localStorage.setItem(k,JSON.stringify(s))})()")
