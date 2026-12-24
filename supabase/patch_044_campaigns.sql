@@ -1,5 +1,5 @@
 -- BetterMe Fitness patch 044: Campaigns (branded email, public web page, or both; now or scheduled).
--- NOT YET APPLIED. Needs Matt's approval. Adds new tables and functions only; nothing existing is changed.
+-- APPLIED Dec 24, 2026 (approved by Matt). Adds new tables and functions only; nothing existing is changed.
 -- Rollback: patch_044_rollback.sql
 --
 -- Rules
