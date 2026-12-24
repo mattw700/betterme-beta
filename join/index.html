@@ -3620,7 +3620,7 @@ function enter(linked) {
   if (['app', 'as', 'buy', 'promo', 'email'].filter(k => q.has(k)).map(k => q.delete(k)).length) history.replaceState(history.state, '', u.pathname + u.search + u.hash);
   if (GW_TOK || OPT_TOK || LEGAL_PG || linked) return;
   if (TESTING && ['coach', 'admin', 'u1'].includes(as)) {   /* sample logins in the beta homepage's sign-in pop-up */
-    S.me = as; ui.signAsked = false; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', 'join/'); return;
+    S.me = as; ui.signAsked = false; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', new URL(document.baseURI).pathname); return;
   }
   if (sb.sess() && (app === 'resume' || !S.me)) resume(buy, code);
   else if (!S.me && !STAY) goHome('?app=join');   /* only if the script at the top of the file could not tell */
@@ -4134,9 +4134,11 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224223600';
+const APP_VERSION = '20261224235900';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
+/* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
+try { if (!STAY && /\/join\/?$/.test(location.pathname)) history.replaceState(history.state, '', new URL(document.baseURI).pathname + location.search + location.hash); } catch (e) {}
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
