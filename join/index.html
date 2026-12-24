@@ -44,6 +44,8 @@ button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 .app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 28px}
+/* signed out (the sign in / create account page): the homepage's red and black background, see body[data-bg] in the root index.html. outBg() sets .out */
+html.out,#boot[data-out]{background:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),linear-gradient(0deg,#2b1318,rgba(43,19,24,0) 240px),radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transparent 60%),radial-gradient(900px 600px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12) #2b1318}html.out body,html.out .app,html.out header{background:none}
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -99,7 +101,9 @@ button.mgrid:hover{background:#18181B}.mgrid.sel{box-shadow:inset 0 0 0 2px var(
 </head>
 <body>
 <div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
-<script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}}catch(e){}})();</script>
+<script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}
+/* signed-out visitor in a browser: the loading screen wears the same background as the page. It stays black in the Home Screen app (matches the iPhone launch picture), for members, and for the waiver and opt-out pages */
+if(!sa&&!/^#\/(waiver|optout)\//.test(location.hash)&&!localStorage.getItem("betterme-auth-v1")&&!/"me":"/.test(localStorage.getItem("betterme-beta-v1")||"")){b.setAttribute("data-out","");document.documentElement.classList.add("out");document.querySelector("meta[name=theme-color]").content="#2b1318"}}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
 header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -3034,7 +3038,9 @@ try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 let uiRestored = false;
 function saveUi() { try { if (S && S.me) localStorage.setItem('betterme-ui-v1', JSON.stringify({u: S.me, tab: ui.tab, day: ui.day, wk: ui.wk || 0, wd: ui.wd || 0, t: Date.now()})); } catch (e) {} }
 function render() { try { return render0(); } finally { saveUi(); } }
+function outBg(on) { const h = document.documentElement; if (h.classList.contains('out') === on) return; h.classList.toggle('out', on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#2b1318' : '#0B0B0C'; }
 function render0() {
+  outBg(!OPT_TOK && !GW_TOK && !me());
   if (OPT_TOK) return optPage();
   if (GW_TOK) return gwPage();
   const u = me();
@@ -4209,7 +4215,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224110000';
+const APP_VERSION = '20261224195500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
