@@ -11,7 +11,7 @@ async def main():
             ctx = await b.new_context(viewport={'width':vw[0],'height':vw[1]}, is_mobile=True, has_touch=True, device_scale_factor=2)
             pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.route('**/version.json*', lambda r: r.abort())
-            await pg.goto('http://localhost:8769/index.html'); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8769/app/index.html'); await pg.wait_for_timeout(400)
             await pg.evaluate("""(()=>{const s=JSON.parse(localStorage.getItem('betterme-beta-v1'));const now=Date.now();
               s.notices=[];for(let i=0;i<5;i++)s.notices.push({id:'n'+i,to:'coach',kind:'sale',text:'ALERT '+i,at:now-(5-i)*6e4,read:false});
               s.notices.sort((a,b)=>b.at-a.at);localStorage.setItem('betterme-beta-v1',JSON.stringify(s))})()""")

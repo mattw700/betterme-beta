@@ -7,7 +7,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/index.html' % srv.server_address[1]
+URL = 'http://127.0.0.1:%d/app/index.html' % srv.server_address[1]
 SIZES = [(320,640),(360,740),(375,812),(390,844),(430,932),(820,1180),(1024,768),(1280,800),(1440,900),(1920,1080),(568,320),(844,390)]
 fails = []
 def check(c, m):
@@ -46,13 +46,13 @@ with sync_playwright() as p:
         pg.locator('.annrow', has_text='Bring a friend week').locator('button').click(); shot('report')
         pg.click('[data-act=campdup]'); check(pg.input_value('#camp-subject') == 'Bring a friend week', tag + ' duplicate')
         pg.click('[data-act=campdel]'); pg.click('[data-act=campdel2]'); check(pg.locator('.annrow').count() == 3, tag + ' delete')
-        perm = ctx.new_page(); perm.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.fulfill(status=200, content_type='application/json', body='null', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})); perm.goto(URL.replace('index.html', 'news/')); perm.wait_for_selector('#news h1'); check('Nothing new' in perm.inner_text('#news'), tag + ' permanent link empty'); perm.close()
+        perm = ctx.new_page(); perm.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.fulfill(status=200, content_type='application/json', body='null', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})); perm.goto(URL.replace('app/index.html', 'news/')); perm.wait_for_selector('#news h1'); check('Nothing new' in perm.inner_text('#news'), tag + ' permanent link empty'); perm.close()
         pg.click('[data-act=campnew]'); pg.click('[data-act=camppub][data-m=web]'); check(pg.locator('#camp-aud').count() == 0 and pg.locator('[data-act=camptest]').count() == 0, tag + ' web only hides email fields')
         pg.fill('#camp-subject', 'Open house Saturday'); pg.fill('.cblk input[data-f=t]', 'Open house'); pg.fill('.cblk textarea', 'Come train with us for free.')
         pg.click('[data-act=camppub][data-m=both]'); check(pg.locator('#camp-aud').count() == 1, tag + ' both shows audience'); shot('webeditor')
         pg.click('[data-act=camppub][data-m=web]'); pg.click('#camp-go'); pg.click('[data-act=campsend]'); check('page views' in pg.inner_text('#sheet'), tag + ' web report'); shot('webreport')
         href = pg.get_attribute('.clink a', 'href')
-        perm = ctx.new_page(); perm.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort()); perm.goto(URL.replace('index.html', 'news/')); check('Open house' in perm.inner_text('#news'), tag + ' permanent link newest'); perm.close()
+        perm = ctx.new_page(); perm.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort()); perm.goto(URL.replace('app/index.html', 'news/')); check('Open house' in perm.inner_text('#news'), tag + ' permanent link newest'); perm.close()
         pg.click('[data-act=camps]'); check(pg.get_attribute('.clink a', 'href').endswith('/news/'), tag + ' permanent link box'); shot('permlist')
         pub = ctx.new_page(); pub.on('pageerror', lambda e: errs.append(str(e))); pub.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort())
         pub.goto(href); check('Open house' in pub.inner_text('#news'), tag + ' public page'); check(pub.get_attribute('#joinbox a.btn', 'href') == '../?app=join', tag + ' join link')

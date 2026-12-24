@@ -7,7 +7,7 @@ srv = subprocess.Popen(['python3', '-m', 'http.server', '8795'], cwd=ROOT, stdou
 res = []
 def check(n, c, e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + ('' if c else ' -> ' + str(e)[:300]))
 SIZES = [(320, 640), (360, 740), (375, 812), (390, 844), (430, 932), (568, 320), (844, 390), (820, 1180), (1024, 768), (1280, 800), (1440, 900), (1920, 1080)]
-SRC = open(ROOT + '/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
+SRC = open(ROOT + '/app/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
 async def landing(b, w, h):
     ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, device_scale_factor=1); pg = await ctx.new_page()
     pg.errs = []; pg.cc = []; pg.otp = []
@@ -26,7 +26,7 @@ async def landing(b, w, h):
     await pg.route('**/challenges.cloudflare.com/**', lambda r: r.abort())
     await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
     await pg.route('**/stripe_stub.html', lambda r: r.fulfill(status=200, content_type='text/html', body='<h1>stripe</h1>'))
-    await pg.goto(f'http://localhost:8795/join/index.html'); await pg.wait_for_timeout(500)
+    await pg.goto(f'http://localhost:8795/index.html'); await pg.wait_for_timeout(500)
     return pg
 async def type2(pg, v):
     await pg.click('#by-em2'); await pg.keyboard.press('Control+A'); await pg.keyboard.press('Delete')
@@ -105,8 +105,8 @@ async def main():
             await pg.route('**/version.json*', lambda r: r.abort())
             await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
             await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
-            await pg.goto('http://localhost:8795/index.html'); await pg.evaluate('localStorage.clear()')
-            await pg.goto('http://localhost:8795/index.html?paid=trial&email=new%40person.com'); await pg.wait_for_timeout(700)
+            await pg.goto('http://localhost:8795/app/index.html'); await pg.evaluate('localStorage.clear()')
+            await pg.goto('http://localhost:8795/app/index.html?paid=trial&email=new%40person.com'); await pg.wait_for_timeout(700)
             await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
             t = await pg.evaluate("document.getElementById('sheetIn').innerText")
             check(f'{w}x{h} paid sheet', 'Payment received' in t and 'new@person.com' in t, t)
@@ -128,9 +128,9 @@ async def main():
                 elif '/signatures' in u and sg: j = [{'user_id': 'uid1', 'doc': d, 'version': v, 'signed_name': 'Pat Lee', 'signed_at': '2026-12-01T00:00:00Z', 'created_at': '2026-12-01T00:00:00Z'} for d, v in pg.legal.items()]
                 await r.fulfill(status=200, content_type='application/json', body=json.dumps(j))
             await pg.route('**/*.supabase.co/**', sb); pg.legal = {}
-            await pg.goto('http://localhost:8795/index.html'); pg.legal = await pg.evaluate("({waiver:LEGAL.waiver.v,terms:LEGAL.terms.v,privacy:LEGAL.privacy.v})")
+            await pg.goto('http://localhost:8795/app/index.html'); pg.legal = await pg.evaluate("({waiver:LEGAL.waiver.v,terms:LEGAL.terms.v,privacy:LEGAL.privacy.v})")
             await pg.evaluate("localStorage.clear(); localStorage.setItem('betterme-auth-v1', JSON.stringify({at:'a',rt:'r',exp:Date.now()+36e5,uid:'uid1',email:'m@x.test'}))")
-            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8&promo=TEN'); await pg.wait_for_timeout(3000)
+            await pg.goto('http://localhost:8795/app/index.html?app=resume&buy=pack8&promo=TEN'); await pg.wait_for_timeout(3000)
             t = await pg.evaluate("document.getElementById('sheetIn').innerText")
             if sg: check('signed member lands on 8-class checkout, code filled in', 'Checkout' in t and '8 Class Package' in t and await pg.input_value('#co-promo') == 'TEN' and 'promo' not in pg.url, t)
             else:

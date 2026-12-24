@@ -8,13 +8,13 @@ async def main():
   r = []
   async with async_playwright() as p:
     b = await p.chromium.launch()
-    src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+    src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
     k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
     for (w, h) in SIZES:
       ctx = await b.new_context(viewport={'width': w, 'height': h}); pg = await ctx.new_page()
       errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       await pg.route('**/version.json*', lambda x: x.abort()); await pg.route('**/index.html', lambda x: x.fulfill(body=src, content_type='text/html')); await pg.route('**/*.supabase.co/**', lambda x: x.fulfill(status=200, content_type='application/json', body='[]'))
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.querySelector('[data-act=as][data-u=\"coach\"]').click()"); await pg.wait_for_timeout(300); await pg.evaluate("closeSheet()")
       # past class booked by u1, limit 2
       await pg.evaluate("""() => { const d = ymd(new Date(Date.now() - 864e5));

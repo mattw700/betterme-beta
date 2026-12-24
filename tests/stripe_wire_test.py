@@ -4,14 +4,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SH = os.envi
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8795'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 res = []
 def check(n, c, e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + ('' if c else ' -> ' + str(e)[:200]))
-SRC = open(ROOT + '/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
+SRC = open(ROOT + '/app/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
 async def mk(b, w, h):
     pg = await (await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700)).new_page(); pg.errs = []
     pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     await pg.route('**/version.json*', lambda r: r.abort())
     await pg.route('**/index.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
     await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
-    await pg.goto('http://localhost:8795/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(500)
+    await pg.goto('http://localhost:8795/app/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(500)
     await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
     return pg
 async def run(b, w, h):

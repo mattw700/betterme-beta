@@ -28,7 +28,7 @@ a,button{display:block;width:100%;margin-top:20px;background:#E6373C;color:#fff;
 (function(){
   var FN='https://bxgukawnchpgbauiofmc.supabase.co/functions/v1/pay-link';
   var box=document.getElementById('box'), q=new URLSearchParams(location.search), t=(location.hash.match(/[#&]t=([^&]+)/)||[])[1];
-  var APP='<a href="../?app=signin">Open BetterMe</a>';
+  var APP='<a href="../app/?app=signin">Open BetterMe</a>';
   function show(h,p,extra){box.innerHTML='<h1>'+h+'</h1><p>'+p+'</p>'+(extra||'')}
   var MSG={
     done:['You\u2019re all set','Your payment is set up. See you in class.',APP],

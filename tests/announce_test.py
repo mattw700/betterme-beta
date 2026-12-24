@@ -3,13 +3,13 @@ from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS=os.environ.get('SHOTS','/tmp/annshots'); os.makedirs(SHOTS,exist_ok=True)
 res=[]
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
-src=open(ROOT+'/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+src=open(ROOT+'/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
 def mk(b,w,h,mobile=True):
     ctx=b.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile); pg=ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('**/version.json*',lambda r:r.abort()); pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
     pg.route('**/*supabase.co/**',lambda r:r.abort())
-    pg.goto('file:///x/index.html') if False else pg.goto('http://localhost:8773/index.html')
+    pg.goto('file:///x/app/index.html') if False else pg.goto('http://localhost:8773/app/index.html')
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
     pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
     return pg,errs

@@ -17,10 +17,10 @@ async def main():
       pg = await ctx.new_page(); ans = {'v': 'false', 'calls': 0}
       async def h(r): ans['calls'] += 1; await r.fulfill(status=200, content_type='application/json', body=ans['v'])
       await pg.route('**/rpc/my_home_screen', h)
-      src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+      src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
       await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html'))
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.getElementById('boot')?.remove(); document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!important;transition:none!important}</style>')")
       prep = "S.me='u1'; S.users.find(x=>x.id==='u1').live=true; sb.sess=()=>({uid:'u1',at:'t',exp:Date.now()+1e9}); S.setup={u1:{home:true,push:true,done:true}}; ui.tab='home'; ui.nudgeAsked=false; closeSheet(); render()"
       await pg.evaluate(prep)
@@ -49,10 +49,10 @@ async def main():
     # desktop + Home Screen mode never see it
     for w, hgt in [(1024, 768), (1440, 900), (1920, 1080)]:
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt})).new_page()
-      src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+      src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
       await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html'))
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("S.me='u1'; S.users.find(x=>x.id==='u1').live=true; sb.sess=()=>({uid:'u1',at:'t',exp:Date.now()+1e9}); S.setup={u1:{done:true}}")
       check(f'{w}x{hgt} desktop browser: not due', await pg.evaluate("!nudgeDue()"))
     await b.close()

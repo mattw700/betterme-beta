@@ -40,13 +40,13 @@ async def main():
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, '' if c else str(x)[:400])
   async with async_playwright() as p:
     b=await p.chromium.launch()
-    src=open('index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open('app/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     for role in ('client','coach','admin'):
       pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
       st,h=mk(role); uid={'client':UID,'coach':CID,'admin':AID}[role]
       await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("ui.pendingSignup=null; sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'t@x.com'}); finishLogin('t@x.com')"%uid); await pg.wait_for_timeout(900)
       await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
       await pg.evaluate("closeSheet()"); await pg.evaluate("chSheet('%s')"%CH); await pg.wait_for_timeout(300)
@@ -85,7 +85,7 @@ async def main():
     # server unreachable for comments: sheet still opens
     pg=await b.new_page(viewport={'width':390,'height':844}); st,h=mk('client'); st['fail']='load'
     await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
-    await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
     await pg.evaluate("ui.pendingSignup=null; sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'t@x.com'}); finishLogin('t@x.com')"%UID); await pg.wait_for_timeout(900)
     await pg.evaluate("closeSheet()"); await pg.evaluate("chSheet('%s')"%CH); await pg.wait_for_timeout(300)
     check('comments failing to load shows empty list, no crash', 'No comments yet' in await pg.inner_text('#sheetIn'))

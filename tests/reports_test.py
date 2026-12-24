@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srv = subprocess.Popen(['python3','-m','http.server','8781'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 SH = os.environ.get('SHOTS')
 R=[]
-SRC = open(ROOT + '/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
+SRC = open(ROOT + '/app/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
 def check(n,c,x=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else '  -> '+str(x)[:300]))
 SIZES=[(320,640),(360,740),(375,812),(390,844),(430,932),(820,1180),(1024,768),(1280,800),(1440,900),(1920,1080),(568,320),(844,390)]
 SEED="""(()=>{const s=JSON.parse(localStorage.getItem('betterme-beta-v1'));const now=Date.now(),d=864e5;const u=s.users.filter(x=>x.role==='client');
@@ -21,7 +21,7 @@ async def main():
             pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.route('**/version.json*', lambda r: r.abort())
             await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
-            await pg.goto('http://localhost:8781/index.html'); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8781/app/index.html'); await pg.wait_for_timeout(400)
             await pg.evaluate(SEED); await pg.reload(); await pg.wait_for_timeout(500)
             await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
             tag=f'{w}x{h}'
@@ -34,7 +34,7 @@ async def main():
             pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.route('**/version.json*', lambda r: r.abort())
             await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
-            await pg.goto('http://localhost:8781/index.html'); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8781/app/index.html'); await pg.wait_for_timeout(400)
             await pg.evaluate(SEED); await pg.reload(); await pg.wait_for_timeout(500)
             await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
             await pg.click('[data-u="coach"]'); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('sheet').classList.remove('on')")

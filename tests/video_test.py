@@ -11,7 +11,7 @@ async def main():
         await pg.route('**/version.json*', lambda r: r.abort())
         await pg.route('**/*youtube*/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<html><body style="background:#300">player</body></html>'))
         await pg.route('**/i.ytimg.com/**', lambda r: r.abort())
-        await pg.goto('http://localhost:8768/index.html'); await pg.wait_for_timeout(500)
+        await pg.goto('http://localhost:8768/app/index.html'); await pg.wait_for_timeout(500)
         await pg.click('[data-u="coach"]'); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('sheet').classList.remove('on')")
         await pg.tap('nav [data-t=kvideos]'); await pg.wait_for_timeout(150)
         check('samples flagged as needing a link', (await pg.inner_text('#main')).count('Sample, needs a link') == 8)

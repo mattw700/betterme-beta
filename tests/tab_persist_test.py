@@ -5,7 +5,7 @@ SH = os.environ.get('SHOTS')
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8793'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 res = []
 def check(n, c, e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + ('' if c else ' -> ' + str(e)[:300]))
-SRC = open(ROOT + '/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
+SRC = open(ROOT + '/app/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
 SIZES = [(320,640),(360,740),(375,812),(390,844),(430,932),(568,320),(844,390),(820,1180),(1024,768),(1280,800),(1440,900),(1920,1080)]
 async def setup(pg):
     await pg.route('**/version.json*', lambda r: r.abort())
@@ -19,7 +19,7 @@ async def run(b, w, h):
     t = f'{w}x{h}: '
     pg = await (await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700)).new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); await setup(pg)
-    await pg.goto('http://localhost:8793/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await ready(pg)
+    await pg.goto('http://localhost:8793/app/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await ready(pg)
     await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='coach'; DB.save(); render()")
     check(t + 'starts on Today', await pg.evaluate("ui.tab") == 'today')
     await pg.evaluate("document.querySelector('[data-act=tab][data-t=schedule]').click()")

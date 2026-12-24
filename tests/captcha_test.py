@@ -23,7 +23,7 @@ async def run(b, w, h, url, setup, label):
     print(label, w, 'otp calls:', len(bodies), 'tokens:', toks, 'unique:', len(set(toks)) == len(toks) and None not in toks, 'errs:', errs)
     await pg.screenshot(path=f'/tmp/cap_{label}_{w}.png'); await ctx.close()
 async def landing(pg):
-    await pg.evaluate("localStorage.clear()"); await pg.click('#open-si'); await pg.fill('#si-em', 'a@b.com'); await pg.click('#si-b1')
+    await pg.evaluate("localStorage.clear()"); await pg.evaluate('BM_SIGNIN()'); await pg.fill('#si-em', 'a@b.com'); await pg.click('#si-b1')
 async def app(pg):
     await pg.evaluate("localStorage.clear()")
     await pg.evaluate("go && 0") if False else None
@@ -35,9 +35,9 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium')
         for w, h in [(320, 640), (390, 844), (1280, 800)]:
-            await run(b, w, h, 'http://localhost:8773/join/index.html', landing, 'landing')
+            await run(b, w, h, 'http://localhost:8773/index.html', landing, 'landing')
         for w, h in [(390, 844), (1280, 800)]:
-            try: await run(b, w, h, 'http://localhost:8773/index.html?email=a@b.com', app, 'app')
+            try: await run(b, w, h, 'http://localhost:8773/app/index.html?email=a@b.com', app, 'app')
             except Exception as e: print('app', w, 'ERR', str(e)[:150])
         await b.close()
 asyncio.run(main())

@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 UID='33333333-3333-3333-3333-333333333333'; CID='44444444-4444-4444-4444-444444444444'; AID='55555555-5555-5555-5555-555555555555'
 res=[]
 def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, '' if c else str(x)[:300])
-SRC=open('/home/claude/betterme-beta/index.html',encoding='utf-8').read()
+SRC=open('/home/claude/betterme-beta/app/index.html',encoding='utf-8').read()
 def strip(src):
     src=src.replace('<script>\n{\n','<script>\n',1); k=src.rindex('\n}\n</script>'); return src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
 SRC_S=strip(SRC)
@@ -60,7 +60,7 @@ async def main():
         tag=f'demo {w}x{h}: '
         pg,errs=await page(b,w,h,SRC); calls=[]
         pg.on('request',lambda r:calls.append(r.url) if 'supabase.co' in r.url else None)
-        await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(700)
+        await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(700)
         await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
         await pg.tap('[data-act=as][data-u=coach]'); await pg.wait_for_timeout(400)
         for _ in range(3):
@@ -81,7 +81,7 @@ async def main():
         pg,errs=await page(b,390,844,SRC_S); db,me,h=server(role)
         if db_from: db.update({k:db_from[k] for k in ('ch','ent','logs')})
         await pg.route('**/*.supabase.co/**',h)
-        await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
         await pg.evaluate("ui.pendingSignup=null; S.guideSeen={coach:true,admin:true}; sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'x@x.com'}); finishLogin('x@x.com')"%me); await pg.wait_for_timeout(900)
         await pg.evaluate("closeSheet(); document.getElementById('boot')&&document.getElementById('boot').remove()")
         return pg,errs,db
@@ -137,7 +137,7 @@ async def codetest():
   async with async_playwright() as p:
     b=await p.chromium.launch(); pg,errs=await page(b,390,844,SRC_S); db,me,h=server('admin')
     await pg.route('**/*.supabase.co/**',h)
-    await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
     await pg.evaluate("window.__t=[]; window.__n=0; const o=toast; toast=m=>{__t.push(m);o(m)}; sb.verify=async()=>{ __n++; if(__n>1) throw new Error('Token has expired or is invalid'); await new Promise(r=>setTimeout(r,150)); sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'x@x.com'}); }; codeSheet('x@x.com')"%me); await pg.wait_for_timeout(200)
     await pg.fill('input[name=code]','123456')
     await pg.evaluate("const f=document.getElementById('sicode'); f.requestSubmit(); f.requestSubmit(); setTimeout(()=>{const g=document.getElementById('sicode'); g&&g.requestSubmit()},60)"); await pg.wait_for_timeout(1500)

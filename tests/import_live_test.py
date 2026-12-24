@@ -12,7 +12,7 @@ async def main():
     for role, uid in [('coach', C), ('admin', A)]:
      for w, hgt in [(390, 844), (320, 640), (360, 740), (375, 812), (430, 932), (820, 1180), (1280, 800), (844, 390), (1024, 768), (1440, 900), (1920, 1080)]:
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt}, device_scale_factor=1)).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-      src = open(ROOT + '/index.html', encoding='utf-8').read().replace('let IMPORT_UI = false;','let IMPORT_UI = true;').replace('<script>\n{\n', '<script>\n', 1)
+      src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('let IMPORT_UI = false;','let IMPORT_UI = true;').replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
       calls = []; store = [{'email': 'old@x.com', 'name': 'Old Client', 'phone': '4695550101', 'gender': 'female', 'member_since': '2025-03-04', 'founder': True, 'created_at': '2026-12-06T10:00:00Z'}, {'email': 'added@x.com', 'name': 'Added Person', 'phone': '4695550102', 'gender': 'male', 'member_since': None, 'founder': False, 'created_at': '2026-12-06T10:30:00Z'}]
       async def h(r):
@@ -29,7 +29,7 @@ async def main():
         if 'profiles' in path: body = json.dumps([{'id': C, 'name': 'Kwan', 'email': 'k@x.com', 'phone': '', 'role': 'coach', 'avatar': None}, {'id': A, 'name': 'Matt', 'email': 'm@x.com', 'phone': '', 'role': 'admin', 'avatar': None}, {'id': M, 'name': 'Member One', 'email': 'one@x.com', 'phone': '', 'role': 'client', 'avatar': None}])
         await r.fulfill(status=200, content_type='application/json', body=body)
       await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html')); await pg.route('**/*.supabase.co/**', h)
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       eid = role
       live = f"""S.users=[{{id:'{eid}',uid:'{uid}',name:'Staff',email:'s@x.com',role:'{role}',live:true}}]; S.me='{eid}'; S.setup={{'{eid}':{{home:true,push:true,done:true}}}};
         sb.keep({{at:'a',rt:'r',exp:Date.now()+3e6,uid:'{uid}',email:'s@x.com'}}); closeSheet(); render()"""

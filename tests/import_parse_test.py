@@ -7,10 +7,10 @@ async def main():
   def check(n, c, x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n, '' if c else str(x)[:300])
   async with async_playwright() as p:
     b = await p.chromium.launch(); pg = await b.new_page()
-    src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+    src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
     k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
     await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html'))
-    await pg.goto('http://localhost:8773/index.html')
+    await pg.goto('http://localhost:8773/app/index.html')
     r = await pg.evaluate("""mapClients([['Customer Since','First Name','Last Name','Email','Mobile Phone','Gender','Membership'],
       ['12/3/26','ann','lee','Ann@X.com ','(469) 555-0101','Female','Founder Membership'],
       ['2024-01-15','bob','ray','bob@x.com','','M',''],
