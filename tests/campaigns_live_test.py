@@ -1,4 +1,4 @@
-# Campaigns for a signed-in Coach Kwan, with a mocked Supabase: save, test, schedule, edit, send, report, take down, public page, unsubscribe.
+# Campaigns for a signed-in Coach Kwan, with a mocked Supabase: save, test, schedule, edit, send, report, take down, public page.
 import functools, http.server, json, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS = os.environ.get('SHOTS', '')
@@ -10,7 +10,7 @@ BASE = 'http://127.0.0.1:%d/' % srv.server_address[1]
 KID = '44444444-4444-4444-4444-444444444444'; IMG = 'https://bxgukawnchpgbauiofmc.supabase.co/storage/v1/object/public/announcements/'
 SIZES = [(320,640),(360,740),(375,812),(390,844),(430,932),(820,1180),(1024,768),(1280,800),(1440,900),(1920,1080),(844,390)]
 if os.environ.get('PART'): i, n = map(int, os.environ['PART'].split('/')); SIZES = SIZES[i::n]   # PART=0/3 runs a third of the sizes
-ARGS = {'campaign_save': {'p_id','p_subject','p_aud','p_pub','p_blocks'}, 'campaign_go': {'p_id','p_subject','p_aud','p_pub','p_blocks','p_at'}, 'campaign_remove': {'p_id'}, 'campaign_page': {'p_slug'}, 'campaign_hit': {'p_slug','p_join'}, 'campaign_unsub': {'p_token'}, 'campaign_list': set(), 'campaign_counts': set()}
+ARGS = {'campaign_save': {'p_id','p_subject','p_aud','p_pub','p_blocks'}, 'campaign_go': {'p_id','p_subject','p_aud','p_pub','p_blocks','p_at'}, 'campaign_remove': {'p_id'}, 'campaign_page': {'p_slug'}, 'campaign_hit': {'p_slug','p_join'}, 'campaign_list': set(), 'campaign_counts': set()}
 fails = []
 def check(c, m):
     if not c: fails.append(m); print('FAIL', m)
@@ -36,7 +36,6 @@ def mock(role):
             if n == 'campaign_page':
                 l = [x for x in sorted(R.values(), key=lambda x: -x['o']) if x['pub'] != 'email' and x['status'] == 'sent' and a['p_slug'] in (None, x['slug'])]
                 return J(l and {k: l[0][k] for k in ('slug', 'subject', 'blocks')} or None)
-            if n == 'campaign_unsub': return J(a['p_token'] == 'good')
             return J(None)
         if '/rest/v1/profiles' in u: return J([{'id': KID, 'name': 'Kwan Sadler', 'email': 'kwan@x.com', 'phone': '', 'role': role, 'avatar': None}])
         if '/rest/v1/business_settings' in u: return J([{'rules': {'cap': 10, 'ahead': 60, 'biz': 'BetterMe Fitness'}, 'prices': {'founder': 9900}}])
@@ -75,7 +74,6 @@ with sync_playwright() as p:
         href = pg.get_attribute('.clink a', 'href'); pub = ctx.new_page(); pub.goto(href); pub.wait_for_selector('#news h1'); check('Open house' in pub.inner_text('#news') and pub.locator('#news img').count() == 1, tag + ' public page'); shot('publicpage', pub)
         pub.goto(BASE + 'news/'); pub.wait_for_selector('#news h1'); check('Open house' in pub.inner_text('#news'), tag + ' permanent link'); pub.click('#joinbox a.btn'); pub.wait_for_timeout(200)
         hits = [c[1] for c in st['calls'] if c[0] == 'campaign_hit']; check(len(hits) == 2 and hits[1].get('p_join'), tag + ' one view, one join %s' % hits)
-        pub.goto(BASE + 'news/unsubscribe.html?u=good'); check('campaign_unsub' not in names(), tag + ' no unsubscribe before the tap'); shot('unsub', pub); pub.click('#go'); pub.wait_for_function("document.getElementById('h').textContent.includes('unsubscribed')")
         pg.click('[data-act=campdel]'); check('link will stop' in pg.inner_text('#sheet'), tag + ' take down asks'); pg.click('[data-act=campdel2]'); pg.wait_for_selector('text=No campaigns yet')
         pub.goto(href); pub.wait_for_selector('#news h1'); check('no longer available' in pub.inner_text('#news'), tag + ' page offline'); pub.close()
         check(not errs, f'{tag} errors {errs}'); ctx.close()

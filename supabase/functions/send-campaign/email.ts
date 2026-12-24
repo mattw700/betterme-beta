@@ -21,7 +21,7 @@ function block(b: Block): string {
   return "";
 }
 
-export function render(c: Campaign, unsub: string): string {
+export function render(c: Campaign): string {
   const web = c.pub !== "email" && c.slug ? row(`<a href="${APP}/news/?c=${esc(c.slug)}" style="font-size:14px;color:#CDBFC3;text-decoration:underline;">View and share as a web page</a>`, "10px 32px 0") : "";
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(c.subject)}</title>
@@ -34,11 +34,11 @@ export function render(c: Campaign, unsub: string): string {
 ${c.blocks.map(block).join("\n")}
 ${web}
 <tr><td style="height:18px;line-height:18px;font-size:0;">&nbsp;</td></tr>
-<tr><td class="px" align="center" style="border-top:1px solid #3A2A30;padding:18px 24px;font-family:${FONT};font-size:12px;line-height:1.6;color:#ABABB0;">BetterMe Fitness &amp; Performance<br>15691 FM 423, Suite 300, Frisco, TX 75033<br>You got this email because you are a BetterMe member. <a href="${esc(unsub)}" style="color:#ABABB0;text-decoration:underline;">Unsubscribe</a></td></tr>
+<tr><td class="px" align="center" style="border-top:1px solid #3A2A30;padding:18px 24px;font-family:${FONT};font-size:12px;line-height:1.6;color:#ABABB0;">BetterMe Fitness &amp; Performance<br>15691 FM 423, Suite 300, Frisco, TX 75033<br>You got this email because you are a BetterMe member.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-export function plain(c: Campaign, unsub: string): string {
+export function plain(c: Campaign): string {
   const b = c.blocks.map((x) => x.k === "pic" ? "" : x.k === "btn" ? (okLink(x.url) && x.t ? `${x.t}: ${x.url}` : "") : (x.t ?? "").trim()).filter(Boolean).join("\n\n");
-  return `${b}\n\nBetterMe Fitness & Performance\n15691 FM 423, Suite 300, Frisco, TX 75033\nUnsubscribe: ${unsub}\n`;
+  return `${b}\n\nBetterMe Fitness & Performance\n15691 FM 423, Suite 300, Frisco, TX 75033\n`;
 }

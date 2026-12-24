@@ -5,7 +5,7 @@
 -- Rules
 --  * Only Coach Kwan can write, send or see campaigns. The webmaster has no access.
 --  * Emails go to members (accounts plus imported members who haven't signed in yet), once per address per campaign.
---  * Anyone who unsubscribed is skipped, including guests who opted out before joining. Class, payment and sign-in emails are not affected.
+--  * No unsubscribe option (Matt, Dec 24). Guests who already opted out through the guest emails are still skipped.
 --  * Web pages are public once published: title, words and pictures only. No member data.
 --  * Sending is done by the send-campaign edge function, called by the app right away and by pg_cron every minute when something is due.
 
@@ -39,17 +39,10 @@ create table if not exists public.campaign_sends (
 );
 create index if not exists campaign_sends_due on public.campaign_sends (next_at) where status = 'queued';
 
-create table if not exists public.email_prefs (
-  email text primary key,       -- lower case
-  token text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
-  unsubscribed_at timestamptz
-);
-
 -- No direct access for anyone; everything goes through the functions below.
 alter table public.campaigns enable row level security;
 alter table public.campaign_sends enable row level security;
-alter table public.email_prefs enable row level security;
-revoke all on public.campaigns, public.campaign_sends, public.email_prefs from anon, authenticated;
+revoke all on public.campaigns, public.campaign_sends from anon, authenticated;
 
 -- ---------- internal ----------
 create or replace function public.campaign_people(p_aud text) returns table (email text, name text)
@@ -67,7 +60,6 @@ language sql stable security definer set search_path = public as $$
   select distinct on (ppl.email) ppl.email, coalesce(ppl.name, '') from ppl
   where ppl.email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
     and case p_aud when 'all' then true when 'active' then ppl.active when 'none' then not ppl.active when 'founder' then ppl.founder else false end
-    and not exists (select 1 from email_prefs e where e.email = ppl.email and e.unsubscribed_at is not null)
     and not exists (select 1 from guest_waivers g where lower(btrim(g.guest_email)) = ppl.email and g.opted_out_at is not null)
   order by ppl.email
 $$;
@@ -91,14 +83,11 @@ begin
   for c in select * from campaigns where status = 'sched' and removed_at is null and send_at <= now() for update skip locked loop
     if c.pub <> 'web' then
       insert into campaign_sends (campaign_id, email, name) select c.id, p.email, p.name from campaign_people(c.aud) p on conflict do nothing;
-      insert into email_prefs (email) select s.email from campaign_sends s where s.campaign_id = c.id on conflict do nothing;
     end if;
     update campaigns set status = 'sending', sent_at = now() where id = c.id;
   end loop;
   update campaign_sends s set status = 'failed', error = coalesce(s.error, 'Could not be sent in 2 days') from campaigns k
     where k.id = s.campaign_id and s.status = 'queued' and k.sent_at < now() - interval '2 days';
-  update campaign_sends s set status = 'failed', error = 'Unsubscribed' from email_prefs e
-    where e.email = s.email and e.unsubscribed_at is not null and s.status = 'queued';
   update campaigns k set status = 'sent' where k.status = 'sending'
     and not exists (select 1 from campaign_sends s where s.campaign_id = k.id and s.status = 'queued');
 end $$;
@@ -171,19 +160,13 @@ language sql security definer set search_path = public as $$
   update campaigns set views = views + case when p_join then 0 else 1 end, joins = joins + case when p_join then 1 else 0 end
   where slug = p_slug and pub <> 'email' and status in ('sending', 'sent') and removed_at is null
 $$;
-create or replace function public.campaign_unsub(p_token text) returns boolean
-language plpgsql security definer set search_path = public as $$
-begin
-  update email_prefs set unsubscribed_at = coalesce(unsubscribed_at, now()) where token = p_token;
-  return found;
-end $$;
-revoke all on function public.campaign_page(text), public.campaign_hit(text, boolean), public.campaign_unsub(text) from public;
-grant execute on function public.campaign_page(text), public.campaign_hit(text, boolean), public.campaign_unsub(text) to anon, authenticated, service_role;
+revoke all on function public.campaign_page(text), public.campaign_hit(text, boolean) from public;
+grant execute on function public.campaign_page(text), public.campaign_hit(text, boolean) to anon, authenticated;
 
 -- ---------- edge function only ----------
 -- Hands out emails to send. next_at moves 10 minutes ahead, so nobody else picks the same one; if the sender dies it comes back
 -- (the email service ignores the repeat because each email carries its own key).
-create or replace function public.campaign_claim(p_max int default 40) returns table (id uuid, email text, name text, token text, slug text, subject text, pub text, blocks jsonb)
+create or replace function public.campaign_claim(p_max int default 40) returns table (id uuid, email text, name text, slug text, subject text, pub text, blocks jsonb)
 language plpgsql security definer set search_path = public as $$
 begin
   return query
@@ -192,9 +175,8 @@ begin
     where s.status = 'queued' and s.next_at <= now() and c.status = 'sending' and c.removed_at is null
     order by s.next_at limit p_max for update of s skip locked),
   got as (update campaign_sends s set next_at = now() + interval '10 minutes', tries = s.tries + 1 from due where s.id = due.id returning s.*)
-  select g.id, g.email, g.name, e.token, c.slug, c.subject, c.pub, c.blocks
-  from got g join campaigns c on c.id = g.campaign_id join email_prefs e on e.email = g.email
-  where e.unsubscribed_at is null;
+  select g.id, g.email, g.name, c.slug, c.subject, c.pub, c.blocks
+  from got g join campaigns c on c.id = g.campaign_id;
 end $$;
 -- p_wait: minutes until another try (0 = give up).
 create or replace function public.campaign_result(p_id uuid, p_ok boolean, p_error text default null, p_wait int default 0) returns void

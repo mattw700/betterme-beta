@@ -1976,7 +1976,7 @@ function campSheet(fresh) {
   if (isLive() && l.some(c => c.busy)) { clearTimeout(ui.campT); ui.campT = setTimeout(() => { if (ui.sheetKind === 'camps') campSheet(); }, 5000); }
 }
 function campEmail(c) {
-  return `<div class="emp"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${campBody(c)}</div><div class="ef">BetterMe Fitness &amp; Performance<br>15691 FM 423, Suite 300, Frisco, TX 75033<br>You get this because you are a BetterMe member.<br><u>Unsubscribe</u></div></div>`;
+  return `<div class="emp"><div class="eh"><img src="logo.png" alt="BetterMe Fitness"></div><div class="eb">${campBody(c)}</div><div class="ef">BetterMe Fitness &amp; Performance<br>15691 FM 423, Suite 300, Frisco, TX 75033<br>You get this because you are a BetterMe member.</div></div>`;
 }
 const campInbox = c => `<div class="einbox"><div><b>BetterMe Fitness</b></div><div>${esc(c.subject || 'No subject yet')}</div></div>`;
 function campBlock(x, i, n) {
@@ -4198,7 +4198,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224090000';
+const APP_VERSION = '20261224093000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
