@@ -1395,8 +1395,9 @@ function socials() {
   return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid4" style="margin-top:12px">` +
     [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
+const RULE_PREF = {weeklymail: ['weeklyEmail', 'Weekly summary email'], newbook: ['alertBook', 'New booking phone alerts'], cancelalert: ['alertCancel', 'Cancellation phone alerts']};   /* Kwan's own switches live in the business settings, where the server can see them */
 function toggles(list) {
-  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : k === 'weeklymail' ? R('weeklyEmail') !== false : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
+  return '<div class="card" style="padding:4px 16px">' + list.map(([k, t, d]) => `<div class="li"><div class="sp"><div style="font-weight:600">${t}</div><div class="mut sm">${d}</div></div><button class="tg" role="switch" aria-checked="${k === 'push' ? pushOn(S.me) && pref(S.me, k) : RULE_PREF[k] ? R(RULE_PREF[k][0]) !== false : pref(S.me, k)}" aria-label="${t}" data-act="pref" data-k="${k}"></button></div>`).join('') + '</div>';
 }
 const pushCard = () => { if (isDesk()) return ''; const on = pushOn(S.me); return `<div class="card" style="margin-top:16px"><div class="row" style="gap:12px"><div class="sp"><div style="font-weight:600">Phone alerts</div><div class="mut sm">${on ? 'On for this phone. You get bookings, cancellations and messages.' : 'Get bookings and cancellations on your phone. On iPhone, add the app to your Home Screen first.'}</div></div>${on ? '' : '<button class="btn s" data-act="pushsetup">Turn on</button>'}</div></div>`; };
 /* Billing history for the signed-in member: their purchases, plus anything Coach Kwan gave them (shown as free). */
@@ -2351,7 +2352,7 @@ function kSales() {
   let B = '<div class="lbl sec" style="margin-top:4px">Price list</div><div class="card" style="padding:4px 16px">' + PLANS.map(p => `<div class="li"><div class="sp"><div style="font-weight:600">${p.name}</div><div class="mut sm">${esc(planDesc(p))}</div></div><div class="hd" style="font-size:18px;white-space:nowrap">${money(priceOf(p.id))}${p.per || ''}</div><button class="btn o s" data-act="editprice" data-p="${p.id}">Edit</button></div>`).join('') + '</div><p class="mut sm">Clients see a new price in the Shop right away.</p><button class="btn o" data-act="tab" data-t="shopprev">Preview the Shop</button>';
   B += promoCard();
   const C = rulesCard();
-  const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'When a client books a class'], ['cancelalert', 'Cancellation', 'When a client cancels, with the open spot'], ['weeklymail', 'Weekly summary email', 'Mondays at 7 AM: last week\'s bookings, new members and who to message']]);
+  const D = '<div class="lbl sec" style="margin-top:4px">Your alerts</div>' + toggles([['newbook', 'New booking', 'Phone alert when a client books a class'], ['cancelalert', 'Cancellation', 'Phone alert when a client cancels, with the open spot'], ['weeklymail', 'Weekly summary email', 'Mondays at 7 AM: last week\'s bookings, new members and who to message']]);
   const seg = `<div class="seg" role="tablist" aria-label="Profile sections"><button role="tab" aria-selected="${view === 'profile'}" class="${view === 'profile' ? 'on' : ''}" data-act="kview" data-v="profile">Profile</button><button role="tab" aria-selected="${view === 'money'}" class="${view === 'money' ? 'on' : ''}" data-act="kview" data-v="money">Sales &amp; Prices</button></div>`;
   return titleBlock('', 'Profile') + seg + (view === 'money' ? `<div class="cols pcols"><div>${A}</div><div>${B}</div></div>` : photoCard(me()) + `<div class="cols"><div>${C}</div><div>${D}${pushCard()}<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>`);
 }
@@ -2890,7 +2891,7 @@ function priceSheet(id) {
   openSheet(`<form id="editprice" class="stack" novalidate><input type="hidden" name="pid" value="${id}"><div class="hd" style="font-size:24px">Edit price</div>
     <div style="font-weight:600">${p.name}</div><div class="mut sm" style="margin-top:-6px">${esc(planDesc(p))}</div>
     <label class="f" for="ep-price">Price in dollars${p.per ? ' per month' : ''}<input id="ep-price" name="price" type="number" inputmode="decimal" min="1" max="5000" step="0.01" value="${priceOf(id)}" required></label>
-    <p class="mut sm" style="margin:0">${p.per ? 'Current members keep their price until their next renewal.' : 'Clients who already bought this keep what they paid for.'}</p>
+    <p class="mut sm" style="margin:0">${p.per ? 'Members who already pay monthly keep their current price.' : 'Clients who already bought this keep what they paid for.'}</p>
     <button class="btn" type="submit">Save price</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 const VCATS_EDIT = ['Strength', 'HIIT', 'Mobility', 'Core'];
@@ -2905,19 +2906,20 @@ function vidSheet(id) {
 }
 function composeSheet(pre) {
   const t = today();
-  const up = S.classes.filter(c => !isPast(c) && c.date <= addDays(t, 2) && c.booked.length).sort(byWhen);
+  const up = S.classes.filter(c => !isPast(c) && (c.date <= addDays(t, 2) || c.id === pre) && c.booked.length).sort(byWhen);
+  if (pre && !up.some(c => c.id === pre)) return toast('Nobody is booked on this class yet.');
   const cl = S.users.filter(u => u.role === 'client' && !u.pending);
   openSheet(`<form id="compose" class="stack" novalidate><div class="hd" style="font-size:24px">Send a notification</div>
     <label class="f" for="cm-to">Send to<select id="cm-to" name="to">
       <option value="all">All clients (${cl.length})</option>
       <option value="active">Clients with an active plan</option>
       <option value="low">Clients low on classes or ending soon</option>
-      ${up.map(c => `<option value="cls:${c.id}" ${pre === c.id ? 'selected' : ''}>Booked: ${esc(c.name)}, ${DN[dow(c.date)]} ${fmtTime(c.time)}</option>`).join('')}
+      ${up.map(c => `<option value="cls:${c.id}" ${pre === c.id ? 'selected' : ''}>Booked: ${esc(c.name)}, ${c.date > addDays(t, 2) ? fmtDate(c.date) : DN[dow(c.date)]} ${fmtTime(c.time)}</option>`).join('')}
       ${cl.map(u => `<option value="u:${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select></label>
     <label class="f" for="cm-title">Title<input id="cm-title" name="title" maxlength="50" placeholder="Class moved to 6:30" required></label>
     <label class="f" for="cm-msg">Message<textarea id="cm-msg" name="msg" maxlength="200" required></textarea></label>
     <button class="btn" type="submit">Send</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button>
-    <p class="mut sm" style="margin:0">${livePush() ? 'Messages appear on clients\' Home screen and are also sent as phone notifications.' : 'Messages appear on clients\' Home screen.'}</p></form>`);
+    <p class="mut sm" style="margin:0">Clients see it under the bell in their app${livePush() ? ', and on their phone if they turned notifications on' : ''}.</p></form>`);
 }
 const isIOS = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const isStandalone = () => { try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } };
@@ -3143,16 +3145,16 @@ document.addEventListener('click', e => {
     case 'checkout': if (ui.tab === 'shopprev') { toast('Preview only. Buying is turned off here.'); break; } if (d.p === 'trial' && onTrial(S.me)) { toast('You\'re already on the intro trial.'); break; } if (d.p === 'trial' && R('trialOnce') && hadTrial(S.me)) { toast('The intro trial is once per person.'); break; } { const pid = d.p; if (needSign(() => checkoutSheet(pid))) break; } checkoutSheet(d.p); break;
     case 'pay': { if (isLive()) { if (viewingAs() || S.me === 'coach' || S.me === 'admin') { toast('Only members can buy.'); break; } const b = e.target.closest('button'); if (b) { b.disabled = true; b.textContent = 'Opening checkout…'; } sb.authed('/functions/v1/create-checkout', {method: 'POST', body: JSON.stringify({plan: d.p, promo: ((document.getElementById('co-promo') || {}).value || '').trim() || undefined})}).then(r => { if (r && r.url) location.href = r.url; else throw new Error('Checkout could not start.'); }).catch(err => { toast((err && err.message) || 'Checkout could not start. Please try again.'); if (b) { b.disabled = false; b.textContent = 'Continue to secure checkout'; } }); break; } const p = planById(d.p); grant(S.me, d.p, d.m, d.p === 'founder' ? founderPriceFor(S.me) : priceOf(d.p)); DB.save(); closeSheet(); ui.tab = 'home'; render(); toast('Payment simulated: ' + p.name + ' is active.'); break; }
     case 'bell': bellSheet(); break;
-    case 'seen': S.notices.forEach(n => { if (n.to === S.me && String(n.at) === d.at) n.read = true; }); DB.save(); render(); break;
-    case 'readall': { const st = mainEl.scrollTop; S.notices.forEach(n => { if (n.to === 'coach') n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
-    case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; break; }
+    case 'seen': saveRead(S.notices.filter(n => n.to === S.me && String(n.at) === d.at).map(n => n.id)); DB.save(); render(); break;
+    case 'readall': { const st = mainEl.scrollTop; saveRead(); DB.save(); render(); mainEl.scrollTop = st; break; }
+    case 'readgrp': { const st = mainEl.scrollTop, ids = (d.ids || '').split(','); saveRead(ids); DB.save(); render(); mainEl.scrollTop = st; break; }
     case 'alerts': closeSheet(); ui.atab = 'alerts'; ui.afilter = 'all'; ui.aq = ''; ui.tab = 'alerts'; render(); mainEl.scrollTop = 0; break;
     case 'tab-reset': break;
     case 'atab': { if (!canReports() && d.k === 'reports') break; ui.atab = d.k; render(); mainEl.scrollTop = 0; break; }
     case 'rprange': { ui.rprange = d.k; if (d.k === 'custom' && !ui.rpa) { ui.rpa = addDays(today(), -29); ui.rpb = today(); } render(); break; }
     case 'rpcsv': if (canReports()) rpDownload(); break;
     case 'afilter': { const st = mainEl.scrollTop; ui.afilter = d.f; render(); mainEl.scrollTop = st; break; }
-    case 'pref': { if (d.k === 'weeklymail') { if (me().role !== 'coach') break; const on = R('weeklyEmail') === false; S.rules = Object.assign({}, S.rules, {weeklyEmail: on}); if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()}); DB.save(); el.setAttribute('aria-checked', on); toast(on ? 'Weekly summary email on.' : 'Weekly summary email off.'); break; } if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if (['remind', 'confirm', 'checkin', 'low', 'renew'].includes(k) && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
+    case 'pref': { if (RULE_PREF[d.k]) { if (me().role !== 'coach') break; const [rk, rn] = RULE_PREF[d.k], on = R(rk) === false; S.rules = Object.assign({}, S.rules, {[rk]: on}); if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()}); DB.save(); el.setAttribute('aria-checked', on); toast(rn + (on ? ' on.' : ' off.')); break; } if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if (['remind', 'confirm', 'checkin', 'low', 'renew'].includes(k) && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': { const k = (ui.wk || 0) + (+d.d || 0); if (k < 0) { ui.wk = 0; ui.wd = 0; } else ui.wk = k; render(); break; }
     case 'mfilter': ui.mf = d.k; render(); break;
@@ -3434,6 +3436,14 @@ function chiISO(date, time) { const g = new Date(date + 'T' + time + ':00Z'), q 
 const isUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
 const liveW = (path, method, body) => sb.rest(path, {method, headers: {Prefer: 'return=representation'}, body: body == null ? undefined : JSON.stringify(body)}).catch(() => { toast('Could not save to the server. Your change may not have stuck.'); hydrate(true).then(() => render()); return null; });
 const rpc = (name, args) => sb.rest('/rpc/' + name, {method: 'POST', body: JSON.stringify(args || {})});
+/* alerts turned read on this screen: tell the server too, or the next refresh brings them back as new. No ids = all of them. */
+const readHere = new Set();
+function saveRead(ids) {
+  S.notices.forEach(n => { if (ids ? ids.includes(n.id) : n.to === 'coach') { n.read = true; readHere.add(n.id); } });
+  if (!isLive()) return;
+  const list = ids && ids.filter(isUuid); if (ids && !list.length) return;
+  sb.rest('/notices?' + (ids ? 'id=in.(' + list.join(',') + ')' : 'read=eq.false'), {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: '{"read":true}'}).catch(() => {});
+}
 /* ---------- challenges in live mode: tables challenges, challenge_entries, challenge_logs, challenge_payments, challenge_comments (+likes, through functions only) ---------- */
 const chRow = ch => ({title: ch.title, type: ch.type, description: ch.desc || '', starts_on: ch.start, ends_on: ch.end, goal: ch.goal, unit: ch.unit || '', prize: ch.prize || '', private: !!ch.priv, photo_url: ch.photo || null, entry_fee_cents: chFee(ch), comments_off: !!ch.cmOff});
 /* a comment row from the server -> the shape the screens use. Likes arrive as a count plus 'did I like it', so the rest are placeholders. */
@@ -3504,7 +3514,7 @@ async function dropPush() {
   try { if (!PUSH_LIVE || !pushSupported()) return; const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await rpc('drop_push_sub', {p_endpoint: sub.endpoint}); } catch (e) {}
 }
 const pushMsg = r => r === 'denied' ? 'Notifications are blocked. Turn them on in your phone Settings, then try again.' : r === 'unsupported' ? (isIOS() && !isStandalone() ? 'Add the app to your Home Screen first, then open it from there.' : 'This browser cannot receive notifications.') : 'Could not turn on notifications. Please try again.';
-const realLoc = id => { const l = S.locations.find(x => x.id === id); return l && l.id !== 'main' ? (l.uid || l.id) : null; };
+const realLoc = id => { const l = S.locations.find(x => x.id === id), u = l && (l.uid || l.id); return isUuid(u) ? u : null; };
 let hyBusy = false, hyAt = 0;
 /* when the app runs from the Home Screen, tell the server (at most once an hour); nothing is shown in the app, Matt just asks */
 function noteHomeScreen() {
@@ -3622,7 +3632,7 @@ async function hydrate(force) {
     if (Array.isArray(pur)) S.sales = pur.map(r => ({u: idMap[r.user_id] || null, plan: r.plan_id, amount: (+r.amount_cents || 0) / 100, method: r.method || '', at: Date.parse(r.created_at) || 0, promo: r.promo_code || '', disc: (+r.discount_cents || 0) / 100, ref: (+r.refunded_cents || 0) / 100}));
     if (Array.isArray(prm)) S.promos = prm.map(r => ({id: r.id, code: r.code, pct: r.percent_off, amt: r.amount_off_cents == null ? null : r.amount_off_cents / 100, cr: r.credits_off, exp: r.expires_on || '', max: r.max_uses, uses: r.uses, on: !!r.active, months: r.months || 1}));
     if (Array.isArray(dsc)) S.discounts = Object.fromEntries(dsc.filter(r => idMap[r.user_id]).map(r => [idMap[r.user_id], {kind: r.kind, val: r.kind === 'pct' ? r.pct : r.amount_cents / 100, n: r.months || 0, until: r.ends_on || NEVER, note: r.note || '', at: Date.parse(r.created_at)}]));
-    if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read}));
+    if (nts) S.notices = nts.map(n => ({id: n.id, to: self.id, kind: n.kind, text: n.body, at: Date.parse(n.created_at), read: !!n.read || readHere.has(n.id)}));
     if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm, ...('checkin' in np[0] ? {checkin: !!np[0].checkin, low: !!np[0].low, renew: !!np[0].renew} : {})});
     if (sg) { const all = {}; sg.forEach(r => { const id = staff && r.user_id ? (idMap[r.user_id] || r.user_id) : self.id, o = all[id] = all[id] || {}; o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, all); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
@@ -3847,7 +3857,7 @@ document.addEventListener('submit', e => {
   if (f.id === 'compose') {
     const title = String(v.title || '').trim(), msg = String(v.msg || '').trim(), to = String(v.to || 'all'), t = today();
     if (!title || !msg) return toast('Add a title and a message.');
-    const cl = S.users.filter(u => u.role === 'client');
+    const cl = S.users.filter(u => u.role === 'client' && !u.pending);
     let ids = [];
     if (to === 'all') ids = cl.map(u => u.id);
     else if (to === 'active') ids = cl.filter(u => S.plans[u.id] && S.plans[u.id].end >= t).map(u => u.id);
@@ -3855,6 +3865,13 @@ document.addEventListener('submit', e => {
     else if (to.startsWith('cls:')) { const c = findCls(to.slice(4)); ids = c ? c.booked.map(b => b.u) : []; }
     else if (to.startsWith('u:')) ids = [to.slice(2)];
     if (!ids.length) return toast('Nobody matches that group right now.');
+    if (isLive()) {
+      const uids = [...new Set(ids.map(id => (S.users.find(u => u.id === id) || {}).uid || id).filter(isUuid))], btn = f.querySelector('button[type=submit]');
+      if (!uids.length) return toast('Nobody matches that group right now.');
+      if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      rpc('coach_message', {p_users: uids, p_title: title, p_body: msg}).then(n => { closeSheet(); toast('Sent to ' + n + (n === 1 ? ' client.' : ' clients.')); }).catch(e => { if (btn) btn.disabled = false; toast((e && e.message) || 'Could not send. Please try again.'); });
+      return;
+    }
     ids.forEach(u => notify(u, 'msg', title + ': ' + msg));
     S.notices.unshift({id:newId(), to:'coach', kind:'msg', text:'You sent "' + title + '" to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'), at:Date.now(), read:true});
     DB.save(); closeSheet(); render(); toast('Sent to ' + ids.length + (ids.length === 1 ? ' client.' : ' clients.'));
@@ -3891,7 +3908,7 @@ document.addEventListener('submit', e => {
     if (phone && phone.replace(/\D/g, '').length < 10) return toast('Check the contact phone number.');
     if (!(cap >= 1 && cap <= 60)) return toast('Class size must be 1 to 60.');
     const num = (k, x) => RULE_OPTS[k].some(o => String(o[0]) === String(x)) ? (isNaN(+x) ? x : +x) : RULE0[k];
-    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0))), weeklyEmail:R('weeklyEmail') !== false};
+    S.rules = {biz, email, phone, cap, cutoff:num('cutoff', v.cutoff), credit:num('credit', v.credit), ahead:num('ahead', v.ahead), trialOnce:!!v.trialOnce, founderOff:Math.min(100, Math.max(0, Math.round(parseFloat(v.founderOff) || 0))), weeklyEmail:R('weeklyEmail') !== false, alertBook:R('alertBook') !== false, alertCancel:R('alertCancel') !== false};
     if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()});
     ensureSchedule(); DB.save(); closeSheet(); render(); toast('Business settings saved.');
   }
@@ -4046,12 +4063,22 @@ document.addEventListener('submit', e => {
     const dft = ui.locDraft || {}, name = String(v.name || '').trim(), address = String(v.address || '').trim();
     if (!name) return toast('Give the location a name.');
     if (!address && dft.lat == null) return toast('Add an address or drop a pin.');
-    let id = dft.id;
-    if (id) Object.assign(S.locations.find(x => x.id === id), {name, address, lat:dft.lat, lng:dft.lng});
-    else { id = 'l' + newId(); S.locations.push({id, name, address, lat:dft.lat, lng:dft.lng}); }
-    DB.save(); render(); toast('Location saved.');
-    if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
-    else { ui.locDraft = null; locManageSheet(); }
+    const row = {name, address, lat:dft.lat == null ? null : dft.lat, lng:dft.lng == null ? null : dft.lng}, old = dft.id && S.locations.find(x => x.id === dft.id);
+    const done = nid => {
+      if (old) Object.assign(old, row); else if (!S.locations.some(x => x.id === nid)) S.locations.push({id:nid, uid:nid, ...row});
+      const id = old ? old.id : nid;
+      DB.save(); render(); toast('Location saved.');
+      if (ui.locReturn === 'addcls') { ui.locReturn = 'manage'; ui.clsDraft = {...(ui.clsDraft || {name:'Open Gym Strength', date:ui.day, time:'09:00', cap:String(R('cap')), days:'', weeks:'1', note:''}), loc:id}; ui.locDraft = null; addSheet(); }
+      else { ui.locDraft = null; locManageSheet(); }
+    };
+    if (isLive()) {
+      const uid = old && (old.uid || old.id), btn = f.querySelector('button[type=submit]'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+      sb.rest('/locations' + (old ? '?id=eq.' + uid : ''), {method: old ? 'PATCH' : 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(row)})
+        .then(r => { if (!r || !r[0]) throw new Error('Could not save the location. Please try again.'); done(r[0].id); })
+        .catch(e => { if (btn) btn.disabled = false; toast((e && e.message) || 'Could not save the location. Please try again.'); });
+      return;
+    }
+    done('l' + newId());
   }
   if (f.id === 'stdform') {
     if (S.me !== 'coach') return toast('Only Coach Kwan can change these.');
@@ -4133,12 +4160,12 @@ function endSwipe(e) {
   if (s0.dx < -Math.min(110, w * 0.35) && s0.row.dataset.stay) {
     /* Alerts page: the alert stays in the list, it just turns read */
     s0.fg.style.transform = '';
-    setTimeout(() => { const ids = (s0.row.dataset.ids || '').split(','), st = mainEl.scrollTop; S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; }, 230);
+    setTimeout(() => { const ids = (s0.row.dataset.ids || '').split(','), st = mainEl.scrollTop; saveRead(ids); DB.save(); render(); mainEl.scrollTop = st; }, 230);
   } else if (s0.dx < -Math.min(110, w * 0.35)) {
     s0.fg.style.transform = 'translateX(-100%)';
     const h = s0.row.offsetHeight; s0.row.style.height = h + 'px';
     setTimeout(() => { s0.row.classList.add('gone'); s0.row.style.height = '0px'; }, 180);
-    setTimeout(() => { const ids = (s0.row.dataset.ids || '').split(','), st = mainEl.scrollTop; S.notices.forEach(n => { if (ids.includes(n.id)) n.read = true; }); DB.save(); render(); mainEl.scrollTop = st; }, 420);
+    setTimeout(() => { const ids = (s0.row.dataset.ids || '').split(','), st = mainEl.scrollTop; saveRead(ids); DB.save(); render(); mainEl.scrollTop = st; }, 420);
   } else s0.fg.style.transform = '';
 }
 document.addEventListener('pointerup', endSwipe);
@@ -4209,7 +4236,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224110000';
+const APP_VERSION = '20261224123000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
