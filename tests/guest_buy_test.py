@@ -85,6 +85,27 @@ async def main():
             check(f'{w}x{h} sign-in sheet filled', await pg.evaluate("document.getElementById('si-email')&&document.getElementById('si-email').value=='new@person.com'"))
             check(f'{w}x{h} no page errors', not pg.errs, pg.errs)
             await ctx.close()
+        # app: member signs in on the landing page, then lands on that plan's checkout (waiver first when unsigned)
+        for sg in (True, False):
+            pg = await (await b.new_context(viewport={'width': 375, 'height': 812}, is_mobile=True, has_touch=True)).new_page()
+            await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
+            async def sb(r):
+                u = r.request.url; j = []
+                if '/profiles?id=eq.' in u: j = [{'id': 'uid1', 'name': 'Pat Lee', 'email': 'm@x.test', 'phone': '5125550123', 'role': 'client', 'avatar': '', 'created_at': '2026-12-01T00:00:00Z'}]
+                elif '/auth/v1/user' in u: j = {'id': 'uid1', 'email': 'm@x.test'}
+                elif '/signatures' in u and sg: j = [{'user_id': 'uid1', 'doc': d, 'version': v, 'signed_name': 'Pat Lee', 'signed_at': '2026-12-01T00:00:00Z', 'created_at': '2026-12-01T00:00:00Z'} for d, v in pg.legal.items()]
+                await r.fulfill(status=200, content_type='application/json', body=json.dumps(j))
+            await pg.route('**/*.supabase.co/**', sb); pg.legal = {}
+            await pg.goto('http://localhost:8795/index.html'); pg.legal = await pg.evaluate("({waiver:LEGAL.waiver.v,terms:LEGAL.terms.v,privacy:LEGAL.privacy.v})")
+            await pg.evaluate("localStorage.clear(); localStorage.setItem('betterme-auth-v1', JSON.stringify({at:'a',rt:'r',exp:Date.now()+36e5,uid:'uid1',email:'m@x.test'}))")
+            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8'); await pg.wait_for_timeout(3000)
+            t = await pg.evaluate("document.getElementById('sheetIn').innerText")
+            if sg: check('signed member lands on 8-class checkout', 'Checkout' in t and '8 Class Package' in t, t)
+            else:
+                check('unsigned member sees the waiver first', await pg.evaluate("ui.sheetKind==='sign' && typeof ui.afterSign==='function'"), t)
+                await pg.evaluate("{const n=ui.afterSign; ui.afterSign=null; closeSheet(); n()}"); await pg.wait_for_timeout(500)
+                check('then the 8-class checkout', '8 Class Package' in await pg.evaluate("document.getElementById('sheetIn').innerText"))
+            await pg.context.close()
         await b.close()
 asyncio.run(main()); srv.kill()
 print(f'{sum(res)}/{len(res)} passed'); raise SystemExit(0 if all(res) else 1)

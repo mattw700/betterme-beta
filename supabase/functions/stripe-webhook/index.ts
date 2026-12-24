@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   try {
     if (act.kind === 'grant') {
       let uid = act.userId;
-      let madeAccount = false;
+      let newAccount = false;
       if (!uid && act.guest?.email) {
         // Visitor with no account who paid on the public page: use the account for that email if there is one,
         // otherwise create it now (email already confirmed by paying; they sign in with a code). The waiver is signed at first sign-in.
@@ -42,8 +42,10 @@ Deno.serve(async (req) => {
         if (!uid) {
           const { data: cu, error } = await admin.auth.admin.createUser({ email: act.guest.email, email_confirm: true, user_metadata: { name: act.guest.name } });
           if (error || !cu?.user) { uid = await find(); if (!uid) throw error || new Error('create user failed'); }
-          else { uid = cu.user.id; madeAccount = true; }
+          else uid = cu.user.id;
         }
+        // never signed in yet: the confirmation email explains how (also true when Stripe retries after a half-finished first try)
+        newAccount = !(await admin.auth.admin.getUserById(uid)).data?.user?.last_sign_in_at;
         // the phone number they gave on Stripe's page (only fills an empty one, so a retry never overwrites a number they changed)
         if (act.guest.phone) {
           const up = await admin.from('profiles').update({ phone: act.guest.phone.slice(0, 30) }).eq('id', uid).eq('phone', '');
@@ -73,7 +75,7 @@ Deno.serve(async (req) => {
       // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
       const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
       if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '', firstCharge);
-      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new', firstCharge, madeAccount);
+      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new', firstCharge, newAccount);
     } else if (act.kind === 'challenge') {
       let method = 'Card';
       if (act.paymentIntent) {

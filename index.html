@@ -3662,7 +3662,7 @@ function appEntry() {
     if (a === null) return;
     u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     if (a === 'resume') { const x = sb.sess(), buy = u.searchParams.get('buy'); if (buy) { u.searchParams.delete('buy'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
-      if (x && !S.me) finishLogin(x.email).then(() => { if (buy && ['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) setTimeout(() => { const m = me(); if (m && m.role === 'client' && signed(m.id) && !sheet.classList.contains('on')) checkoutSheet(buy); }, 700); }).catch(() => { sb.out(); signinSheet(); }); return; }
+      if (x && !S.me) finishLogin(x.email).then(() => { if (buy && ['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) setTimeout(() => { const m = me(); if (m && m.role === 'client' && !needSign(() => checkoutSheet(buy))) checkoutSheet(buy); }, 700); }).catch(() => { sb.out(); signinSheet(); }); return; }
     if (sb.sess() || S.me) return;
     if (a === 'signin') signinSheet();
     else setTimeout(() => { const f = document.getElementById('signup'); if (f) { const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
