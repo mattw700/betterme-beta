@@ -10,7 +10,7 @@ async def main():
     b = await p.chromium.launch()
     for w, hgt in [(390, 844), (320, 640), (360, 740), (375, 812), (430, 932)]:
       pg = await (await b.new_context(viewport={'width': w, 'height': hgt}, device_scale_factor=1)).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-      src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+      src = open(ROOT + '/join/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
       k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
       calls = []
       U = '55555555-5555-5555-5555-555555555555'
@@ -23,7 +23,7 @@ async def main():
         if 'profiles' in path: body = json.dumps([{'id': U, 'name': 'Pat', 'email': 'p@x.com', 'phone': '', 'role': 'client', 'avatar': None}])
         await r.fulfill(status=200, content_type='application/json', body=body)
       await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html')); await pg.route('**/*.supabase.co/**', h)
-      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       live = f"""S.users=[{{id:'{U}',uid:'{U}',name:'Pat',email:'p@x.com',role:'client',live:true}}]; S.me='{U}'; S.setup={{'{U}':{{home:true,push:true,done:true}}}}; S.signs={{'{U}':{{waiver:{{at:1}},terms:{{at:1}},privacy:{{at:1}}}}}};
         sb.keep({{at:'a',rt:'r',exp:Date.now()+3e6,uid:'{U}',email:'p@x.com'}}); closeSheet(); render()"""
       await pg.evaluate(live); await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(800)

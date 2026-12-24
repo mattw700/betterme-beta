@@ -37,7 +37,7 @@ async def main():
         for w, h in [(320, 640), (390, 844), (1280, 800)]:
             await run(b, w, h, 'http://localhost:8773/index.html', landing, 'landing')
         for w, h in [(390, 844), (1280, 800)]:
-            try: await run(b, w, h, 'http://localhost:8773/app/index.html?email=a@b.com', app, 'app')
+            try: await run(b, w, h, 'http://localhost:8773/join/index.html?email=a@b.com', app, 'app')
             except Exception as e: print('app', w, 'ERR', str(e)[:150])
         await b.close()
 asyncio.run(main())

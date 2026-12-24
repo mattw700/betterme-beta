@@ -8,13 +8,13 @@ async def main():
   res = []
   async with async_playwright() as p:
     b = await p.chromium.launch()
-    src = open(ROOT + '/app/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
+    src = open(ROOT + '/join/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1)
     k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
     for (w, h) in SIZES:
       pg = await (await b.new_context(viewport={'width': w, 'height': h})).new_page()
       errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html')); await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
-      await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.querySelector('[data-act=as][data-u=\"u1\"]').click()"); await pg.wait_for_timeout(300); await pg.evaluate("closeSheet()")
       await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
       # make the first open class full with other people (not me) and give u1 a package

@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>/* This is the public homepage. The app (sign in, create account, members) is at app/. Anyone who belongs in the app is sent there with their link intact:
+<script>/* This is the public homepage. The app (sign in, create account, members) is at join/. Anyone who belongs in the app is sent there with their link intact:
 the Home Screen app, signed-in browsers, and older links to this address (emails, payment returns, notifications, waivers, #super). ?home and links to a section of this page (like #trial) always show this page. */
 (function(){try{var l=location,q=l.search,h=l.hash;
 if(/[?&]home\b/.test(q)){history.replaceState(null,"",l.pathname+h);return}
 var fwd=/[?&](app|v|email|paid|checkout|checkin)\b/.test(q)||/^#(super$|\/)|=/.test(h);if(!fwd&&/^#(trial|plans|follow|join)$/.test(h))return;
 if(fwd||localStorage.getItem("betterme-auth-v1")||navigator.standalone||matchMedia("(display-mode:standalone)").matches){
-var d=document.documentElement;d.style.cssText="background:#0B0B0C;visibility:hidden";l.replace("app/"+q+h)}}catch(e){}})();</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BetterMe Fitness</title>
+var d=document.documentElement;d.style.cssText="background:#0B0B0C;visibility:hidden";l.replace("join/"+q+h)}}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BetterMe Fitness | Join Coach Kwan</title>
 <meta name="theme-color" content="#2b1318"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetterMe Fitness"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/s1320x2868-v4.png">
@@ -56,7 +56,7 @@ section{padding:30px 0}
 .price{font-size:42px;font-weight:800;line-height:1}.price small{font-size:16px;font-weight:500;color:#cdbfc3}
 .plan ul{list-style:none;padding:0;color:#e4d9dc;font-size:15px;display:grid;gap:6px;margin:6px 0 10px}
 .plan li:before{content:"✓ ";color:#4CC38A;font-weight:700}
-#trial{scroll-margin-top:60px}#trial:target{border:1.5px solid #E6373C;box-shadow:0 0 22px rgba(230,55,60,.35)}
+#trial{scroll-margin-top:60px}
 .plan .btn{margin-top:auto;text-align:center}
 .small-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
 .small-plans .card{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -110,12 +110,12 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 <svg style="top:2150px;right:-40px;width:240px;transform:rotate(-10deg)" viewBox="0 0 100 110"><path d="M34 34c-4-22 8-28 16-28s20 6 16 28"/><path d="M28 44c-14 10-16 38 2 52 12 9 28 9 40 0 18-14 16-42 2-52-14-8-30-8-44 0z"/></svg>
 </div>
 <div class="wrap">
-<nav style="justify-content:flex-end;gap:10px"><a class="btn s o" href="app/?app=signin">Sign in</a><a class="btn s" href="app/?app=join">Join</a></nav>
+<nav style="justify-content:flex-end;gap:10px"><a class="btn s o" href="join/?app=signin">Sign in</a><a class="btn s" href="join/?app=join">Join</a></nav>
 <div class="hero">
 <img class="brand" src="logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355"><span class="pill">Coach Kwan Sadler</span>
 <h1><span>Train with a coach who knows your name.</span><em>Get better, together.</em></h1>
 <p class="sub">Small, high-energy group classes led by Coach Kwan. Book in seconds, track your progress, and join challenges that keep you going.</p>
-<div class="cta"><a class="btn" href="app/?app=join">Join BetterMe Fitness</a><a class="btn o" href="#plans">See memberships</a></div>
+<div class="cta"><a class="btn" href="join/?app=join">Join BetterMe Fitness</a><a class="btn o" href="#plans">See memberships</a></div>
 <div class="creed"><b>The BetterMe way</b><span>Show up. Work hard. Get better, together.</span></div>
 <div class="trust"><span>★ Coach-led classes</span><span>★ Book from your phone</span><span>★ Cancel anytime</span></div>
 </div>
@@ -139,7 +139,7 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 <section><h2>Getting started is easy</h2><p class="lead">Three steps and you're in your first class.</p>
 <div class="steps"><div class="card step"><h3>Create your account</h3><p>Enter your email and we'll send you a sign-in code. No password.</p></div><div class="card step"><h3>Pick a membership</h3><p>Start with the intro trial or go all in as a Founder.</p></div><div class="card step"><h3>Book your class</h3><p>Choose a time, sign the waiver in the app and show up ready.</p></div></div></section>
 <section id="follow"><div class="followhd"><span></span><h2>Follow Coach Kwan</h2><span></span></div><p class="lead">Workouts, class clips and gym life.</p><div class="pills"><a class="pill2" href="https://www.instagram.com/betterme_fp" target="_blank" rel="noopener" aria-label="Instagram"><span class="sic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><b>Instagram</b></a><a class="pill2" href="https://www.tiktok.com/@betterme_fp" target="_blank" rel="noopener" aria-label="TikTok"><span class="sic"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.5 5 4.8"/></svg></span><b>TikTok</b></a><a class="pill2" href="https://youtube.com/@mr_betterme" target="_blank" rel="noopener" aria-label="YouTube"><span class="sic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></span><b>YouTube</b></a><a class="pill2" href="https://www.facebook.com/share/1JhGfXsvjD/" target="_blank" rel="noopener" aria-label="Facebook"><span class="sic"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span><b>Facebook</b></a></div></section>
-<section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="app/?app=join">Join &amp; create account</a></div></section>
+<section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="join/?app=join">Join &amp; create account</a></div></section>
 <footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br><a href="https://www.instagram.com/betterme_fp" style="color:inherit">Instagram</a> · <a href="https://www.facebook.com/share/1JhGfXsvjD/" style="color:inherit">Facebook</a> · <a href="https://youtube.com/@mr_betterme" style="color:inherit">YouTube</a> · <a href="https://www.tiktok.com/@betterme_fp" style="color:inherit">TikTok</a></footer>
 </div><script>
 /* prices come live from Kwan's Shop prices (public_prices function); nothing is hard-coded here */
@@ -167,7 +167,7 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 <form id="si-f1" novalidate><h2 id="si-h">Member sign in</h2><p>Enter your email and we'll send you a 6-digit code. No password needed.</p>
 <label for="si-em">Email</label><input id="si-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
 <div class="merr" id="si-e1" role="alert"></div><button class="btn" type="submit" id="si-b1">Email me a code</button>
-<span class="mlink">New here? <a href="app/?app=join">Join BetterMe</a></span></form>
+<span class="mlink">New here? <a href="join/?app=join">Join BetterMe</a></span></form>
 <form id="si-f2" novalidate hidden><h2>Enter your code</h2><p>We emailed a 6-digit code to:</p><div id="si-to" class="em1"></div><p>Type it below. It can take a minute, and it may land in spam.</p>
 <label for="si-cd">Code</label><input id="si-cd" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
 <div class="merr" id="si-e2" role="alert"></div><button class="btn" type="submit" id="si-b2">Verify</button><button class="btn o" type="button" id="si-re">Send a new code</button></form>
@@ -184,7 +184,7 @@ function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_us
 function open(em){$('si-f1').hidden=false;if(em)$('si-em').value=em;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
 function close(){mod.classList.remove('open')}
 window.BM_SIGNIN=function(em,plan,code){buyPlan=plan||'';buyCode=code||'';open(em)};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="app/?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
+function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="join/?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
 function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
  var done=function(){btn.disabled=false};
  otp(em,false).then(function(){next()},function(err){
@@ -197,7 +197,7 @@ $('si-f1').onsubmit=function(e){e.preventDefault();var em=$('si-em').value.trim(
 $('si-re').onclick=function(){send(email,$('si-re'),$('si-e2'),function(){$('si-e2').style.color='#4CC38A';$('si-e2').textContent='New code sent.';setTimeout(function(){$('si-e2').style.color=''},3000)})};
 var busy=false;
 $('si-f2').onsubmit=function(e){e.preventDefault();var c=$('si-cd').value.replace(/\D/g,'');if(c.length<6){$('si-e2').textContent='Enter the code from your email.';return}if(busy)return;busy=true;$('si-b2').disabled=true;$('si-b2').textContent='Checking…';$('si-e2').textContent='';
- call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='app/?app=resume'+(buyPlan?'&buy='+buyPlan+(buyCode?'&promo='+encodeURIComponent(buyCode):''):'')},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
+ call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='join/?app=resume'+(buyPlan?'&buy='+buyPlan+(buyCode?'&promo='+encodeURIComponent(buyCode):''):'')},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
 })();
 </script>
 <script>

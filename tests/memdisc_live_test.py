@@ -6,7 +6,7 @@ async def main():
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, '' if c else str(x)[:400])
   async with async_playwright() as p:
     b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    src=open('/home/claude/betterme-beta/app/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open('/home/claude/betterme-beta/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     calls=[]; C='44444444-4444-4444-4444-444444444444'; M='55555555-5555-5555-5555-555555555555'
     rows={'v':[]}
@@ -17,7 +17,7 @@ async def main():
       if m=='GET' and '/rest/v1/plans' in u: return await r.fulfill(status=200,content_type='application/json',body=json.dumps([{'user_id':M,'plan_id':'founder','starts_on':'2026-12-01','ends_on':'2026-12-31','credits':None}]))
       return await r.fulfill(status=200 if m!='POST' or 'rpc' in u else 201,content_type='application/json',body='[]' if 'rest/v1' in u and 'rpc' not in u else '1')
     await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
-    await pg.goto('http://localhost:8773/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
     await pg.evaluate(f"""S.users=[{{id:'coach',uid:'{C}',name:'Kwan',email:'k@x.com',role:'coach',live:true}}]; S.me='coach'; S.guideSeen={{coach:true}};
       S.prices={{founder:99}}; sb.keep({{at:'a',rt:'r',exp:Date.now()+3e6,uid:'{C}',email:'k@x.com'}}); closeSheet(); render()""")
     await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(600)

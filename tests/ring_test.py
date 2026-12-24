@@ -10,9 +10,9 @@ async def main():
             pg=await (await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=2)).new_page(); errs=[]
             pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.route('**/version.json*',lambda r:r.abort())
-            src=open('/home/claude/betterme-beta/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+            src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
             await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-            await pg.goto('http://localhost:8771/app/index.html'); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8771/join/index.html'); await pg.wait_for_timeout(400)
             await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
             tag=f'{w}x{h}: '
             # founder client

@@ -25,9 +25,9 @@ async def main():
         for name,html in (('signin',SIGNIN),('signup',SIGNUP)):
             pg=await (await b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)).new_page()
             await pg.route('**/version.json*',lambda r:r.abort())
-            src=open('/home/claude/betterme-beta/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+            src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
             await pg.route('**/index.html*',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-            await pg.goto('http://localhost:8813/app/index.html?signups=1'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8813/join/index.html?signups=1'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
             await pg.evaluate("S.me=null; render()"); await pg.wait_for_timeout(200)
             await pg.evaluate("(h)=>{const l=document.querySelector('.login'); const legal=l.querySelector('.legal, .legalrow, p:last-child'); document.getElementById('main').innerHTML=h.replace('LEGAL', legalLinks());}", html)
             await pg.wait_for_timeout(300); await pg.screenshot(path=f'/tmp/live_{name}.png')

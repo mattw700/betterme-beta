@@ -12,7 +12,7 @@ async def main():
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.route('**/version.json*', lambda r: r.abort())
-        await pg.goto('http://localhost:8765/app/index.html'); await pg.wait_for_timeout(700)
+        await pg.goto('http://localhost:8765/join/index.html'); await pg.wait_for_timeout(700)
         cdp = await ctx.new_cdp_session(pg)
         for role, tabs in [('u1',['home','classes','shop','videos','chal','profile']),('coach',['today','alerts','schedule','members','kvideos','kchal']),('admin',['schedule','members','kvideos','site'])]:
             await pg.evaluate("document.querySelector('.av') && document.querySelector('.av').click(); document.querySelector('[data-act=signout]') && document.querySelector('[data-act=signout]').click()")

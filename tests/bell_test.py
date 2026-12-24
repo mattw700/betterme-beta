@@ -7,9 +7,9 @@ async def run(b,w,h,tag):
     pg=await (await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=2)).new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.route('**/version.json*',lambda r:r.abort())
-    src=open('/home/claude/betterme-beta/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+    src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
     await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-    await pg.goto('http://localhost:8779/app/index.html'); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8779/join/index.html'); await pg.wait_for_timeout(400)
     await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='u1'; S.notices=S.notices.filter(n=>n.to!=='u1'); notify('u1','msg','Class tomorrow is moving to the north field.'); notify('u1','classmove','HIIT (was Fri, Dec 4 at 12:00 PM) is now Fri, Dec 4 at 7:30 PM at North Field. You\\'re still booked.'); ui.tab='home'; render();"); await pg.wait_for_timeout(300)
     check(tag+'bell sits next to the initials', await pg.evaluate("(()=>{const b=document.querySelector('header .bell').getBoundingClientRect(), a=document.querySelector('header .av').getBoundingClientRect(); return b.right<=a.left && a.left-b.right<20 && Math.abs((b.top+b.bottom)/2-(a.top+a.bottom)/2)<2 && b.width===a.width})()"))

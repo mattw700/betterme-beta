@@ -10,9 +10,9 @@ async def main():
             pg=await (await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)).new_page(); errs=[]
             pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.route('**/version.json*',lambda r:r.abort())
-            src=open('/home/claude/betterme-beta/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+            src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
             await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-            await pg.goto('http://localhost:8811/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8811/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
             check(tag+'creed fixed', 'self created and I can remove it' in await pg.evaluate("CREED.join(' ')"))
             await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='coach'; ui.tab='schedule'; render()")
             calls=["memberSheet('u1')","rulesSheet()","priceSheet('pack8')","chForm('')","addSheet()","editSheet('u1')","confirmSheet('Test?','docancel','x','Yes')","chPaySheet(S.challenges[0].id)"]

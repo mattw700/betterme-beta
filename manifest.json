@@ -2,7 +2,7 @@
   "name": "BetterMe Fitness",
   "short_name": "BetterMe",
   "id": "/",
-  "start_url": "app/",
+  "start_url": "join/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0B0B0C",

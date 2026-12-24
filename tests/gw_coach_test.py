@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srv=subprocess.Popen(['python3','-m','http.server','8787'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 res=[]; SHOTS=os.environ.get('SHOTS')
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
-SRC=open(ROOT+'/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+SRC=open(ROOT+'/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
 async def shot(pg,name):
     if SHOTS:
         await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}'); await pg.screenshot(path=f'{SHOTS}/{name}.png')
@@ -14,7 +14,7 @@ async def run(b,w,h):
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.route('**/version.json*',lambda r:r.abort())
     await pg.route('**/index.html*',lambda r:r.fulfill(status=200,content_type='text/html',body=SRC))
-    await pg.goto('http://localhost:8787/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8787/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("""S.guideSeen={coach:true,admin:true}; S.me='coach';
       window.A=S.classes.filter(c=>c.date===today()&&!isPast(c)).sort(byWhen)[0] || S.classes.filter(c=>!isPast(c)).sort(byWhen)[0];
       A.booked=A.booked.filter(b=>b.u!=='u1'); A.booked.push({u:'u1',via:'member',guest:'Jamie Fox'});

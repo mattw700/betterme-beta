@@ -4,14 +4,14 @@ from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS=os.environ.get('SHOTS','/tmp/nanshots'); os.makedirs(SHOTS,exist_ok=True)
 res=[]
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)[:300]))
-src=open(ROOT+'/app/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+src=open(ROOT+'/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
 RPC={"start":"2026-11-30","end":"2026-12-06","booked":5,"held":3,"clients":9,"capacity":90,"fill_pct":5,"avg":2,"next":{"open":8,"empty":[],"booked":4,"classes":3},"sales":{"cents":0,"count":0},"new_members":0,"new_names":[],"payment_due":[],"empty_classes":0,"prev_booked":1,"prev_fill_pct":1,"slots":{"best":[],"weakest":None},"lapsed":{"count":0,"names":[]},"ending":[],"next_start":"2026-12-07","next_end":"2026-12-13"}
 def mk(b,w,h,mobile):
     ctx=b.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile); pg=ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('**/version.json*',lambda r:r.abort()); pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
     pg.route('**/*supabase.co/**',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps(RPC)) if 'coach_weekly_summary' in r.request.url else r.abort())
-    pg.goto('http://localhost:8773/app/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
+    pg.goto('http://localhost:8773/join/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
     pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
     return pg,errs
 def bad(pg): t=pg.inner_text('#main'); return ('undefined' in t) or ('NaN' in t)

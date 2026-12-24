@@ -6,7 +6,7 @@ srv = subprocess.Popen(['python3', '-m', 'http.server', '8797'], cwd=ROOT, stdou
 UID = '33333333-3333-3333-3333-333333333333'; AID = '55555555-5555-5555-5555-555555555555'
 res = []
 def check(n, c, e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + ('' if c else ' -> ' + str(e)[:300]))
-RAW = open(ROOT + '/app/index.html', encoding='utf-8').read()
+RAW = open(ROOT + '/join/index.html', encoding='utf-8').read()
 SRC = RAW.replace('<script>\n{\n', '<script>\n', 1); k = SRC.rindex('\n}\n</script>'); SRC = SRC[:k] + '\n</script>' + SRC[k + len('\n}\n</script>'):]
 def mk(role):
     me = {'client': UID, 'admin': AID, 'super': AID}[role]; calls = []
@@ -27,7 +27,7 @@ async def run(b, role, w, h):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     calls, hd = mk(role); uid = UID if role == 'client' else AID
     await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html*', lambda r: r.fulfill(body=SRC, content_type='text/html')); await pg.route('**/*.supabase.co/**', hd)
-    await pg.goto('http://localhost:8797/app/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8797/join/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(300)
     await pg.evaluate("ui.pendingSignup=null; sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'k@x.com'}); finishLogin('k@x.com')" % uid); await pg.wait_for_timeout(1200)
     await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
     if role == 'super': await pg.evaluate('hydrate(true)'); await pg.wait_for_timeout(900)

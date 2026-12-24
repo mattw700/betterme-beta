@@ -9,7 +9,7 @@ PROF=[{'id':SU,'name':'Super','email':'super@bettermefitness.app','phone':'','ro
 async def main():
   res=[]
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n,'' if c else str(x)[:300])
-  src=open(ROOT+'/app/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+  src=open(ROOT+'/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
   k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
   async with async_playwright() as p:
     b=await p.chromium.launch()
@@ -31,7 +31,7 @@ async def main():
       await pg.route('**/version.json*',lambda r:r.abort())
       await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html'))
       await pg.route('**/*.supabase.co/**',h)
-      await pg.goto('http://localhost:8769/app/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8769/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
       check(f'{w}: normal login has no password field and no super link', await pg.locator('#superlogin').count()==0 and 'super' not in (await pg.inner_html('#main')).lower())
       await pg.evaluate("location.hash='#super'"); await pg.wait_for_timeout(400)
