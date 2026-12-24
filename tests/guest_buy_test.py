@@ -1,0 +1,121 @@
+# Buy without an account: landing popup -> create-checkout (mocked), "already a member" path, and the app's signed-out return from Stripe.
+# Usage: python3 tests/guest_buy_test.py   (SHOTS=dir for screenshots at every size)
+import asyncio, subprocess, time, os, json
+from playwright.async_api import async_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SH = os.environ.get('SHOTS')
+srv = subprocess.Popen(['python3', '-m', 'http.server', '8795'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+res = []
+def check(n, c, e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + ('' if c else ' -> ' + str(e)[:300]))
+SIZES = [(320, 640), (360, 740), (375, 812), (390, 844), (430, 932), (568, 320), (844, 390), (820, 1180), (1024, 768), (1280, 800), (1440, 900), (1920, 1080)]
+SRC = open(ROOT + '/index.html').read().replace('<script>\n{\n', '<script>\n').replace('\n}\n</script>', '\n</script>')
+async def landing(b, w, h):
+    ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, device_scale_factor=1); pg = await ctx.new_page()
+    pg.errs = []; pg.cc = []; pg.otp = []
+    pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+    async def sb(r):
+        u = r.request.url; body = json.loads(r.request.post_data or '{}')
+        if '/rpc/public_prices' in u: return await r.fulfill(status=200, content_type='application/json', body='{"prices":{"founder":9900,"trial":1999,"dropin":2500,"pack8":9999,"pack12":16500},"founderOff":25}')
+        if '/functions/v1/create-checkout' in u:
+            pg.cc.append(body); em = body['guest']['email']
+            if em == 'member@x.test': return await r.fulfill(status=409, content_type='application/json', body='{"error":"You already have a BetterMe account. Sign in to buy.","signin":true}')
+            return await r.fulfill(status=200, content_type='application/json', body='{"url":"http://localhost:8795/stripe_stub.html"}')
+        if '/auth/v1/otp' in u: pg.otp.append(body); return await r.fulfill(status=200, content_type='application/json', body='{}')
+        await r.fulfill(status=200, content_type='application/json', body='[]')
+    await pg.route('**/*.supabase.co/**', sb)
+    await pg.route('**/challenges.cloudflare.com/**', lambda r: r.abort())
+    await pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+    await pg.route('**/stripe_stub.html', lambda r: r.fulfill(status=200, content_type='text/html', body='<h1>stripe</h1>'))
+    await pg.goto(f'http://localhost:8795/join/index.html'); await pg.wait_for_timeout(500)
+    return pg
+async def type2(pg, v):
+    await pg.evaluate("document.getElementById('by-em2').value=''; document.getElementById('by-em2').dispatchEvent(new Event('input'))")
+    await pg.locator('#by-em2').press_sequentially(v)
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--no-sandbox'])
+        for w, h in SIZES:
+            pg = await landing(b, w, h); tag = f'{w}x{h}'
+            check(tag + ' 5 buy buttons', await pg.locator('[data-buy]').count() == 5)
+            check(tag + ' no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            await pg.locator('[data-buy="trial"]').scroll_into_view_if_needed(); await pg.locator('[data-buy="trial"]').click(); await pg.wait_for_timeout(250)
+            check(tag + ' popup shows plan+price', await pg.evaluate("document.getElementById('by-plan').textContent=='5 Day Intro Trial' && document.getElementById('by-price').textContent=='$19.99'"))
+            r = await pg.evaluate("""()=>{const m=document.querySelector('#bymod .mbox').getBoundingClientRect();return {l:m.left>=0,r:m.right<=innerWidth,t:m.top>=0,b:m.bottom<=innerHeight+1,btn:document.getElementById('by-b').getBoundingClientRect().height}}""")
+            check(tag + ' popup fits', r['l'] and r['r'] and r['t'], r)
+            check(tag + ' button >=44px', r['btn'] >= 44, r)
+            if SH: await pg.screenshot(path=f'{SH}/buy_{tag}.png')
+            if (w, h) == (375, 812):
+                await pg.fill('#by-em', 'new@person.com')
+                await pg.fill('#by-em2', 'new@person.com')   # what autofill does: the whole value at once
+                check('autofilled confirm is cleared', await pg.input_value('#by-em2') == '' and 'by hand' in await pg.inner_text('#by-e'))
+                ok = await pg.evaluate("(()=>{const e=new ClipboardEvent('paste',{cancelable:true,bubbles:true});return !document.getElementById('by-em2').dispatchEvent(e)})()")
+                check('paste into confirm is blocked', ok)
+                check('first email can autofill, second asks not to', await pg.evaluate("document.getElementById('by-em').autocomplete==='email' && document.getElementById('by-em2').autocomplete==='off'"))
+                if SH: await pg.screenshot(path=f'{SH}/buy_byhand.png')
+                await pg.fill('#by-em', 'bad'); await type2(pg, 'bad'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
+                check('bad email message', 'valid email' in await pg.inner_text('#by-e'))
+                await pg.fill('#by-em', 'new@person.com'); await type2(pg, 'new@persn.com'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
+                check('mismatch message', 'do not match' in await pg.inner_text('#by-e') and not pg.cc)
+                await type2(pg, ' New@Person.com '); await pg.click('#by-b'); await pg.wait_for_timeout(600)
+                check('create-checkout called with plan + email', pg.cc == [{'plan': 'trial', 'guest': {'email': 'new@person.com'}}], pg.cc)
+                check('redirected to Stripe', 'stripe_stub' in pg.url, pg.url)
+                await pg.go_back(); await pg.wait_for_timeout(500)
+                # drop-in from the small cards
+                await pg.locator('[data-buy="dropin"]').scroll_into_view_if_needed(); await pg.locator('[data-buy="dropin"]').click()
+                check('drop-in price', await pg.evaluate("document.getElementById('by-price').textContent=='$25'"))
+                await pg.click('#by-x'); await pg.wait_for_timeout(150)
+                check('close', not await pg.evaluate("document.getElementById('bymod').classList.contains('open')"))
+                # existing member
+                await pg.locator('[data-buy="founder"]').scroll_into_view_if_needed(); await pg.locator('[data-buy="founder"]').click()
+                check('founder price per month', await pg.evaluate("document.getElementById('by-price').textContent=='$99 /mo'"))
+                await pg.fill('#by-em', 'member@x.test'); await type2(pg, 'member@x.test'); await pg.click('#by-b'); await pg.wait_for_timeout(500)
+                check('already a member panel', await pg.evaluate("!document.getElementById('by-have').hidden && document.getElementById('by-f').hidden && document.getElementById('by-hem').textContent=='member@x.test'"))
+                if SH: await pg.screenshot(path=f'{SH}/buy_member_{tag}.png')
+                await pg.click('#by-go'); await pg.wait_for_timeout(300)
+                check('sign-in popup opens prefilled', await pg.evaluate("document.getElementById('simod').classList.contains('open') && document.getElementById('si-em').value=='member@x.test'"))
+                await pg.click('#si-b1'); await pg.wait_for_timeout(500)
+                check('code requested', len(pg.otp) == 1 and pg.otp[0]['email'] == 'member@x.test' and pg.otp[0]['create_user'] is False, pg.otp)
+            check(tag + ' no page errors', not pg.errs, pg.errs)
+            await pg.context.close()
+        # app: signed-out return from Stripe
+        for w, h in [(320, 640), (375, 812), (430, 932), (844, 390), (1024, 768), (1440, 900)]:
+            ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700); pg = await ctx.new_page(); pg.errs = []
+            pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+            await pg.route('**/version.json*', lambda r: r.abort())
+            await pg.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
+            await pg.route('**/*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
+            await pg.goto('http://localhost:8795/index.html'); await pg.evaluate('localStorage.clear()')
+            await pg.goto('http://localhost:8795/index.html?paid=trial&email=new%40person.com'); await pg.wait_for_timeout(700)
+            await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
+            t = await pg.evaluate("document.getElementById('sheetIn').innerText")
+            check(f'{w}x{h} paid sheet', 'Payment received' in t and 'new@person.com' in t, t)
+            check(f'{w}x{h} url cleaned', await pg.evaluate("!/paid=|email=/.test(location.search)"))
+            check(f'{w}x{h} no sideways scroll', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            if SH: await pg.screenshot(path=f'{SH}/paid_{w}x{h}.png')
+            await pg.click('[data-act="paidsignin"]'); await pg.wait_for_timeout(300)
+            check(f'{w}x{h} sign-in sheet filled', await pg.evaluate("document.getElementById('si-email')&&document.getElementById('si-email').value=='new@person.com'"))
+            check(f'{w}x{h} no page errors', not pg.errs, pg.errs)
+            await ctx.close()
+        # app: member signs in on the landing page, then lands on that plan's checkout (waiver first when unsigned)
+        for sg in (True, False):
+            pg = await (await b.new_context(viewport={'width': 375, 'height': 812}, is_mobile=True, has_touch=True)).new_page()
+            await pg.route('**/version.json*', lambda r: r.abort()); await pg.route('**/index.html*', lambda r: r.fulfill(status=200, content_type='text/html', body=SRC))
+            async def sb(r):
+                u = r.request.url; j = []
+                if '/profiles?id=eq.' in u: j = [{'id': 'uid1', 'name': 'Pat Lee', 'email': 'm@x.test', 'phone': '5125550123', 'role': 'client', 'avatar': '', 'created_at': '2026-12-01T00:00:00Z'}]
+                elif '/auth/v1/user' in u: j = {'id': 'uid1', 'email': 'm@x.test'}
+                elif '/signatures' in u and sg: j = [{'user_id': 'uid1', 'doc': d, 'version': v, 'signed_name': 'Pat Lee', 'signed_at': '2026-12-01T00:00:00Z', 'created_at': '2026-12-01T00:00:00Z'} for d, v in pg.legal.items()]
+                await r.fulfill(status=200, content_type='application/json', body=json.dumps(j))
+            await pg.route('**/*.supabase.co/**', sb); pg.legal = {}
+            await pg.goto('http://localhost:8795/index.html'); pg.legal = await pg.evaluate("({waiver:LEGAL.waiver.v,terms:LEGAL.terms.v,privacy:LEGAL.privacy.v})")
+            await pg.evaluate("localStorage.clear(); localStorage.setItem('betterme-auth-v1', JSON.stringify({at:'a',rt:'r',exp:Date.now()+36e5,uid:'uid1',email:'m@x.test'}))")
+            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8'); await pg.wait_for_timeout(3000)
+            t = await pg.evaluate("document.getElementById('sheetIn').innerText")
+            if sg: check('signed member lands on 8-class checkout', 'Checkout' in t and '8 Class Package' in t, t)
+            else:
+                check('unsigned member sees the waiver first', await pg.evaluate("ui.sheetKind==='sign' && typeof ui.afterSign==='function'"), t)
+                await pg.evaluate("{const n=ui.afterSign; ui.afterSign=null; closeSheet(); n()}"); await pg.wait_for_timeout(500)
+                check('then the 8-class checkout', '8 Class Package' in await pg.evaluate("document.getElementById('sheetIn').innerText"))
+            await pg.context.close()
+        await b.close()
+asyncio.run(main()); srv.kill()
+print(f'{sum(res)}/{len(res)} passed'); raise SystemExit(0 if all(res) else 1)

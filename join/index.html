@@ -39,7 +39,7 @@ section{padding:30px 0}
 .plan .btn{margin-top:auto;text-align:center}
 .small-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
 .small-plans .card{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.small-plans b{font-size:20px}
+.small-plans b{font-size:20px}.sbuy{display:flex;align-items:center;gap:12px}.sbuy .btn{width:auto;border:0;cursor:pointer}button.btn{border:0;cursor:pointer;font-family:inherit}button.btn.o{border:1.5px solid rgba(255,255,255,.35)}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#C92A30;font-weight:800;margin-bottom:10px}
 .final{text-align:center;padding:44px 20px;border-radius:24px;background:linear-gradient(135deg,rgba(201,42,48,.45),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);margin:26px 0}
@@ -74,7 +74,7 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 .mx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:20px;border:0;background:#E6373C;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.55)}
 .mbox label{display:block;font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox input{width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;padding:0 12px;margin-bottom:14px}.mbox input:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}
 .mbox input.code{letter-spacing:8px;font-size:24px;text-align:center}.mbox .btn{width:100%;border:0;cursor:pointer;font-size:15px}.mbox .btn.o{border:1.5px solid rgba(255,255,255,.3);margin-top:10px}.mbox .btn:disabled{opacity:.6}
-.merr{color:#ff8a8e;font-size:14px;min-height:20px;margin:-6px 0 10px}.mlink{display:block;text-align:center;margin-top:14px;color:#cdbfc3;font-size:14px}.mlink a{color:#ff6a6f}
+.byplan{display:flex;justify-content:space-between;gap:12px;align-items:center;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.4);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600}.byplan b{font:400 22px 'Russo One',Arial,sans-serif;color:#fff}.merr{color:#ff8a8e;font-size:14px;min-height:20px;margin:-6px 0 10px}.mlink{display:block;text-align:center;margin-top:14px;color:#cdbfc3;font-size:14px}.mlink a{color:#ff6a6f}
 
 .tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}</style></head><body data-bg="1">
 <div class="art">
@@ -107,13 +107,13 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 </div></section>
 <section id="plans"><h2>Memberships &amp; pricing</h2><p class="lead">Pick what fits your schedule. Start with the intro trial if you're new.</p>
 <div class="plans">
-<div class="card plan hot"><span class="tag">BEST VALUE</span><h3>Founder Membership</h3><div class="price"><span data-price="founder">&nbsp;</span><small> /month</small></div><ul><li>Unlimited classes, Monday to Friday</li><li>1 free guest pass every month</li><li id="li-off" hidden><span data-off></span>% off challenge entry</li></ul><a class="btn" href="../?app=join">Join</a></div>
-<div class="card plan"><h3>5 Day Intro Trial</h3><div class="price"><span data-price="trial">&nbsp;</span></div><ul><li>5 consecutive days of workouts</li><li>Perfect first week</li><li>Once per person</li></ul><a class="btn o" href="../?app=join">Start trial</a></div>
+<div class="card plan hot"><span class="tag">BEST VALUE</span><h3>Founder Membership</h3><div class="price"><span data-price="founder">&nbsp;</span><small> /month</small></div><ul><li>Unlimited classes, Monday to Friday</li><li>1 free guest pass every month</li><li id="li-off" hidden><span data-off></span>% off challenge entry</li></ul><button class="btn" type="button" data-buy="founder">Join</button></div>
+<div class="card plan"><h3>5 Day Intro Trial</h3><div class="price"><span data-price="trial">&nbsp;</span></div><ul><li>5 consecutive days of workouts</li><li>Perfect first week</li><li>Once per person</li></ul><button class="btn o" type="button" data-buy="trial">Start trial</button></div>
 </div>
 <div class="small-plans">
-<div class="card"><div><h3>Drop-in</h3><p>1 class</p></div><b data-price="dropin">&nbsp;</b></div>
-<div class="card"><div><h3>8 Class Package</h3><p>Valid 1 month</p></div><b data-price="pack8">&nbsp;</b></div>
-<div class="card"><div><h3>12 Class Package</h3><p>Valid 1 month</p></div><b data-price="pack12">&nbsp;</b></div>
+<div class="card"><div><h3>Drop-in</h3><p>1 class</p></div><span class="sbuy"><b data-price="dropin">&nbsp;</b><button class="btn s" type="button" data-buy="dropin">Buy</button></span></div>
+<div class="card"><div><h3>8 Class Package</h3><p>Valid 1 month</p></div><span class="sbuy"><b data-price="pack8">&nbsp;</b><button class="btn s" type="button" data-buy="pack8">Buy</button></span></div>
+<div class="card"><div><h3>12 Class Package</h3><p>Valid 1 month</p></div><span class="sbuy"><b data-price="pack12">&nbsp;</b><button class="btn s" type="button" data-buy="pack12">Buy</button></span></div>
 </div></section>
 <section><h2>Getting started is easy</h2><p class="lead">Three steps and you're in your first class.</p>
 <div class="steps"><div class="card step"><h3>Create your account</h3><p>Enter your email and we'll send you a sign-in code. No password.</p></div><div class="card step"><h3>Pick a membership</h3><p>Start with the intro trial or go all in as a Founder.</p></div><div class="card step"><h3>Book your class</h3><p>Choose a time, sign the waiver in the app and show up ready.</p></div></div></section>
@@ -126,10 +126,20 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 function m(c){var d=c/100;return '$'+(Math.abs(d-Math.round(d))<.001?Math.round(d):d.toFixed(2))}
 function fail(){document.querySelectorAll('[data-price]').forEach(function(e){e.innerHTML='<small style="font-size:14px">See in app</small>'})}
 fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:'{}'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
- var any=false;document.querySelectorAll('[data-price]').forEach(function(e){var v=j&&j.prices&&j.prices[e.getAttribute('data-price')];if(typeof v==='number'){e.textContent=m(v);any=true}else e.innerHTML='<small style="font-size:14px">See in app</small>'});
+ window.BM_PRICES=(j&&j.prices)||{};var any=false;document.querySelectorAll('[data-price]').forEach(function(e){var v=j&&j.prices&&j.prices[e.getAttribute('data-price')];if(typeof v==='number'){e.textContent=m(v);any=true}else e.innerHTML='<small style="font-size:14px">See in app</small>'});
  var o=j&&Number(j.founderOff);if(o>0){document.querySelector('[data-off]').textContent=o;document.getElementById('li-off').hidden=false}
  if(!any)fail()}).catch(fail)})();
 </script>
+<div class="mod" id="bymod" role="dialog" aria-modal="true" aria-labelledby="by-h"><div class="mbox">
+<button class="mx" type="button" id="by-x" aria-label="Close">&times;</button>
+<form id="by-f" novalidate><h2 id="by-h">Checkout</h2><div class="byplan"><span id="by-plan"></span><b id="by-price"></b></div>
+<p>Enter your email. We make your BetterMe account from it, so use one you can open. Next you pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>
+<label for="by-em">Email</label><input id="by-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
+<label for="by-em2">Manually type your email to confirm</label><input id="by-em2" name="typed-confirm" type="text" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" required>
+<div class="merr" id="by-e" role="alert"></div><button class="btn" type="submit" id="by-b">Continue to secure checkout</button>
+<span class="mlink">Already a member? <a href="#" id="by-si">Sign in</a></span></form>
+<div id="by-have" hidden><h2>You already have an account</h2><p><b id="by-hem"></b> is already a BetterMe account. Sign in with a code, then pick your plan and pay.</p><button class="btn" type="button" id="by-go">Sign in to buy</button><button class="btn o" type="button" id="by-back">Use a different email</button></div>
+</div></div>
 <div class="mod" id="simod" role="dialog" aria-modal="true" aria-labelledby="si-h"><div class="mbox">
 <button class="mx" type="button" id="si-x" aria-label="Close">&times;</button>
 <form id="si-f1" novalidate><h2 id="si-h">Member sign in</h2><p>Enter your email and we'll send you a 6-digit code. No password needed.</p>
@@ -143,15 +153,15 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 <script>
 (function(){
 var URL_='https://bxgukawnchpgbauiofmc.supabase.co',KEY='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf',AUTHK='betterme-auth-v1';
-var $=function(i){return document.getElementById(i)},mod=$('simod'),email='';
+var $=function(i){return document.getElementById(i)},mod=$('simod'),email='',buyPlan='';
 function call(path,body){return fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok){var m=(j&&(j.msg||j.error_description||j.message))||('Something went wrong ('+r.status+')');var e=new Error(/captcha/i.test(m)?"We couldn't confirm you're a person. Refresh the page and try again.":m);e.status=r.status;throw e}return j})},function(){throw new Error("Can't reach sign-in. Check your connection and try again.")})}
 var TSK='0x4AAAAAAGo5sMBdk5nHse19',tsP=null;
 function tsLoad(){return tsP||(tsP=new Promise(function(res){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=function(){res(window.turnstile||null)};s.onerror=function(){tsP=null;res(null)};document.head.appendChild(s)}))}
 function tsToken(){return tsLoad().then(function(t){if(!t)return null;return new Promise(function(res){var box=document.createElement('div');box.className='tsbox';document.body.appendChild(box);var done=false,id;function fin(v){if(done)return;done=true;try{t.remove(id)}catch(e){}box.remove();res(v)}id=t.render(box,{sitekey:TSK,appearance:'interaction-only',callback:fin,'error-callback':function(){fin(null)},'timeout-callback':function(){fin(null)}});setTimeout(function(){fin(null)},60000)})})}
 function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
-function open(){$('si-f1').hidden=false;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
+function open(em){$('si-f1').hidden=false;if(em)$('si-em').value=em;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
 function close(){mod.classList.remove('open')}
-$('open-si').onclick=open;$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+window.BM_SIGNIN=function(em,plan){buyPlan=plan||'';open(em)};$('open-si').onclick=function(){buyPlan='';open()};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="../?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
 function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
  var done=function(){btn.disabled=false};
@@ -165,7 +175,41 @@ $('si-f1').onsubmit=function(e){e.preventDefault();var em=$('si-em').value.trim(
 $('si-re').onclick=function(){send(email,$('si-re'),$('si-e2'),function(){$('si-e2').style.color='#4CC38A';$('si-e2').textContent='New code sent.';setTimeout(function(){$('si-e2').style.color=''},3000)})};
 var busy=false;
 $('si-f2').onsubmit=function(e){e.preventDefault();var c=$('si-cd').value.replace(/\D/g,'');if(c.length<6){$('si-e2').textContent='Enter the code from your email.';return}if(busy)return;busy=true;$('si-b2').disabled=true;$('si-b2').textContent='Checking…';$('si-e2').textContent='';
- call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='../?app=resume'},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
+ call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='../?app=resume'+(buyPlan?'&buy='+buyPlan:'')},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
+})();
+</script>
+<script>
+/* Buy without an account: email -> Stripe Checkout. The payment creates the account (done on the server, see stripe-webhook). */
+(function(){
+var U='https://bxgukawnchpgbauiofmc.supabase.co',K='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf';
+var NAMES={founder:'Founder Membership',trial:'5 Day Intro Trial',dropin:'Drop-in Class',pack8:'8 Class Package',pack12:'12 Class Package'};
+var $=function(i){return document.getElementById(i)},mod=$('bymod'),plan='',busy=false,EM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function money(c){var d=c/100;return '$'+(Math.abs(d-Math.round(d))<.001?Math.round(d):d.toFixed(2))}
+function open(p){plan=p;$('by-em2').value='';was='';$('by-plan').textContent=NAMES[p]||p;var c=window.BM_PRICES&&window.BM_PRICES[p];$('by-price').textContent=typeof c==='number'?money(c)+(p==='founder'?' /mo':''):'';
+ $('by-f').hidden=false;$('by-have').hidden=true;$('by-e').textContent='';$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';mod.classList.add('open');setTimeout(function(){$('by-em').focus()},50)}
+function close(){mod.classList.remove('open')}
+document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-buy'))})});
+$('by-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+/* the second email must be typed by hand: no paste, no drop, no autofill (browsers can ignore autocomplete=off, so a whole email arriving at once is cleared) */
+var e2=$('by-em2'),was='';
+function byHand(){e2.value='';was='';$('by-e').textContent='Please type your email here by hand.'}
+['paste','drop'].forEach(function(n){e2.addEventListener(n,function(e){e.preventDefault();$('by-e').textContent='Please type your email here by hand.'})});
+e2.addEventListener('input',function(){var v=e2.value;if(v.length-was.length>1&&v.indexOf('@')>=0&&was.indexOf('@')<0){byHand();return}was=v;$('by-e').textContent=''});
+function signin(em){close();window.BM_SIGNIN(em,plan)}
+$('by-si').onclick=function(e){e.preventDefault();signin($('by-em').value.trim().toLowerCase())};
+$('by-back').onclick=function(){$('by-f').hidden=false;$('by-have').hidden=true;$('by-em').focus()};
+$('by-go').onclick=function(){signin($('by-hem').textContent)};
+$('by-f').onsubmit=function(e){e.preventDefault();if(busy)return;var em=$('by-em').value.trim().toLowerCase(),em2=$('by-em2').value.trim().toLowerCase(),err=$('by-e');err.textContent='';
+ if(!EM.test(em)||em.length>120){err.textContent='Enter a valid email.';return}
+ if(em!==em2){err.textContent='The two emails do not match. Check the spelling.';return}
+ busy=true;$('by-b').disabled=true;$('by-b').textContent='Opening checkout…';
+ fetch(U+'/functions/v1/create-checkout',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({plan:plan,guest:{email:em}})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j}})}).then(function(x){
+  if(x.r.ok&&x.j.url){location.href=x.j.url;return}
+  busy=false;$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';
+  if(x.j&&x.j.signin){$('by-hem').textContent=em;$('by-f').hidden=true;$('by-have').hidden=false;return}
+  err.textContent=(x.j&&x.j.error)||'Checkout could not start. Please try again.'
+ },function(){busy=false;$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';err.textContent="Can't reach checkout. Check your connection and try again."})};
+window.addEventListener('pageshow',function(e){if(e.persisted){busy=false;$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout'}});
 })();
 </script>
 </body></html>

@@ -4,7 +4,7 @@
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { sendVagaroNotice } from '../_shared/vagaro_notice.ts';
-import { sendPaymentEmails } from '../_shared/payment_notice.ts';
+import { sendCoachProblem, sendPaymentEmails } from '../_shared/payment_notice.ts';
 import { PLAN_NAMES, dayInChicago, decide, methodName, periodEnd } from '../_shared/logic.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_KEY')!, { httpClient: Stripe.createFetchHttpClient() });
@@ -21,31 +21,35 @@ Deno.serve(async (req) => {
   }
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   // Looks up the member and emails Kwan + the member about a saved payment (never throws).
-  const notify = async (userId: string | null | undefined, plan: string, cents: number, kind: 'new' | 'renewal' | 'challenge', firstChargeOn: string | null = null) => {
+  const notify = async (userId: string | null | undefined, plan: string, cents: number, kind: 'new' | 'renewal' | 'challenge', firstChargeOn: string | null = null, newAccount = false) => {
     try {
       if (!userId) return;
       const { data: pr } = await admin.from('profiles').select('name,email').eq('id', userId).maybeSingle();
-      await sendPaymentEmails({ memberName: pr?.name ?? '', memberEmail: pr?.email ?? '', plan, cents, kind, firstChargeOn });
+      await sendPaymentEmails({ memberName: pr?.name ?? '', memberEmail: pr?.email ?? '', plan, cents, kind, firstChargeOn, newAccount });
     } catch (e) { console.error('payment email lookup', e); }
   };
   const act = decide(event as unknown as { type: string; data: { object: unknown } });
   try {
     if (act.kind === 'grant') {
       let uid = act.userId;
+      let newAccount = false;
       if (!uid && act.guest?.email) {
-        // Guest checkout: use their existing account if the email has one, otherwise invite them to set a password.
-        const { data: found } = await admin.from('profiles').select('id').eq('email', act.guest.email).maybeSingle();
-        uid = found?.id ?? null;
+        // Visitor with no account who paid on the public page: use the account for that email if there is one,
+        // otherwise create it now (email already confirmed by paying; they sign in with a code). The waiver is signed at first sign-in.
+        const like = act.guest.email.replace(/[\\%_]/g, '\\$&');
+        const find = async () => (await admin.from('profiles').select('id').ilike('email', like).limit(1).maybeSingle()).data?.id ?? null;
+        uid = await find();
         if (!uid) {
-          const { data: inv, error } = await admin.auth.admin.inviteUserByEmail(act.guest.email, { data: { name: act.guest.name }, redirectTo: Deno.env.get('SITE_URL') });
-          if (error || !inv?.user) throw error || new Error('invite failed');
-          uid = inv.user.id;
+          const { data: cu, error } = await admin.auth.admin.createUser({ email: act.guest.email, email_confirm: true, user_metadata: { name: act.guest.name } });
+          if (error || !cu?.user) { uid = await find(); if (!uid) throw error || new Error('create user failed'); }
+          else uid = cu.user.id;
         }
-        if (act.guest.sign_name) {
-          await admin.from('signatures').insert([
-            { user_id: uid, doc: 'waiver', version: act.guest.waiver_v, signed_name: act.guest.sign_name, guardian: act.guest.guardian === '1', user_agent: 'guest checkout' },
-            { user_id: uid, doc: 'terms', version: act.guest.terms_v, user_agent: 'guest checkout' },
-          ]);
+        // never signed in yet: the confirmation email explains how (also true when Stripe retries after a half-finished first try)
+        newAccount = !(await admin.auth.admin.getUserById(uid)).data?.user?.last_sign_in_at;
+        // the phone number they gave on Stripe's page (only fills an empty one, so a retry never overwrites a number they changed)
+        if (act.guest.phone) {
+          const up = await admin.from('profiles').update({ phone: act.guest.phone.slice(0, 30) }).eq('id', uid).eq('phone', '');
+          if (up.error) console.error('guest phone', up.error);
         }
       }
       if (!uid) throw new Error('no user for session ' + act.sessionId);
@@ -71,7 +75,7 @@ Deno.serve(async (req) => {
       // Vagaro member just set up recurring payments: email Kwan to cancel their Vagaro billing (the in-app alert is saved by grant_plan)
       const g = data as { vagaro_cancel?: boolean; name?: string; email?: string } | null;
       if (g?.vagaro_cancel) await sendVagaroNotice(g.name ?? '', g.email ?? '', firstCharge);
-      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new', firstCharge);
+      if (!(data as { duplicate?: boolean } | null)?.duplicate) await notify(uid, PLAN_NAMES[act.plan] ?? act.plan, act.amount, 'new', firstCharge, newAccount);
     } else if (act.kind === 'challenge') {
       let method = 'Card';
       if (act.paymentIntent) {
@@ -119,6 +123,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ received: true, action: act.kind }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) {
     console.error('stripe-webhook', event.type, e);
+    if (act.kind === 'grant' && !act.userId) await sendCoachProblem('A visitor paid but has no account yet', ['Their payment went through in Stripe, but the app could not finish setting them up. Stripe will try again for a few days.', 'Email: ' + (act.guest?.email ?? 'unknown'), 'Plan: ' + (PLAN_NAMES[act.plan] ?? act.plan), 'Stripe session: ' + act.sessionId]);
     // A 500 makes Stripe retry later; grant_plan ignores repeats, so retries are safe.
     return new Response('Error', { status: 500 });
   }

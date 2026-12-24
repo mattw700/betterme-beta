@@ -2863,6 +2863,13 @@ const joinISO = p => p.member_since ? String(p.member_since).slice(0, 10) : p.cr
 const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
 /* after sign-in: a client with no phone number is asked for one (Coach Kwan needs it to reach them). */
 function needPhone() { const u = me(); if (!u || u.role !== 'client' || u.phone || ui.phoneAsked) return; ui.phoneAsked = true; editSheet(u.id, true); }
+/* a visitor just paid on the public page: their account is made from the email they gave (stripe-webhook), they sign in with a code */
+function paidGuestSheet(em) {
+  ui.paidWait = em;
+  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">Payment received</div>
+    <p class="mut sm" style="margin:0">Thank you! We made your BetterMe account with <b style="color:var(--ink);word-break:break-all">${esc(em)}</b>. Sign in with a 6-digit code we email you, then sign the waiver and you are ready to book.</p>
+    <button class="btn" data-act="paidsignin" data-email="${esc(em)}">Sign in</button></div>`);
+}
 function noAccountSheet(em) {
   openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">No account found</div>
     <p class="mut sm" style="margin:0">We couldn't find an account for <b style="color:var(--ink);word-break:break-all">${esc(em)}</b>. Check the spelling, or create a new account. It only takes a minute.</p>
@@ -3338,6 +3345,7 @@ document.addEventListener('click', e => {
       openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book with it from today. You can give or apply a plan again later.</p><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" style="background:#8E1B1F">Yes, end plan</button><button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
     case 'endplanok': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
     case 'signin': signinSheet(); break;
+    case 'paidsignin': signinSheet(d.email); break;
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
     case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
     case 'signout': try { localStorage.removeItem('betterme-ui-v1'); } catch (e) {} if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
@@ -3643,6 +3651,7 @@ function welcomeLink() {
     if (!u.searchParams.has('email')) return;
     u.searchParams.delete('email'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     if (sb.sess() || S.me || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || em.length > 120) return;
+    if (PAY_RET && PAY_RET.paid) return paidGuestSheet(em);
     signinSheet(em);
   } catch (e) {}
 }
@@ -3652,7 +3661,8 @@ function appEntry() {
     const u = new URL(location.href), a = u.searchParams.get('app');
     if (a === null) return;
     u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    if (a === 'resume') { const x = sb.sess(); if (x && !S.me) finishLogin(x.email).catch(() => { sb.out(); signinSheet(); }); return; }
+    if (a === 'resume') { const x = sb.sess(), buy = u.searchParams.get('buy'); if (buy) { u.searchParams.delete('buy'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+      if (x && !S.me) finishLogin(x.email).then(() => { if (buy && ['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) setTimeout(() => { const m = me(); if (m && m.role === 'client' && !needSign(() => checkoutSheet(buy))) checkoutSheet(buy); }, 700); }).catch(() => { sb.out(); signinSheet(); }); return; }
     if (sb.sess() || S.me) return;
     if (a === 'signin') signinSheet();
     else setTimeout(() => { const f = document.getElementById('signup'); if (f) { const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
@@ -3691,6 +3701,7 @@ document.addEventListener('submit', e => {
     ui.pendingSignup = null; toast('Sending your code…');
     sb.sendCode(em, null, true).then(() => codeSheet(em), err => {
       if (!/signups? not allowed|not found|no user|otp/i.test(err.message || '')) return toast(err.message);
+      if (ui.paidWait === em) return toast('Your account is still being set up. Wait a few seconds and tap Send me a code again.');
       // added or imported by Kwan but never signed in: no login exists yet, so the first code creates it (a database trigger links their membership)
       sb.isImported(em).then(yes => yes ? sb.sendCode(em, null, false).then(() => codeSheet(em), e2 => toast(e2.message)) : noAccountSheet(em), () => noAccountSheet(em));
     });
@@ -4198,7 +4209,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224093000';
+const APP_VERSION = '20261224101600';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

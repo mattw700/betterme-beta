@@ -6,7 +6,7 @@ const APP = "https://bettermefitness.app";
 
 export const money = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 
-export type Pay = { memberName: string; memberEmail: string; plan: string; cents: number; kind: "new" | "renewal" | "challenge"; firstChargeOn?: string | null };
+export type Pay = { memberName: string; memberEmail: string; plan: string; cents: number; kind: "new" | "renewal" | "challenge"; firstChargeOn?: string | null; newAccount?: boolean };
 
 // "2026-12-29" -> "Dec 29, 2026". Built from the parts so no time zone can shift the day.
 export function niceDay(ymd: string): string {
@@ -47,7 +47,8 @@ export function memberHtml(x: Pay): string {
   }
   const line = x.kind === "renewal" ? "Your membership payment went through. Thank you!" : x.kind === "challenge" ? "You're in! Your challenge entry is confirmed." : "Your payment went through and you're all set.";
   const rows = row("For", esc(x.plan)) + row("Amount", esc(money(x.cents)));
-  return shell("Payment confirmed", p(first ? "Hi " + esc(first) + "," : "Hi,") + p(line) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${rows}</table>`, "Open BetterMe");
+  const acct = x.newAccount ? p("We set up your BetterMe account with <b style=\"color:#FFFFFF;\">" + esc(x.memberEmail) + "</b>. Open the app and sign in with that email. We send you a 6-digit code, no password. Then sign the waiver and you can book your first class.") : "";
+  return shell("Payment confirmed", p(first ? "Hi " + esc(first) + "," : "Hi,") + p(line) + acct + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">${rows}</table>`, "Open BetterMe");
 }
 
 async function send(to: string, subject: string, html: string): Promise<boolean> {
@@ -57,6 +58,14 @@ async function send(to: string, subject: string, html: string): Promise<boolean>
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html }) });
   if (!r.ok) console.error("payment notice: Resend said", r.status, await r.text());
   return r.ok;
+}
+
+// Tells Coach Kwan something needs a person: e.g. a visitor paid but their account could not be created. Never throws.
+export async function sendCoachProblem(subject: string, lines: string[]): Promise<void> {
+  try {
+    const coach = Deno.env.get("COACH_NOTICE_TO") ?? "kwan@bettermefitness.app";
+    await send(coach, subject, shell(subject, lines.map((l) => p(esc(l))).join(""), "Open the app"));
+  } catch (e) { console.error("coach problem email failed", e); }
 }
 
 export async function sendPaymentEmails(x: Pay): Promise<void> {
