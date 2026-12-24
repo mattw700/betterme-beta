@@ -110,7 +110,7 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 <svg style="top:2150px;right:-40px;width:240px;transform:rotate(-10deg)" viewBox="0 0 100 110"><path d="M34 34c-4-22 8-28 16-28s20 6 16 28"/><path d="M28 44c-14 10-16 38 2 52 12 9 28 9 40 0 18-14 16-42 2-52-14-8-30-8-44 0z"/></svg>
 </div>
 <div class="wrap">
-<nav style="justify-content:flex-end;gap:10px"><a class="btn s o" href="join/?app=signin">Sign in</a><a class="btn s" href="join/?app=join">Join</a></nav>
+<nav style="justify-content:flex-end;gap:10px"><button class="btn s o" type="button" id="open-si">Sign in</button><a class="btn s" href="join/?app=join">Join</a></nav>
 <div class="hero">
 <img class="brand" src="logo.png" alt="BetterMe Fitness &amp; Performance" width="834" height="355"><span class="pill">Coach Kwan Sadler</span>
 <h1><span>Train with a coach who knows your name.</span><em>Get better, together.</em></h1>
@@ -183,7 +183,7 @@ function tsToken(){return tsLoad().then(function(t){if(!t)return null;return new
 function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
 function open(em){$('si-f1').hidden=false;if(em)$('si-em').value=em;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
 function close(){mod.classList.remove('open')}
-window.BM_SIGNIN=function(em,plan,code){buyPlan=plan||'';buyCode=code||'';open(em)};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+window.BM_SIGNIN=function(em,plan,code){buyPlan=plan||'';buyCode=code||'';open(em)};$('open-si').onclick=function(){buyPlan=buyCode='';open()};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="join/?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
 function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
  var done=function(){btn.disabled=false};

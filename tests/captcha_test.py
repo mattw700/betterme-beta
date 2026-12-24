@@ -23,7 +23,7 @@ async def run(b, w, h, url, setup, label):
     print(label, w, 'otp calls:', len(bodies), 'tokens:', toks, 'unique:', len(set(toks)) == len(toks) and None not in toks, 'errs:', errs)
     await pg.screenshot(path=f'/tmp/cap_{label}_{w}.png'); await ctx.close()
 async def landing(pg):
-    await pg.evaluate("localStorage.clear()"); await pg.evaluate('BM_SIGNIN()'); await pg.fill('#si-em', 'a@b.com'); await pg.click('#si-b1')
+    await pg.evaluate("localStorage.clear()"); await pg.click('#open-si'); await pg.fill('#si-em', 'a@b.com'); await pg.click('#si-b1')
 async def app(pg):
     await pg.evaluate("localStorage.clear()")
     await pg.evaluate("go && 0") if False else None

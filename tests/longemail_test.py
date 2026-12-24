@@ -26,7 +26,7 @@ async def run(b,w,h):
     check(t+'short email keeps 16px', await pg.evaluate("getComputedStyle(document.querySelector('#sicode .em1')).fontSize")=='16px')
     await pg.route('**/*.supabase.co/**',lambda r:r.fulfill(status=200,content_type='application/json',body='{}'))
     await pg.goto('http://localhost:8792/index.html'); await pg.wait_for_timeout(300)
-    await pg.evaluate('BM_SIGNIN()'); await pg.fill('#si-em',LONG); await pg.click('#si-b1'); await pg.wait_for_timeout(500)
+    await pg.click('#open-si'); await pg.fill('#si-em',LONG); await pg.click('#si-b1'); await pg.wait_for_timeout(500)
     if await pg.locator('#si-to').is_visible(): await noov(pg,'#si-to',t+'join code step')
     else: print('NOTE join popup not visible',t)
     if SH: await pg.screenshot(path=f'{SH}/join_{w}x{h}.png')
