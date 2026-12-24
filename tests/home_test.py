@@ -63,7 +63,9 @@ async def main():
             await p.route('**/auth/v1/otp', otp); await p.route('**/auth/v1/verify', ver); await p.route('**/rpc/is_imported_member', lambda r: r.fulfill(status=200, content_type='application/json', body='false'))
             fits = "(()=>{const m=document.querySelector('#simod .mbox').getBoundingClientRect();return m.left>=0&&m.right<=innerWidth&&m.top>=0&&m.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"
             opened = "document.getElementById('simod').classList.contains('open')"
-            await p.goto(B); await p.click('#open-si'); await p.wait_for_timeout(200); u, land, app = await at(p)
+            await p.goto(B); same = await p.evaluate("(()=>{const f=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontSize,c.fontWeight,c.lineHeight].join()},[a,b]=document.querySelectorAll('nav .btn');return f(a)===f(b)&&Math.abs(a.offsetHeight-b.offsetHeight)<=3&&Math.abs((a.getBoundingClientRect().top+a.getBoundingClientRect().bottom)-(b.getBoundingClientRect().top+b.getBoundingClientRect().bottom))<=1})()")
+            check(same, f'{tag}: Sign in and Join look alike')
+            await p.click('#open-si'); await p.wait_for_timeout(200); u, land, app = await at(p)
             check(land and u == '/' and await p.evaluate(opened) and await p.evaluate("document.activeElement.id") == 'si-em' and await p.evaluate(fits), f'{tag}: opens on the homepage, ready to type, fits', u)
             if SHOTS: await p.screenshot(path=f'{SHOTS}/pop1_{w}x{h}.png')
             await p.click('#si-x'); shut = not await p.evaluate(opened); await p.click('#open-si'); await p.keyboard.press('Escape'); shut = shut and not await p.evaluate(opened); await p.click('#open-si'); await p.mouse.click(3, 3); check(shut and not await p.evaluate(opened), f'{tag}: X, Escape and tapping outside close it')
