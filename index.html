@@ -3661,8 +3661,8 @@ function appEntry() {
     const u = new URL(location.href), a = u.searchParams.get('app');
     if (a === null) return;
     u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    if (a === 'resume') { const x = sb.sess(), buy = u.searchParams.get('buy'); if (buy) { u.searchParams.delete('buy'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
-      if (x && !S.me) finishLogin(x.email).then(() => { if (buy && ['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) setTimeout(() => { const m = me(); if (m && m.role === 'client' && !needSign(() => checkoutSheet(buy))) checkoutSheet(buy); }, 700); }).catch(() => { sb.out(); signinSheet(); }); return; }
+    if (a === 'resume') { const x = sb.sess(), buy = u.searchParams.get('buy'), code = (u.searchParams.get('promo') || '').slice(0, 20); if (buy) { u.searchParams.delete('buy'); u.searchParams.delete('promo'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+      if (x && !S.me) finishLogin(x.email).then(() => { if (buy && ['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) setTimeout(() => { const m = me(); const go = () => { checkoutSheet(buy); const c = document.getElementById('co-promo'); if (c && code) c.value = code; }; if (m && m.role === 'client' && !needSign(go)) go(); }, 700); }).catch(() => { sb.out(); signinSheet(); }); return; }
     if (sb.sess() || S.me) return;
     if (a === 'signin') signinSheet();
     else setTimeout(() => { const f = document.getElementById('signup'); if (f) { const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
@@ -4209,7 +4209,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224101700';
+const APP_VERSION = '20261224101900';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {

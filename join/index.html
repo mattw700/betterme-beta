@@ -72,8 +72,8 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 .mbox{max-height:calc(100dvh - 32px);overflow-y:auto;position:relative;width:100%;max-width:400px;background:linear-gradient(180deg,#1f1518,#150f12);border:1px solid #E6373C;border-radius:22px;padding:26px 22px 22px;box-shadow:0 0 28px rgba(230,55,60,.3),0 20px 60px rgba(0,0,0,.6)}
 .mbox h2{text-align:left;font-size:22px;margin:0 40px 6px 0;text-transform:none;letter-spacing:0}.mbox p{color:#cdbfc3;font-size:14.5px;margin-bottom:14px}.mbox p b{color:#fff;word-break:break-all}
 .mx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:20px;border:0;background:#E6373C;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 0 14px rgba(230,55,60,.55)}
-.mbox label{display:block;font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox input{width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;padding:0 12px;margin-bottom:14px}.mbox input:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}
-.mbox input:-webkit-autofill,.mbox input:-webkit-autofill:hover,.mbox input:-webkit-autofill:focus{-webkit-text-fill-color:#fff;caret-color:#fff;-webkit-box-shadow:0 0 0 100px #0B0B0C inset;box-shadow:0 0 0 100px #0B0B0C inset;border-color:#3A3A3F;-webkit-background-clip:content-box;background-clip:content-box}.mbox input:-webkit-autofill:focus{border-color:#E6373C;-webkit-box-shadow:0 0 0 2px rgba(230,55,60,.35),0 0 0 100px #0B0B0C inset;box-shadow:0 0 0 2px rgba(230,55,60,.35),0 0 0 100px #0B0B0C inset}.mbox input.code{letter-spacing:8px;font-size:24px;text-align:center}.mbox .btn{width:100%;border:0;padding-left:10px;padding-right:10px;cursor:pointer;font-size:15px}.mbox .btn.o{border:1.5px solid rgba(255,255,255,.3);margin-top:10px}.mbox .btn:disabled{opacity:.6}
+.mbox label{display:block;font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox input{font-family:inherit;width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;padding:0 12px;margin-bottom:14px}.mbox input:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}
+.mbox input:-webkit-autofill,.mbox input:-webkit-autofill:hover,.mbox input:-webkit-autofill:focus{-webkit-text-fill-color:#fff;caret-color:#fff;-webkit-box-shadow:0 0 0 100px #0B0B0C inset;box-shadow:0 0 0 100px #0B0B0C inset;border-color:#3A3A3F;-webkit-background-clip:content-box;background-clip:content-box}.mbox input:-webkit-autofill:focus{border-color:#E6373C;-webkit-box-shadow:0 0 0 2px rgba(230,55,60,.35),0 0 0 100px #0B0B0C inset;box-shadow:0 0 0 2px rgba(230,55,60,.35),0 0 0 100px #0B0B0C inset}.mbox .lab{font-size:14px;color:#cdbfc3;margin-bottom:6px}.mbox .typebox{width:100%;height:50px;border-radius:12px;border:1px solid #3A3A3F;background:#0B0B0C;color:#fff;font-size:16px;line-height:22px;padding:13px 12px;margin-bottom:14px;white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:text;-webkit-user-select:text;user-select:text}.mbox .typebox::-webkit-scrollbar{display:none}.mbox .typebox:focus{outline:0;border-color:#E6373C;box-shadow:0 0 0 2px rgba(230,55,60,.35)}.mbox input.pc{text-transform:uppercase;letter-spacing:.06em}.mbox input.code{letter-spacing:8px;font-size:24px;text-align:center}.mbox .btn{width:100%;border:0;padding-left:10px;padding-right:10px;cursor:pointer;font-size:15px}.mbox .btn.o{border:1.5px solid rgba(255,255,255,.3);margin-top:10px}.mbox .btn:disabled{opacity:.6}
 .byplan{display:flex;justify-content:space-between;gap:12px;align-items:center;background:rgba(230,55,60,.12);border:1px solid rgba(230,55,60,.4);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600}.byplan b{font:400 22px 'Russo One',Arial,sans-serif;color:#fff}.merr{color:#ff8a8e;font-size:14px;min-height:20px;margin:-6px 0 10px}.mlink{display:block;text-align:center;margin-top:14px;color:#cdbfc3;font-size:14px}.mlink a{color:#ff6a6f}
 
 .tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}</style></head><body data-bg="1">
@@ -135,7 +135,8 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 <form id="by-f" novalidate><h2 id="by-h">Checkout</h2><div class="byplan"><span id="by-plan"></span><b id="by-price"></b></div>
 <p>Enter your email. We make your BetterMe account from it, so use one you can open. Next you pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>
 <label for="by-em">Email</label><input id="by-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
-<label for="by-em2">Manually type your email to confirm</label><input id="by-em2" name="typed-confirm" type="text" inputmode="email" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" required>
+<div class="lab" id="by-l2">Manually type your email to confirm</div><div id="by-em2" class="typebox" contenteditable="true" role="textbox" tabindex="0" aria-labelledby="by-l2" aria-required="true" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></div>
+<label for="by-pc">Promo code (optional)</label><input id="by-pc" name="promo" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" class="pc">
 <div class="merr" id="by-e" role="alert"></div><button class="btn" type="submit" id="by-b">Continue to secure checkout</button>
 <span class="mlink">Already a member? <a href="#" id="by-si">Sign in</a></span></form>
 <div id="by-have" hidden><h2>You already have an account</h2><p><b id="by-hem"></b> is already a BetterMe account. Sign in with a code, then pick your plan and pay.</p><button class="btn" type="button" id="by-go">Sign in to buy</button><button class="btn o" type="button" id="by-back">Use a different email</button></div>
@@ -153,7 +154,7 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 <script>
 (function(){
 var URL_='https://bxgukawnchpgbauiofmc.supabase.co',KEY='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf',AUTHK='betterme-auth-v1';
-var $=function(i){return document.getElementById(i)},mod=$('simod'),email='',buyPlan='';
+var $=function(i){return document.getElementById(i)},mod=$('simod'),email='',buyPlan='',buyCode='';
 function call(path,body){return fetch(URL_+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok){var m=(j&&(j.msg||j.error_description||j.message))||('Something went wrong ('+r.status+')');var e=new Error(/captcha/i.test(m)?"We couldn't confirm you're a person. Refresh the page and try again.":m);e.status=r.status;throw e}return j})},function(){throw new Error("Can't reach sign-in. Check your connection and try again.")})}
 var TSK='0x4AAAAAAGo5sMBdk5nHse19',tsP=null;
 function tsLoad(){return tsP||(tsP=new Promise(function(res){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=function(){res(window.turnstile||null)};s.onerror=function(){tsP=null;res(null)};document.head.appendChild(s)}))}
@@ -161,7 +162,7 @@ function tsToken(){return tsLoad().then(function(t){if(!t)return null;return new
 function otp(em,cu){return tsToken().then(function(ct){var b={email:em,create_user:cu,data:{}};if(ct)b.gotrue_meta_security={captcha_token:ct};return call('/auth/v1/otp',b)})}
 function open(em){$('si-f1').hidden=false;if(em)$('si-em').value=em;$('si-f2').hidden=true;$('si-e1').textContent='';mod.classList.add('open');setTimeout(function(){$('si-em').focus()},50)}
 function close(){mod.classList.remove('open')}
-window.BM_SIGNIN=function(em,plan){buyPlan=plan||'';open(em)};$('open-si').onclick=function(){buyPlan='';open()};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+window.BM_SIGNIN=function(em,plan,code){buyPlan=plan||'';buyCode=code||'';open(em)};$('open-si').onclick=function(){buyPlan='';open()};$('si-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 function noAcct(){$('si-e1').innerHTML='No account found for that email. Check the spelling, or <a href="../?app=join" style="color:#ff6a6f">join BetterMe</a>.'}
 function send(em,btn,errEl,next){btn.disabled=true;errEl.textContent='';
  var done=function(){btn.disabled=false};
@@ -175,7 +176,7 @@ $('si-f1').onsubmit=function(e){e.preventDefault();var em=$('si-em').value.trim(
 $('si-re').onclick=function(){send(email,$('si-re'),$('si-e2'),function(){$('si-e2').style.color='#4CC38A';$('si-e2').textContent='New code sent.';setTimeout(function(){$('si-e2').style.color=''},3000)})};
 var busy=false;
 $('si-f2').onsubmit=function(e){e.preventDefault();var c=$('si-cd').value.replace(/\D/g,'');if(c.length<6){$('si-e2').textContent='Enter the code from your email.';return}if(busy)return;busy=true;$('si-b2').disabled=true;$('si-b2').textContent='Checking…';$('si-e2').textContent='';
- call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='../?app=resume'+(buyPlan?'&buy='+buyPlan:'')},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
+ call('/auth/v1/verify',{type:'email',email:email,token:c}).then(function(j){localStorage.setItem(AUTHK,JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}));location.href='../?app=resume'+(buyPlan?'&buy='+buyPlan+(buyCode?'&promo='+encodeURIComponent(buyCode):''):'')},function(err){$('si-e2').textContent=/expired|invalid/i.test(err.message)?'That code did not work. Check it or send a new one.':err.message;busy=false;$('si-b2').disabled=false;$('si-b2').textContent='Verify'})};
 })();
 </script>
 <script>
@@ -185,29 +186,42 @@ var U='https://bxgukawnchpgbauiofmc.supabase.co',K='sb_publishable_01kG-sBpnyFbN
 var NAMES={founder:'Founder Membership',trial:'5 Day Intro Trial',dropin:'Drop-in Class',pack8:'8 Class Package',pack12:'12 Class Package'};
 var $=function(i){return document.getElementById(i)},mod=$('bymod'),plan='',busy=false,EM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function money(c){var d=c/100;return '$'+(Math.abs(d-Math.round(d))<.001?Math.round(d):d.toFixed(2))}
-function open(p){plan=p;$('by-em2').value='';typed='';seen={};$('by-plan').textContent=NAMES[p]||p;var c=window.BM_PRICES&&window.BM_PRICES[p];$('by-price').textContent=typeof c==='number'?money(c)+(p==='founder'?' /mo':''):'';
- $('by-f').hidden=false;$('by-have').hidden=true;$('by-e').textContent='';$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';mod.classList.add('open');setTimeout(function(){$('by-em').focus()},50)}
+function open(p){plan=p;reset();$('by-plan').textContent=NAMES[p]||p;var c=window.BM_PRICES&&window.BM_PRICES[p];$('by-price').textContent=typeof c==='number'?money(c)+(p==='founder'?' /mo':''):'';
+ $('by-f').hidden=false;$('by-have').hidden=true;$('by-e').textContent='';$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';mod.classList.add('open');setTimeout(function(){if(document.activeElement!==e2)$('by-em').focus()},50)}
 function close(){mod.classList.remove('open')}
 document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-buy'))})});
 $('by-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-/* The second email must be typed by hand. iPhone autofill can fill a box without telling the page (or put the value back after it was
-   cleared), so "typed" only changes from real key presses, and the box is always put back to it. Submit compares with "typed". */
-var e2=$('by-em2'),typed='',HAND='Please type your email here by hand.';
+/* The second email must be typed by hand. It is an editable box, not an <input>, because iPhone AutoFill fills any input it thinks is an
+   email (whatever autocomplete says, and in a way that looks like typing). No inputmode=email either, so the iPhone keyboard has no reason to
+   offer saved addresses. On top of that "typed" only changes from real key presses,
+   the box is always put back to it, and submit compares against it. */
+var e2=$('by-em2'),typed='',seen={},times=[],lock=0,kd=0,HAND='Please type your email here by hand.';
+try{e2.contentEditable='plaintext-only'}catch(e){}
+function val(){return(e2.textContent||'').replace(/[\r\n]/g,'').replace(/\u00a0/g,' ')}
+function put(v){e2.textContent=v;if(document.activeElement===e2){var r=document.createRange(),g=getSelection();r.selectNodeContents(e2);r.collapse(false);g.removeAllRanges();g.addRange(r)}}
+function reset(){typed='';seen={};times=[];lock=0;put('')}
+function no(){put(typed);$('by-e').textContent=HAND}
+function go(){var f=$('by-f');if(f.requestSubmit)f.requestSubmit();else $('by-b').click()}
 function added(a,b){var i=0,j=0,n=Math.min(a.length,b.length);while(i<n&&a[i]===b[i])i++;while(j<n-i&&a[a.length-1-j]===b[b.length-1-j])j++;return b.slice(i,b.length-j)}
 ['paste','drop'].forEach(function(n){e2.addEventListener(n,function(e){e.preventDefault();$('by-e').textContent=HAND})});
-var seen={};
-/* allowed: deleting, one key at a time, a keyboard suggestion for part of it (never one holding the @), undo back to something already typed.
-   Anything else (autofill, a password manager, a script) puts back what was typed by hand. */
-e2.addEventListener('input',function(e){var v=e2.value,x=added(typed,v),t=e.inputType||'',d=e.data||'',c=/^insert(CompositionText|FromComposition)$/.test(t);
- var ok=v===''||v===typed||(/^delete/.test(t)&&!x)
+e2.addEventListener('keydown',function(e){kd=e.timeStamp;if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}});
+e2.addEventListener('beforeinput',function(e){var t=e.inputType||'',d=e.data||'';
+ if(/^insert(Paragraph|LineBreak)$/.test(t)){e.preventDefault();return}
+ if(/^insertFrom(Paste|Drop|Yank)/.test(t)||(!/Composition/.test(t)&&d.length>1&&d.indexOf('@')>=0)){e.preventDefault();$('by-e').textContent=HAND}});
+/* allowed: deleting, one key at a time, a keyboard suggestion for part of it (never one holding the @), undo back to something already typed */
+e2.addEventListener('input',function(e){var v=val(),x=added(typed,v),t=e.inputType||'',d=e.data||'',c=/^insert(CompositionText|FromComposition)$/.test(t),now=kd||performance.now();kd=0;
+ var ok=e.isTrusted&&(v===''||v===typed||(/^delete/.test(t)&&!x)
   ||((c||/^insert(Text|ReplacementText)$/.test(t))&&(x.length<2||x.indexOf('@')<0)&&(c||d.length<2||d.indexOf('@')<0))
-  ||(/^(history(Undo|Redo)|insertFromComposition)$/.test(t)&&seen['$'+v]);
- if(!ok){e2.value=typed;$('by-e').textContent=HAND;return}
+  ||(/^(history(Undo|Redo)|insertFromComposition)$/.test(t)&&seen['$'+v]));
+ /* nobody types 5 keys in 40 ms: that is a fill made to look like typing, so drop all of it. Timed by when the key went down, so a slow phone catching up is fine */
+ if(ok&&x){times.push(now);if(times.length>5)times.shift();if(now<lock||(times.length===5&&now-times[0]<40)){lock=now+200;typed='';ok=false}}
+ if(!ok){no();return}
  typed=v;seen['$'+v]=1;if(v)$('by-e').textContent=''});
-function guard(){if(e2.value===typed)return;e2.value=typed;if(document.activeElement===e2)$('by-e').textContent=HAND}
-e2.addEventListener('change',guard);e2.addEventListener('blur',guard);
+function guard(){if(val()===typed)return;put(typed);if(document.activeElement===e2)$('by-e').textContent=HAND}
+e2.addEventListener('blur',guard);$('by-l2').onclick=function(){e2.focus()};
 setInterval(function(){if(mod.classList.contains('open'))guard()},150);
-function signin(em){close();window.BM_SIGNIN(em,plan)}
+function promo(){return $('by-pc').value.trim().toUpperCase()}
+function signin(em){close();window.BM_SIGNIN(em,plan,promo())}
 $('by-si').onclick=function(e){e.preventDefault();signin($('by-em').value.trim().toLowerCase())};
 $('by-back').onclick=function(){$('by-f').hidden=false;$('by-have').hidden=true;$('by-em').focus()};
 $('by-go').onclick=function(){signin($('by-hem').textContent)};
@@ -216,7 +230,7 @@ $('by-f').onsubmit=function(e){e.preventDefault();if(busy)return;guard();var em=
  if(!em2){err.textContent='Type your email again by hand to confirm it.';e2.focus();return}
  if(em!==em2){err.textContent='The two emails do not match. Check the spelling.';return}
  busy=true;$('by-b').disabled=true;$('by-b').textContent='Opening checkout…';
- fetch(U+'/functions/v1/create-checkout',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({plan:plan,guest:{email:em}})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j}})}).then(function(x){
+ fetch(U+'/functions/v1/create-checkout',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({plan:plan,promo:promo()||undefined,guest:{email:em}})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j}})}).then(function(x){
   if(x.r.ok&&x.j.url){location.href=x.j.url;return}
   busy=false;$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';
   if(x.j&&x.j.signin){$('by-hem').textContent=em;$('by-f').hidden=true;$('by-have').hidden=false;$('by-go').focus();return}

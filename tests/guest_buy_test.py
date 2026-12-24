@@ -17,6 +17,7 @@ async def landing(b, w, h):
         if '/rpc/public_prices' in u: return await r.fulfill(status=200, content_type='application/json', body='{"prices":{"founder":9900,"trial":1999,"dropin":2500,"pack8":9999,"pack12":16500},"founderOff":25}')
         if '/functions/v1/create-checkout' in u:
             pg.cc.append(body); em = body['guest']['email']
+            if body.get('promo') == 'NOPE': return await r.fulfill(status=400, content_type='application/json', body='{"error":"That code isn\'t valid."}')
             if em == 'member@x.test': return await r.fulfill(status=409, content_type='application/json', body='{"error":"You already have a BetterMe account. Sign in to buy.","signin":true}')
             return await r.fulfill(status=200, content_type='application/json', body='{"url":"http://localhost:8795/stripe_stub.html"}')
         if '/auth/v1/otp' in u: pg.otp.append(body); return await r.fulfill(status=200, content_type='application/json', body='{}')
@@ -28,8 +29,10 @@ async def landing(b, w, h):
     await pg.goto(f'http://localhost:8795/join/index.html'); await pg.wait_for_timeout(500)
     return pg
 async def type2(pg, v):
-    await pg.evaluate("document.getElementById('by-em2').value=''; document.getElementById('by-em2').dispatchEvent(new Event('input'))")
-    await pg.locator('#by-em2').press_sequentially(v)
+    await pg.click('#by-em2'); await pg.keyboard.press('Control+A'); await pg.keyboard.press('Delete')
+    await pg.keyboard.type(v, delay=15)
+V2 = "document.getElementById('by-em2').textContent"
+SET = "document.getElementById('by-em2').textContent='new@person.com'"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--no-sandbox'])
@@ -46,31 +49,36 @@ async def main():
             if (w, h) == (375, 812):
                 await pg.fill('#by-em', 'new@person.com')
                 await pg.fill('#by-em2', 'new@person.com')   # what autofill does: the whole value at once
-                check('autofilled confirm is cleared', await pg.input_value('#by-em2') == '' and 'by hand' in await pg.inner_text('#by-e'))
+                check('autofilled confirm is cleared', await pg.evaluate(V2) == '' and 'by hand' in await pg.inner_text('#by-e'))
                 ok = await pg.evaluate("(()=>{const e=new ClipboardEvent('paste',{cancelable:true,bubbles:true});return !document.getElementById('by-em2').dispatchEvent(e)})()")
                 check('paste into confirm is blocked', ok)
-                check('first email can autofill, second is not offered it', await pg.evaluate("document.getElementById('by-em').autocomplete==='email' && document.getElementById('by-em2').autocomplete==='one-time-code'"))
+                check('first email can autofill, second is not an input AutoFill can see', await pg.evaluate("document.getElementById('by-em').autocomplete==='email' && document.getElementById('by-em2').tagName==='DIV' && document.getElementById('by-em2').isContentEditable && document.querySelectorAll('#by-f input[type=email],#by-f input[inputmode=email]').length===1"))
+                await pg.click('#by-em2'); await pg.keyboard.type('new@person.com'); await pg.wait_for_timeout(300)
+                check('fill disguised as very fast typing: dropped', await pg.evaluate(V2) == '' and 'by hand' in await pg.inner_text('#by-e'), await pg.evaluate(V2))
                 if SH: await pg.screenshot(path=f'{SH}/buy_byhand.png')
                 # iPhone autofill, as seen on Matt's phone: the value lands with no event, or comes back after it was cleared
-                await pg.evaluate("document.getElementById('by-em').focus(); document.getElementById('by-em').value='new@person.com'; document.getElementById('by-em2').value='new@person.com'")
+                await pg.evaluate("document.getElementById('by-em').focus(); document.getElementById('by-em').value='new@person.com'; document.getElementById('by-em2').textContent='new@person.com'")
                 await pg.click('#by-b'); await pg.wait_for_timeout(100)
-                check('silent fill + instant submit never reaches checkout', not pg.cc and await pg.input_value('#by-em2') == '' and 'by hand' in await pg.inner_text('#by-e'), pg.cc)
-                await pg.evaluate("document.getElementById('by-em').focus(); document.getElementById('by-em2').value='new@person.com'"); await pg.wait_for_timeout(400)
-                check('silent fill is cleared by itself', await pg.input_value('#by-em2') == '')
-                await pg.evaluate("(()=>{const e=document.getElementById('by-em2');let n=0;const t=setInterval(()=>{e.value='new@person.com';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));if(++n>8)clearInterval(t)},50)})()"); await pg.wait_for_timeout(1000)
-                check('refilled again and again: still cleared', await pg.input_value('#by-em2') == '')
-                await type2(pg, 'new@per'); await pg.evaluate("(()=>{const e=document.getElementById('by-em2');e.value='new@person.com';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); await pg.wait_for_timeout(300)
-                check('half typed then filled: back to what was typed', await pg.input_value('#by-em2') == 'new@per')
-                await type2(pg, 'new@person.con'); await pg.evaluate("(()=>{const e=document.getElementById('by-em2');e.value='new@person.com';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); await pg.click('#by-b'); await pg.wait_for_timeout(300)
-                check('typo then autofill: not accepted', await pg.input_value('#by-em2') == 'new@person.con' and not pg.cc, pg.cc)
-                await type2(pg, 'nex'); await pg.keyboard.press('Backspace'); await pg.locator('#by-em2').press_sequentially('w@person.com'); await pg.wait_for_timeout(300)
-                check('typing with a correction is kept', await pg.input_value('#by-em2') == 'new@person.com')
+                check('silent fill + instant submit never reaches checkout', not pg.cc and await pg.evaluate(V2) == '' and 'by hand' in await pg.inner_text('#by-e'), pg.cc)
+                await pg.evaluate("document.getElementById('by-em').focus(); document.getElementById('by-em2').textContent='new@person.com'"); await pg.wait_for_timeout(400)
+                check('silent fill is cleared by itself', await pg.evaluate(V2) == '')
+                await pg.evaluate("(()=>{const e=document.getElementById('by-em2');let n=0;const t=setInterval(()=>{e.textContent='new@person.com';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));if(++n>8)clearInterval(t)},50)})()"); await pg.wait_for_timeout(1000)
+                check('refilled again and again: still cleared', await pg.evaluate(V2) == '')
+                await type2(pg, 'new@per'); await pg.evaluate("(()=>{const e=document.getElementById('by-em2');e.textContent='new@person.com';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); await pg.wait_for_timeout(300)
+                check('half typed then filled: back to what was typed', await pg.evaluate(V2) == 'new@per')
+                await type2(pg, 'new@person.con'); await pg.evaluate("(()=>{const e=document.getElementById('by-em2');e.textContent='new@person.com';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); await pg.click('#by-b'); await pg.wait_for_timeout(300)
+                check('typo then autofill: not accepted', await pg.evaluate(V2) == 'new@person.con' and not pg.cc, pg.cc)
+                await type2(pg, 'nex'); await pg.keyboard.press('Backspace'); await pg.keyboard.type('w@person.com', delay=15); await pg.wait_for_timeout(300)
+                check('typing with a correction is kept', await pg.evaluate(V2) == 'new@person.com')
                 await pg.fill('#by-em', 'bad'); await type2(pg, 'bad'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
                 check('bad email message', 'valid email' in await pg.inner_text('#by-e'))
                 await pg.fill('#by-em', 'new@person.com'); await type2(pg, 'new@persn.com'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
                 check('mismatch message', 'do not match' in await pg.inner_text('#by-e') and not pg.cc)
-                await type2(pg, ' New@Person.com '); await pg.click('#by-b'); await pg.wait_for_timeout(600)
-                check('create-checkout called with plan + email', pg.cc == [{'plan': 'trial', 'guest': {'email': 'new@person.com'}}], pg.cc)
+                await type2(pg, ' New@Person.com '); await pg.fill('#by-pc', 'nope'); await pg.click('#by-b'); await pg.wait_for_timeout(400)
+                check('bad promo code: message in the popup, button back', "isn't valid" in await pg.inner_text('#by-e') and await pg.is_enabled('#by-b') and pg.cc[-1]['promo'] == 'NOPE', pg.cc)
+                if SH: await pg.screenshot(path=f'{SH}/buy_badpromo.png')
+                await pg.fill('#by-pc', ' ten '); pg.cc.clear(); await pg.click('#by-b'); await pg.wait_for_timeout(600)
+                check('create-checkout called with plan + email + code', pg.cc == [{'plan': 'trial', 'promo': 'TEN', 'guest': {'email': 'new@person.com'}}], pg.cc)
                 check('redirected to Stripe', 'stripe_stub' in pg.url, pg.url)
                 await pg.go_back(); await pg.wait_for_timeout(500)
                 # drop-in from the small cards
@@ -122,13 +130,13 @@ async def main():
             await pg.route('**/*.supabase.co/**', sb); pg.legal = {}
             await pg.goto('http://localhost:8795/index.html'); pg.legal = await pg.evaluate("({waiver:LEGAL.waiver.v,terms:LEGAL.terms.v,privacy:LEGAL.privacy.v})")
             await pg.evaluate("localStorage.clear(); localStorage.setItem('betterme-auth-v1', JSON.stringify({at:'a',rt:'r',exp:Date.now()+36e5,uid:'uid1',email:'m@x.test'}))")
-            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8'); await pg.wait_for_timeout(3000)
+            await pg.goto('http://localhost:8795/index.html?app=resume&buy=pack8&promo=TEN'); await pg.wait_for_timeout(3000)
             t = await pg.evaluate("document.getElementById('sheetIn').innerText")
-            if sg: check('signed member lands on 8-class checkout', 'Checkout' in t and '8 Class Package' in t, t)
+            if sg: check('signed member lands on 8-class checkout, code filled in', 'Checkout' in t and '8 Class Package' in t and await pg.input_value('#co-promo') == 'TEN' and 'promo' not in pg.url, t)
             else:
                 check('unsigned member sees the waiver first', await pg.evaluate("ui.sheetKind==='sign' && typeof ui.afterSign==='function'"), t)
                 await pg.evaluate("{const n=ui.afterSign; ui.afterSign=null; closeSheet(); n()}"); await pg.wait_for_timeout(500)
-                check('then the 8-class checkout', '8 Class Package' in await pg.evaluate("document.getElementById('sheetIn').innerText"))
+                check('then the 8-class checkout, code filled in', '8 Class Package' in await pg.evaluate("document.getElementById('sheetIn').innerText") and await pg.input_value('#co-promo') == 'TEN')
             await pg.context.close()
         await b.close()
 asyncio.run(main()); srv.kill()
