@@ -160,6 +160,7 @@ async def main():
         async def link(path, view, title, em, size, base):
             p = await page(b, size); u, land, app = await go(p, base + path, 500); v = await p.evaluate(VIEW); n = f'visitor at /{base}{path} {size[0]}x{size[1]}'
             check(land and u == '/' and v == view and (not v or title in await p.inner_text('#' + v) and await p.evaluate(FITS)) and (view != 'si-f1' or await p.input_value('#si-em') == em) and not p.otp, n + ': ' + (title or 'homepage, no pop-up'), (u, v, p.nav))
+            if v == 'si-f1': check(await p.is_visible('#si-jn') == (title == 'Member sign in'), n + ': "New here? Join" only where the person may not have an account yet')
             if 'checkout' in path: r = await p.evaluate("document.getElementById('plans').getBoundingClientRect().top"); check(abs(r) < 90, n + ': back at the plans', r)
             if SHOTS and 'paid' in path: await p.screenshot(path=f'{SHOTS}/paid{len(em)}_{size[0]}x{size[1]}.png')
             if title == 'Payment received':   # the account is made by the payment and can take a moment
