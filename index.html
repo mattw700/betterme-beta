@@ -57,6 +57,8 @@ section{padding:30px 0}
 .plan ul{list-style:none;padding:0;color:#e4d9dc;font-size:15px;display:grid;gap:6px;margin:6px 0 10px}
 .plan li:before{content:"✓ ";color:#4CC38A;font-weight:700}
 #trial{scroll-margin-top:60px}
+/* phones: plans are stacked, so the #trial link starts at the top of the trial box. The extra space keeps the Founder box, and its Join button, from showing above it (also behind the iPhone status bar) */
+@media(max-width:533px){#trial{scroll-margin-top:12px}#trial:target{margin-top:60px}}
 .plan .btn{margin-top:auto;text-align:center}
 .small-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
 .small-plans .card{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -142,6 +144,12 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 <section id="join"><div class="final"><h2>Ready to get better?</h2><p class="lead" style="margin-bottom:20px">Create your free account in under a minute.</p><a class="btn" href="join/?app=join">Join &amp; create account</a></div></section>
 <footer>BetterMe Fitness &amp; Performance · info@bettermefitness.app<br><a href="https://www.instagram.com/betterme_fp" style="color:inherit">Instagram</a> · <a href="https://www.facebook.com/share/1JhGfXsvjD/" style="color:inherit">Facebook</a> · <a href="https://youtube.com/@mr_betterme" style="color:inherit">YouTube</a> · <a href="https://www.tiktok.com/@betterme_fp" style="color:inherit">TikTok</a></footer>
 </div><script>
+/* #trial link: prices and fonts arrive after the page has scrolled and can push the trial box down, so line it up again until the visitor touches the page */
+(function(){if(location.hash!=='#trial'||!window.ResizeObserver)return;var t=document.getElementById('trial'),r=new ResizeObserver(function(){t.scrollIntoView()});
+function stop(){r.disconnect()}
+['touchstart','pointerdown','wheel','keydown'].forEach(function(n){addEventListener(n,stop,{passive:true,once:true})});r.observe(document.body);setTimeout(stop,6000)})();
+</script>
+<script>
 /* prices come live from Kwan's Shop prices (public_prices function); nothing is hard-coded here */
 (function(){var U='https://bxgukawnchpgbauiofmc.supabase.co',K='sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf';
 function m(c){var d=c/100;return '$'+(Math.abs(d-Math.round(d))<.001?Math.round(d):d.toFixed(2))}

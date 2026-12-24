@@ -43,6 +43,16 @@ async def main():
                 check(land and u == '/#trial' and 0 <= o[0] < h * .6 and o[1] > min(o[2], h) * .55 and not p.errs, f'#trial {w}x{h} {n}', (u, o, p.errs))
                 if SHOTS and n == 'visitor': await p.screenshot(path=f'{SHOTS}/trial_{w}x{h}.png')
                 await p.context.close()
+        # phones: the trial box is at the very top and nothing of the Founder box shows, even when prices load late (scroll anchoring off, like iPhone)
+        for w, h in SIZES:
+            p = await page(b, (w, h), "addEventListener('DOMContentLoaded',()=>{document.documentElement.style.overflowAnchor='none'})")
+            async def late(r): await asyncio.sleep(.9); await r.fulfill(status=200, content_type='application/json', body='{"prices":{"founder":9900,"trial":1999},"founderOff":25}')
+            await p.route('**/rpc/public_prices', late); await p.goto(B + '#trial'); await p.wait_for_timeout(1500)
+            q = "(()=>{const t=document.getElementById('trial').getBoundingClientRect(),f=document.querySelector('.plan.hot').getBoundingClientRect();return {stacked:f.left===t.left,top:t.top,founder:f.bottom,off:!document.getElementById('li-off').hidden}})()"
+            r = await p.evaluate(q)
+            check(r['off'] and (r['stacked'] == (w < 534)) and (abs(r['top'] - 12) <= 1 and r['founder'] <= -60 if r['stacked'] else abs(r['top'] - 60) <= 1), f'#trial {w}x{h}: starts at the trial box after prices load', r); await p.context.close()
+        p = await page(b); await p.route('**/rpc/public_prices', late); await p.goto(B + '#trial'); await p.wait_for_timeout(200); await p.mouse.wheel(0, -600); await p.wait_for_timeout(1500)
+        r = await p.evaluate("document.getElementById('trial').getBoundingClientRect().top"); check(r > 400, '#trial: scrolling away is never pulled back', r); await p.context.close()
         p = await page(b); await p.goto(B + 'join/'); await p.wait_for_timeout(1200); u, land, app = await at(p); check(app and u == '/join/' and await p.locator('#signup').is_visible() and await p.locator('[data-act=signin]').is_visible(), 'visitor at /join/ sees the sign in / create account page', u); await p.context.close()
         p = await page(b); await p.goto(B + '#trial'); await p.click('#trial button'); check(await p.locator('#bymod.open').count() == 1 and '5 Day' in await p.inner_text('#by-plan'), 'Start trial opens checkout for the trial'); await p.context.close()
         # buttons, logo link and Back
