@@ -3016,7 +3016,7 @@ function render0() {
   if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = signedOut(); return; }
   const tabs = TABS[u.role];
   /* a reload (app update, iPhone freeing the page while idle) must not send people back to the first tab: restore the last tab and day for the same account */
-  if (!uiRestored) { uiRestored = true; try { const r = JSON.parse(localStorage.getItem('betterme-ui-v1') || 'null'); if (r && r.u === S.me && Date.now() - r.t < 864e5 && tabs.some(t => t[0] === r.tab)) { ui.tab = r.tab; if (r.day && r.day >= today()) ui.day = r.day; ui.wk = r.wk || 0; ui.wd = r.wd || 0; } } catch (e) {} }
+  if (!uiRestored) { uiRestored = true; try { const r = JSON.parse(localStorage.getItem('betterme-ui-v1') || 'null'); if (r && r.u === S.me && Date.now() - r.t < 864e5 && tabs.some(t => t[0] === r.tab)) { ui.tab = r.tab; } } catch (e) {} }
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab))) ui.tab = tabs[0][0];
   const navTab = ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
@@ -4134,7 +4134,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224222500';
+const APP_VERSION = '20261224224500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
