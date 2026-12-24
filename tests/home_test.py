@@ -87,6 +87,28 @@ async def main():
             await p.fill('#si-cd', '123456'); await p.click('#si-b2'); await p.wait_for_url('**/join/**'); u, land, app = await at(p); check(app and u.startswith('/join/') and '"at":"x"' in (await p.evaluate("localStorage.getItem('betterme-auth-v1')||''")), f'{tag}: right code opens the app signed in', u)
             check(not p.errs, f'{tag}: no errors', p.errs); await p.context.close()
         p = await page(b); await p.goto(B + 'join/'); await p.wait_for_timeout(1200); await p.click('.login > a'); await p.wait_for_timeout(500); u, land, app = await at(p); check(land and u == '/', 'logo on the sign in page goes to the homepage', u); await p.context.close()
+        # the sign in / create account page wears the homepage's background, edge to edge; every screen after sign-in, and the waiver and email opt-out pages, stay black
+        BG = "(()=>{const h=document.documentElement,g=e=>getComputedStyle(e),q=s=>document.querySelector(s),land=!q('#app'),e=land?document.body:h;return {img:g(e).backgroundImage,base:g(h).backgroundColor,theme:q('meta[name=theme-color]').content,clear:land||['body','#app','#hdr','#main'].every(s=>g(q(s)).backgroundImage==='none'&&g(q(s)).backgroundColor==='rgba(0, 0, 0, 0)'),full:land||(h.offsetWidth>=innerWidth&&h.offsetHeight>=innerHeight)}})()"
+        BLACK = {'img': 'none', 'base': 'rgb(11, 11, 12)', 'theme': '#0B0B0C'}
+        for w, h in SIZES:
+            p = await page(b, (w, h)); await p.goto(B); want = await p.evaluate(BG); await p.goto(B + 'join/'); await p.wait_for_timeout(1500); r = await p.evaluate(BG)
+            check(r == want and 'gradient' in r['img'] and r['clear'] and r['full'], f'join page {w}x{h}: same background as the homepage', (r, want))
+            for who in ['u1', 'coach', 'admin']:
+                await p.evaluate(f"document.querySelector('[data-act=as][data-u={who}]').click()"); await p.wait_for_timeout(150); i = await p.evaluate(BG)
+                check({k: i[k] for k in BLACK} == BLACK and await p.is_visible('#nav'), f'{who} {w}x{h}: signed-in screens stay black', i)
+                await p.evaluate("(()=>{const b=document.createElement('button');b.dataset.act='signout';document.body.append(b);b.click();b.remove()})()"); await p.wait_for_timeout(100); check(await p.evaluate(BG) == want, f'{who} {w}x{h}: back to the homepage background when signed out')
+            check(not p.errs, f'join page background {w}x{h}: no errors', p.errs); await p.context.close()
+        for path in ['#/waiver/deadbeefdeadbeefdeadbeef', '#/optout/' + 'a'*32]:
+            p = await page(b); await p.goto(B + 'join/' + path); await p.wait_for_timeout(700); r = await p.evaluate(BG); check({k: r[k] for k in BLACK} == BLACK, f'{path[:9]} page stays black', r); await p.context.close()
+        # the loading screen: homepage background for a visitor in a browser (no black flash on the way from the homepage), black everywhere else
+        SPLASH = "addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('boot'),g=getComputedStyle(b),r=b.getBoundingClientRect();window.__b={img:g.backgroundImage,color:g.backgroundColor,theme:document.querySelector('meta[name=theme-color]').content,cover:r.left<=0&&r.top<=0&&r.right>=innerWidth&&r.bottom>=innerHeight}})"
+        p = await page(b); await p.goto(B); want = await p.evaluate(BG); await p.context.close()
+        for n, path, init, red in [('visitor', '', '', True), ('visitor from Join', '?app=join', '', True), ('payment return', '?paid=trial&email=a%40b.com', '', True), ('signed-in browser', '', AUTH, False), ('demo member', '', '', False), ('Home Screen app', '', STAND, False), ('waiver link', '#/waiver/deadbeefdeadbeefdeadbeef', '', False), ('opt-out link', '#/optout/' + 'a'*32, '', False)]:
+            p = await page(b, init=SPLASH + ';' + init); await p.goto(B + 'join/' + path)
+            if n == 'demo member': await p.evaluate("document.querySelector('[data-act=as][data-u=u1]').click()"); await p.reload()
+            r = await p.evaluate("window.__b")
+            check(r['cover'] and (r['img'] == want['img'] and r['color'] == want['base'] if red else r['img'] == 'none' and r['color'] == 'rgb(11, 11, 12)'), f'loading screen, {n}: ' + ('homepage background' if red else 'black'), r)
+            check(not p.errs, f'loading screen, {n}: no errors', p.errs); await p.context.close()
         for f in ['pay/', 'news/']:
             p = await page(b); await p.goto(B + f); await p.wait_for_timeout(600); await p.locator('a[href*="?app="]').first.click(); await p.wait_for_timeout(900); u, land, app = await at(p); check(app and u == '/join/', f'{f} button opens the app', u); await p.context.close()
         # service worker keeps the root scope, so phones already getting notifications stay subscribed
