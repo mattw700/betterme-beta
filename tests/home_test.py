@@ -1,5 +1,5 @@
 # The public homepage at the site root, the app at join/, and every older link that must still land in the right place. SHOTS=dir for screenshots.
-import asyncio, os
+import asyncio, json, os
 from playwright.async_api import async_playwright
 SHOTS = os.environ.get('SHOTS'); B = 'http://localhost:8773/'
 if SHOTS: os.makedirs(SHOTS, exist_ok=True)
@@ -46,11 +46,34 @@ async def main():
         p = await page(b); await p.goto(B + 'join/'); await p.wait_for_timeout(1200); u, land, app = await at(p); check(app and u == '/join/' and await p.locator('#signup').is_visible() and await p.locator('[data-act=signin]').is_visible(), 'visitor at /join/ sees the sign in / create account page', u); await p.context.close()
         p = await page(b); await p.goto(B + '#trial'); await p.click('#trial button'); check(await p.locator('#bymod.open').count() == 1 and '5 Day' in await p.inner_text('#by-plan'), 'Start trial opens checkout for the trial'); await p.context.close()
         # buttons, logo link and Back
-        for sel, want in [('nav >> text=Join','#signup'),('nav >> text=Sign in','form#signin'),('.cta >> text=Join','#signup'),('#join a.btn','#signup')]:
+        for sel, want in [('nav >> text=Join','#signup'),('.cta >> text=Join','#signup'),('#join a.btn','#signup')]:
             p = await page(b); await p.goto(B); await p.click(sel); await p.wait_for_timeout(1200); u, land, app = await at(p)
             check(app and u == '/join/' and await p.locator(want).is_visible(), f'{sel} opens the sign in / create account page', u)
             await p.go_back(); await p.wait_for_timeout(400); u, land, app = await at(p); check(land and u.split('#')[0] == '/', f'{sel}: Back returns to the homepage', u)
             await p.context.close()
+        # Sign in at the top: a pop-up on the homepage, email then code in the same pop-up, then straight into the app
+        for w, h in SIZES:
+            p = await page(b, (w, h)); tag = f'sign in pop-up {w}x{h}'; sent = []
+            async def otp(r):
+                d = json.loads(r.request.post_data); sent.append(d); no = d['email'] == 'nobody@x.test'
+                await r.fulfill(status=422 if no else 200, content_type='application/json', body='{"msg":"Signups not allowed for otp"}' if no else '{}')
+            async def ver(r):
+                ok = json.loads(r.request.post_data)['token'] == '123456'
+                await r.fulfill(status=200 if ok else 403, content_type='application/json', body='{"access_token":"x","refresh_token":"y","expires_in":3600,"user":{"id":"u","email":"a@b.com"}}' if ok else '{"msg":"Token has expired or is invalid"}')
+            await p.route('**/auth/v1/otp', otp); await p.route('**/auth/v1/verify', ver); await p.route('**/rpc/is_imported_member', lambda r: r.fulfill(status=200, content_type='application/json', body='false'))
+            fits = "(()=>{const m=document.querySelector('#simod .mbox').getBoundingClientRect();return m.left>=0&&m.right<=innerWidth&&m.top>=0&&m.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"
+            opened = "document.getElementById('simod').classList.contains('open')"
+            await p.goto(B); await p.click('#open-si'); await p.wait_for_timeout(200); u, land, app = await at(p)
+            check(land and u == '/' and await p.evaluate(opened) and await p.evaluate("document.activeElement.id") == 'si-em' and await p.evaluate(fits), f'{tag}: opens on the homepage, ready to type, fits', u)
+            if SHOTS: await p.screenshot(path=f'{SHOTS}/pop1_{w}x{h}.png')
+            await p.click('#si-x'); shut = not await p.evaluate(opened); await p.click('#open-si'); await p.keyboard.press('Escape'); shut = shut and not await p.evaluate(opened); await p.click('#open-si'); await p.mouse.click(3, 3); check(shut and not await p.evaluate(opened), f'{tag}: X, Escape and tapping outside close it')
+            await p.click('#open-si'); await p.fill('#si-em', 'nobody@x.test'); await p.click('#si-b1'); await p.wait_for_timeout(500); check('No account found' in await p.inner_text('#si-e1') and await p.locator('#si-e1 a[href="join/?app=join"]').count() == 1 and await p.evaluate(fits), f'{tag}: unknown email offers Join', await p.inner_text('#si-e1'))
+            await p.fill('#si-em', 'a@b.com'); await p.keyboard.press('Enter'); await p.wait_for_selector('#si-f2:not([hidden])'); await p.wait_for_timeout(150); u, land, app = await at(p)
+            check(land and u == '/' and not await p.is_visible('#si-f1') and await p.evaluate("document.activeElement.id") == 'si-cd' and await p.evaluate(fits) and sent[-1] == {**sent[-1], 'email': 'a@b.com', 'create_user': False}, f'{tag}: code step is in the same pop-up', (u, sent))
+            if SHOTS: await p.screenshot(path=f'{SHOTS}/pop2_{w}x{h}.png')
+            await p.fill('#si-cd', '999999'); await p.click('#si-b2'); await p.wait_for_timeout(300); check('did not work' in await p.inner_text('#si-e2') and await p.is_enabled('#si-b2'), f'{tag}: wrong code can be retried')
+            await p.fill('#si-cd', '123456'); await p.click('#si-b2'); await p.wait_for_url('**/join/**'); u, land, app = await at(p); check(app and u.startswith('/join/') and '"at":"x"' in (await p.evaluate("localStorage.getItem('betterme-auth-v1')||''")), f'{tag}: right code opens the app signed in', u)
+            check(not p.errs, f'{tag}: no errors', p.errs); await p.context.close()
         p = await page(b); await p.goto(B + 'join/'); await p.wait_for_timeout(1200); await p.click('.login > a'); await p.wait_for_timeout(500); u, land, app = await at(p); check(land and u == '/', 'logo on the sign in page goes to the homepage', u); await p.context.close()
         for f in ['pay/', 'news/']:
             p = await page(b); await p.goto(B + f); await p.wait_for_timeout(600); await p.locator('a[href*="?app="]').first.click(); await p.wait_for_timeout(900); u, land, app = await at(p); check(app and u == '/join/', f'{f} button opens the app', u); await p.context.close()
