@@ -17,7 +17,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg,errs=mk(b,375,780)
     pg.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.me='coach'; ui.tab='today'; render()"); pg.wait_for_timeout(200)
-    check('coach Today has Message members button','Message members' in pg.inner_text('#main'))
+    check('coach Today has Share an update button','Share an update' in pg.inner_text('#main'))
     pg.click('[data-act=msgmenu]'); pg.wait_for_timeout(200); pg.click('[data-act=annmgr]'); pg.wait_for_timeout(200); check('manager opens empty','Nothing posted yet' in pg.inner_text('#sheetIn'))
     pg.click('[data-act=annnew]'); pg.wait_for_timeout(200)
     pg.set_input_files('#ann-photo','/tmp/promo.jpg'); pg.wait_for_timeout(600)

@@ -1,4 +1,4 @@
-# Email campaigns (beta demo coach): menu, compose, preview, schedule, send, report; no sideways scroll at all sizes.
+# Campaigns (beta demo coach): menu, compose, preview, schedule, send, report; no sideways scroll at all sizes.
 import os, sys, functools, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
