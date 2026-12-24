@@ -1,5 +1,6 @@
 // Starts a Stripe Checkout for a plan. Called by the app with the signed-in client's token,
-// or without one for guest checkout (the guest signs the waiver in the app first).
+// or without one by the public web page for a visitor with no account (body.guest.email). Deploy with --no-verify-jwt:
+// signed-in callers are checked here with auth.getUser, and a visitor needs no token. Never plans 'chal:...' for visitors.
 // Secrets (Supabase > Edge Functions > Secrets): STRIPE_KEY (Kwan's restricted key), SITE_URL.
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -73,6 +74,16 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (!user) {
+      // A visitor with no sign-in. If that email already belongs to a member (or one Kwan imported from Vagaro), they sign in and buy
+      // as themselves so their plan, discount and trial history apply. Only a brand new email gets an account made after payment.
+      const ge = String(body.guest?.email || '').trim().toLowerCase();
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ge) && ge.length <= 120) {
+        const like = ge.replace(/[\\%_]/g, '\\$&');
+        const [pf, im] = await Promise.all([admin.from('profiles').select('id').ilike('email', like).limit(1), admin.from('imported_members').select('email').ilike('email', like).limit(1)]);
+        if (pf.data?.length || im.data?.length) return json({ error: 'You already have a BetterMe account. Sign in to buy.', signin: true }, 409);
+      }
+    }
     const prices: Record<string, number> = settings.prices || {};
     const out = buildSession({ plan, prices, rules: settings.rules || {}, siteUrl: Deno.env.get('SITE_URL') || 'https://bettermefitness.app', user, guest: user ? null : body.guest, legal: settings.legal, promo, memberDiscount, challenge, trial });
     if ('error' in out) return json({ error: out.error }, 400);

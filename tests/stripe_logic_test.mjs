@@ -31,4 +31,12 @@ t('charge day, after noon pays now', firstCharge('2026-12-27', '2026-12-27', at(
 t('far date stays a trial', firstCharge('2026-12-01', '2027-01-20', at('2026-12-01T12:00:00Z')).anchor === false);
 r = buildSession({ ...base, plan: 'founder', trial: f || { end: 1800000000, days: 0, anchor: true }, memberDiscount: { pct: 20, amount_cents: null, payments: 1 } });
 t('anchor, no proration, no trial', r.params.subscription_data.billing_cycle_anchor && r.params.subscription_data.proration_behavior === 'none' && !r.params.subscription_data.trial_end && r.coupon.duration === 'repeating' && r.coupon.duration_in_months === 1, r);
+// visitor with no account (public page): email only, phone collected by Stripe, no waiver at checkout
+r = buildSession({ ...base, user: null, guest: { email: ' New@Person.com ' }, plan: 'trial' }); t('guest trial', r.params && r.params.customer_email === 'new@person.com' && r.params.phone_number_collection.enabled && r.params.metadata.guest_email === 'new@person.com' && !r.params.metadata.user_id && r.params.success_url === 'https://x.app/?paid=trial&email=new%40person.com' && r.params.mode === 'payment', r);
+r = buildSession({ ...base, user: null, guest: { email: 'x@y.com' }, plan: 'founder' }); t('guest founder monthly', r.params.mode === 'subscription' && !r.coupon && r.params.line_items[0].price_data.unit_amount === 9900, r);
+r = buildSession({ ...base, user: null, guest: { email: 'nope' }, plan: 'dropin' }); t('guest bad email', r.error, r);
+r = buildSession({ ...base, user: null, plan: 'dropin' }); t('guest no email', r.error, r);
+r = buildSession({ ...base, user: null, guest: { email: 'a@b.co' }, plan: 'bogus' }); t('guest unknown plan', r.error, r);
+r = buildSession({ ...base, guest: { email: 'a@b.co' }, plan: 'dropin' }); t('signed-in ignores guest, no phone box', !r.params.phone_number_collection && r.params.customer_email === 'a@b.c' && r.params.success_url === 'https://x.app/?paid=dropin', r);
+a = decide({ type: 'checkout.session.completed', data: { object: { id: 's9', mode: 'payment', payment_status: 'paid', metadata: { plan: 'trial', guest_email: 'new@person.com' }, customer_details: { email: 'New@Person.com', name: ' Pat Lee ', phone: '+15125550123' }, payment_intent: 'pi_9', amount_total: 1999 } } }); t('decide guest', a.kind === 'grant' && a.userId === null && a.guest.email === 'new@person.com' && a.guest.name === 'Pat Lee' && a.guest.phone === '+15125550123', a);
 console.log(ok + ' passed, ' + bad + ' failed');

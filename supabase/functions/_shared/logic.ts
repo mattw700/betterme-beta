@@ -22,7 +22,7 @@ export type CheckoutInput = {
   rules: { trialOnce?: boolean };
   siteUrl: string;                          // e.g. https://bettermefitness.app
   user?: { id: string; email: string; signed: boolean; hadTrial: boolean; onTrial: boolean } | null;
-  guest?: { name?: string; email?: string; signName?: string; agreed?: boolean; guardian?: boolean } | null;
+  guest?: { email?: string } | null;   // a visitor with no account: Stripe collects their name and phone, the webhook creates the account
   legal: { waiver: string; terms: string };
   promo?: Promo | null;
   memberDiscount?: MemberDiscount | null;
@@ -68,11 +68,10 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
     email = i.user.email;
   } else {
     if (ch) return { error: 'Please sign in to join a challenge.' };
-    const g = i.guest || {};
-    const gname = String(g.name || '').trim(), gmail = String(g.email || '').trim().toLowerCase(), sname = String(g.signName || '').trim().replace(/\s+/g, ' ');
-    if (!gname || !EMAIL.test(gmail)) return { error: 'Enter your name and a valid email.' };
-    if (!g.agreed || sname.split(' ').length < 2) return { error: 'Please sign the waiver and agree to the terms.' };
-    Object.assign(meta, { guest_email: gmail, guest_name: gname.slice(0, 200), sign_name: sname.slice(0, 200), guardian: g.guardian ? '1' : '0', waiver_v: i.legal.waiver, terms_v: i.legal.terms });
+    const gmail = String(i.guest?.email || '').trim().toLowerCase();
+    if (gmail.length > 120 || !EMAIL.test(gmail)) return { error: 'Enter a valid email.' };
+    // the waiver is signed in the app at their first sign-in, before they can book
+    Object.assign(meta, { guest_email: gmail });
     email = gmail;
   }
   const monthly = i.plan === 'founder' && !ch;
@@ -107,9 +106,10 @@ export function buildSession(i: CheckoutInput): { params: Record<string, unknown
   const common = {
     customer_email: email,
     metadata: meta,
-    success_url: base + '/?paid=' + (ch ? 'challenge' : i.plan),
+    success_url: base + '/?paid=' + (ch ? 'challenge' : i.plan) + (i.user ? '' : '&email=' + encodeURIComponent(email)),
     cancel_url: base + '/?checkout=cancelled',
     allow_promotion_codes: false,
+    ...(i.user ? {} : { phone_number_collection: { enabled: true } }),   // a new account needs a phone number for Coach Kwan
   };
   if (monthly) {
     return { coupon, params: { ...common, mode: 'subscription', subscription_data: !trial ? { metadata: meta } : trial.anchor ? { metadata: meta, billing_cycle_anchor: trial.end, proration_behavior: 'none' } : { metadata: meta, trial_end: trial.end },
@@ -166,7 +166,8 @@ export function decide(event: { type: string; data: { object: any } }): Action {
       return { kind: 'challenge', sessionId: o.id, userId: m.user_id, challengeId: m.challenge_id, amount: o.amount_total ?? 0, paymentIntent: cpi };
     }
     if (!PLAN_NAMES[m.plan]) return { kind: 'ignore', why: 'not a BetterMe plan' };
-    const guest = m.user_id ? null : { email: m.guest_email, name: m.guest_name, sign_name: m.sign_name, guardian: m.guardian, waiver_v: m.waiver_v, terms_v: m.terms_v };
+    const cd = o.customer_details || {};
+    const guest = m.user_id ? null : { email: String(m.guest_email || cd.email || '').toLowerCase(), name: String(cd.name || '').trim(), phone: String(cd.phone || '').trim() };
     const pi = typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent?.id ?? null;
     const sub = typeof o.subscription === 'string' ? o.subscription : o.subscription?.id ?? null;
     return { kind: 'grant', sessionId: o.id, mode: o.mode, plan: m.plan, userId: m.user_id || null, guest, amount: o.amount_total ?? 0, paymentIntent: pi, subscription: sub, promoId: m.promo_id || null, promoCode: m.promo_code || null, discount: o.total_details?.amount_discount ?? 0 };
