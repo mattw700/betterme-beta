@@ -3023,6 +3023,7 @@ function render0() {
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
   upgradeThumbs(); fitMail();
+  if (ui.stripX != null) { const x = ui.stripX; ui.stripX = null; document.querySelectorAll('.days').forEach(el => { if (el.querySelector('.day')) el.scrollLeft = x; }); }
   if (ui.stripJump) { ui.stripJump = false; document.querySelectorAll('.days').forEach(el => { const b = el.querySelector('.day[aria-pressed=true]'); if (b) el.scrollLeft += b.getBoundingClientRect().left - el.getBoundingClientRect().left; }); }
   if (CK_WANT) setTimeout(ckOpen, 0);
   if (PAY_RET) setTimeout(payRet, 0);
@@ -3096,7 +3097,7 @@ document.addEventListener('click', e => {
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
     case 'mctog': ui.calOpen = !ui.calOpen; ui.stripJump = true; render(); break;
-    case 'day': if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const g = Math.max(0, daysBetween(today(), d.d)); ui.wk = Math.floor(g / 7); ui.wd = g % 7; } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
+    case 'day': { const st = el.closest('.days'); ui.stripX = st ? st.scrollLeft : null; ui.stripJump = ui.stripX === null; } if (sheet.classList.contains('on')) closeSheet(); ui.day = d.d; if (isDesk()) { const g = Math.max(0, daysBetween(today(), d.d)); ui.wk = Math.floor(g / 7); ui.wd = g % 7; } if (me().role === 'client' && ui.tab === 'home') ui.tab = 'classes'; render(); break;
     case 'book': { const c = findCls(d.id); if (c) book(c); break; }
     case 'caladd': calSheet(d.id); break;
     case 'calics': { const c = findCls(d.id); if (c) calDownload(c); break; }
@@ -4131,7 +4132,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224211500';
+const APP_VERSION = '20261224220000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
