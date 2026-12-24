@@ -6,12 +6,12 @@ async def main():
   r=[]
   async with async_playwright() as p:
     b=await p.chromium.launch()
-    src=open(ROOT+'/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open(ROOT+'/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     for (w,h) in [(320,640),(360,740),(375,812),(390,844),(430,932),(568,320),(820,1180),(1024,768),(1280,800),(1920,1080)]:
       ctx=await b.new_context(viewport={'width':w,'height':h},accept_downloads=True); pg=await ctx.new_page()
       await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html')); await pg.route('**/*.supabase.co/**',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'))
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
       await pg.evaluate("document.querySelector('[data-act=as][data-u=\"u1\"]').click()"); await pg.wait_for_timeout(300); await pg.evaluate("closeSheet()")
       btn=pg.locator('button[data-act=caladd]').first

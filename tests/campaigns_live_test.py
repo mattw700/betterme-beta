@@ -44,9 +44,9 @@ def mock(role):
     return st, h
 def login(b, role, w, h):
     ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1024, service_workers='block'); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    st, fn = mock(role); src = open(ROOT + '/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1); k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
+    st, fn = mock(role); src = open(ROOT + '/join/index.html', encoding='utf-8').read().replace('<script>\n{\n', '<script>\n', 1); k = src.rindex('\n}\n</script>'); src = src[:k] + '\n</script>' + src[k + len('\n}\n</script>'):]
     ctx.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort()); ctx.route('**/*.supabase.co/**', fn); ctx.route('**/version.json*', lambda r: r.abort()); ctx.route('**/index.html', lambda r: r.fulfill(body=src, content_type='text/html'))
-    pg.goto(BASE + 'index.html'); pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
+    pg.goto(BASE + 'join/index.html'); pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
     pg.evaluate("sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'kwan@x.com'}); finishLogin('kwan@x.com')" % KID); pg.wait_for_timeout(700); pg.evaluate('closeSheet()')
     return ctx, pg, st, errs
 with sync_playwright() as p:

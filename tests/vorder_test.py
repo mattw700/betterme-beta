@@ -10,7 +10,7 @@ async def main():
             ctx = await b.new_context(viewport={'width':w,'height':h}, is_mobile=True, has_touch=True, device_scale_factor=2)
             pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.route('**/version.json*', lambda r: r.abort())
-            await pg.goto('http://localhost:8771/index.html'); await pg.wait_for_timeout(500)
+            await pg.goto('http://localhost:8771/join/index.html'); await pg.wait_for_timeout(500)
             titles = lambda sel: pg.evaluate(f"[...document.querySelectorAll('{sel}')].map(e=>e.textContent)")
             await pg.click('[data-u="admin"]'); await pg.wait_for_timeout(300)
             await pg.tap('nav [data-t=kvideos]'); await pg.wait_for_timeout(200)

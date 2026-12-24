@@ -12,9 +12,9 @@ async def main():
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('request',lambda r:net.append(r.url) if 'supabase' in r.url else None)
         await pg.route('**/version.json*',lambda r:r.abort())
-        src=open(ROOT+'/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+        src=open(ROOT+'/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
         await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-        await pg.goto('http://localhost:8784/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+        await pg.goto('http://localhost:8784/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.prices=S.prices||{}; S.prices.founder=99; S.plans.u1={id:'founder',start:addDays(today(),-10),end:addDays(today(),20)}; delete S.plans.u2; S.signs=S.signs||{}; S.me='coach'; ui.tab='members'; render()")
         # helpers
         r=await pg.evaluate("[addMonths('2026-01-31',1), addMonths('2026-12-05',3), addMonths('2027-02-28',12), discPrice({kind:'pct',val:25},99), discPrice({kind:'amt',val:20},99), discPrice({kind:'amt',val:120},99), discPrice({kind:'pct',val:15},99.99)]")

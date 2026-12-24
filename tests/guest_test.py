@@ -7,9 +7,9 @@ async def run(b,w,h,tag):
     ctx=await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True); pg=await ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.route('**/version.json*',lambda r:r.abort())
-    src=open('/home/user/betterme-beta/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+    src=open('/home/user/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
     await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-    await pg.goto('http://localhost:8785/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8785/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("""S.guideSeen={coach:true,admin:true}; S.me='u1'; S.plans.u1={id:'founder',start:today(),end:addDays(today(),25)}; S.plans.u2={id:'pack12',start:today(),end:addDays(today(),20),credits:5};
       const wd=S.classes.filter(c=>dow(c.date)>=1&&dow(c.date)<=5&&!isPast(c)).sort(byWhen); window.A=wd[0]; window.B=wd.find(c=>c.id!==A.id&&c.date.slice(0,7)===A.date.slice(0,7))||wd[1];
       for(const c of [A,B]){ c.cap=10; c.booked=c.booked.filter(b=>b.u!=='u1'); c.booked.push({u:'u1',via:'member'}); } ui.tab='classes'; ui.day=A.date; render();""")

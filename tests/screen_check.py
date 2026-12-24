@@ -14,7 +14,7 @@ async def run(standalone):
         if standalone: await ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true});Object.defineProperty(screen,'height',{get:()=>844});Object.defineProperty(screen,'width',{get:()=>390})")
         pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.route('**/version.json*', lambda r: r.abort())
-        await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(600)
+        await pg.goto('http://localhost:8765/join/index.html'); await pg.wait_for_timeout(600)
         want = 844 if standalone else 700
         def chk(where, m):
             okk = m['app']==want and (m['nav'] is None or m['nav']==want)

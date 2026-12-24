@@ -9,9 +9,9 @@ async def main():
         pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)+' | '+str(getattr(e,'stack',''))[:300]))
         await pg.route('**/version.json*',lambda r:r.abort())
-        src=open('/home/claude/betterme-beta/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+        src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
         await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-        await pg.goto('http://localhost:8783/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+        await pg.goto('http://localhost:8783/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='u1'; S.plans.u1={id:'founder',start:today(),end:addDays(today(),20)}; S.plans.u2={id:'pack12',start:today(),end:addDays(today(),20),credits:5}; S.waivers=S.waivers||{}; ui.tab='shop'; render()")
         await pg.evaluate("S.challenges.push(Object.assign(JSON.parse(JSON.stringify(S.challenges[0])),{id:'cf',title:'Fee Chal',start:today(),end:addDays(today(),20),fee:2000,entries:{},paid:{}})); render()")
         t=await pg.inner_text('#main'); check('shop founder card lists the benefit','25% off every challenge entry' in t, t[:300])

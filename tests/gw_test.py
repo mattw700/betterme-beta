@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srv=subprocess.Popen(['python3','-m','http.server','8786'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 res=[]; SHOTS=os.environ.get('SHOTS')
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
-SRC=open(ROOT+'/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+SRC=open(ROOT+'/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
 async def newpage(b,w,h):
     ctx=await b.new_context(viewport={'width':w,'height':h},is_mobile=w<700,has_touch=w<700); pg=await ctx.new_page(); pg.errs=[]
     pg.on('pageerror',lambda e:pg.errs.append(str(e)))
@@ -16,7 +16,7 @@ async def shot(pg,name):
         await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}'); await pg.screenshot(path=f'{SHOTS}/{name}.png')
 async def demo(b,w,h,tag):
     ctx,pg=await newpage(b,w,h)
-    await pg.goto('http://localhost:8786/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8786/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("""S.guideSeen={coach:true,admin:true}; S.me='u1'; S.plans.u1={id:'founder',start:today(),end:addDays(today(),25)};
       window.A=S.classes.filter(c=>dow(c.date)>=1&&dow(c.date)<=5&&!isPast(c)).sort(byWhen)[0]; A.cap=10; A.booked=A.booked.filter(b=>b.u!=='u1'); A.booked.push({u:'u1',via:'member'}); ui.tab='classes'; ui.day=A.date; render(); bookSheet(A.id)""")
     await pg.wait_for_timeout(200)
@@ -27,7 +27,7 @@ async def demo(b,w,h,tag):
     t=await pg.inner_text('#sheetIn'); check(tag+'share sheet: copy only, no email button', 'email it yourself' not in t.lower() and 'Copy link' in t and 'automatically' in t and 'jamie@example.com' in t, t)
     tok=await pg.evaluate("S.gw[0].token"); check(tag+'token is 32 hex', len(tok)==32)
     # guest opens link
-    await pg.goto('http://localhost:8786/index.html#/waiver/'+tok); await pg.reload(); await pg.wait_for_timeout(500)
+    await pg.goto('http://localhost:8786/join/index.html#/waiver/'+tok); await pg.reload(); await pg.wait_for_timeout(500)
     t=await pg.inner_text('#main'); check(tag+'public page shows waiver form', 'Sign your waiver' in t and 'Liability Waiver' in t and 'Jamie' in t, t[:200])
     check(tag+'no nav on public page', await pg.evaluate("nav.hidden"))
     await shot(pg,f'{tag}sign')
@@ -39,7 +39,7 @@ async def demo(b,w,h,tag):
     await shot(pg,f'{tag}done')
     check(tag+'record saved', await pg.evaluate("S.gw[0].at>0 && S.gw[0].phone==='5125550100' && S.gw[0].ok"))
     # host sees signed, coach sees lead
-    await pg.goto('http://localhost:8786/index.html'); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8786/join/index.html'); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("S.me='u1'; render(); bookSheet(A.id)" if False else "window.A=findCls(S.gw[0].cls); S.me='u1'; ui.tab='classes'; ui.day=A.date; render(); bookSheet(A.id)"); await pg.wait_for_timeout(200)
     check(tag+'host sees Waiver signed', 'Waiver signed' in await pg.inner_text('#sheetIn'))
     await pg.evaluate("closeSheet(); S.me='coach'; ui.tab='today'; render()"); await pg.wait_for_timeout(250)
@@ -57,7 +57,7 @@ async def demo(b,w,h,tag):
     await pg.evaluate("closeSheet(); S.me='admin'; ui.tab='schedule'; render()")
     check(tag+'webmaster has no leads button', await pg.locator('[data-act=leads]').count()==0)
     # no horizontal scroll on public page
-    await pg.goto('http://localhost:8786/index.html#/waiver/'+tok); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8786/join/index.html#/waiver/'+tok); await pg.reload(); await pg.wait_for_timeout(400)
     check(tag+'no sideways scroll', await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
     check(tag+'no errors', not pg.errs, pg.errs); await ctx.close()
 async def live(b):
@@ -71,18 +71,18 @@ async def live(b):
         if u.endswith('guest_waiver_sign'): calls.append(r.request.post_data); return await r.fulfill(status=200,content_type='application/json',body='{"ok":true}')
         await r.fulfill(status=200,content_type='application/json',body='[]')
     await pg.route('**/*.supabase.co/**',h)
-    await pg.goto('http://localhost:8786/index.html#/waiver/aaaabbbbccccddddeeeeffff00001111'); await pg.wait_for_timeout(600)
+    await pg.goto('http://localhost:8786/join/index.html#/waiver/aaaabbbbccccddddeeeeffff00001111'); await pg.wait_for_timeout(600)
     t=await pg.inner_text('#main'); check('live: shows guest + class from server', 'Hi Pat' in t and 'Boot Camp' in t, t[:200])
     await pg.check('#gw-w'); await pg.fill('#gw-name','Pat Lee'); await pg.fill('#gw-phone','512-555-0111'); await pg.click('#gwform button[type=submit]'); await pg.wait_for_timeout(400)
     check('live: done page', "You're all set" in await pg.inner_text('#main'))
     sent=[json.loads(c) for c in calls if isinstance(c,str) and c.startswith('{') and 'p_phone' in c]
     check('live: sign RPC payload', sent and sent[0]['p_phone']=='5125550111' and sent[0]['p_contact_ok'] is False and sent[0]['p_token'].startswith('aaaabbbb'), sent)
-    await pg.goto('http://localhost:8786/index.html#/waiver/deadbeefdeadbeefdeadbeef'); await pg.reload(); await pg.wait_for_timeout(600)
+    await pg.goto('http://localhost:8786/join/index.html#/waiver/deadbeefdeadbeefdeadbeef'); await pg.reload(); await pg.wait_for_timeout(600)
     check('live: bad link message', "isn't valid" in await pg.inner_text('#main'))
     check('live: no errors', not pg.errs, pg.errs); await ctx.close()
 async def autoemail(b):
     ctx,pg=await newpage(b,390,844)
-    await pg.goto('http://localhost:8786/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8786/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     CID='11111111-1111-1111-1111-111111111111'
     for ok in (True,False):
         await pg.evaluate("(ok)=>{ S.me='u1'; S.users.find(u=>u.id==='u1').live=true; window.CALLS=[]; sb.authed=(p,o)=>{CALLS.push([p,o.body]); return ok?Promise.resolve({ok:true}):Promise.reject(new Error('x'))}; gwShareSheet({token:'a'.repeat(32),email:'jamie@example.com',name:'Jamie Fox',cls:'"+CID+"'}) }",ok)

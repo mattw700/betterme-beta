@@ -9,7 +9,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium',args=['--no-sandbox'])
     for w,h in S:
         pg=b.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
-        pg.goto('http://localhost:8781/join/index.html');pg.wait_for_timeout(600)
+        pg.goto('http://localhost:8781/index.html');pg.wait_for_timeout(600)
         r=pg.evaluate("""()=>{const h=document.querySelector('h1'),s=h.querySelector('span'),e=h.querySelector('em');
         const lh=parseFloat(getComputedStyle(h).lineHeight);const sr=s.getBoundingClientRect(),er=e.getBoundingClientRect();
         return {fs:getComputedStyle(h).fontSize,l1h:sr.height,l1w:s.scrollWidth,cw:h.parentElement.clientWidth,l1r:sr.right,vw:innerWidth,l2top:er.top,l1bot:sr.bottom,l2h:er.height,hx:document.documentElement.scrollWidth>innerWidth,why:[...document.querySelectorAll('h2')].some(x=>x.textContent=='Why BetterMe?'),font:document.fonts.check('20px "Russo One"')}}""")

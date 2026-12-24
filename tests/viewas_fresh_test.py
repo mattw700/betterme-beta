@@ -10,7 +10,7 @@ T=(datetime.datetime.utcnow()+datetime.timedelta(days=1)).strftime('%Y-%m-%dT11:
 async def main():
   res=[]
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n,'' if c else str(x)[:300])
-  src=open(ROOT+'/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+  src=open(ROOT+'/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
   k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox'])
@@ -32,7 +32,7 @@ async def main():
       await pg.route('**/version.json*',lambda r:r.abort())
       await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html'))
       await pg.route('**/*.supabase.co/**',h)
-      await pg.goto('http://localhost:8769/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8769/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
       await pg.evaluate("location.hash='#super'"); await pg.wait_for_timeout(400)
       await pg.fill('#sp-pw','good-pw'); await pg.click('#superlogin button[type=submit]'); await pg.wait_for_timeout(1000)

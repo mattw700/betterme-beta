@@ -28,7 +28,7 @@ async def main():
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, '' if c else str(x)[:300])
   async with async_playwright() as p:
     b=await p.chromium.launch(); 
-    src=open('/home/user/betterme-beta/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open('/home/user/betterme-beta/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     for role in ('client','coach'):
       pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -36,7 +36,7 @@ async def main():
       await pg.route('**/version.json*',lambda r:r.abort())
       await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html'))
       await pg.route('**/*.supabase.co/**',h)
-      await pg.goto('http://localhost:8769/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8769/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("ui.pendingSignup=null; sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'t@x.com'}); finishLogin('t@x.com')"%(UID if role=='client' else CID)); await pg.wait_for_timeout(900)
       info=await pg.evaluate("({me:S.me, role:me().role, users:S.users.length, cls:S.classes.length, c0:S.classes[0]&&{d:S.classes[0].date,t:S.classes[0].time,extra:S.classes[0].extra,n:count(S.classes[0])}, plan:S.plans[S.me]&&S.plans[S.me].id, sample:S.users.some(u=>u.sample), ahead:R('ahead')})")
       print(role,info)

@@ -12,14 +12,14 @@ async def main():
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n,'' if c else str(x)[:300])
   async with async_playwright() as p:
     b=await p.chromium.launch(); pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    src=open('/home/claude/betterme-beta/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open('/home/claude/betterme-beta/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     calls=[]
     async def h(r):
       u=r.request.url; calls.append((r.request.method,u.split('supabase.co')[1][:60],r.request.post_data)); await r.fulfill(status=200,content_type='application/json',body='[]' if 'rest/v1' in u else '{}')
     await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
     await pg.add_init_script(STUB)
-    await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
     U='55555555-5555-5555-5555-555555555555'
     live=f"""S.users=[{{id:'{U}',uid:'{U}',name:'Pat',email:'p@x.com',role:'client',live:true}}]; S.me='{U}'; S.setup={{'{U}':{{home:true}}}}; S.signs={{'{U}':{{waiver:{{at:1}},terms:{{at:1}},privacy:{{at:1}}}}}};
       sb.keep({{at:'a',rt:'r',exp:Date.now()+3e6,uid:'{U}',email:'p@x.com'}}); closeSheet(); render()"""

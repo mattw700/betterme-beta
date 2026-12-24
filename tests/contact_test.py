@@ -7,11 +7,11 @@ def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
-    src=open(ROOT+'/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1).replace('\n}\n</script>','\n</script>')
+    src=open(ROOT+'/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1).replace('\n}\n</script>','\n</script>')
     for w,h in ((320,640),(360,740),(375,812),(390,844),(430,932),(820,1180),(1280,800),(844,390)):
       pg=await (await b.new_context(viewport={'width':w,'height':h})).new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
       await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html'))
-      await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.getElementById('boot')?.remove(); S.guideSeen={coach:true,admin:true}; S.me='u1'; S.rules=Object.assign({},S.rules,{email:'kwan@bettermefitness.app',phone:''}); ui.tab='profile'; render()"); await pg.wait_for_timeout(300)
       t=await pg.evaluate("document.getElementById('main').innerText")
       check(f'{w}: profile shows info@ contact, not kwan@', 'info@bettermefitness.app' in t and 'kwan@' not in t and 'Questions?' in t)

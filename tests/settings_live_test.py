@@ -5,7 +5,7 @@ async def main():
   def check(n,c,x=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, '' if c else str(x)[:300])
   async with async_playwright() as p:
     b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    src=open('/home/claude/betterme-beta/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+    src=open('/home/claude/betterme-beta/join/index.html',encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
     k=src.rindex('\n}\n</script>'); src=src[:k]+'\n</script>'+src[k+len('\n}\n</script>'):]
     calls=[]
     U1='11111111-1111-1111-1111-111111111111'; U2='22222222-2222-2222-2222-222222222222'
@@ -14,7 +14,7 @@ async def main():
       if m=='POST' and '/rest/v1/videos' in u: return await r.fulfill(status=201,content_type='application/json',body=json.dumps([{'id':'33333333-3333-3333-3333-333333333333'}]))
       return await r.fulfill(status=200,content_type='application/json',body='[]' if 'rest/v1' in u else '{}')
     await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=src,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
-    await pg.goto('http://localhost:8773/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
     await pg.evaluate(f"""S.users=[{{id:'coach',uid:'44444444-4444-4444-4444-444444444444',name:'Kwan',email:'k@x.com',role:'coach',live:true}}]; S.me='coach';
       S.prices={{pack8:70,trial:19.99,dropin:10,pack12:90,founder:99}};
       S.videos=[{{id:'{U1}',t:'A',c:'Strength',m:9,url:'https://youtu.be/rzF0rNWmNXM',so:1,at:2}},{{id:'{U2}',t:'B',c:'HIIT',m:17,url:'https://youtu.be/Mt4TYO3XoSw',so:2,at:5}}];

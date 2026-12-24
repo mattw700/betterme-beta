@@ -7,9 +7,9 @@ async def run(b,w,h,tag):
     pg=await (await b.new_context(viewport={'width':w,'height':h},is_mobile=True,has_touch=True)).new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.route('**/version.json*',lambda r:r.abort())
-    src=open('/home/claude/betterme-beta/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+    src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
     await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-    await pg.goto('http://localhost:8803/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
+    await pg.goto('http://localhost:8803/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("S.guideSeen={coach:true,admin:true}; S.me='coach'; S.plans.u1={id:'founder',start:today(),end:addDays(today(),20)}; ui.tab='members'; render(); memberSheet('u1')"); await pg.wait_for_timeout(300)
     t=await pg.inner_text('#sheetIn')
     check(tag+'one list, no long button stack', await pg.locator('#sheetIn select#gv-plan').count()==1 and await pg.locator('#sheetIn [data-act=comp]').count()==0 and 'Add 1 class to package' not in t, t[-300:])

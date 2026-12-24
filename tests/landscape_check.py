@@ -10,7 +10,7 @@ async def run(standalone, W, H):
         if standalone: await ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true});Object.defineProperty(screen,'height',{get:()=>844});Object.defineProperty(screen,'width',{get:()=>390})")
         pg = await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.route('**/version.json*', lambda r: r.abort())
-        await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(500)
+        await pg.goto('http://localhost:8765/join/index.html'); await pg.wait_for_timeout(500)
         # rotate to landscape
         await pg.set_viewport_size({'width':W,'height':H}); await pg.wait_for_timeout(500)
         cdp = await ctx.new_cdp_session(pg)

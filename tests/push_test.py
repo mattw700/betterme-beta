@@ -13,9 +13,9 @@ async def main():
             pg=await ctx.new_page(); errs=[]
             pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.route('**/version.json*',lambda r:r.abort())
-            src=open('/home/claude/betterme-beta/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+            src=open('/home/claude/betterme-beta/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
             await pg.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html',body=src))
-            await pg.goto('http://localhost:8770/index.html'); await pg.wait_for_timeout(400)
+            await pg.goto('http://localhost:8770/join/index.html'); await pg.wait_for_timeout(400)
             await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
             await pg.evaluate("pushSheet()")
             await pg.wait_for_timeout(250)

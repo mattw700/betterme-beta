@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS=os.environ.get('SHOTS','/tmp/wkshots'); os.makedirs(SHOTS,exist_ok=True)
 res=[]
 def check(n,c,e=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else ' -> '+str(e)))
-src=open(ROOT+'/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
+src=open(ROOT+'/join/index.html').read().replace('<script>\n{\n','<script>\n').replace('\n}\n</script>','\n</script>')
 RPC={"avg":4.2,"end":"2026-12-06","held":12,"next":{"open":88,"empty":[{"name":"Yoga","at":"Fri 6:00 PM"},{"name":"HIIT","at":"Sat 8:00 AM"}],"booked":40,"classes":14},"sales":{"cents":18950,"count":3},"start":"2026-11-30","booked":50,"busiest":{"at":"Thu 5:30 PM","cap":30,"name":"Bootcamp","booked":19},"clients":23,"capacity":360,"fill_pct":14,"next_end":"2026-12-13","new_names":["Ann Lee","Bob Smith","Christopher Alexander-Montgomery","D","E","F","G"],"next_start":"2026-12-07","new_members":7,"payment_due":[{"name":"Sam R."}],"empty_classes":1,"prev_booked":42,"prev_fill_pct":12,"slots":{"best":[{"label":"Thu 5:30 PM","avg":19},{"label":"Mon 6:00 AM","avg":12.5}],"weakest":{"label":"Fri 6:00 PM","avg":1.5}},"lapsed":{"count":9,"names":["Pat K.","Lee M.","Jo T."]},"ending":[{"name":"Sam R.","on":"2026-12-09"},{"name":"Dee P.","on":"2026-12-11"}]}
 calls=[]
 def mk(b,w,h,mobile=True):
@@ -14,7 +14,7 @@ def mk(b,w,h,mobile=True):
         if 'coach_weekly_summary' in r.request.url: calls.append(1); r.fulfill(status=200,content_type='application/json',body=json.dumps(RPC))
         else: r.abort()
     pg.route('**/*supabase.co/**',sbr)
-    pg.goto('http://localhost:8773/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
+    pg.goto('http://localhost:8773/join/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
     pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
     return pg,errs
 def noscroll(pg,n): check(n+' no sideways scroll', pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1 && (!document.querySelector('#sheetIn')||document.querySelector('#sheetIn').scrollWidth<=document.querySelector('#sheetIn').clientWidth+1)"))

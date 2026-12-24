@@ -1,7 +1,7 @@
 import asyncio, json, os, re
 from playwright.async_api import async_playwright
 UID='55555555-5555-5555-5555-555555555555'; SHOTS=os.environ.get('SHOTS')
-SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'),encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
+SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','join/index.html'),encoding='utf-8').read().replace('<script>\n{\n','<script>\n',1)
 k=SRC.rindex('\n}\n</script>'); SRC=SRC[:k]+'\n</script>'+SRC[k+len('\n}\n</script>'):]
 async def main():
   res=[]
@@ -17,7 +17,7 @@ async def main():
         if 'profiles' in u: return await r.fulfill(status=200,content_type='application/json',body=json.dumps([{'id':UID,'name':'Matt','email':'old@x.com','phone':'','role':'client','avatar':None}]))
         return await r.fulfill(status=200,content_type='application/json',body='[]' if 'rest/v1' in u else '{}')
       await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=SRC,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
-      await pg.goto('http://localhost:8770/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+      await pg.goto('http://localhost:8770/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.evaluate("document.getElementById('boot')?.remove(); S.users=[{id:'c',uid:'%s',name:'Matt',email:'old@x.com',role:'client',live:true}]; S.me='c'; ui.tab='profile'; sb.keep({at:'a',rt:'r',exp:Date.now()+3e6,uid:'%s',email:'old@x.com'}); closeSheet(); render()"%(UID,UID))
       await pg.evaluate("hydrate(true)"); await pg.wait_for_timeout(500)
       t=await pg.evaluate("document.body.innerText")
@@ -43,8 +43,8 @@ async def main():
         if 'profiles' in u: return await r.fulfill(status=200,content_type='application/json',body=json.dumps([{'name':'Matt','email':'old@x.com','phone':'','role':'client','avatar':None}]))
         return await r.fulfill(status=200,content_type='application/json',body='[]' if 'rest/v1' in u else '{}')
       await pg.route('**/version.json*',lambda r:r.abort()); await pg.route('**/index.html',lambda r:r.fulfill(body=SRC,content_type='text/html')); await pg.route('**/*.supabase.co/**',h)
-      await pg.goto('http://localhost:8770/index.html?x=1'); await pg.evaluate("localStorage.clear()")
-      await pg.goto('http://localhost:8770/index.html'+hash_); await pg.wait_for_timeout(1500)
+      await pg.goto('http://localhost:8770/join/index.html?x=1'); await pg.evaluate("localStorage.clear()")
+      await pg.goto('http://localhost:8770/join/index.html'+hash_); await pg.wait_for_timeout(1500)
       await pg.evaluate("document.getElementById('boot')?.remove()")
       t=await pg.evaluate("document.querySelector('#sheet').innerText")
       check('landing '+name, exp in t, t)
