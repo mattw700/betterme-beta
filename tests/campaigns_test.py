@@ -46,7 +46,7 @@ with sync_playwright() as p:
         pg.locator('.annrow', has_text='Bring a friend week').locator('button').click(); shot('report')
         pg.click('[data-act=campdup]'); check(pg.input_value('#camp-subject') == 'Bring a friend week', tag + ' duplicate')
         pg.click('[data-act=campdel]'); pg.click('[data-act=campdel2]'); check(pg.locator('.annrow').count() == 3, tag + ' delete')
-        perm = ctx.new_page(); perm.goto(URL.replace('index.html', 'news/')); check('Nothing new' in perm.inner_text('#news'), tag + ' permanent link empty'); perm.close()
+        perm = ctx.new_page(); perm.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.fulfill(status=200, content_type='application/json', body='null', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})); perm.goto(URL.replace('index.html', 'news/')); perm.wait_for_selector('#news h1'); check('Nothing new' in perm.inner_text('#news'), tag + ' permanent link empty'); perm.close()
         pg.click('[data-act=campnew]'); pg.click('[data-act=camppub][data-m=web]'); check(pg.locator('#camp-aud').count() == 0 and pg.locator('[data-act=camptest]').count() == 0, tag + ' web only hides email fields')
         pg.fill('#camp-subject', 'Open house Saturday'); pg.fill('.cblk input[data-f=t]', 'Open house'); pg.fill('.cblk textarea', 'Come train with us for free.')
         pg.click('[data-act=camppub][data-m=both]'); check(pg.locator('#camp-aud').count() == 1, tag + ' both shows audience'); shot('webeditor')
