@@ -27,6 +27,9 @@ async def landing(b, w, h):
     await pg.route('**/stripe_stub.html', lambda r: r.fulfill(status=200, content_type='text/html', body='<h1>stripe</h1>'))
     await pg.goto(f'http://localhost:8795/join/index.html'); await pg.wait_for_timeout(500)
     return pg
+async def type2(pg, v):
+    await pg.evaluate("document.getElementById('by-em2').value=''; document.getElementById('by-em2').dispatchEvent(new Event('input'))")
+    await pg.locator('#by-em2').press_sequentially(v)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--no-sandbox'])
@@ -41,11 +44,18 @@ async def main():
             check(tag + ' button >=44px', r['btn'] >= 44, r)
             if SH: await pg.screenshot(path=f'{SH}/buy_{tag}.png')
             if (w, h) == (375, 812):
-                await pg.fill('#by-em', 'bad'); await pg.fill('#by-em2', 'bad'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
+                await pg.fill('#by-em', 'new@person.com')
+                await pg.fill('#by-em2', 'new@person.com')   # what autofill does: the whole value at once
+                check('autofilled confirm is cleared', await pg.input_value('#by-em2') == '' and 'by hand' in await pg.inner_text('#by-e'))
+                ok = await pg.evaluate("(()=>{const e=new ClipboardEvent('paste',{cancelable:true,bubbles:true});return !document.getElementById('by-em2').dispatchEvent(e)})()")
+                check('paste into confirm is blocked', ok)
+                check('first email can autofill, second asks not to', await pg.evaluate("document.getElementById('by-em').autocomplete==='email' && document.getElementById('by-em2').autocomplete==='off'"))
+                if SH: await pg.screenshot(path=f'{SH}/buy_byhand.png')
+                await pg.fill('#by-em', 'bad'); await type2(pg, 'bad'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
                 check('bad email message', 'valid email' in await pg.inner_text('#by-e'))
-                await pg.fill('#by-em', 'new@person.com'); await pg.fill('#by-em2', 'new@persn.com'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
+                await pg.fill('#by-em', 'new@person.com'); await type2(pg, 'new@persn.com'); await pg.click('#by-b'); await pg.wait_for_timeout(150)
                 check('mismatch message', 'do not match' in await pg.inner_text('#by-e') and not pg.cc)
-                await pg.fill('#by-em2', ' New@Person.com '); await pg.click('#by-b'); await pg.wait_for_timeout(600)
+                await type2(pg, ' New@Person.com '); await pg.click('#by-b'); await pg.wait_for_timeout(600)
                 check('create-checkout called with plan + email', pg.cc == [{'plan': 'trial', 'guest': {'email': 'new@person.com'}}], pg.cc)
                 check('redirected to Stripe', 'stripe_stub' in pg.url, pg.url)
                 await pg.go_back(); await pg.wait_for_timeout(500)
@@ -57,7 +67,7 @@ async def main():
                 # existing member
                 await pg.locator('[data-buy="founder"]').scroll_into_view_if_needed(); await pg.locator('[data-buy="founder"]').click()
                 check('founder price per month', await pg.evaluate("document.getElementById('by-price').textContent=='$99 /mo'"))
-                await pg.fill('#by-em', 'member@x.test'); await pg.fill('#by-em2', 'member@x.test'); await pg.click('#by-b'); await pg.wait_for_timeout(500)
+                await pg.fill('#by-em', 'member@x.test'); await type2(pg, 'member@x.test'); await pg.click('#by-b'); await pg.wait_for_timeout(500)
                 check('already a member panel', await pg.evaluate("!document.getElementById('by-have').hidden && document.getElementById('by-f').hidden && document.getElementById('by-hem').textContent=='member@x.test'"))
                 if SH: await pg.screenshot(path=f'{SH}/buy_member_{tag}.png')
                 await pg.click('#by-go'); await pg.wait_for_timeout(300)

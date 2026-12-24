@@ -134,7 +134,7 @@ fetch(U+'/rest/v1/rpc/public_prices',{method:'POST',headers:{apikey:K,'Content-T
 <form id="by-f" novalidate><h2 id="by-h">Checkout</h2><div class="byplan"><span id="by-plan"></span><b id="by-price"></b></div>
 <p>Enter your email. We make your BetterMe account from it, so use one you can open. Next you pay on Stripe's secure page: card, Apple Pay or Cash App Pay.</p>
 <label for="by-em">Email</label><input id="by-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
-<label for="by-em2">Type your email again</label><input id="by-em2" type="email" inputmode="email" autocomplete="off" autocapitalize="off" required>
+<label for="by-em2">Manually type your email to confirm</label><input id="by-em2" name="typed-confirm" type="text" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" required>
 <div class="merr" id="by-e" role="alert"></div><button class="btn" type="submit" id="by-b">Continue to secure checkout</button>
 <span class="mlink">Already a member? <a href="#" id="by-si">Sign in</a></span></form>
 <div id="by-have" hidden><h2>You already have an account</h2><p><b id="by-hem"></b> is already a BetterMe account. Sign in with a code, then pick your plan and pay.</p><button class="btn" type="button" id="by-go">Sign in to buy</button><button class="btn o" type="button" id="by-back">Use a different email</button></div>
@@ -184,11 +184,16 @@ var U='https://bxgukawnchpgbauiofmc.supabase.co',K='sb_publishable_01kG-sBpnyFbN
 var NAMES={founder:'Founder Membership',trial:'5 Day Intro Trial',dropin:'Drop-in Class',pack8:'8 Class Package',pack12:'12 Class Package'};
 var $=function(i){return document.getElementById(i)},mod=$('bymod'),plan='',busy=false,EM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function money(c){var d=c/100;return '$'+(Math.abs(d-Math.round(d))<.001?Math.round(d):d.toFixed(2))}
-function open(p){plan=p;$('by-plan').textContent=NAMES[p]||p;var c=window.BM_PRICES&&window.BM_PRICES[p];$('by-price').textContent=typeof c==='number'?money(c)+(p==='founder'?' /mo':''):'';
+function open(p){plan=p;$('by-em2').value='';was='';$('by-plan').textContent=NAMES[p]||p;var c=window.BM_PRICES&&window.BM_PRICES[p];$('by-price').textContent=typeof c==='number'?money(c)+(p==='founder'?' /mo':''):'';
  $('by-f').hidden=false;$('by-have').hidden=true;$('by-e').textContent='';$('by-b').disabled=false;$('by-b').textContent='Continue to secure checkout';mod.classList.add('open');setTimeout(function(){$('by-em').focus()},50)}
 function close(){mod.classList.remove('open')}
 document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-buy'))})});
 $('by-x').onclick=close;var dn=null;mod.addEventListener('pointerdown',function(e){dn=e.target});mod.onclick=function(e){var s=dn===mod;dn=null;if(e.target===mod&&s)close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+/* the second email must be typed by hand: no paste, no drop, no autofill (browsers can ignore autocomplete=off, so a whole email arriving at once is cleared) */
+var e2=$('by-em2'),was='';
+function byHand(){e2.value='';was='';$('by-e').textContent='Please type your email here by hand.'}
+['paste','drop'].forEach(function(n){e2.addEventListener(n,function(e){e.preventDefault();$('by-e').textContent='Please type your email here by hand.'})});
+e2.addEventListener('input',function(){var v=e2.value;if(v.length-was.length>1&&v.indexOf('@')>=0&&was.indexOf('@')<0){byHand();return}was=v;$('by-e').textContent=''});
 function signin(em){close();window.BM_SIGNIN(em,plan)}
 $('by-si').onclick=function(e){e.preventDefault();signin($('by-em').value.trim().toLowerCase())};
 $('by-back').onclick=function(){$('by-f').hidden=false;$('by-have').hidden=true;$('by-em').focus()};
