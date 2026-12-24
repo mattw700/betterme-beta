@@ -20,8 +20,8 @@ document.documentElement.style.cssText="background:#2b1318;visibility:hidden";l.
 <meta name="apple-mobile-web-app-title" content="BetterMe Fitness">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/s1320x2868-v4.png">
 <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/s1206x2622-v4.png">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/s1290x2796-v4.png">
@@ -112,6 +112,8 @@ if(matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,scr
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
 header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
+/* a red hairline under the header that fades out at both ends, on every screen size */
+header{background-image:linear-gradient(90deg,transparent,rgba(230,55,60,.55) 50%,transparent);background-size:100% 1px;background-position:0 100%;background-repeat:no-repeat}
 .logo{position:relative;display:block;height:64px;isolation:isolate}
 
 .logo img{height:64px;width:auto;display:block}
@@ -575,7 +577,7 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
 /* ---------- desktop: left sidebar in the same tab order, wide content ---------- */
 @media (min-width:1024px) and (min-height:561px) {
   .app{max-width:none;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  header{grid-column:1 / -1;grid-row:1;padding:12px 32px 10px;border-bottom:1px solid #1E1E21}
+  header{grid-column:1 / -1;grid-row:1;padding:12px 32px 11px}
   .logo,.logo img{height:68px}
   .quote{font-size:19px}
   nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 14px;border-radius:0;border:0;border-right:1px solid #1E1E21;background:#101012;box-shadow:none;overflow-y:auto}
@@ -4132,7 +4134,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224220000';
+const APP_VERSION = '20261224222500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
