@@ -23,8 +23,6 @@ async def main():
     check('name saved to profile', any(m=='PATCH' and '/profiles?id=eq.5555' in u for m,u in names), names)
     check('email change sent to auth', any(m=='PUT' and u.startswith('/auth/v1/user') for m,u in names), names)
     check('name updated on screen', await pg.evaluate("me().name")=='Matt W')
-    await pg.evaluate("codeSheet('a@b.com')"); t=await pg.evaluate("document.querySelector('#sicode').innerText")
-    check('code screen mentions only a code', 'link' not in t.lower() and '6-digit code' in t, t)
     check('no page errors', not errs, errs)
     await b.close()
   print('RESULT','PASS' if all(res) else 'FAIL',sum(res),'/',len(res))

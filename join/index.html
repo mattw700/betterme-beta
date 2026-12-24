@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* This page is the app, for members. Signing in and creating an account happen in pop-ups on the homepage, so anyone not signed in is sent there with their link intact:
+to Create your account, or to Sign in from the Home Screen app. Waivers, email opt-out, #super, email confirmations and the legal pages open here for everyone.
+On beta and in the tests, sample logins and join/index.html itself stay here too. */
+(function(){try{var l=location,q=l.search,beta=/(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(l.hostname);
+if(/^#(super$|\/)|=/.test(l.hash)||/[?&]legal=/.test(q)||localStorage.getItem("betterme-auth-v1")||beta&&(/\/index\.html$/.test(l.pathname)||/"me":"/.test(localStorage.getItem("betterme-beta-v1")||"")))return;
+if(!/[?&]app=/.test(q))q+=(q?"&":"?")+"app="+(navigator.standalone||matchMedia("(display-mode:standalone)").matches?"signin":"join");
+document.documentElement.style.cssText="background:#2b1318;visibility:hidden";l.replace("../"+q+l.hash)}catch(e){}})();</script>
 <base href="../"><!-- the app lives in /join/ but shares logo, icons, splash, sw.js, manifest.json and version.json with the site root -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -44,8 +51,6 @@ button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 .app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 28px}
-/* signed out (the sign in / create account page): the homepage's red and black background, see body[data-bg] in the root index.html. outBg() sets .out */
-html.out,#boot[data-out]{background:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),linear-gradient(0deg,#2b1318,rgba(43,19,24,0) 240px),radial-gradient(1200px 700px at 85% -5%,#4a1418 0%,transparent 60%),radial-gradient(900px 600px at 0% 45%,#2a1a24 0%,transparent 60%),linear-gradient(180deg,#1c1316,#150f14 60%,#1a0f12) #2b1318}html.out body,html.out .app,html.out header{background:none}
 h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:0}
 .hd{font-family:'Russo One',Inter,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -100,10 +105,10 @@ button.mgrid:hover{background:#18181B}.mgrid.sel{box-shadow:inset 0 0 0 2px var(
 </style>
 </head>
 <body>
-<div id="boot" aria-hidden="true"><img src="logo.png" width="834" height="355" alt=""></div>
-<script>(function(){var b=document.getElementById("boot");if(/[?&]v=/.test(location.search)){b.parentNode.removeChild(b);return}try{var sa=window.navigator.standalone||matchMedia("(display-mode:standalone)").matches;if(sa&&matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}
-/* signed-out visitor in a browser: the loading screen wears the same background as the page. It stays black in the Home Screen app (matches the iPhone launch picture), for members, and for the waiver and opt-out pages */
-if(!sa&&!/^#\/(waiver|optout)\//.test(location.hash)&&!localStorage.getItem("betterme-auth-v1")&&!/"me":"/.test(localStorage.getItem("betterme-beta-v1")||"")){b.setAttribute("data-out","");document.documentElement.classList.add("out");document.querySelector("meta[name=theme-color]").content="#2b1318"}}catch(e){}})();</script>
+<script>/* Home Screen app only: the iPhone shows a picture of the logo while the app opens, and this keeps it up until the app is drawn. A browser goes straight to the app */
+(function(){try{if(!(navigator.standalone||matchMedia("(display-mode:standalone)").matches)||/[?&](v|app|legal)=/.test(location.search))return;
+var b=document.createElement("div");b.id="boot";b.setAttribute("aria-hidden","true");b.innerHTML='<img src="logo.png" width="834" height="355" alt="">';
+if(matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}document.body.appendChild(b)}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
 header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -262,7 +267,6 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .cl{font-weight:700;font-size:15px}
 .cv{font-size:14px;color:var(--mut,#A0A0A8);overflow-wrap:break-word}
 .card{background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F;border-radius:20px;padding:16px}
-.suset:disabled{opacity:.55}.suset:disabled input{cursor:not-allowed}
 .stack{display:flex;flex-direction:column;gap:10px}
 .gwp{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px) and (min-height:561px){main:has(.gwp-wrap){grid-column:1 / -1;grid-row:2}}
@@ -425,7 +429,6 @@ input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top
 #toast .tx{min-width:0;flex:1;padding-top:1px}
 #toast .tt{display:block;font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.1px;overflow-wrap:anywhere}
 #toast .td{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:1.35;color:#D6D6DA;overflow-wrap:anywhere}
-.login{padding-top:30px}
 .mapbox{position:relative;height:210px;border-radius:16px;overflow:hidden;border:1px solid #4A1D1F;background:#141416;margin-top:10px}
 .mapbox.tall{height:300px}
 .mapnote{position:absolute;left:10px;right:10px;bottom:34px;z-index:1000;padding:8px 10px;border-radius:10px;background:rgba(11,11,12,.88);border:1px solid #4A1D1F;font-size:13px;line-height:1.35;color:#fff;text-align:center}
@@ -441,11 +444,6 @@ input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top
 .steps .n.s{width:24px;height:24px;border-radius:12px;font-size:12px;background:#2A2A2E;box-shadow:none;color:var(--mut)}
 .steps .n{width:30px;height:30px;flex:none;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:400;font-family:'Russo One',Inter,sans-serif;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .ki{display:inline-grid;place-items:center;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:var(--card2);margin:0 2px}
-.login img{width:100%;max-width:340px;display:block;margin:0 auto 10px}
-.hero{text-align:center;margin:8px 0 26px}
-.hero .quote.big{display:block;font-size:25px;line-height:1.3;margin:20px 0 0;padding:0}
-.hdiv{display:block;width:44px;height:3px;border-radius:2px;background:var(--red);box-shadow:0 0 10px rgba(230,55,60,.8);margin:18px auto 14px}
-.tag{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
 .mv{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;margin:-4px 0 -4px -6px}
 .mvb{width:34px;height:34px;border-radius:10px;border:1px solid #3A3A3F;background:var(--bg);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .mvb:disabled{opacity:.25;cursor:default}
@@ -466,34 +464,14 @@ input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top
 input[type=file]{font-size:14px;color:var(--mut)}
 input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-weight:600;padding:0 14px;margin-right:10px;cursor:pointer}
 
-/* sign-in screen: one screen, no scrolling above the testing box */
-.orrow{display:flex;align-items:center;gap:14px;margin:10px 4px}.orrow span{flex:1;height:1px;background:#3A3A3F}.orrow b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:14px;letter-spacing:.12em;color:var(--mut)}
-main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:6px}.login.lg img{width:100%;max-width:350px;height:auto;margin:0 auto}
-.login.lg .hero{margin:0 0 10px}.login.lg .hero .quote.big{font-size:20px;line-height:1.2;margin-top:4px}.login.lg .hdiv{margin:6px auto}
-.login.lg .tag{white-space:nowrap;font-size:clamp(8.5px,2.8vw,12px);letter-spacing:0;line-height:1.35}
-.login.lg .btn{min-height:46px;padding-top:11px;padding-bottom:11px}
-.login.lg .card.stack{padding:14px 16px;gap:8px}.login.lg .card.stack .hd{font-size:20px!important;margin:0}
-.login.lg .card.stack label.f{gap:4px;font-size:14px}.login.lg .card.stack input{padding:9px 12px;min-height:42px}.login.lg .card.stack .btn{margin-top:2px}
-.followrow{margin-top:10px}.followhd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.followhd span{flex:1;height:1px;background:#3A3A3F}.followhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:14px;letter-spacing:.06em;color:#fff;text-shadow:0 0 10px rgba(230,55,60,.6)}
-.followrow .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.followrow .soc{flex-direction:row;justify-content:flex-start;min-width:0;overflow:hidden;min-height:42px;gap:8px;padding:6px 12px 6px 8px;border-radius:25px;font-size:12.5px;white-space:nowrap}.followrow .sic{width:28px;height:28px;border-radius:14px;margin:0;flex:none}.followrow .sic svg{width:15px;height:15px}
-.login.lg .legalfoot{margin:6px 0 0}
+/* nobody signed in: only shows for a moment, see signedOut() */
+.outv{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}.outv p{margin:0}.outv p[role=status]{animation:outv .3s .3s both}@keyframes outv{from{opacity:0}}
+@media (min-width:1024px) and (min-height:561px){header:empty{display:none}main:has(.outv){grid-column:1 / -1;grid-row:1 / -1}}
 .testbox{margin-top:14px;padding:10px 10px 12px;border-radius:16px;border:1px solid #4A1D1F;background:linear-gradient(160deg,rgba(230,55,60,.14),rgba(230,55,60,.04))}
 .testhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}.testhd b{font-family:"Russo One",Inter,sans-serif;font-weight:400;font-size:12px;letter-spacing:.1em;color:#FF8A8D}.testhd span{font-size:11.5px;color:var(--mut)}
 .testbox .btn{min-height:40px;padding:6px 4px;font-size:13px}
 .follow .soc .mut{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:359px){.follow .hd{font-size:23px!important}.follow .soc .mut{font-size:10.5px!important}}
-@media (max-height:835px){.login.lg img{max-width:285px}}
-@media (max-height:815px){.login.lg img{max-width:270px}.login.lg .hero{margin-bottom:8px}.login.lg .card.stack{gap:6px;padding:12px 14px}.login.lg .card.stack input{min-height:38px;padding:7px 12px}.login.lg .btn{min-height:42px;padding-top:9px;padding-bottom:9px}.orrow{margin:6px 4px}.followrow .soc{min-height:38px}}
-@media (max-height:765px){.login.lg img{max-width:215px}}
-@media (max-height:745px){.login.lg:has(.testbox) .tag{display:none}.login.lg img{max-width:190px}.login.lg .hdiv{margin:6px auto}.login.lg:has(.testbox) .card.stack .hd{display:none}.followrow{margin-top:6px}.login.lg .hero{margin-bottom:6px}}
-/* without the testing box (the live app) the intro lines fit down to 728px tall; hide them only below that */
-@media (max-height:727px){.login.lg .tag{display:none}.login.lg .card.stack .hd{display:none}}
-/* desktop windows scroll, so the intro lines always stay */
-@media (min-width:1024px) and (min-height:561px){.login.lg .tag{display:block!important;white-space:normal;font-size:16px}.login.lg .card.stack .hd{display:block!important}.login.lg .followhd{display:flex!important}.login.lg img{max-width:320px}}
-/* desktop sign-in: no sidebar yet, so one centred column */
-@media (min-width:1024px) and (min-height:561px){header:empty{display:none}main:has(.login.lg){grid-column:1 / -1;grid-row:1 / -1}main>.login.lg{max-width:480px!important;margin-left:auto!important;margin-right:auto!important}main:has(>.login.lg){display:flex;flex-direction:column}main>.login.lg{width:100%;margin-top:auto!important;margin-bottom:auto!important;flex:none}}
-@media (max-height:660px){.login.lg img{max-width:150px}}
-@media (max-height:620px){.login.lg img{max-width:105px}.login.lg .card.stack input{min-height:34px;padding:5px 10px}.login.lg .btn{min-height:38px;padding-top:7px;padding-bottom:7px}.orrow{margin:4px}.login.lg .card.stack{gap:4px;padding:10px 12px}.followrow .soc{min-height:34px}.login.lg .legalfoot{margin:2px 0 0}}
 .efrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}.efrow .efnew{font-weight:700;font-size:17px;color:#fff}.efrow .pill{white-space:nowrap}
 .avi{width:var(--s,40px);height:var(--s,40px);flex:none;border-radius:50%;background:var(--card2);border:1.5px solid #3A3A3F;display:inline-grid;place-items:center;font-size:calc(var(--s,40px) * .34);font-weight:600;overflow:hidden;box-sizing:border-box}
 .avi img{width:100%;height:100%;object-fit:cover;display:block}
@@ -502,7 +480,7 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
 .phcard{display:flex;align-items:center;gap:12px 16px;margin:4px 0 14px;padding:14px;border-radius:22px;background:linear-gradient(160deg,#2A0E10,#151517 60%);border:1px solid #4A1D1F}
 .avwrap{position:relative;flex:none}.avwrap .cam{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid #151517;cursor:pointer;box-shadow:0 0 10px rgba(230,55,60,.5)}
 .avwrap .cam:focus-within,.avwrap .cam:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.4),0 0 14px rgba(230,55,60,.8)}
-.em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.emhero{font-size:16px;font-weight:700;color:var(--ink)}
+.em1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
 .emrow{flex-direction:column;align-items:stretch;gap:2px}.emval{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .phcard{position:relative}
 .phmail{min-width:0;margin-top:3px;font-size:14px;line-height:1.3;color:var(--mut);white-space:nowrap;overflow:hidden}
@@ -745,11 +723,6 @@ main:has(.login.lg){padding-bottom:8px}.login.lg{padding-top:4px;padding-bottom:
   .title{margin:8px 0 10px}
   .title h1{font-size:24px}
   .mapbox.tall{height:220px}
-  .login{padding-top:10px}
-  .login img{max-width:260px}
-  .hero{margin:4px 0 18px}
-  .hero .quote.big{font-size:21px;margin-top:12px}
-  .hdiv{margin:12px auto 10px}
   main>.betabar{display:none}
   .hbeta{display:inline-flex}
   .title{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;margin:10px 0 8px}
@@ -2577,20 +2550,27 @@ function rulesSheet() {
     <button class="btn" type="submit">Save settings</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 
-/* ---------- sign in ---------- */
-function login() {
-  const ic = ico, L = [['ig', 'Instagram', LINKS.ig], ['tt', 'TikTok', LINKS.tt], ['play', 'YouTube', LINKS.yt], ['fb', 'Facebook', LINKS.fb]];
-  return `<div class="login lg"><a href="./?home" style="display:block" aria-label="Back to the BetterMe Fitness home page"><img src="logo.png" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></a><div class="hero"><div class="quote big">Become a better<br>version of yourself</div><span class="hdiv" aria-hidden="true"></span><p class="tag">Book classes, buy packages and train with Coach Kwan Sadler.</p></div>
-    <button class="btn full" type="button" data-act="signin">Sign in</button>
-    <div class="orrow" aria-hidden="true"><span></span><b>OR</b><span></span></div>
-    <form class="card stack" id="signup" novalidate><div class="hd" style="font-size:22px">Create your account</div><fieldset class="suset" style="border:0;margin:0;padding:0;min-width:0;display:grid;gap:inherit">
-      <label class="f" for="su-name">Name<input id="su-name" name="name" autocomplete="name" required></label>
-      <label class="f" for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" required></label>
-      <label class="f" for="su-phone"><span>Phone number</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" maxlength="30" required></label>
-      <button class="btn" type="submit">Create account</button></fieldset></form>
-    <div class="followrow"><div class="followhd"><span></span><b>Follow Coach Kwan</b><span></span></div><div class="grid4">${L.map(([k, l, url]) => `<a class="soc" aria-label="${l}" href="${url}" target="_blank" rel="noopener"><span class="sic">${ic(k, 22)}</span><b style="font-weight:600">${l}</b></a>`).join('')}</div></div>
-    ${legalLinks()}
+/* ---------- nobody signed in ----------
+   Signing in and creating an account happen in pop-ups on the homepage (the root index.html), and the script at the top of this file sends visitors there.
+   What is left here only shows for a moment: while an account opens, or behind the #super and email-link messages. */
+const TESTING = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);   /* beta and the test suites: sample logins */
+const STAY = TESTING && /\/index\.html$/.test(location.pathname);   /* the test suites open join/index.html itself, signed out */
+let OUT = '';   /* 'wait' while an account opens, 'retry' when it could not be reached */
+function signedOut() {
+  if (OUT === 'wait') return '<div class="outv"><p class="mut" role="status">Opening your account…</p></div>';
+  if (OUT === 'retry') return '<div class="outv"><p class="mut">We couldn\'t reach your account. Check your connection.</p><button class="btn" data-act="reopen">Try again</button></div>';
+  return `<div class="outv"><a class="btn" href="./?app=signin">Sign in</a>
     <div class="testbox"><div class="testhd"><b>TESTING ONLY</b><span>Remove before launch</span></div><div class="grid3"><button class="btn o" data-act="as" data-u="coach">Coach Kwan</button><button class="btn o" data-act="as" data-u="admin">Webmaster</button><button class="btn o" data-act="as" data-u="u1">Test client</button></div></div></div>`;
+}
+function goHome(q) { if (STAY) render(); else location.replace('./' + q); }
+/* join/?legal=terms, linked from the create account pop-up: the document on a page of its own */
+const LEGAL_PG = (location.search.match(/[?&]legal=(terms|privacy|waiver)\b/) || [])[1] || '';
+let legalAsked = false;
+function legalPage() {
+  /* the terms list the plans, so use Kwan's current prices, like the homepage does */
+  if (!legalAsked) { legalAsked = true; if (!isLive()) anonRpc('public_prices').then(j => { if (!j || !j.prices) return; S.prices = Object.fromEntries(Object.entries(j.prices).map(([k, v]) => [k, v / 100])); if (j.founderOff != null) S.rules = Object.assign({}, S.rules, {founderOff: Number(j.founderOff) || 0}); render(); }).catch(() => {}); }
+  hdr.innerHTML = '<span class="logo"><img src="logo.png" width="834" height="355" decoding="sync" alt="BetterMe Fitness and Performance"></span>'; nav.hidden = true;
+  mainEl.innerHTML = `<div class="gwp-wrap" style="max-width:640px;margin:0 auto"><div class="hd" style="font-size:24px;margin:6px 0 12px">${LEGAL[LEGAL_PG].title}</div><div class="legal">${legalText(LEGAL_PG)}</div><button class="btn full" data-act="legalclose">Close</button></div>`;
 }
 
 /* ---------- sheets ---------- */
@@ -2605,7 +2585,7 @@ function openSheet(html, opts) {
   if (touch) { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); }
   else { const f = sheetIn.querySelector('input,select,textarea'); if (f) f.focus(); else { sheetIn.setAttribute('tabindex', '-1'); sheetIn.focus({preventScroll:true}); } }
 }
-function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.annImg = null; ui.locReturn = 'manage'; ui.sheetKind = null; }
+function closeSheet() { sheet.classList.remove('on'); sheetIn.classList.remove('noanim'); sheetIn.innerHTML = ''; ui.clsDraft = null; ui.locDraft = null; ui.putPin = null; ui.chPhoto = undefined; ui.annImg = null; ui.locReturn = 'manage'; ui.sheetKind = null; if (!STAY && S && !S.me && !sb.sess() && !GW_TOK && !OPT_TOK) goHome('?home'); }   /* a message opened signed out (#super, email links) leads back to the homepage */
 function chPaySheet(id) {
   const ch = S.challenges.find(x => x.id === id); if (!ch) return;
   openSheet(`<div class="hd" style="font-size:24px">Join ${esc(ch.title)}</div>
@@ -2867,18 +2847,6 @@ const joinISO = p => p.member_since ? String(p.member_since).slice(0, 10) : p.cr
 const fmtSince = d => { const t = String(d || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
 /* after sign-in: a client with no phone number is asked for one (Coach Kwan needs it to reach them). */
 function needPhone() { const u = me(); if (!u || u.role !== 'client' || u.phone || ui.phoneAsked) return; ui.phoneAsked = true; editSheet(u.id, true); }
-/* a visitor just paid on the public page: their account is made from the email they gave (stripe-webhook), they sign in with a code */
-function paidGuestSheet(em) {
-  ui.paidWait = em;
-  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">Payment received</div>
-    <p class="mut sm" style="margin:0">Thank you! We made your BetterMe account with <b style="color:var(--ink);word-break:break-all">${esc(em)}</b>. Sign in with a 6-digit code we email you, then sign the waiver and you are ready to book.</p>
-    <button class="btn" data-act="paidsignin" data-email="${esc(em)}">Sign in</button></div>`);
-}
-function noAccountSheet(em) {
-  openSheet(`<div class="stack"><div class="hd" style="font-size:22px;padding-right:44px">No account found</div>
-    <p class="mut sm" style="margin:0">We couldn't find an account for <b style="color:var(--ink);word-break:break-all">${esc(em)}</b>. Check the spelling, or create a new account. It only takes a minute.</p>
-    <button class="btn" data-act="newacct" data-email="${esc(em)}">Create a new account</button><button class="btn o" data-act="close" style="border:0">Try another email</button></div>`);
-}
 function editSheet(uid, needsPhone) {
   const u = S.users.find(x => x.id === uid); if (!u) return;
   openSheet(`<form id="editacct" class="stack" novalidate><input type="hidden" name="uid" value="${esc(uid)}"><div class="hd" style="font-size:24px">${needsPhone ? 'Add your phone number' : 'Edit your details'}</div>${needsPhone ? '<p class="mut sm" style="margin:0">We need a phone number on file so Coach Kwan can reach you about your classes.</p>' : ''}
@@ -3038,13 +3006,12 @@ try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 let uiRestored = false;
 function saveUi() { try { if (S && S.me) localStorage.setItem('betterme-ui-v1', JSON.stringify({u: S.me, tab: ui.tab, day: ui.day, wk: ui.wk || 0, wd: ui.wd || 0, t: Date.now()})); } catch (e) {} }
 function render() { try { return render0(); } finally { saveUi(); } }
-function outBg(on) { const h = document.documentElement; if (h.classList.contains('out') === on) return; h.classList.toggle('out', on); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#2b1318' : '#0B0B0C'; }
 function render0() {
-  outBg(!OPT_TOK && !GW_TOK && !me());
   if (OPT_TOK) return optPage();
   if (GW_TOK) return gwPage();
+  if (LEGAL_PG) return legalPage();
   const u = me();
-  if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = login(); return; }
+  if (!u) { hdr.innerHTML = ''; nav.hidden = true; mainEl.innerHTML = signedOut(); return; }
   const tabs = TABS[u.role];
   /* a reload (app update, iPhone freeing the page while idle) must not send people back to the first tab: restore the last tab and day for the same account */
   if (!uiRestored) { uiRestored = true; try { const r = JSON.parse(localStorage.getItem('betterme-ui-v1') || 'null'); if (r && r.u === S.me && Date.now() - r.t < 864e5 && tabs.some(t => t[0] === r.tab)) { ui.tab = r.tab; if (r.day && r.day >= today()) ui.day = r.day; ui.wk = r.wk || 0; ui.wd = r.wd || 0; } } catch (e) {} }
@@ -3177,7 +3144,6 @@ document.addEventListener('click', e => {
     case 'member': memberSheet(d.u); break;
     case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
-    case 'newacct': { closeSheet(); const f2 = document.getElementById('signup'); if (f2) { const e2 = f2.querySelector('[name=email]'); if (e2) e2.value = d.email || ''; const n2 = f2.querySelector('[name=name]'); if (n2) { n2.focus(); n2.scrollIntoView({block: 'center'}); } } break; }
     case 'addmember': addMemberSheet(); break;
     case 'refreshmail': hydrate(true).then(() => toast(ui.pendingEmail ? 'Still waiting. Confirm the link in BOTH emails.' : 'Up to date.')).catch(() => toast('Could not refresh. Check your connection.')); break;
     case 'editprice': priceSheet(d.p); break;
@@ -3350,11 +3316,10 @@ document.addEventListener('click', e => {
     case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
       openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book with it from today. You can give or apply a plan again later.</p><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" style="background:#8E1B1F">Yes, end plan</button><button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
     case 'endplanok': if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Plan ended.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); DB.save(); render(); memberSheet(d.u); toast('Plan ended.'); } break;
-    case 'signin': signinSheet(); break;
-    case 'paidsignin': signinSheet(d.email); break;
+    case 'reopen': location.reload(); break;
+    case 'legalclose': if (history.length > 1) history.back(); else { window.close(); setTimeout(() => location.replace('./?app=join'), 300); } break;   /* opened in its own tab */
     case 'as': ui.signAsked = false; S.me = d.u; ui.tab = d.u === 'coach' ? 'today' : d.u === 'admin' ? 'schedule' : 'home'; ui.day = today(); DB.save(); render(); break;
-    case 'resendcode': sb.sendCode(d.email, ui.pendingSignup ? {name: ui.pendingSignup.name} : {}, !ui.pendingSignup).then(() => toast('New code sent.'), err => toast(err.message)); break;
-    case 'signout': try { localStorage.removeItem('betterme-ui-v1'); } catch (e) {} if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); render(); }); break; } sb.out(); S.me = null; DB.save(); render(); break;
+    case 'signout': try { localStorage.removeItem('betterme-ui-v1'); } catch (e) {} if (isLive()) { Promise.race([dropPush(), new Promise(r => setTimeout(r, 1500))]).then(() => { sb.out(); try { localStorage.removeItem(KEY); } catch (e) {} seed(); ui.tab = 'home'; S.me = null; DB.save(); goHome('?home'); }); break; } sb.out(); S.me = null; DB.save(); goHome('?home'); break;
     case 'vcat': ui.vcat = d.c; render(); break;
     case 'pick': ui.vid = d.v; ui.playing = null; render(); mainEl.scrollTop = 0; break;
     case 'play': ui.playing = d.v; render(); break;
@@ -3385,13 +3350,6 @@ const sb = {
     this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
     return j;
   },
-  async sendCode(email, meta, existing) { const ct = await tsToken(); return this.call('/auth/v1/otp', {method: 'POST', body: JSON.stringify(Object.assign({email, create_user: !existing, data: meta || {}}, tsSec(ct)))}); },
-  async isImported(email) { return (await this.call('/rest/v1/rpc/is_imported_member', {method: 'POST', body: JSON.stringify({p_email: email})})) === true; },
-  async verify(email, token) {
-    const j = await this.call('/auth/v1/verify', {method: 'POST', body: JSON.stringify({type: 'email', email, token})});
-    this.keep({at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email});
-    return j;
-  },
   async token() {
     const x = this.sess(); if (!x) return null;
     if (Date.now() < x.exp - 60000) return x.at;
@@ -3403,12 +3361,6 @@ const sb = {
   async authed(path, opt) { const t = await this.token(); return this.call(path, Object.assign({}, opt, {headers: Object.assign({Authorization: 'Bearer ' + t}, opt && opt.headers)})); },
   out() { this.keep(null); }
 };
-function codeSheet(email, note) {
-  openSheet(`<form id="sicode" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">Enter your code</div>
-    <p class="mut sm" style="margin:0">${note || 'We emailed a 6-digit code to'}:</p><div class="em1 emhero">${esc(email)}</div><p class="mut sm" style="margin:0">Type the code below. It can take a minute, and it may land in spam.</p>
-    <input type="hidden" name="email" value="${esc(email)}"><label class="f" for="si-code">Code<input id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:6px;font-size:22px;text-align:center"></label>
-    <button class="btn" type="submit">Verify</button><button class="btn o" type="button" data-act="resendcode" data-email="${esc(email)}">Send a new code</button></form>`);
-}
 async function finishLogin(email) {
   const x = sb.sess(); if (!x) throw new Error('Sign-in did not finish. Try again.');
   let p = null; try { const r = await sb.rest('/profiles?id=eq.' + x.uid + '&select=name,email,phone,role,avatar,super_user,gender,member_since,created_at'); p = r && r[0]; } catch (e) {}
@@ -3647,32 +3599,28 @@ function mailDone(title, body) {
   const app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${title}</div><p class="mut" style="margin:0">${body}</p>${app ? '' : '<p class="mut sm" style="margin:0"><b style="color:var(--ink)">Using the Home Screen app?</b> Close this page and open BetterMe from your Home Screen. Your new email will already be there.</p>'}<button class="btn" type="button" data-act="close">${app ? 'Done' : 'OK'}</button></div>`);
 }
-function signinSheet(em) {
-  openSheet(`<form id="signin" class="stack" novalidate><div class="hd" style="font-size:22px;padding-right:44px">${em ? 'Welcome to BetterMe' : 'Sign in'}</div><label class="f" for="si-email">Email<input id="si-email" name="email" type="email" autocomplete="email" inputmode="email" value="${esc(em || '')}" required></label><button class="btn" type="submit">${em ? 'Send me a code' : 'Email me a code'}</button><p class="mut sm" style="margin:0">We email you a 6-digit code. No password needed.</p></form>`);
+/* after signing in on the homepage (?app=resume), or when this browser holds a sign-in it has not opened yet */
+async function resume(buy, code) {
+  S.me = null; OUT = 'wait';
+  try { ui.pendingSignup = JSON.parse(sessionStorage.getItem('betterme-signup') || 'null'); } catch (e) {}   /* name and phone from the create account pop-up */
+  try { await sb.token(); }
+  catch (e) { if (/^Can't reach/.test(e.message)) { OUT = 'retry'; return render(); } sb.out(); return goHome('?app=signin'); }
+  try { await finishLogin(sb.sess().email); } catch (e) { if (!S.me) { sb.out(); return goHome('?app=signin'); } }
+  OUT = ''; try { sessionStorage.removeItem('betterme-signup'); } catch (e) {}
+  if (!['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) return;
+  setTimeout(() => { const m = me(); const go = () => { checkoutSheet(buy); const c = document.getElementById('co-promo'); if (c && code) c.value = code; }; if (m && m.role === 'client' && !needSign(go)) go(); }, 700);
 }
-/* welcome email link: bettermefitness.app/?email=you@x.com opens sign-in with the email filled in; the code is only sent when they tap */
-function welcomeLink() {
-  try {
-    const u = new URL(location.href), em = (u.searchParams.get('email') || '').trim().toLowerCase();
-    if (!u.searchParams.has('email')) return;
-    u.searchParams.delete('email'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    if (sb.sess() || S.me || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || em.length > 120) return;
-    if (PAY_RET && PAY_RET.paid) return paidGuestSheet(em);
-    signinSheet(em);
-  } catch (e) {}
-}
-/* from the marketing page: ?app=signin opens the sign-in sheet, ?app=join jumps to Create your account */
-function appEntry() {
-  try {
-    const u = new URL(location.href), a = u.searchParams.get('app');
-    if (a === null) return;
-    u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    if (a === 'resume') { const x = sb.sess(), buy = u.searchParams.get('buy'), code = (u.searchParams.get('promo') || '').slice(0, 20); if (buy) { u.searchParams.delete('buy'); u.searchParams.delete('promo'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
-      if (x && !S.me) finishLogin(x.email).then(() => { if (buy && ['founder', 'trial', 'dropin', 'pack8', 'pack12'].includes(buy)) setTimeout(() => { const m = me(); const go = () => { checkoutSheet(buy); const c = document.getElementById('co-promo'); if (c && code) c.value = code; }; if (m && m.role === 'client' && !needSign(go)) go(); }, 700); }).catch(() => { sb.out(); signinSheet(); }); return; }
-    if (sb.sess() || S.me) return;
-    if (a === 'signin') signinSheet();
-    else setTimeout(() => { const f = document.getElementById('signup'); if (f) { const n = document.getElementById('su-name'); if (n) n.focus({preventScroll: true}); } }, 450);
-  } catch (e) {}
+/* on opening: tidy the address, then open the account this browser is signed in to */
+function enter(linked) {
+  let u; try { u = new URL(location.href); } catch (e) { return; }
+  const q = u.searchParams, app = q.get('app'), as = q.get('as'), buy = q.get('buy'), code = (q.get('promo') || '').slice(0, 20);
+  if (['app', 'as', 'buy', 'promo', 'email'].filter(k => q.has(k)).map(k => q.delete(k)).length) history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  if (GW_TOK || OPT_TOK || LEGAL_PG || linked) return;
+  if (TESTING && ['coach', 'admin', 'u1'].includes(as)) {   /* sample logins in the beta homepage's sign-in pop-up */
+    S.me = as; ui.signAsked = false; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', 'join/'); return;
+  }
+  if (sb.sess() && (app === 'resume' || !S.me)) resume(buy, code);
+  else if (!S.me && !STAY) goHome('?app=join');   /* only if the script at the top of the file could not tell */
 }
 async function hashLogin() {
   const h = location.hash || '';
@@ -3699,38 +3647,6 @@ document.addEventListener('submit', e => {
   if (f.id === 'superlogin') {
     const pw = String(v.pw || ''); if (!pw) return toast('Enter the password.');
     sb.pwLogin(SUPER_EMAIL, pw).then(() => finishLogin(SUPER_EMAIL)).catch(err => { sb.out(); toast(/invalid|credentials/i.test(err.message) ? 'That did not work.' : err.message); });
-    return;
-  }
-  if (f.id === 'signin') {
-    const em = String(v.email || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Enter a valid email.');
-    ui.pendingSignup = null; toast('Sending your code…');
-    sb.sendCode(em, null, true).then(() => codeSheet(em), err => {
-      if (!/signups? not allowed|not found|no user|otp/i.test(err.message || '')) return toast(err.message);
-      if (ui.paidWait === em) return toast('Your account is still being set up. Wait a few seconds and tap Send me a code again.');
-      // added or imported by Kwan but never signed in: no login exists yet, so the first code creates it (a database trigger links their membership)
-      sb.isImported(em).then(yes => yes ? sb.sendCode(em, null, false).then(() => codeSheet(em), e2 => toast(e2.message)) : noAccountSheet(em), () => noAccountSheet(em));
-    });
-    return;
-  }
-  if (f.id === 'sicode') {
-    const em = String(v.email || ''), code = String(v.code || '').replace(/\D/g, '');
-    if (code.length < 6) return toast('Enter the code from your email.');
-    if (ui.verifying) return;   // a second tap or iPhone autofill submit must not reuse the one-time code
-    ui.verifying = true; const vb = f.querySelector('button[type=submit]'); if (vb) { vb.disabled = true; vb.textContent = 'Checking…'; }
-    sb.verify(em, code).then(() => finishLogin(em)).catch(err => {
-      if (isLive() && sb.sess()) return;   // already signed in, so an error here is not about the code
-      toast(/expired|invalid/i.test(err.message) ? 'That code did not work. Check it or send a new one.' : err.message);
-      const b2 = document.querySelector('#sicode button[type=submit]'); if (b2) { b2.disabled = false; b2.textContent = 'Verify'; }
-    }).finally(() => { ui.verifying = false; });
-    return;
-  }
-  if (f.id === 'signup') {
-    const name = String(v.name || '').trim(), email = String(v.email || '').trim().toLowerCase();
-    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter your name and a valid email.');
-    if (phoneDigits(v.phone).length !== 10) return toast('Enter your 10 digit phone number so Coach Kwan can reach you.');
-    const ph = fmtPhone(String(v.phone || '').trim()).slice(0, 30); ui.pendingSignup = {name, email, phone: ph}; toast('Sending your code…');
-    sb.sendCode(email, {name}).then(() => codeSheet(email, 'Welcome, ' + name.split(' ')[0] + '! We emailed a 6-digit code to'), err => toast(err.message));
     return;
   }
   if (f.id === 'promoform') {
@@ -4215,7 +4131,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261224195500';
+const APP_VERSION = '20261224211500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
@@ -4288,7 +4204,7 @@ fitApp();
 S = DB.load();
 if (!S || S.v !== 2) seed(); else ensureSchedule();
 if (!S.videos) S.videos = VIDS.map(v => ({...v}));
-hashLogin(); welcomeLink(); appEntry(); window.addEventListener('hashchange', hashLogin);
+enter(/^#super$|access_token=|message=|error=/.test(location.hash)); hashLogin(); window.addEventListener('hashchange', hashLogin);
 S.users.forEach(x => { if (x.photo && /^data:image\/svg/.test(x.photo)) delete x.photo; delete x.avatarOff; });   /* the illustrated test portrait is gone: everyone starts on the silhouette */
 S.notices.forEach(n => { if (!n.id) n.id = newId(); });
 if (!S.alertsV2) {
