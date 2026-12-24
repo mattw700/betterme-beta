@@ -3204,6 +3204,7 @@ document.addEventListener('click', e => {
       S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
       S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
     case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
+    case 'nudgenever': localStorage.setItem(NUDGE_K, JSON.stringify({...nudgeSt(), never: true})); closeSheet(); break;
     case 'setupgo': { const st = setupOf(S.me);
       S.setup = S.setup || {}; S.setup[S.me] = {...st, home: !!(st.home || isStandalone()), push: !!(st.push || pushOn(S.me)), pushSkip:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); toast('You\'re all set.'); break; }
     case 'loc': locSheet(d.l, d.c); break;
@@ -3465,6 +3466,39 @@ function noteHomeScreen() {
     rpc('note_home_screen').catch(() => localStorage.removeItem(k));
   } catch (e) {}
 }
+/* phone-browser members who have never opened the Home Screen app get a friendly "add the app" pop up.
+   The server says whether they ever did (my_home_screen); if that is not available the pop up stays away.
+   Comes back every NUDGE_DAYS days after it was shown, at most NUDGE_MAX times, or never if they tap "Don't show again". */
+const NUDGE_K = 'betterme-nudge', NUDGE_MAX = 4, NUDGE_DAYS = 3;
+const nudgeSt = () => { try { return JSON.parse(localStorage.getItem(NUDGE_K)) || {}; } catch (e) { return {}; } };
+const isPhoneBrowser = () => !isStandalone() && (isIOS() || /Android/i.test(navigator.userAgent || ''));
+function nudgeDue() {
+  const u = me(), st = nudgeSt();
+  return !!(u && u.role === 'client' && !viewingAs() && isLive() && sb.sess() && isPhoneBrowser() && setupDone(u.id) && !st.never && (st.n || 0) < NUDGE_MAX && Date.now() - (st.at || 0) >= NUDGE_DAYS * 864e5);
+}
+function nudgeSheet() {
+  const ios = isIOS();
+  const steps = ios
+    ? `<ol class="steps"><li><span class="n">1</span><span>Tap Share <span class="ki">${ico('share', 16)}</span> at the bottom of Safari</span></li><li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n">3</span><span>Open <b>BetterMe</b> from your Home Screen</span></li></ol>`
+    : `<ol class="steps"><li><span class="n">1</span><span>Open your browser menu</span></li><li><span class="n">2</span><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li><li><span class="n">3</span><span>Open <b>BetterMe</b> from your Home screen</span></li></ol>`;
+  openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>
+    <div class="hd" style="font-size:24px;text-align:center;padding:0 44px">Get the BetterMe app</div>
+    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Add it to your Home Screen to book faster and get class changes from Coach Kwan.</p>
+    <div class="card">${steps}</div>
+    <div class="stack" style="margin-top:14px"><button class="btn" data-act="close">Got it</button><button class="btn o" data-act="nudgenever" style="border:0">Don't show again</button></div>`);
+  ui.sheetKind = 'nudge';
+}
+async function installNudge() {
+  try {
+    if (ui.nudgeAsked || !nudgeDue()) return;
+    ui.nudgeAsked = true;
+    const r = await rpc('my_home_screen');
+    if (r !== false || !nudgeDue()) return;
+    if (sheet.classList.contains('on')) { ui.nudgeAsked = false; return; }
+    const st = nudgeSt(); localStorage.setItem(NUDGE_K, JSON.stringify({...st, n: (st.n || 0) + 1, at: Date.now()}));
+    nudgeSheet();
+  } catch (e) {}
+}
 async function hydrate(force) {
   const x = sb.sess(), self = superReal() || S.users.find(a => a.id === S.me);
   if (!x || !self || !self.live) return;
@@ -3475,7 +3509,7 @@ async function hydrate(force) {
     /* the sign-in account is the truth for the email (profiles.email can lag after an email change) */
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
-    noteHomeScreen();
+    noteHomeScreen(); installNudge();
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
@@ -4123,7 +4157,7 @@ function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Ve
 
 function fitEm1(){document.querySelectorAll('.em1').forEach(e=>{e.style.fontSize='';if(e.scrollWidth<=e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(f>11&&e.scrollWidth>e.clientWidth){f-=.5;e.style.fontSize=f+'px'}})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitEm1()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true});addEventListener('resize',go)}
-const APP_VERSION = '20261222083600';
+const APP_VERSION = '20261224070000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 async function checkUpdate() {
