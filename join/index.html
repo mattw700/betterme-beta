@@ -12,7 +12,7 @@ document.documentElement.style.cssText="background:#2b1318;visibility:hidden";l.
 <base href="../"><!-- the app lives in /join/ but shares logo, icons, splash, sw.js, manifest.json and version.json with the site root -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0B0B0C}#boot{position:fixed;inset:0;z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s ease}#boot img{width:min(78vw,420px,90vh);max-width:none;height:auto;display:block}#boot img{transition:opacity .25s ease}#boot.dim img{opacity:0}#boot.off{opacity:0}@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none}}.tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}
+<style>html,body{background:#0B0B0C}#boot{position:fixed;inset:0;z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s ease}#boot img{width:min(78vw,420px,90vh);max-width:none;height:auto;display:block}#boot img{transition:opacity .25s ease}#boot.dim img{opacity:0}html.booting .app{visibility:hidden}#boot.off{opacity:0}@media (prefers-reduced-motion:reduce){#boot,#boot img{transition:none}}.tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}
 </style>
 <meta name="theme-color" content="#0B0B0C">
 <link rel="preload" as="image" href="logo.png?v=3" fetchpriority="high">
@@ -108,7 +108,7 @@ button.mgrid:hover{background:#18181B}.mgrid.sel{box-shadow:inset 0 0 0 2px var(
 <script>/* Home Screen app only: the iPhone shows a picture of the logo while the app opens, and this keeps it up until the app is drawn. A browser goes straight to the app */
 (function(){try{if(!(navigator.standalone||matchMedia("(display-mode:standalone)").matches)||/[?&](v|app|legal)=/.test(location.search))return;
 var b=document.createElement("div");b.id="boot";b.setAttribute("aria-hidden","true");b.innerHTML='<img src="logo.png?v=3" width="834" height="355" alt="">';
-if(matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}document.body.appendChild(b)}catch(e){}})();</script>
+if(matchMedia("(orientation:portrait)").matches){var h=Math.max(screen.width,screen.height);if(h){b.style.bottom="auto";b.style.height=h+"px"}}document.body.appendChild(b);document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.remove("booting")},6000)}catch(e){}})();</script>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px;background:var(--bg)}
 header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:10px}
@@ -4141,7 +4141,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261225040800';
+const APP_VERSION = '20261225070000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
@@ -4246,6 +4246,6 @@ render();
 if (isLive()) hydrate(true).catch(() => {});
 }
 </script>
-<script>(function(){var b=document.getElementById("boot");if(!b)return;var done=false;function go(){if(done)return;done=true;setTimeout(function(){b.className="dim";setTimeout(function(){b.className="dim off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},280)},800)}var im=b.querySelector("img");function paint(){if(window.requestAnimationFrame){requestAnimationFrame(function(){requestAnimationFrame(go)})}else{go()}}if(im&&!im.complete){im.addEventListener("load",paint);im.addEventListener("error",paint)}else{paint()}setTimeout(go,4000)})();</script>
+<script>(function(){var b=document.getElementById("boot");if(!b)return;var done=false;function go(){if(done)return;done=true;setTimeout(function(){b.className="dim";document.documentElement.classList.remove("booting");setTimeout(function(){b.className="dim off";setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},450)},280)},800)}var im=b.querySelector("img");function paint(){if(window.requestAnimationFrame){requestAnimationFrame(function(){requestAnimationFrame(go)})}else{go()}}if(im&&!im.complete){im.addEventListener("load",paint);im.addEventListener("error",paint)}else{paint()}setTimeout(go,4000)})();</script>
 </body>
 </html>
