@@ -3,7 +3,12 @@
 Signed-in browsers go straight to the app, and so do links only the app can show (waivers, email opt-out, #super, email confirmations), with the link intact.
 ?home and links to a section of this page (like #trial) always show this page. */
 (function(){try{var l=location,q=l.search,h=l.hash,APP=/^#(super$|\/)|=/;
-function app(){var d=document.documentElement;d.style.cssText="background:#0B0B0C;visibility:hidden";l.replace("join/"+l.search+l.hash)}
+function app(){var d=document.documentElement;d.style.cssText="background:#0B0B0C;visibility:hidden";logo(d);l.replace("join/"+l.search+l.hash)}
+/* Home Screen app opening: keep the logo up on the way to the app, same size and place as #boot in join/index.html, so it does not dim between the iPhone's picture and the app */
+function logo(d){try{if(!(navigator.standalone||matchMedia("(display-mode:standalone)").matches)||/[?&](v|app|legal)=/.test(q))return;
+var b=document.createElement("div"),m=new Image(),H=matchMedia("(orientation:portrait)").matches?Math.max(screen.width,screen.height):0;b.setAttribute("aria-hidden","true");
+b.style.cssText="visibility:visible;position:fixed;left:0;right:0;top:0;"+(H?"height:"+H+"px":"bottom:0")+";z-index:99999;background:#0B0B0C;display:flex;align-items:center;justify-content:center";
+m.decoding="sync";m.alt="";m.width=834;m.height=355;m.style.cssText="width:min(78vw,420px,90vh);max-width:none;height:auto;display:block";m.src=localStorage.getItem("betterme-launch-logo")||"logo.png?v=3";b.appendChild(m);d.appendChild(b)}catch(e){}}
 addEventListener("hashchange",function(){if(APP.test(l.hash))app()});
 if(APP.test(h))return app();
 if(/[?&]home\b/.test(q)){window.BM_HOME=1;history.replaceState(null,"",l.pathname+h);return}
