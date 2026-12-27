@@ -1,1 +1,1 @@
-revoke update (avatar) on public.profiles from authenticated;
+drop function if exists public.my_home_screen();
