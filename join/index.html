@@ -3166,7 +3166,7 @@ document.addEventListener('click', e => {
       ui.clsDraft = {eid:c.id, name:c.name, date:c.date, time:c.time, cap:String(c.cap), rep:false, loc:c.loc || 'main', note:c.note || '', desc:c.desc || ''}; addSheet(); break; }
     case 'askremove': { const c = findCls(d.id); if (c) cancelSheet(c); break; }
     case 'member': memberSheet(d.u); break;
-    case 'avrm': { const u = me(); delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
+    case 'avrm': { const u = me(); if (isLive() && u.uid) { sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({avatar: null})}).then(() => { delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); }).catch(() => toast("Couldn't remove the photo. Check your connection and try again.")); break; } delete u.photo; u.avatarOff = true; DB.save(); render(); toast('Photo removed.'); break; }
     case 'editacct': editSheet(d.u); break;
     case 'addmember': addMemberSheet(); break;
     case 'refreshmail': hydrate(true).then(() => toast(ui.pendingEmail ? 'Still waiting. Confirm the link in BOTH emails.' : 'Up to date.')).catch(() => toast('Could not refresh. Check your connection.')); break;
@@ -3393,7 +3393,7 @@ async function finishLogin(email) {
   const role = p && ['coach', 'admin'].includes(p.role) ? p.role : 'client';
   const sup = !!(p && p.super_user && role === 'admin');
   const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
-  if (p && p.phone) u.phone = p.phone; if (p && p.avatar) u.photo = p.avatar; if (p) { u.gender = p.gender || ''; const sn = joinISO(p); if (sn) u.since = sn; }
+  if (p && p.phone) u.phone = p.phone; if (p) { if (p.avatar) { u.photo = p.avatar; delete u.avatarOff; } else delete u.photo; } if (p) { u.gender = p.gender || ''; const sn = joinISO(p); if (sn) u.since = sn; }
   /* a real account starts clean: nothing from the demo carries over */
   S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.anns = []; ui.camps = null; ui.camp = null; ui.campN = null; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
@@ -3571,7 +3571,7 @@ async function hydrate(force) {
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, p.avatar ? {photo: p.avatar} : {}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, {photo: p.avatar || undefined}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
       if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
@@ -4120,7 +4120,7 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'camp-aud') { campInput(e.target); return; }
   if (e.target.id === 'av-file') {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    shrinkAvatar(f).then(d => { const u = me(); if (!u) return; u.photo = d; delete u.avatarOff; DB.save(); render(); toast('Photo updated.'); }).catch(err => toast(err.message));
+    shrinkAvatar(f).then(async d => { const u = me(); if (!u) return; if (isLive() && u.uid) { try { await sb.rest('/profiles?id=eq.' + u.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({avatar: d})}); } catch (e) { throw new Error("Couldn't save the photo to your account. Check your connection and try again."); } } u.photo = d; delete u.avatarOff; DB.save(); render(); toast('Photo updated.'); }).catch(err => toast(err.message));
     e.target.value = '';
   }
   if (e.target.id === 'ann-photo') {
@@ -4162,7 +4162,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261227221828';
+const APP_VERSION = '20261227223359';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
