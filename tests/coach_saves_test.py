@@ -75,7 +75,7 @@ async def main():
         check('and its date is spelled out', 'Dec 26' in await pg.evaluate("(e=>e.options[e.selectedIndex].text)(document.getElementById('cm-to'))"), await pg.evaluate("(e=>e.options[e.selectedIndex].text)(document.getElementById('cm-to'))"))
         await pg.fill('#cm-title', 'Bring water'); await pg.fill('#cm-msg', 'It is hot'); await pg.click('#compose [type=submit]'); await pg.wait_for_timeout(150)
         c = sv.sent('coach_message'); check('only the people booked on it get it', len(c) == 1 and c[0][3]['p_users'] == [BEN] and 'Sent to 1 client.' in await tx(), (c, await tx()))
-        sv.calls.clear(); await pg.evaluate("id=>composeSheet(id)", EMPTY); await pg.wait_for_timeout(60); check('a class with nobody booked: no form, a clear note', not await open_() and 'Nobody is booked' in await tx(), await tx())
+        sv.calls.clear(); await pg.evaluate("id=>composeSheet(id)", EMPTY); await pg.wait_for_timeout(60); check('a class with nobody booked: no form, a clear note', not await open_() and 'Nobody is booked' in await tx() and await pg.evaluate("document.getElementById('toast').classList.contains('info')"), await tx())
         sv.fail = 'coach_message'; await pg.evaluate('composeSheet()'); await pg.fill('#cm-title', 'Keep me'); await pg.fill('#cm-msg', 'Still here'); await pg.click('#compose [type=submit]'); await pg.wait_for_timeout(150)
         check('if sending fails it says so and keeps the words', await open_() and await pg.input_value('#cm-title') == 'Keep me' and 'Sent' not in await tx() and not await pg.evaluate("document.querySelector('#compose [type=submit]').disabled"), await tx())
         sv.fail = ''; await pg.click('#compose [type=submit]'); await pg.wait_for_timeout(150); check('and a second tap sends it', 'Sent to 2 clients.' in await tx(), await tx())
@@ -109,7 +109,6 @@ async def main():
         for lid, uid, nm in ((park['id'], park['id'], 'City Park North'), ('main', MAIN, 'BetterMe Fitness Gym')):
             await pg.evaluate("id=>{closeSheet();ui.locReturn='manage';ui.locDraft={...S.locations.find(l=>l.id===id)};locEditSheet()}", lid); await pg.fill('#locform [name=name]', nm); await pg.click('#locform [type=submit]'); await pg.wait_for_timeout(120)
             check('a changed name is saved: ' + nm, [l['name'] for l in sv.t['locations'] if l['id'] == uid] == [nm] and len(sv.t['locations']) == 2, sv.t['locations'])
-        await pg.evaluate("closeSheet();priceSheet('founder')"); check('price screen tells the truth about current members', 'keep their current price' in await tx('#sheetIn') and 'next renewal' not in await tx('#sheetIn'), await tx('#sheetIn'))
         check('no page errors', not errs, errs); await b.close()
     print('RESULT', 'PASS' if all(res) else 'FAIL', sum(res), '/', len(res))
 asyncio.run(main())

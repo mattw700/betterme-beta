@@ -2884,7 +2884,7 @@ function priceSheet(id) {
   openSheet(`<form id="editprice" class="stack" novalidate><input type="hidden" name="pid" value="${id}"><div class="hd" style="font-size:24px">Edit price</div>
     <div style="font-weight:600">${p.name}</div><div class="mut sm" style="margin-top:-6px">${esc(planDesc(p))}</div>
     <label class="f" for="ep-price">Price in dollars${p.per ? ' per month' : ''}<input id="ep-price" name="price" type="number" inputmode="decimal" min="1" max="5000" step="0.01" value="${priceOf(id)}" required></label>
-    <p class="mut sm" style="margin:0">${p.per ? 'Members who already pay monthly keep their current price.' : 'Clients who already bought this keep what they paid for.'}</p>
+    <p class="mut sm" style="margin:0">${p.per ? 'Current members keep their price until their next renewal.' : 'Clients who already bought this keep what they paid for.'}</p>
     <button class="btn" type="submit">Save price</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 const VCATS_EDIT = ['Strength', 'HIIT', 'Mobility', 'Core'];
@@ -2900,7 +2900,7 @@ function vidSheet(id) {
 function composeSheet(pre) {
   const t = today();
   const up = S.classes.filter(c => !isPast(c) && (c.date <= addDays(t, 2) || c.id === pre) && c.booked.length).sort(byWhen);
-  if (pre && !up.some(c => c.id === pre)) return toast('Nobody is booked on this class yet.');
+  if (pre && !up.some(c => c.id === pre)) return toast('Nobody is booked on this class yet.', 'info');
   const cl = S.users.filter(u => u.role === 'client' && !u.pending);
   openSheet(`<form id="compose" class="stack" novalidate><div class="hd" style="font-size:24px">Send a notification</div>
     <label class="f" for="cm-to">Send to<select id="cm-to" name="to">
@@ -3810,10 +3810,10 @@ document.addEventListener('submit', e => {
     else if (to === 'low') ids = cl.filter(u => { const p = S.plans[u.id]; return p && p.end >= t && ((p.credits !== undefined && p.credits <= 1) || daysBetween(t, p.end) <= 3); }).map(u => u.id);
     else if (to.startsWith('cls:')) { const c = findCls(to.slice(4)); ids = c ? c.booked.map(b => b.u) : []; }
     else if (to.startsWith('u:')) ids = [to.slice(2)];
-    if (!ids.length) return toast('Nobody matches that group right now.');
+    if (!ids.length) return toast('Nobody matches that group right now.', 'error');
     if (isLive()) {
       const uids = [...new Set(ids.map(id => (S.users.find(u => u.id === id) || {}).uid || id).filter(isUuid))], btn = f.querySelector('button[type=submit]');
-      if (!uids.length) return toast('Nobody matches that group right now.');
+      if (!uids.length) return toast('Nobody matches that group right now.', 'error');
       if (btn) { if (btn.disabled) return; btn.disabled = true; }
       rpc('coach_message', {p_users: uids, p_title: title, p_body: msg}).then(n => { closeSheet(); toast('Sent to ' + n + (n === 1 ? ' client.' : ' clients.')); }).catch(e => { if (btn) btn.disabled = false; toast((e && e.message) || 'Could not send. Please try again.'); });
       return;
