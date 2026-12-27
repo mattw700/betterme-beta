@@ -47,8 +47,7 @@ async def main():
       else: check(f'{tag} alerts: phone still says All caught up',('All caught up' in txt),txt[:120])
       # 4 Schedule
       await go(pg,'schedule'); txt=await pg.evaluate("document.getElementById('main').innerText")
-      has='Weekly plus extras' in txt
-      check(f'{tag} schedule: subtitle '+('removed' if desk else 'kept on phone'),(not has) if desk else has)
+      check(f'{tag} schedule: no subtitle','weekly' not in txt.lower().split('schedule')[0] and 'plus extras' not in txt,txt[:80])
       # 7 Workouts
       await go(pg,'kvideos'); txt=await pg.evaluate("document.getElementById('main').innerText")
       has=' posted' in txt.split('Add a workout video')[0]
@@ -83,7 +82,7 @@ async def main():
     # webmaster desktop: same cleanup on Schedule and Workouts
     for (w,h) in ((1280,720),(1440,900)):
       ctx,pg=await page(w,h,'admin')
-      for tab,bad in (('schedule','Weekly plus extras'),('kvideos',' posted')):
+      for tab,bad in (('schedule','plus extras'),('kvideos',' posted')):
         await go(pg,tab); txt=await pg.evaluate("document.getElementById('main').innerText")
         txt=txt.split('Add a workout video')[0] if tab=='kvideos' else txt
         check(f'{w}x{h} webmaster {tab}: wording removed on desktop',bad not in txt,txt[:100])

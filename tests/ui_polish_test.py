@@ -8,7 +8,7 @@ JS="""()=>{const R=e=>e&&e.getBoundingClientRect(),lines=e=>{const g=document.cr
 const q=s=>document.querySelector('#app '+s),o={wide:document.documentElement.scrollWidth<=innerWidth};
 const ld=q('.lockdate');if(ld){o.dateOneLine=R(ld).height<parseFloat(getComputedStyle(ld).fontSize)*1.9;o.dateOnce=(q('main')||q('')||document.querySelector('#app')).innerText.split(ld.innerText.trim()).length===2}
 const a=q('.loclinks [data-act=loc]'),b=q('.loclinks [data-act=caladd]');if(a){const x=R(a),y=R(b);o.linksApart=y.left-x.right>=12||y.top>=x.bottom}
-const ad=q('[data-act=addform]');if(ad){o.addOneLine=lines(ad)===1;const l=ad.closest('.sechd').querySelector('.lbl');o.dayOneLine=R(l).height<34;o.locs=document.querySelectorAll('#app [data-act=locs]').length===1;const k=q('[data-act=locs]');const sm=q('.titlerow small');o.subOneLine=!sm||!sm.innerText||lines(sm)===1;o.locInside=R(k).right<=innerWidth&&lines(k)===1}
+const ad=q('[data-act=addform]');if(ad){o.addOneLine=lines(ad)===1;const l=ad.closest('.sechd').querySelector('.lbl');o.dayOneLine=R(l).height<34;o.locs=document.querySelectorAll('#app [data-act=locs]').length===1;const k=q('[data-act=locs]');const sm=q('.titlerow small');o.noSub=!sm||!sm.innerText;o.locInside=R(k).right<=innerWidth&&lines(k)===1}
 const s=q('.search'),g=q('.seg');if(s&&g)o.searchGap=R(s).top-R(g).bottom>=8;return o}"""
 async def main():
   res=[]
@@ -22,7 +22,7 @@ async def main():
       await pg.route('**/join/index.html*',lambda r:r.fulfill(body=src,content_type='text/html'))
       await pg.goto('http://localhost:8773/join/index.html'); await pg.wait_for_timeout(600)
       await pg.add_style_tag(content='#boot{display:none!important}*{animation:none!important;transition:none!important}')
-      for who,tab,need in (('u1','home',('dateOneLine','dateOnce','linksApart')),('coach','schedule',('addOneLine','dayOneLine','locs','locInside','subOneLine')),('admin','schedule',()),('coach','alerts',('searchGap',))):
+      for who,tab,need in (('u1','home',('dateOneLine','dateOnce','linksApart')),('coach','schedule',('addOneLine','dayOneLine','locs','locInside','noSub')),('admin','schedule',()),('coach','alerts',('searchGap',))):
         await pg.evaluate("([w,t])=>{S.me=w;ui.tab=t;closeSheet();if(t==='schedule'){const c=S.classes.filter(c=>!isPast(c)&&dow(c.date)===3)[0];if(c)ui.day=c.date}render();scrollTo(0,0)}",[who,tab]); await pg.wait_for_timeout(200)
         o=await pg.evaluate(JS); desk=w>=1024
         for n in ('wide',)+need:

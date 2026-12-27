@@ -2147,10 +2147,10 @@ function kToday() {
   return h + '</div></div>';
 }
 function kSchedule() {
-  if (viewOnly() && ui.sview === 'member') return titleBlock(isDesk() ? '' : 'Weekly plus extras', 'Schedule') + schedSeg() + cClasses();
+  if (viewOnly() && ui.sview === 'member') return titleBlock('', 'Schedule') + schedSeg() + cClasses();
   ui.mcK = 'coach';
   const list = S.classes.filter(c => c.date === ui.day).sort(byWhen);
-  let h = titleBlock(isDesk() ? '' : 'Weekly plus extras', 'Schedule');
+  let h = titleBlock('', 'Schedule');
   if (!isDesk()) h = `<div class="titlerow">${h}<button class="btn o s addmem" data-act="locs">${ico('pin', 16)}Locations</button></div>`;
   if (viewOnly()) h += schedSeg();
   if (isDesk()) {
@@ -4146,7 +4146,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261227174253';
+const APP_VERSION = '20261227184142';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
