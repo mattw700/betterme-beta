@@ -48,7 +48,7 @@ async def main():
         ck(f'{w} {who} creed '+('on top on desktop' if desk else 'under the challenges'),o['n']==1 and (o['above'] if desk else o['below']),o)
         await pg.screenshot(path=f'{SH}/{who}_chal_{w}x{h}.png')
         await pg.evaluate("mainEl.scrollTop=1e5;scrollTo(0,1e5)"); await pg.screenshot(path=f'{SH}/{who}_chalend_{w}x{h}.png')
-      await pg.goto('http://localhost:8773/index.html?home'); await pg.wait_for_timeout(400); tx=await pg.inner_text('.trust'); ck(f'{w} homepage No contract','No contract' in tx and 'anytime' not in tx,tx); await pg.screenshot(path=f'{SH}/home_{w}x{h}.png')
+      await pg.goto('http://localhost:8773/index.html?home'); await pg.wait_for_timeout(400); tx=await pg.inner_text('.trust'); ck(f'{w} homepage No contract','No contract' in tx and 'anytime' not in tx,tx); li=await pg.eval_on_selector_all('.plan.hot li','e=>e.map(x=>x.textContent)'); ck(f'{w} No contract on the Founder card only',li.count('No contract')==1 and await pg.locator('.plan li',has_text='No contract').count()==1,li); await pg.screenshot(path=f'{SH}/home_{w}x{h}.png'); await pg.evaluate("document.getElementById('li-off').hidden=false;document.querySelector('[data-off]').textContent='25';document.querySelectorAll('[data-price=founder]').forEach(e=>e.textContent='$149.99')"); ck(f'{w} homepage no sideways scroll',await pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); await pg.locator('.plan.hot').scroll_into_view_if_needed(); await pg.screenshot(path=f'{SH}/plan_{w}x{h}.png')
       ck(f'{w} no errors',not errs,errs); await ctx.close()
     await asyncio.gather(*(one(*s) for s in SIZES[:6])); await asyncio.gather(*(one(*s) for s in SIZES[6:]))
     await b.close()
