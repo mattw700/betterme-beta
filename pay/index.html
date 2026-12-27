@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0B0B0C">
 <title>BetterMe Fitness | Payment</title>
-<link rel="icon" href="../icon-192.png">
+<link rel="icon" href="../icon-192.png?v=5">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0B0B0C;color:#fff;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
@@ -28,7 +28,7 @@ a,button{display:block;width:100%;margin-top:20px;background:#E6373C;color:#fff;
 (function(){
   var FN='https://bxgukawnchpgbauiofmc.supabase.co/functions/v1/pay-link';
   var box=document.getElementById('box'), q=new URLSearchParams(location.search), t=(location.hash.match(/[#&]t=([^&]+)/)||[])[1];
-  var APP='<a href="../join/?app=signin">Open BetterMe</a>';
+  var APP='<a href="../?app=signin">Open BetterMe</a>';
   function show(h,p,extra){box.innerHTML='<h1>'+h+'</h1><p>'+p+'</p>'+(extra||'')}
   var MSG={
     done:['You\u2019re all set','Your payment is set up. See you in class.',APP],
