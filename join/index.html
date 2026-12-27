@@ -90,6 +90,7 @@ h1,h2,h3{font-family:'Russo One',Inter,sans-serif;font-weight:400;margin:0;line-
 @media (min-width:1024px){main .card.schedpanel:has(> .li),main .card.schedpanel{display:block;padding:18px}}
 .schedcols .mpanel{top:0}
 .schedcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.mhide{display:none!important}
 .mtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}
 .mq{flex:0 1 320px;min-height:44px;box-sizing:border-box;border-radius:12px;border:1px solid #2A2A2E;background:#151517;color:#fff;padding:0 14px;font:inherit;font-size:15px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -122,6 +123,7 @@ header{background-image:linear-gradient(90deg,transparent,rgba(230,55,60,.55) 50
 .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(logo.png?v=3) center/contain no-repeat;mask:url(logo.png?v=3) center/contain no-repeat;animation:shine 1.6s .4s ease-out 1 forwards}
 @keyframes shine{to{background-position:-60% 0}}
 .creed{margin-top:12px;padding:14px 16px 14px;border-radius:20px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(230,55,60,.22),rgba(230,55,60,0) 60%),#120C0D;border:1px solid var(--red);box-shadow:0 0 16px rgba(230,55,60,.28),inset 0 0 18px rgba(230,55,60,.1)}
+.stack+.creed,.card+.creed{margin-top:28px}
 .creed h2{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#FF4D52;text-shadow:0 0 10px rgba(230,55,60,.9),0 0 2px rgba(255,90,90,.9);margin:0 0 8px}
 .creed p{margin:0;font-family:'Russo One',Inter,sans-serif;font-size:14px;line-height:1.4;font-weight:400;letter-spacing:.02em;color:#fff;text-wrap:balance;text-shadow:0 0 10px rgba(230,55,60,.85),0 0 2px rgba(230,55,60,.9)}
 .creed .div{width:5px;height:5px;margin:6px auto;background:var(--red);transform:rotate(45deg);box-shadow:0 0 6px rgba(230,55,60,.9)}
@@ -693,7 +695,7 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
 .cols.shopcols>div{display:flex;flex-direction:column;min-width:0}
 .cols.shopcols>div>.lbl.sec{margin:0 0 12px!important}
 .cols.shopcols .memcard{flex:1;gap:12px}
-.cols.shopcols .memcard>.btn,.cols.shopcols .memcard>button{margin-top:auto}
+.cols.shopcols .memcard>.memnote,.cols.shopcols .memcard>.btn,.cols.shopcols .memcard>button{margin-top:auto}
 .cols.shopcols .pkstack{flex:1;gap:12px}
 .cols.shopcols .pkstack>.cls{flex:1}
 }
@@ -1010,7 +1012,7 @@ function refundCredit(u) { const p = S.plans[u]; if (!p) return; if (p.credits !
 const isDue = u => { const p = S.plans[u]; return !!(p && p.man && p.end < today()); };
 /* a membership Kwan set up by hand (no recurring payment yet): the member is asked to set up payment from 5 days before its end date, or from first sign-in (pf) when Kwan set it up before they signed in */
 const payNear = u => { const p = S.plans[u]; return !!(p && p.man && p.end >= today() && (p.pf ? p.pf <= today() : p.end <= addDays(today(), 5))); };
-const dueMsg = 'Setup payment for membership to keep booking. Open the Shop and tap Join.';
+const dueMsg = 'Setup payment for membership to keep booking. Open the Shop and tap Set up payment.';
 /* shared credits: a member with no credits of their own draws from the member Kwan linked them to */
 function sharedOwner(u, c) { const x = (S.shares || []).find(h => { const p = S.plans[h.owner]; return h.friend === u && p && p.credits > 0 && p.end >= c.date && p.start <= c.date && p.id !== 'founder' && p.id !== 'trial'; }); return x ? x.owner : null; }
 function cover(u, c) {
@@ -1326,11 +1328,14 @@ function cClasses() {
   return h;
 }
 const onTrial = u => { const p = S.plans[u]; return !!p && p.id === 'trial' && p.end >= today(); };
+/* The Founder card in the Shop. 'mine': paid monthly, so there is nothing to buy (checkout would refuse it). 'setup': Kwan set the membership up and the card isn't added yet. '': everyone else */
+const founderState = u => { const x = S.users.find(a => a.id === u), p = S.plans[u]; if (!x || x.role !== 'client' || !p || p.id !== 'founder') return ''; return p.man ? 'setup' : p.end >= today() ? 'mine' : ''; };
 function cShop() {
   let h = titleBlock('Memberships and class packages', 'Shop') + voNote('Buying is');
   h += '<div class="cols shopcols"><div><div class="lbl sec">Membership</div>';
   const f = PLANS[0];
-  h += `<div class="card stack memcard" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">Best value</span><div class="hd" style="font-size:26px">${f.name}</div>${(() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}<div class="mut sm">${f.desc}</div>${founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${viewOnly() ? voBtn('Join', '') : '<button class="btn" data-act="checkout" data-p="founder">Join</button>'}</div>`;
+  const fs = founderState(S.me), fp = S.plans[S.me];
+  h += `<div class="card stack memcard" style="border-color:var(--red)"><span class="pill" style="align-self:flex-start">${fs ? 'Your plan' : 'Best value'}</span><div class="hd" style="font-size:26px">${f.name}</div>${fs === 'mine' ? `<div class="mut">Renews <b style="color:var(--ink);white-space:nowrap">${fmtDate(addDays(fp.end, 1))}</b></div>` : (() => { const x = me() && me().role === 'client' ? discOf(S.me) : null, np = x ? founderPriceFor(S.me) : priceOf('founder'); return np < priceOf('founder') ? `<div class="row" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(np)}</span><span class="mut sm">${f.per}</span><s class="mut">${money(priceOf('founder'))}</s></div><div class="sm discln" style="margin-top:-4px"><b>Coach discount: ${discLabel(x)}</b> <span class="mut">${x.until === NEVER ? '' : discUntil(x) + ', then ' + money(priceOf('founder')) + f.per}</span></div>` : `<div class="row" style="align-items:baseline;gap:6px;flex-wrap:wrap"><span class="hd" style="font-size:40px">${money(priceOf('founder'))}</span><span class="mut sm">${f.per}</span></div>`; })()}${fs === 'setup' ? `<div class="sm" style="color:var(--ink)">${fp.end < addDays(today(), 3) ? 'Set up your payment to keep booking.' : 'Your first charge is ' + fmtDate(fp.end) + '. Nothing is charged before then.'}</div>` : ''}<div class="mut sm">${f.desc}</div>${!fs && founderSave() ? `<div class="founderoff"><b>Up to ${founderSave()}% off</b><span class="sm mut">Per class vs. the ${money(priceOf('dropin'))} drop-in if you train every weekday. Pays for itself in ${founderBreakEven()} classes.</span></div>` : ''}<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} 1 free guest pass every month</div>${founderOff() ? `<div class="mut sm" style="color:var(--ink)">${ico('check', 16)} ${founderOff()}% off every challenge entry</div>` : ''}${fs === 'mine' ? '<div class="mut sm memnote">To change or cancel your membership, contact Coach Kwan.</div>' : viewOnly() ? voBtn(fs ? 'Set up payment' : 'Join', '') : `<button class="btn" data-act="checkout" data-p="founder">${fs ? 'Set up payment' : 'Join'}</button>`}</div>`;
   h += '</div><div><div class="lbl sec">Packages</div><div class="stack pkstack">';
   h += PLANS.slice(1).map(p => { const on = p.id === 'trial' && onTrial(S.me), used = p.id === 'trial' && !on && R('trialOnce') && hadTrial(S.me), off = on || used, pc = SHOW_PKG_PERCENT && p.credits > 1 ? packOff(p) : 0;
     return `<div class="cls pk"${off ? ' style="opacity:.45"' : ''}><div class="sp"><div class="pkname"><span style="font-weight:600">${p.name}</span>${pc ? `<span class="offred">${pc}% off</span>` : ''}</div><div class="mut sm">${on ? 'You\'re on this trial until ' + fmtDate(S.plans[S.me].end) : used ? 'You\'ve already used your intro trial' : esc(shopDesc(p))}</div></div><div class="pkbuy"><div class="hd" style="font-size:22px;white-space:nowrap">${money(priceOf(p.id))}</div>${off ? `<button class="btn o s" disabled aria-disabled="true">${on ? 'Active' : 'Used'}</button>` : viewOnly() ? voBtn('Buy', 'o s') : `<button class="btn o s" data-act="checkout" data-p="${p.id}" style="border-color:var(--red);color:var(--red)">Buy</button>`}</div></div>`; }).join('');
@@ -1597,14 +1602,14 @@ const CREED = [
 const creed = () => `<section class="creed" aria-label="Better Me Creed"><h2>Better Me Creed</h2>${CREED.map(l => `<p>${l}</p>`).join('<div class="div" aria-hidden="true"></div>')}</section>`;
 function kChallenges() {
   const coach = me().role === 'coach', list = (S.challenges || []).slice().sort((a, b) => a.start.localeCompare(b.start));
-  let h = creed() + titleBlock(coach ? 'Post and run challenges for members' : 'Compete, push and win with Coach Kwan', 'Challenges') + voNote('Joining, logging and commenting are');
+  let h = (isDesk() ? creed() : '') + titleBlock(coach ? 'Post and run challenges for members' : 'Compete, push and win with Coach Kwan', 'Challenges') + voNote('Joining, logging and commenting are');
   if (coach) h += `<button class="btn full" data-act="chnew">${ico('trophy', 20)}Post a challenge</button>`;
   for (const [st, label] of [['active', 'Live now'], ['upcoming', 'Coming up'], ['past', 'Past']]) {
     let l = list.filter(ch => chStatus(ch) === st); if (st === 'past') l = l.reverse().slice(0, 5);
     if (l.length) h += `<div class="lbl sec">${label}</div><div class="stack">` + l.map(chCard).join('') + '</div>';
   }
   if (!list.length) h += `<div class="card empty" style="margin-top:14px">${coach ? 'No challenges yet. Post one to get members moving.' : 'No challenges right now. Check back soon.'}</div>`;
-  return h;
+  return h + (isDesk() ? '' : creed());
 }
 const CM_MAX = 300, CM_PAGE = 8, CM_STEP = 10;
 const cmLikes = c => Object.keys(c.likes || {}).length;
@@ -2201,6 +2206,13 @@ function mrowDesk(u, cat) {
   const wv = u.pending ? '<span class="mut">Not signed in</span>' : signed(u.id) ? '<span style="color:var(--good)">Signed ✓</span>' : '<span class="warn">Not signed</span>';
   return `<button class="mgrid${u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" data-q="${esc((u.name + ' ' + plan).toLowerCase())}"><span class="mn">${esc(u.name)}</span><span class="mpl">${esc(plan)}</span><span class="mcr">${cr !== '—' ? cr : ex}</span><span class="mwv">${wv}</span><span class="pill ${k}">${st}</span></button>`;
 }
+/* hides the rows that don't match what is typed in the member search, and says so when nobody is left */
+function memFind() {
+  const none = document.getElementById('mnone'); if (!none) return;
+  const q = (ui.mqq || '').trim().toLowerCase(); let n = 0;
+  document.querySelectorAll('#main [data-act=member][data-q]').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.classList.toggle('mhide', !ok); if (ok) n++; });
+  none.hidden = n > 0; none.textContent = q ? 'Nobody matches "' + ui.mqq.trim() + '"' + (ui.mf && ui.mf !== 'all' ? ' in this filter.' : '.') : 'Nobody here right now.';
+}
 function kMembers() {
   const cl = S.users.filter(u => u.role === 'client').sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, {sensitivity:'base', numeric:true})), dk = isDesk();
   if (dk && !cl.some(u => u.id === ui.mem)) ui.mem = cl.length ? cl[0].id : null;
@@ -2211,11 +2223,12 @@ function kMembers() {
   const mfs = {all:['All', () => true], due:['Payment due', u => mcat(u) === 'due'], low:['Low credits', u => mcat(u) === 'low'], nw:['No waiver', mnw]};
   if (!mfs[ui.mf]) ui.mf = 'all';
   const mf = mfs[ui.mf][1];
-  if (dk && cl.length) h += '<div class="mtools"><input type="search" id="mq" class="mq" placeholder="Search members" aria-label="Search members" autocomplete="off"><div class="mchips">' + Object.keys(mfs).map(k => `<button class="mchip${ui.mf === k ? ' on' : ''}" data-act="mfilter" data-k="${k}">${mfs[k][0]} <b>${cl.filter(mfs[k][1]).length}</b></button>`).join('') + '</div></div>';
+  if (cl.length) h += dk ? `<div class="mtools"><input type="search" id="mq" class="mq" placeholder="Search members" aria-label="Search members" value="${esc(ui.mqq || '')}" autocomplete="off"><div class="mchips">` + Object.keys(mfs).map(k => `<button class="mchip${ui.mf === k ? ' on' : ''}" data-act="mfilter" data-k="${k}">${mfs[k][0]} <b>${cl.filter(mfs[k][1]).length}</b></button>`).join('') + '</div></div>'
+    : `<label class="search" for="mq">${ico('search', 18)}<input id="mq" type="search" placeholder="Search members" aria-label="Search members" value="${esc(ui.mqq || '')}" autocomplete="off" enterkeyhint="search"></label><div class="days" id="mchips" role="group" aria-label="Filter members" style="margin:12px 0">` + Object.keys(mfs).map(k => `<button class="chip" data-act="mfilter" data-k="${k}" aria-pressed="${ui.mf === k}">${mfs[k][0]} ${cl.filter(mfs[k][1]).length}</button>`).join('') + '</div>';
   if (S.me === 'coach' && dues.length) h += `<div class="card" style="border-color:var(--red);margin-bottom:12px" role="status"><div style="font-weight:600;color:var(--red)">${dues.length} ${dues.length === 1 ? 'member needs' : 'members need'} to pay</div><div class="mut sm">${dues.map(u => esc(u.name)).join(' and ')} can't book until paid. Tap a name below to call or message.</div></div>`;
   if (dk && cl.length) h += '<div class="memcols"><div>';
   h += cl.length ? `<div class="card${dk ? ' mtable' : ''}" style="padding:4px ${dk ? 6 : 16}px">${dk ? '<div class="mgrid mhead" aria-hidden="true"><span>Member</span><span>Plan</span><span>Credits / renews</span><span>Waiver</span><span>Status</span></div>' : ''}` + cl.filter(mf).map(u => { if (dk) return mrowDesk(u, mcat(u)); const [line0, k0] = memberLine(u); const line = u.pending ? (u.memDue ? 'Founder · payment due' : u.memThrough ? 'Founder · through ' + fmtDate(u.memThrough) : u.founder ? 'Founder · renews ' + parse(renewOf(u.since)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No Active Membership') : line0, k = u.pending ? 'g' : k0; const p = S.plans[u.id]; const st = u.pending ? (u.src === 'added' ? 'Added' : 'Imported') : isDue(u.id) ? 'Payment due' : !p || p.end < today() ? 'None' : p.credits !== undefined && p.credits <= 1 ? 'Low' : 'Active';
-    return `<button class="li${dk ? ' mrow' : ''}${dk && u.id === ui.mem ? ' sel' : ''}" data-act="member" data-u="${esc(u.id)}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">' + (u.src === 'added' ? 'Added' : 'Imported') + ' · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending ? '' : signed(u.id) ? '<div class="sm" style="color:var(--good)">Waiver signed ✓</div>' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '</div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
+    return `<button class="li" data-act="member" data-u="${esc(u.id)}" data-q="${esc((u.name + ' ' + line).toLowerCase())}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer">${avi(u, 38)}<div class="sp"><div style="font-weight:600">${esc(u.name)}</div><div class="mut sm">${esc(line)}</div>${u.pending ? '<div class="mut sm">' + (u.src === 'added' ? 'Added' : 'Imported') + ' · not signed in yet</div>' : ''}${S.me === 'coach' && discOf(u.id) ? (x => `<div class="sm" style="color:var(--red);font-weight:600">${discLabel(x)}${x.until === NEVER ? '' : ' to ' + parse(x.until).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>`)(discOf(u.id)) : ''}${u.pending ? '' : signed(u.id) ? '<div class="sm" style="color:var(--good)">Waiver signed ✓</div>' : '<div class="sm warn">Waiver not signed</div>'}</div><span class="pill ${k}">${st}</span></button>`; }).join('') + '<div class="mut sm" id="mnone" style="text-align:center;padding:22px 12px" hidden></div></div>' : '<div class="card mut sm" style="text-align:center;padding:22px 16px">No clients yet. They show up here when they create an account.</div>';
   const uns = cl.filter(u => !u.pending && !signed(u.id)).length;
   if (dk && cl.length) h += '</div><aside class="card mpanel" aria-label="Member details">' + memberHTML(ui.mem, true) + '</aside></div>';
   return h + `<p class="mut sm" style="margin-top:14px">${cl.length ? 'Tap a client to ' + (S.me === 'coach' ? 'change their plan or add classes' : 'see their plan and bookings') + '.' : ''}${uns ? ' ' + uns + (uns === 1 ? ' client hasn\'t' : ' clients haven\'t') + ' signed the waiver yet; they sign before their first booking.' : ''}</p>${IMPORT_UI ? `<button class="btn o full" data-act="import" style="margin-top:4px">${ico('upload', 18)}Import clients from Vagaro</button>` : ''}`;
@@ -3028,7 +3041,9 @@ function render0() {
   hdr.innerHTML = `<span class="logo"><img src="logo.png?v=3" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
+  const fa = document.activeElement, typing = fa && fa.id === 'mq' ? fa.selectionStart : null;
   mainEl.innerHTML = (SHOW_BETA ? '<div class="betabar"><b data-act="diag">BETA</b><span>Preview only. Sample data and pretend payments.</span></div>' : '') + VIEWS[ui.tab]();
+  if (ui.tab === 'members') { memFind(); const m = typing !== null && document.getElementById('mq'); if (m) { m.focus({preventScroll: true}); try { m.setSelectionRange(typing, typing); } catch (e) {} } }
   upgradeThumbs(); fitMail();
   if (ui.stripX != null) { const x = ui.stripX; ui.stripX = null; document.querySelectorAll('.days').forEach(el => { if (el.querySelector('.day')) el.scrollLeft = x; }); }
   if (ui.stripJump) { ui.stripJump = false; document.querySelectorAll('.days').forEach(el => { const b = el.querySelector('.day[aria-pressed=true]'); if (b) el.scrollLeft += b.getBoundingClientRect().left - el.getBoundingClientRect().left; }); }
@@ -3100,7 +3115,7 @@ document.addEventListener('click', e => {
     case 'setuprestore': { let o; try { o = JSON.parse(document.getElementById('setupin').value); } catch (e) {} if (!o || o.app !== 'betterme-setup') { toast("That isn't a saved setup"); break; } SETUP_KEYS.forEach(k => { if (o[k] !== undefined) S[k] = o[k]; }); DB.save(); closeSheet(); render(); toast('Setup restored'); break; }
     case 'sview': ui.sview = d.v === 'member' ? 'member' : 'manage'; render(); break;
     case 'kview': ui.kview = d.v === 'money' ? 'money' : 'profile'; render(); mainEl.scrollTop = 0; break;
-    case 'tab': ui.tab = d.t; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
+    case 'tab': ui.tab = d.t; ui.mqq = ''; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
     case 'mctog': ui.calOpen = !ui.calOpen; ui.stripJump = true; render(); break;
@@ -3136,7 +3151,7 @@ document.addEventListener('click', e => {
     case 'pref': { if (d.k === 'weeklymail') { if (me().role !== 'coach') break; const on = R('weeklyEmail') === false; S.rules = Object.assign({}, S.rules, {weeklyEmail: on}); if (isLive()) liveW('/business_settings?id=eq.1', 'PATCH', {rules: S.rules, updated_at: new Date().toISOString()}); DB.save(); el.setAttribute('aria-checked', on); toast(on ? 'Weekly summary email on.' : 'Weekly summary email off.'); break; } if (d.k === 'push' && !pushOn(S.me)) { pushSheet(); break; } const p = S.prefs[S.me] = S.prefs[S.me] || {}; const k = d.k; p[k] = !pref(S.me, k); if (['remind', 'confirm', 'checkin', 'low', 'renew'].includes(k) && isLive()) rpc('set_notice_pref', {p_key: k, p_on: p[k]}).catch(() => toast('Could not save that setting.')); DB.save(); el.setAttribute('aria-checked', p[k]); break; }
     case 'billall': ui.billAll = !ui.billAll; render(); break;
     case 'wk': { const k = (ui.wk || 0) + (+d.d || 0); if (k < 0) { ui.wk = 0; ui.wd = 0; } else ui.wk = k; render(); break; }
-    case 'mfilter': ui.mf = d.k; render(); break;
+    case 'mfilter': { const c0 = document.getElementById('mchips'), x = c0 ? c0.scrollLeft : 0; ui.mf = d.k; render(); const c1 = document.getElementById('mchips'); if (c1) c1.scrollLeft = x; break; }
     case 'stdpick': { const x = (S.std || [])[+d.i], f = document.getElementById('addcls'); if (!x || !f) break;
       f.querySelectorAll('.stdc').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.stdbox').innerHTML = on ? ico('check', 14) : ''; });
       f.elements.name.value = x.name; f.elements.desc.value = x.desc || ''; if (f.elements.cap) f.elements.cap.value = String(x.cap || 40); break; }
@@ -4074,7 +4089,7 @@ function endSwipe(e) {
 document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
-  if (e.target && e.target.id === 'mq') { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('.mgrid[data-q]').forEach(r => { r.style.display = !q || r.dataset.q.includes(q) ? '' : 'none'; }); return; }
+  if (e.target && e.target.id === 'mq') { ui.mqq = e.target.value; memFind(); return; }
   if (e.target.form && e.target.form.id === 'annform') annPrev();
   if (e.target.form && e.target.form.id === 'campform' && e.target.type !== 'file') campInput(e.target);
   if (e.target.id === 'cm-text') { const ct = document.getElementById('cm-count'); if (ct) ct.textContent = e.target.value.length + '/' + CM_MAX; }
@@ -4146,7 +4161,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261227184142';
+const APP_VERSION = '20261227205007';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
