@@ -140,6 +140,7 @@ header{background-image:linear-gradient(90deg,transparent,rgba(230,55,60,.55) 50
 .ann .annm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0B0B0C}
 .ann .annm:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .ann .annm .zm{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:16px;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;pointer-events:none}
+@media (max-height:420px) and (orientation:landscape){#sheet .in:has(.remsteps){padding-top:8px}#sheet .in:has(.remsteps) .grab{margin-bottom:6px}.remsteps{padding:8px 14px}.remsteps .steps{gap:4px}.remsteps .steps .n{width:26px;height:26px}}
 /* welcome tour: full screen on phones, a centred card on tablets and computers */
 .tour{position:fixed;inset:0;z-index:6;background:var(--bg);display:flex;justify-content:center;align-items:center}
 .tour .box{position:relative;width:100%;height:100%;max-width:560px;display:flex;flex-direction:column;padding:calc(60px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(20px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
@@ -149,12 +150,13 @@ header{background-image:linear-gradient(90deg,transparent,rgba(230,55,60,.55) 50
 .tour .track::-webkit-scrollbar{display:none}.tour .track:focus{outline:none}
 .tour .pg{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;scrollbar-width:none;padding:28px 24px 12px;text-align:center}
 .tour .big{width:104px;height:104px;margin:0 auto;border-radius:30px;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 0 30px rgba(230,55,60,.5)}
-.tour h2{margin:26px 0 8px;font-size:29px;line-height:1.15}.tour .tx{margin:0;color:var(--mut);font-size:16.5px;text-wrap:pretty}.tour .tx b{color:var(--ink);font-weight:600}
+.tour h2{text-wrap:balance;margin:26px 0 8px;font-size:29px;line-height:1.15}.tour .tx{margin:0;color:var(--mut);font-size:16.5px;text-wrap:pretty}.tour .tx b{color:var(--ink);font-weight:600}
 .tour .rows{display:grid;gap:10px;margin-top:20px;text-align:left}
 .tour .rw{display:flex;align-items:center;gap:12px;min-height:66px;box-sizing:border-box;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
-.tour .rw>div{flex:1;min-width:0}.tour .rw b{display:block;font-weight:600}.tour .rw .sm{display:block;line-height:1.4;text-wrap:balance}
+.tour .rw>div{flex:1;min-width:0}.tour .rw b{font-weight:600}.tour .rw>div>b{display:block}.tour .rw .sm{display:block;line-height:1.4;text-wrap:balance}
 .tour .ex{display:block;margin-bottom:-2px;font-size:14px;color:var(--mut)}
 .tour .pill2{flex:none;padding:8px 16px;border-radius:12px;background:var(--btn);font-weight:600;font-size:15px;box-shadow:0 0 0 2px var(--red),0 0 16px rgba(230,55,60,.6)}
+.tour .st{padding:14px}.tour .st .steps{width:100%;gap:12px}.tour .steps .ki svg{vertical-align:-3px}.tour .rows .btn{width:100%;min-height:50px;font-size:16px}.tour .err{margin:0;font-size:14px;text-align:center;color:#ff8a8e}.tour .err:empty{display:none}.tour .ok{border-color:#1F8F4E}.tour .ok .cico{color:var(--good);background:rgba(76,195,138,.14);border-color:rgba(76,195,138,.4)}.tour .dots[hidden]{display:none}
 .tour .ft{flex:none;padding:14px 24px 0}.tour .ft .btn{width:100%;min-height:50px;font-size:16px}
 .tour .dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px}.tour .dots i{width:8px;height:8px;border-radius:4px;background:#3A3A3F;transition:width .2s}.tour .dots i.on{width:24px;background:var(--red)}
 @media (max-height:700px){.tour .box{padding-top:calc(48px + env(safe-area-inset-top,0px))}.tour .pg{padding-top:20px}.tour .big{width:76px;height:76px;border-radius:22px}.tour .big svg{width:38px;height:38px}.tour h2{margin-top:18px;font-size:25px}.tour .rows{margin-top:14px;gap:8px}.tour .rw{min-height:58px;padding:6px 12px}}
@@ -2658,7 +2660,7 @@ function legalPage() {
 
 /* ---------- sheets ---------- */
 const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
-const sheetLocked = () => ui.sheetKind === 'setup' || ui.sheetKind === 'sign';
+const sheetLocked = () => ui.sheetKind === 'sign';
 function openSheet(html, opts) {
   /* Every pop up gets the red X, unless it brings its own or can't be dismissed (the first-login setup). */
   const auto = !(opts && opts.noX) && !/class="xbtn"/.test(html);
@@ -2997,73 +2999,84 @@ function pushSheet() {
     <div class="stack" style="margin-top:14px"><button class="btn" data-act="pushon">${ico('bell', 18)}Turn on notifications</button><button class="btn o" data-act="pushskip" style="border:0">Maybe later</button></div>
     ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0">Beta: turning this on is simulated. The full version asks your phone for permission.</p>'}`);
 }
-/* ---------- first-login setup: add to Home Screen + turn on notifications (required once) ---------- */
+/* ---------- welcome tour: how the app works, then adding it to the Home Screen and turning on notifications ----------
+   Someone who just signed their first waiver on this device gets every page. Everyone else on a phone or tablet that isn't set up yet
+   (an existing member's new phone, or the Home Screen app's first opening) gets only the setup pages they still need. */
 const setupOf = u => (S.setup && S.setup[u]) || {};
 const setupDone = u => !!setupOf(u).done;
-function setupSheet() {
-  const u = S.me, st = setupOf(u), ios = isIOS(), inTab = !isStandalone(), home = !!st.home || isStandalone(), push = !!st.push || pushOn(u), pushDone = push || !!st.pushSkip;
-  const badge = (n, ok) => `<span class="nb" style="${ok ? 'background:#1F8F4E;box-shadow:0 0 10px rgba(31,143,78,.5)' : ''}">${ok ? ico('check', 18) : n}</span>`;
-  const how = ios
-    ? `<ol class="steps"><li><span class="n s">a</span><span>Open in Safari, tap Share <span class="ki">${ico('share', 16)}</span></span></li><li><span class="n s">b</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n s">c</span><span>Open BetterMe from your Home Screen</span></li></ol>`
-    : `<ol class="steps"><li><span class="n s">a</span><span>Open your browser menu</span></li><li><span class="n s">b</span><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
-  openSheet(`<div class="hd" style="font-size:26px;text-align:center">Set up your app</div>
-    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Two quick steps so you never miss a class.</p>
-    <div class="card stack" style="gap:12px"><div class="row" style="gap:12px">${badge(1, home)}<div class="hd" style="font-size:19px">Add to your Home Screen</div></div>
-      ${home ? '<div class="mut sm">Done. BetterMe is on your Home Screen.</div>' : how + '<button class="btn o" data-act="setuphome">I added it</button>'}</div>
-    <div class="card stack" style="gap:12px;margin-top:12px"><div class="row" style="gap:12px">${badge(2, push)}<div class="hd" style="font-size:19px">Turn on notifications</div></div>
-      ${push ? '<div class="mut sm">Done. You\'ll get class changes and messages from Coach Kwan.</div>' : (ios && inTab ? '<div class="mut sm">Notifications only work in the Home Screen app. Open <b>BetterMe</b> from your Home Screen icon to turn them on.</div>' : '<div class="mut sm">Tap the button, then tap <b>Allow</b> when your phone asks.</div><button class="btn o" data-act="setuppush">' + ico('bell', 18) + 'Turn on notifications</button>')}</div>
-    <button class="btn full" data-act="setupgo" style="margin-top:16px">${home && push ? 'Continue' : 'Continue for now'}</button>
-    ${home && push ? '' : '<p class="mut sm" style="text-align:center;margin:8px 0 0">You can set this up any time from Profile.</p>'}
-    ${livePush() ? '' : '<p class="mut sm" style="margin:8px 0 0;text-align:center">Beta: notifications are simulated. The full version asks your phone for permission.</p>'}`, {noX:true});
-  ui.sheetKind = 'setup';
-}
-/* ---------- welcome tour: once per device, for members who signed the waiver in the last 7 days, after the setup pop up (computers have no setup) ---------- */
+const setSetup = o => { S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), ...o}; };
+const isTouchDev = () => isIOS() || /Android/i.test(navigator.userAgent || '') || !isDesk();
+/* the steps for adding the app; also used by the reminder pop up */
+const homeSteps = more => (isIOS()
+  ? [`In Safari, tap <b>Share</b> <span class="ki">${ico('share', 16)}</span>. If you don't see it, tap <b>•••</b> first`, `Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span>`, 'Open <b>BetterMe</b> from your Home Screen and sign in']
+  : ['Open your browser menu', 'Tap <b>Add to Home screen</b> or <b>Install app</b>', 'Open <b>BetterMe</b> from your Home screen']).concat(more || []);
+const stepList = a => '<ol class="steps">' + a.map((t, i) => `<li><span class="n">${i + 1}</span><span>${t}</span></li>`).join('') + '</ol>';
 /* what to bring: Coach Kwan still has to confirm this list */
 const TOUR_BRING = [['bottle', 'Water bottle'], ['towel', 'Towel'], ['shirt', 'Workout clothes and sneakers']];
-const TOUR_DAYS = 7;
-function tourDue() {
-  const u = me(); if (!u || u.role !== 'client' || viewingAs() || !signed(u.id)) return false;
-  if (ui.tourGo) return true;   /* beta: the Welcome tour test button */
-  const st = setupOf(u.id);
-  if (st.tour || Date.now() - signOf(u.id).waiver.at > TOUR_DAYS * 864e5) return false;
-  if (isPhoneBrowser() && st.home) return false;   /* they added the app: it shows when they open that instead */
-  return !!st.done || isDesk();
+/* which pages this person needs now; none = no tour */
+function tourPages() {
+  const u = me(); if (!u || u.role !== 'client' || viewingAs() || !signed(u.id)) return [];
+  const st = setupOf(u.id), app = isStandalone(), all = !!ui.tourGo || !!(st.fresh && !st.tour);   /* tourGo: the beta test button */
+  /* Android shares its storage between the browser and the app: after a tour or reminder in the browser, the app asks once about notifications */
+  const later = app && !st.app && (st.tour || nudgeSt().n);
+  const setup = ui.tourGo || isTouchDev() && (!st.done || later);
+  return [...(all ? ['book', 'bring'] : []), ...(setup && !app ? ['home'] : []), ...(setup && (ui.tourGo || !pushOn(u.id)) ? ['push'] : []), ...(all ? ['set'] : [])];
 }
-function tourOpen() {
+const tourRow = (i, t, sub) => `<div class="rw"><span class="cico">${ico(i, 20)}</span><div><b>${t}</b>${sub ? `<span class="mut sm">${sub}</span>` : ''}</div></div>`;
+/* iPhones only allow notifications in the Home Screen app, so in Safari the page says what happens there */
+const tourPushAsk = () => !(isIOS() && !isStandalone());
+function tourPushRows() {
+  if (pushOn(S.me)) return '<div class="rw ok" role="status"><span class="cico">' + ico('check', 20) + '</span><div><b>Notifications are on</b></div></div>';
+  if (!tourPushAsk()) return '<div class="rw st">' + stepList(['Open <b>BetterMe</b> from your Home Screen', 'Tap <b>Turn on notifications</b>', 'Tap <b>Allow</b>']) + '</div>';
+  return `<button type="button" class="btn" data-act="tourpush">${ico('bell', 18)}Turn on notifications</button><p class="err" role="alert"></p>`;
+}
+function tourOpen(keys) {
   if (document.getElementById('tour')) return;
   const next = S.classes.filter(c => !isPast(c)).sort(byWhen), c = next[0], ok = !c || cover(S.me, c).ok || c.booked.some(b => b.u === S.me);
-  const times = [...new Set(next.map(x => x.time))], left = c ? c.cap - count(c) : 0;
-  const row = (i, t, sub) => `<div class="rw"><span class="cico">${ico(i, 20)}</span><div><b>${t}</b>${sub ? `<span class="mut sm">${sub}</span>` : ''}</div></div>`;
-  const pg = (i, h, tx, rows) => `<section class="pg"><div><div class="big">${ico(i, 52)}</div><h2 class="hd">${h}</h2>${tx ? `<p class="tx">${tx}</p>` : ''}</div>${rows ? `<div class="rows">${rows}</div>` : ''}</section>`;
+  const times = [...new Set(next.map(x => x.time))], left = c ? c.cap - count(c) : 0, row = tourRow;
+  const pg = (k, i, h, tx, rows) => `<section class="pg" data-k="${k}"><div><div class="big">${ico(i, 52)}</div><h2 class="hd">${h}</h2>${tx ? `<p class="tx">${tx}</p>` : ''}</div>${rows ? `<div class="rows">${rows}</div>` : ''}</section>`;
+  const P = {
+    book: () => pg('book', 'cal', 'Book your class', (ok ? 'Open <b>Classes</b>, pick a day, then tap <b>Book</b>.' : 'Pick a plan in the <b>Shop</b> first. Then open <b>Classes</b>, pick a day and tap <b>Book</b>.') + ' You get a reminder before class.',
+      c ? `<span class="ex">Example</span><div class="rw"><div><b>${DN[dow(c.date)]} · ${fmtTime(c.time)}</b><span class="mut sm">${esc(c.name)}${left > 0 ? ' · <span style="white-space:nowrap">' + left + (left === 1 ? ' spot' : ' spots') + ' left</span>' : ''}</span></div><span class="pill2">Book</span></div>` : ''),
+    bring: () => pg('bring', 'bag', 'What to bring', '', TOUR_BRING.map(x => row(x[0], x[1])).join('')),
+    home: () => pg('home', 'plus', 'Add to your Home Screen', 'Open BetterMe like any other app.', '<div class="rw st">' + stepList(homeSteps()) + '</div>'),
+    push: () => pg('push', 'bell', 'Turn on notifications', 'Get class changes, reminders and messages from Coach Kwan.' + (tourPushAsk() ? '' : ' On iPhone, they work in the Home Screen app.'), tourPushRows()),
+    set: () => pg('set', 'check', 'You\'re all set', '', row('cal', 'Classes', 'Monday to Friday' + (times.length === 1 ? ', ' + fmtTime(times[0]) : '') + '. Tap a class location for directions.') + row('bell', 'The bell', 'Class changes and messages from Coach Kwan') + row('user', 'Profile', 'Your plan and settings'))};
   const el = document.createElement('div'); el.className = 'tour'; el.id = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome tour');
-  el.innerHTML = `<div class="box"><button type="button" class="skip" data-act="tourx">Skip</button><div class="mid"><div class="track" tabindex="-1">${
-    pg('cal', 'Book your class', (ok ? 'Open <b>Classes</b>, pick a day, then tap <b>Book</b>.' : 'Pick a plan in the <b>Shop</b> first. Then open <b>Classes</b>, pick a day and tap <b>Book</b>.') + ' You get a reminder before class.',
-      c ? `<span class="ex">Example</span><div class="rw"><div><b>${DN[dow(c.date)]} · ${fmtTime(c.time)}</b><span class="mut sm">${esc(c.name)}${left > 0 ? ' · <span style="white-space:nowrap">' + left + (left === 1 ? ' spot' : ' spots') + ' left</span>' : ''}</span></div><span class="pill2">Book</span></div>` : '')
-    + pg('bag', 'What to bring', '', TOUR_BRING.map(x => row(x[0], x[1])).join(''))
-    + pg('check', 'You\'re all set', '', row('cal', 'Classes', 'Monday to Friday' + (times.length === 1 ? ', ' + fmtTime(times[0]) : '') + '. Tap a class location for directions.') + row('bell', 'The bell', 'Class changes and messages from Coach Kwan') + row('user', 'Profile', 'Your plan and settings'))
-    }</div></div><div class="ft"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><button type="button" class="btn" data-act="tournext" data-end="${ok ? 'classes' : 'shop'}">Next</button></div></div>`;
-  document.body.appendChild(el); document.getElementById('app').inert = true;
+  el.innerHTML = `<div class="box"><button type="button" class="skip" data-act="tourx"></button><div class="mid"><div class="track" tabindex="-1">${keys.map(k => P[k]()).join('')}</div></div><div class="ft"><div class="dots" aria-hidden="true"${keys.length < 2 ? ' hidden' : ''}>${keys.map(() => '<i></i>').join('')}</div><button type="button" class="btn" data-act="tournext" data-end="${!keys.includes('set') ? '' : ok ? 'classes' : 'shop'}"></button></div></div>`;
+  document.body.appendChild(el); document.getElementById('app').inert = true; tourAt(0, true);
   const tr = el.querySelector('.track'); tr.addEventListener('scroll', () => tourAt(Math.round(tr.scrollLeft / (tr.clientWidth || 1))), {passive: true});
   tr.focus({preventScroll: true});
 }
-function tourAt(i) {
-  const el = document.getElementById('tour'); if (!el || ui.tourI === i) return; ui.tourI = i;
-  const last = i >= 2, b = el.querySelector('.ft .btn');
+function tourAt(i, force) {
+  const el = document.getElementById('tour'); if (!el || !force && ui.tourI === i) return; ui.tourI = i;
+  const pgs = el.querySelectorAll('.pg'), last = i >= pgs.length - 1, b = el.querySelector('.ft .btn'), ask = pgs[i] && pgs[i].dataset.k === 'push' && tourPushAsk() && !pushOn(S.me);
   el.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
-  b.textContent = !last ? 'Next' : b.dataset.end === 'shop' ? 'See plans' : 'Book a class';
+  b.textContent = ask ? 'Not now' : !last ? 'Next' : b.dataset.end === 'shop' ? 'See plans' : b.dataset.end ? 'Book a class' : 'Done';
+  b.classList.toggle('o', !!ask);
   el.querySelector('.skip').textContent = last ? 'Close' : 'Skip';
 }
 function tourNext() {
   const el = document.getElementById('tour'); if (!el) return; const i = ui.tourI || 0;
-  if (i >= 2) return tourClose(el.querySelector('.ft .btn').dataset.end);
+  if (i >= el.querySelectorAll('.pg').length - 1) return tourClose(el.querySelector('.ft .btn').dataset.end);
   const tr = el.querySelector('.track'); tr.scrollTo({left: (i + 1) * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
 }
-/* tab: where to go next. drop: only take it off the screen (signed out), it still counts as not seen */
+async function tourPush(btn) {
+  btn.disabled = true;
+  let r = 'ok';
+  if (livePush()) r = await enablePush();
+  else try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (e) {}   /* sample logins: pretend */
+  const box = document.querySelector('#tour .pg[data-k=push] .rows');
+  if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; setSetup({push: true}); DB.save(); if (box) { box.innerHTML = tourPushRows(); tourAt(ui.tourI || 0, true); } return; }
+  btn.disabled = false; if (box) box.querySelector('.err').textContent = pushMsg(r);
+}
+/* tab: where to go next. drop: only take it off the screen (signed out), it still counts as not seen.
+   at = when the tour was finished or skipped: the Home Screen reminders count from it */
 function tourClose(tab, drop) {
   const el = document.getElementById('tour'); if (!el) return false;
   el.remove(); document.getElementById('app').inert = false; ui.tourI = 0; ui.tourGo = false;
   if (drop) return true;
-  S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), tour: Date.now()};
+  setSetup({tour: Date.now(), done: true, at: Date.now(), ...(isStandalone() ? {app: true, home: true} : {})});
   if (tab) { ui.tab = tab; ui.day = ui.day < today() ? today() : ui.day; }
   DB.save(); render(); if (tab) mainEl.scrollTop = 0; return true;
 }
@@ -3205,9 +3218,9 @@ function render0() {
   if (CK_WANT) setTimeout(ckOpen, 0);
   if (PAY_RET) setTimeout(payRet, 0);
   if (u.role === 'client' && !viewingAs() && !signed(u.id) && !sheet.classList.contains('on')) { ui.signAsked = true; signSheet(); }
-  if (u.role === 'client' && !viewingAs() && signed(u.id) && !setupDone(u.id) && !isDesk() && !sheet.classList.contains('on')) setupSheet();
   if (document.getElementById('tour')) return;   /* the payment pop ups wait until the tour is closed */
-  if (!sheet.classList.contains('on') && tourDue()) return tourOpen();
+  if (ui.nudgeGo) { ui.nudgeGo = false; return nudgeSheet(); }   /* beta: the reminder test button */
+  if (!sheet.classList.contains('on')) { const k = tourPages(); if (k.length) return tourOpen(k); }
   if (u.role === 'client' && !viewingAs() && myReqs(u.id).length && ui.reqAsked !== myReqs(u.id).map(r => r.id).join() && !sheet.classList.contains('on')) { const r0 = myReqs(u.id)[0]; ui.reqAsked = myReqs(u.id).map(r => r.id).join(); openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Pay for your ${esc(planById(r0.plan).name)}</div><p class="mut" style="margin:0">Pay in the Shop to start booking classes. You can close this and look around, but you can't book until it's paid.</p><button class="btn" data-act="checkout" data-p="${esc(r0.plan)}">Pay now</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
   if (u.role === 'client' && !viewingAs() && (isDue(u.id) || payNear(u.id)) && ui.dueAsked !== (isDue(u.id) ? 'due' : 'near') + S.plans[u.id].end && !sheet.classList.contains('on')) { ui.dueAsked = (isDue(u.id) ? 'due' : 'near') + S.plans[u.id].end; openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">Setup payment for membership</div><p class="mut" style="margin:0">${isDue(u.id) ? 'Your Founder Membership payment was due ' + fmtDate(addDays(S.plans[u.id].end, 1)) + '. Set up recurring payments to keep booking classes. You can close this and look around, but you can\'t book until it\'s set up.' : 'Your first monthly charge is ' + fmtDate(S.plans[u.id].end) + '. Set up recurring payments now to keep booking classes after that date.'}</p><button class="btn" data-act="checkout" data-p="founder">Setup payment for membership</button><button class="btn o" data-act="close" style="border:0">Not now</button></div>`); }
 }
@@ -3390,6 +3403,7 @@ document.addEventListener('click', e => {
     case 'annzoom': annZoom(d.id); break;
     case 'annzoomx': annZoomClose(); break;
     case 'tournext': tourNext(); break;
+    case 'tourpush': tourPush(document.querySelector('#tour [data-act=tourpush]')); break;
     case 'tourx': tourClose(); break;
     case 'annmgr': if (S.me !== 'coach') break; annMgr(); break;
     case 'annnew': if (S.me !== 'coach') break; annForm(''); break;
@@ -3403,15 +3417,6 @@ document.addEventListener('click', e => {
       if (isLive()) { annLive(async () => { await sb.rest('/announcements?id=eq.' + a.id, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}); annDelImg(a.img); }, 'Announcement deleted.'); break; }
       S.anns = annList().filter(x => x.id !== a.id); DB.save(); render(); annMgr(); toast('Announcement deleted.'); break; }
     case 'pushsetup': pushSheet(); break;
-    case 'setuphome': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), home:true}; DB.save(); setupSheet(); break;
-    case 'setuppush': {
-      if (livePush()) { enablePush().then(r => { if (r === 'ok') { S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true; S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); toast('Notifications are on.'); } else toast(pushMsg(r)); }); break; }
-      try { if (typeof Notification !== 'undefined' && Notification.requestPermission) Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (err) {}
-      S.pushOk = S.pushOk || {}; S.pushOk[S.me] = true; (S.prefs[S.me] = S.prefs[S.me] || {}).push = true;
-      S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), push:true}; DB.save(); setupSheet(); break; }
-    case 'setupskip': S.setup = S.setup || {}; S.setup[S.me] = {...setupOf(S.me), pushSkip:true}; DB.save(); setupSheet(); break;
-    case 'setupgo': { const st = setupOf(S.me);
-      S.setup = S.setup || {}; S.setup[S.me] = {...st, home: !!(st.home || isStandalone()), push: !!(st.push || pushOn(S.me)), pushSkip:true, done:true, at:Date.now()}; DB.save(); closeSheet(); render(); if (!document.getElementById('tour')) toast('You\'re all set.'); break; }
     case 'loc': locSheet(d.l, d.c); break;
     case 'chopen': chSheet(d.id); break;
     case 'cmlike': { const ch = S.challenges.find(x => x.id === d.id), c = ch && (ch.comments || []).find(x => x.id === d.c); if (!c) break; c.likes = c.likes || {};
@@ -3668,23 +3673,24 @@ function noteHomeScreen() {
 }
 /* phone-browser members who have never opened the Home Screen app get a friendly "add the app" pop up.
    The server says whether they ever did (my_home_screen); if that is not available the pop up stays away.
-   Comes back every NUDGE_DAYS days after it was shown, at most NUDGE_MAX times. */
-const NUDGE_K = 'betterme-nudge', NUDGE_MAX = 4, NUDGE_DAYS = 3;
+   First 3 days after the welcome tour, again 10 days after it, then once a week until they open the Home Screen app. */
+const NUDGE_K = 'betterme-nudge', NUDGE_FIRST = 3, NUDGE_SECOND = 10, NUDGE_EVERY = 7;
 const nudgeSt = () => { try { return JSON.parse(localStorage.getItem(NUDGE_K)) || {}; } catch (e) { return {}; } };
 const isPhoneBrowser = () => !isStandalone() && (isIOS() || /Android/i.test(navigator.userAgent || ''));
+/* when the next reminder may show. A second one never comes less than 3 days after a first one that was seen late */
+function nudgeAt(u) {
+  const {n = 0, at = 0} = nudgeSt(), tour = setupOf(u).at || 0, D = 864e5;
+  return !n ? tour + NUDGE_FIRST * D : n === 1 ? Math.max(tour + NUDGE_SECOND * D, at + NUDGE_FIRST * D) : at + NUDGE_EVERY * D;
+}
 function nudgeDue() {
-  const u = me(), st = nudgeSt();
-  return !!(u && u.role === 'client' && !viewingAs() && isLive() && sb.sess() && isPhoneBrowser() && setupDone(u.id) && (st.n || 0) < NUDGE_MAX && Date.now() - (st.at || 0) >= NUDGE_DAYS * 864e5);
+  const u = me();
+  return !!(u && u.role === 'client' && !viewingAs() && isLive() && sb.sess() && isPhoneBrowser() && setupDone(u.id) && Date.now() >= nudgeAt(u.id));
 }
 function nudgeSheet() {
-  const ios = isIOS();
-  const steps = ios
-    ? `<ol class="steps"><li><span class="n">1</span><span>Tap Share <span class="ki">${ico('share', 16)}</span> at the bottom of Safari</span></li><li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> <span class="ki">${ico('plus', 16)}</span></span></li><li><span class="n">3</span><span>Open <b>BetterMe</b> from your Home Screen</span></li></ol>`
-    : `<ol class="steps"><li><span class="n">1</span><span>Open your browser menu</span></li><li><span class="n">2</span><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li><li><span class="n">3</span><span>Open <b>BetterMe</b> from your Home screen</span></li></ol>`;
   openSheet(`<div class="xwrap"><button class="xbtn" data-act="close" aria-label="Close">${ico('x', 20)}</button></div>
     <div class="hd" style="font-size:24px;text-align:center;padding:0 44px">Get the BetterMe app</div>
-    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Add it to your Home Screen to book faster and get class changes from Coach Kwan.</p>
-    <div class="card">${steps}</div>`);
+    <p class="mut sm" style="text-align:center;margin:6px 0 16px">Add it to your Home Screen and turn on notifications, so you never miss a class change from Coach Kwan.</p>
+    <div class="card remsteps">${stepList(homeSteps(['Tap <b>Turn on notifications</b>, then <b>Allow</b>']))}</div>`);
   ui.sheetKind = 'nudge';
 }
 async function installNudge() {
@@ -3807,11 +3813,11 @@ async function resume(buy, code) {
 /* on opening: tidy the address, then open the account this browser is signed in to */
 function enter(linked) {
   let u; try { u = new URL(location.href); } catch (e) { return; }
-  const q = u.searchParams, app = q.get('app'), as = q.get('as'), tour = q.has('tour'), buy = q.get('buy'), code = (q.get('promo') || '').slice(0, 20);
+  const q = u.searchParams, app = q.get('app'), as = q.get('as'), tour = q.has('tour'), q0 = q.get('tour'), buy = q.get('buy'), code = (q.get('promo') || '').slice(0, 20);
   if (['app', 'as', 'tour', 'buy', 'promo', 'email'].filter(k => q.has(k)).map(k => q.delete(k)).length) history.replaceState(history.state, '', u.pathname + u.search + u.hash);
   if (GW_TOK || OPT_TOK || LEGAL_PG || linked) return;
   if (TESTING && ['coach', 'admin', 'u1'].includes(as)) {   /* sample logins in the beta homepage's sign-in pop-up */
-    S.me = as; ui.signAsked = false; ui.tourGo = tour && as === 'u1'; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', new URL(document.baseURI).pathname); return;
+    S.me = as; ui.signAsked = false; ui.tourGo = tour && as === 'u1' && q0 !== 'reminder'; ui.nudgeGo = as === 'u1' && q0 === 'reminder'; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', new URL(document.baseURI).pathname); return;
   }
   if (sb.sess() && (app === 'resume' || !S.me)) resume(buy, code);
   else if (!S.me && !STAY) goHome('?app=join');   /* only if the script at the top of the file could not tell */
@@ -3995,6 +4001,7 @@ document.addEventListener('submit', e => {
     if (!v.t) return toast('Tick the box to agree to the terms.');
     const doneSign = () => {
       const at = Date.now();
+      if (!signOf(u.id)) setSetup({fresh: true});   /* first signature on this device: the whole welcome tour */
       S.signs = S.signs || {};
       S.signs[u.id] = {waiver:{v:LEGAL.waiver.v, at, name}, terms:{v:LEGAL.terms.v, at}, privacy:{v:LEGAL.privacy.v, at}};
       DB.save(); closeSheet(); render(); if (!document.getElementById('tour')) toast('Signed. You\'re all set to book.');
@@ -4355,7 +4362,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228031500';
+const APP_VERSION = '20261228040000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
