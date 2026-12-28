@@ -1,0 +1,24 @@
+// node --experimental-strip-types tests/monthlink_test.mjs
+import assert from 'node:assert';
+import { LINKS, findLink, monthCents, sortSessions } from '../supabase/functions/_shared/monthlink.ts';
+assert.equal(await findLink(''), null);
+assert.equal(await findLink('x'.repeat(32)), null);
+const T = 'a'.repeat(32);
+LINKS['3ba3f5f43b92602683c19aee62a20342b084dd5971ddd33808d81a328879a547'] = { key: 'k', user: 'u', name: 'n', until: '2027-01-26' };
+assert.equal((await findLink(T))?.key, 'k');
+if (process.env.TOKEN) assert.equal((await findLink(process.env.TOKEN))?.key, 'founder-2026-12-27-a');
+const d = (o) => ({ kind: 'pct', pct: null, amount_cents: null, ends_on: null, ...o });
+assert.equal(monthCents(10000, null, '2026-12-28'), 10000);
+assert.equal(monthCents(9999, d({ pct: 20 }), '2026-12-28'), 7999);
+assert.equal(monthCents(10000, d({ kind: 'amt', amount_cents: 2500 }), '2026-12-28'), 7500);
+assert.equal(monthCents(10000, d({ pct: 20, ends_on: '2026-12-27' }), '2026-12-28'), 10000);
+assert.equal(monthCents(10000, d({ pct: 100 }), '2026-12-28'), null);
+assert.equal(monthCents(undefined, null, '2026-12-28'), null);
+const s = (o) => ({ id: 'cs', status: 'open', payment_status: 'unpaid', url: 'https://checkout.stripe.com/x', amount_total: 1, metadata: { month_link: 'k' }, ...o });
+let r = sortSessions([s({ metadata: { plan: 'founder' }, payment_status: 'paid' }), s({ metadata: null })], 'k');
+assert.deepEqual([r.paid, r.open, r.count], [null, null, 0]);
+r = sortSessions([s({}), s({ id: 'p', status: 'complete', payment_status: 'paid' })], 'k');
+assert.equal(r.paid.id, 'p');
+r = sortSessions([s({ status: 'expired', url: null }), s({ id: 'o' })], 'k');
+assert.equal(r.open.id, 'o'); assert.equal(r.count, 2); assert.equal(r.paid, null);
+console.log('monthlink: all passed');
