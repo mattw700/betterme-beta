@@ -308,7 +308,9 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .fsteps{list-style:none;margin:6px 0 8px;padding:0}.fsteps li{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
 .fsteps .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px;color:#fff}
 .hhelp{border-color:var(--red);margin-top:18px}
-.crow+.crow{border-top:1px solid #202023}
+.card.ccard{padding:4px 8px}
+button.crow{box-sizing:border-box;width:100%;background:none;border:0;margin:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.crow+.crow{border-top:1px solid #202023;border-top-left-radius:0;border-top-right-radius:0}
 .crow:focus{outline:none}
 .crow:focus-visible{box-shadow:0 0 0 3px rgba(230,55,60,.45),0 0 14px rgba(230,55,60,.5)}
 .crow:active{opacity:.75}
@@ -1494,7 +1496,7 @@ function cProfile() {
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
-  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><button class="crow" data-act="help" type="button" style="all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;width:100%;cursor:pointer"><span class="cico">${ico('help', 20)}</span><span class="ctx"><span class="cl">Help &amp; FAQ</span><span class="cv">Booking, credits and guests</span></span>${ico('chev', 18)}</button><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
+  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><button class="crow" data-act="help" type="button"><span class="cico">${ico('help', 20)}</span><span class="ctx"><span class="cl">Help &amp; FAQ</span><span class="cv">Booking, credits and guests</span></span>${ico('chev', 18)}</button><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
@@ -4394,7 +4396,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228183000';
+const APP_VERSION = '20261228192500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
