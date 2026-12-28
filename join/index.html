@@ -460,7 +460,7 @@ input[type=datetime-local]{background-image:url("data:image/svg+xml,%3Csvg xmlns
 input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top:0;width:44px;height:100%;margin:0;padding:0;cursor:pointer}
 .f select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ABABB0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;line-height:normal}
 .f input:focus,.f select:focus{outline:2px solid var(--red);outline-offset:1px}
-.amdate{display:grid}#applymem:has(#am-due:checked) .amdate{display:none}
+.amdate{display:grid}#applymem:has(#am-due:checked) .amdate,#applymem:has(#am-due:checked) .amowed,.amowed[hidden]{display:none!important}
 .mgopt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #3a3a3d;border-radius:14px;cursor:pointer;min-height:44px}.mgopt:has(input:checked){border-color:var(--red);background:rgba(255,45,45,.08)}.mgopt input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--red)}.mgopt>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.nmx{display:grid;gap:12px}#addmem:has(#nm-mem option[value='']:checked) .nmx,#addmem:has(#nm-due:checked) .nmdate{display:none}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid #5A5A60;background:var(--bg);display:grid;place-items:center;cursor:pointer}
@@ -2856,14 +2856,29 @@ function pendGiveCard(u) {
     <button class="btn s" data-act="givepend" data-u="${esc(u.id)}">Give, no charge</button>
     <p class="mut sm" style="margin:0">They have not signed in yet. It is added to their account the first time they sign in with this email. A trial's 5 days and a package's time to use it start then.</p></div>`;
 }
+/* a hand-set membership nobody has paid for yet: a later date would skip that payment, so Kwan has to say why (the database enforces it too) */
+/* what they owe: due = a membership with its payment due, saved = kept from a membership that was removed. The database's own list wins; without it (demo) it is worked out here */
+const owesOf = uid => { if (isLive() && S.owes) return S.owes[uid] || {}; const pu = S.users.find(x => x.id === uid && x.pending), saved = (S.debts || {})[uid], due = pu ? (pu.memDue ? today() : pu.memThrough && pu.memThrough < today() ? pu.memThrough : '') : isDue(uid) ? S.plans[uid].end : ''; return {...(saved ? {saved} : {}), ...(due ? {due} : {})}; };
+const skipsPay = (uid, date) => { const pu = S.users.find(x => x.id === uid && x.pending), p = S.plans[uid], o = owesOf(uid); if (o.saved || o.due) return true; return pu ? !!(pu.memThrough && date > pu.memThrough) : !!(p && p.man && p.end >= today() && date > p.end); };
+/* asked when a membership with a payment due is removed (act = what to run with the answer), and from the Payment owed note */
+function owedSheet(uid, act, cancel) {
+  const o = owesOf(uid), n = userName(uid), date = o.due || o.saved, b = (w, t, c) => `<button class="btn ${c || 'o'}" data-act="${act}" data-u="${esc(uid)}" data-cancel="${cancel || '0'}" data-owed="${w}">${t}</button>`;
+  openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">${esc(n)} still owes${date ? ' for ' + fmtDate(date) : ' a payment'}</div><p class="mut" style="margin:0">What happened with that payment?</p>${b('paid_elsewhere', 'Already paid me another way')}${b('forgiven', 'Forgive this payment')}${act === 'settleok' ? '' : b('owed', 'Still owed', ' ') + '<p class="mut sm" style="margin:0">Still owed stays on their profile, and their next membership starts as payment due.</p>'}<button class="btn o" data-act="member" data-u="${esc(uid)}" style="border:0">Cancel</button></div>`);
+}
+const owedNote = uid => { const o = owesOf(uid); return o.saved && S.me === 'coach' ? `<div class="card" id="owednote" style="margin:0 0 12px"><div style="font-weight:600;color:var(--red)">Payment owed</div><div class="sm" style="margin:2px 0 10px">For ${fmtDate(o.saved)}. This clears when they pay for a membership.</div><button class="btn o s" data-act="settle" data-u="${esc(uid)}">Settle it another way</button></div>` : ''; };
+const demoOwed = (uid, w) => { const d = owesOf(uid); S.debts = S.debts || {}; if (w === 'owed') S.debts[uid] = d.saved || d.due; else delete S.debts[uid]; };
+function owedAsk(show) { const f = document.getElementById('applymem'), w = document.getElementById('am-owedw'); if (f && w) w.hidden = !(show || skipsPay(f.elements.uid.value, f.elements.through.value)); }
+document.addEventListener('input', e => { if (e.target.id === 'am-date') owedAsk(); });
 function memCard(uid) {
-  const t = today(), pu = S.users.find(x => x.id === uid && x.pending), due = pu ? !!pu.memDue : isDue(uid);
-  return `<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
+  const t = today(), pu = S.users.find(x => x.id === uid && x.pending), due = pu ? !!pu.memDue : isDue(uid), mp = S.plans[uid];
+  const day = pu && pu.memThrough ? pu.memThrough : !pu && mp && mp.man && mp.end >= t ? mp.end : addDays(t, 30);
+  return `${owedNote(uid)}<div class="lbl">Membership</div><form id="applymem" class="stack card" novalidate style="margin-bottom:12px"><input type="hidden" name="uid" value="${esc(uid)}">
     ${due ? '<div class="sm" style="color:var(--red);font-weight:600">Payment is due. They can\'t book until they pay or you set a new date.</div>' : ''}
-    <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox">Payment due now (they must pay before booking)</label>
-    <label class="f amdate" for="am-date">First charge date (they can book through this day)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${pu && pu.memThrough ? pu.memThrough : addDays(t, 30)}"></label>
+    <label class="chk" for="am-due"><input id="am-due" name="due" type="checkbox"${owesOf(uid).saved ? ' checked' : ''}>Payment due now (they must pay before booking)</label>
+    <label class="f amdate" for="am-date">First charge date (they can book through this day)<input id="am-date" name="through" type="date" min="${t}" max="${addDays(t, 62)}" value="${day}"></label>
+    <label class="f amowed" id="am-owedw" for="am-owed"${skipsPay(uid, day) ? '' : ' hidden'}>This skips a payment they still owe. What happened with it?<select id="am-owed" name="owed"><option value="">Choose one</option><option value="paid_elsewhere">Already paid me another way</option><option value="free_month">Give this month free</option></select></label>
     ${(() => { const x = pu ? pu.disc : discOf(uid), pre = pu && x; return `<div class="f amdate"><span id="am-dk-l">Monthly discount <span class="optional">Optional</span></span><div class="row" style="gap:8px"><select name="dk" aria-labelledby="am-dk-l"><option value="none"${pre ? '' : ' selected'}>${!pu && x ? 'Keep' : 'None'}</option><option value="pct"${pre && x.kind === 'pct' ? ' selected' : ''}>% off</option><option value="amt"${pre && x.kind === 'amt' ? ' selected' : ''}>$ off</option></select><input name="dv" type="number" inputmode="decimal" min="1" step="any" placeholder="Amount" aria-label="Discount amount" value="${pre ? x.val : ''}"><input name="dm" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="Months" aria-label="Number of months, blank for no end" value="${pre && x.n ? x.n : ''}"></div><span class="mut sm">${!pu && x ? 'Now: ' + discLabel(x) + (x.n ? ' for ' + x.n + ' month' + (x.n === 1 ? '' : 's') : x.until && x.until !== NEVER ? ', ' + discUntil(x) : '') + '. Pick a type to replace it. ' : ''}Months: blank keeps it until you remove it. Starts with their first charge.</span></div>`; })()}
-    <button class="btn s" type="submit">${pu ? (pu.memDue || pu.memThrough ? 'Change Founder Membership' : 'Apply Founder Membership') : 'Apply Founder Membership'}</button>${pu && (pu.memDue || pu.memThrough || pu.founder) ? `<button class="btn o s" type="button" data-act="rmpendmem" data-u="${esc(uid)}" style="color:var(--red)">Remove membership</button>` : ''}
+    <button class="btn s" type="submit">${pu ? (pu.memDue || pu.memThrough ? 'Change Founder Membership' : 'Apply Founder Membership') : 'Apply Founder Membership'}</button>${pu && (pu.memDue || pu.memThrough || pu.founder) ? `<button class="btn o s" type="button" data-act="rmpendmem" data-u="${esc(uid)}" style="color:var(--red)">Remove membership</button>` : ''}${!pu && owesOf(uid).due ? `<button class="btn o s" type="button" data-act="endplan" data-u="${esc(uid)}" style="color:var(--red)">Remove membership</button>` : ''}
     ${pu ? '<p class="mut sm" style="margin:0">They have not signed in yet. This starts the first time they sign in with this email. They are asked to set up payment for the membership, and billing starts on the first charge date (at least 3 days away; sooner and they pay at sign-up).</p>' : ''}<p class="mut sm" style="margin:0">Moving a Vagaro member? Pick the date their first charge is due. They book until then and are asked to set up payment from 5 days before it. This replaces a membership that isn't on Stripe yet.</p></form>`;
 }
 const nsRow = uid => { const n = nsCount(uid); if (me().role !== 'coach' || !n) return ''; return `<div class="sm" style="margin-top:8px;padding-top:8px;border-top:1px solid #4A1D1F;display:flex;align-items:center;gap:10px"><span class="warn sp">No-shows, last ${NS_DAYS} days: ${n}</span></div>`; };
@@ -3363,8 +3378,9 @@ document.addEventListener('click', e => {
       if (e.target.closest('button')) e.target.closest('button').disabled = true; toast('Sending…');
       sb.authed('/functions/v1/send-welcome', {method: 'POST', body: JSON.stringify({email: em})}).then(r => { done(Date.parse(r && r.sent_at) || Date.now()); toast('Welcome email sent to ' + em + '.'); }).catch(err => { toast(err.message || 'Could not send. Try again.'); memberSheet(u.id); }); break; }
     case 'rmpendmem': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending); if (!pu) break;
-      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: 'none'}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: 'none'})).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Membership removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
-      else { pu.founder = false; pu.memDue = false; pu.memThrough = ''; pu.disc = null; DB.save(); memberSheet(d.u); toast('Membership removed.'); } break; }
+      if (owesOf(d.u).due && !d.owed) { owedSheet(d.u, 'rmpendmem'); break; }
+      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: 'none', ...(d.owed ? {p_through: null, p_resolution: d.owed} : {})}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: 'none'})).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('Membership removed.'); }).catch(e => toast((e && e.message) || 'Could not remove it.'));
+      else { if (d.owed) demoOwed(d.u, d.owed); pu.founder = false; pu.memDue = false; pu.memThrough = ''; pu.disc = null; DB.save(); memberSheet(d.u); toast('Membership removed.'); } break; }
     case 'givepend': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending), el = document.getElementById('pg-plan'), nf = document.getElementById('pg-note'); if (!pu || !el) break;
       const plan = el.value, note = nf ? nf.value.trim() : '', msg = planById(plan).name + ' will be added when ' + pu.name + ' first signs in.';
       if (isLive()) rpc('add_imported_gift', {p_email: pu.email, p_plan: plan, p_note: note}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast(msg); }).catch(e => toast((e && e.message) || 'Could not save.'));
@@ -3494,14 +3510,19 @@ document.addEventListener('click', e => {
       if (isLive()) { rpc('unshare_credits', {p_friend: d.u}).then(() => hydrate(true)).then(() => { toast('Stopped sharing.'); }).catch(e => toast(e.message)); break; }
       S.shares = (S.shares || []).filter(x => !(x.owner === S.me && x.friend === d.u)); DB.save(); render(); toast('Stopped sharing.'); break;
     case 'credit': if (isLive() && isUuid(d.u)) { rpc('coach_add_credit', {p_user: d.u}).then(() => hydrate(true)).then(() => { memberSheet(d.u); toast('1 class added.'); }).catch(e => toast(e.message)); break; } if (S.plans[d.u]) { S.plans[d.u].credits++; DB.save(); render(); memberSheet(d.u); toast('1 class added.'); } break;
-    case 'endplan': { const p = S.plans[d.u]; if (!p || p.end < today()) { memberSheet(d.u); break; }
+    case 'settle': if (S.me === 'coach') owedSheet(d.u, 'settleok'); break;
+    case 'settleok': { if (S.me !== 'coach') break; const pu = S.users.find(x => x.id === d.u && x.pending), ok = () => { memberSheet(d.u); toast('Settled. Nothing is owed now.'); };
+      if (isLive()) rpc('coach_settle_owed', {p_user: pu ? null : d.u, p_email: pu ? pu.email : null, p_status: d.owed}).then(() => hydrate(true)).then(ok).catch(e => toast((e && e.message) || 'Could not save.')); else { demoOwed(d.u, d.owed); DB.save(); ok(); } break; }
+    case 'endplan': { const p = S.plans[d.u]; if (!p || (p.end < today() && !owesOf(d.u).due)) { memberSheet(d.u); break; }
       const up = S.classes.filter(c => c.booked.some(b => b.u === d.u) && !isPast(c)).sort(byWhen), n = up.length;
       openSheet(`<div class="stack"><div class="hd" style="font-size:24px;padding-right:44px">End ${esc(planById(p.id).name)} for ${esc(userName(d.u))}?</div><p class="mut" style="margin:0">They won't be able to book new classes from today. You can give or apply a plan again later.</p>
         ${n ? `<div class="card" style="margin:0"><div style="font-weight:600">${n} upcoming ${n === 1 ? 'class is' : 'classes are'} booked</div>${up.slice(0, 5).map(c => `<div class="mut sm">${fmtDate(c.date)} · ${fmtTime(c.time)} · ${esc(c.name)}</div>`).join('')}${n > 5 ? `<div class="mut sm">and ${n - 5} more</div>` : ''}</div>
         <button class="btn o" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="0">End plan, keep their classes</button><button class="btn" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="1" style="background:#8E1B1F">End plan and cancel their classes</button>` : `<button class="btn" data-act="endplanok" data-u="${esc(d.u)}" data-cancel="0" style="background:#8E1B1F">Yes, end plan</button>`}<button class="btn o" data-act="member" data-u="${esc(d.u)}">Cancel</button></div>`); break; }
-    case 'endplanok': { const cn = d.cancel === '1', done = () => { memberSheet(d.u); toast('Plan ended.' + (cn ? ' Their upcoming classes were cancelled.' : '')); };
-      if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u, p_cancel_future: cn}).then(() => hydrate(true)).then(done).catch(e => toast(e.message)); break; }
-      if (S.plans[d.u]) S.plans[d.u].end = addDays(today(), -1);
+    case 'endplanok': { if (owesOf(d.u).due && !d.owed) { owedSheet(d.u, 'endplanok', d.cancel); break; }
+      const cn = d.cancel === '1', done = () => { memberSheet(d.u); toast((d.owed === 'owed' ? 'Plan ended. The payment they owe is saved.' : 'Plan ended.') + (cn ? ' Their upcoming classes were cancelled.' : '')); };
+      if (isLive() && isUuid(d.u)) { rpc('coach_end_plan', {p_user: d.u, p_cancel_future: cn, ...(d.owed ? {p_owed: d.owed} : {})}).then(() => hydrate(true)).then(done).catch(e => { toast(e.message); if (!d.owed && /still owe/.test(e.message)) owedSheet(d.u, 'endplanok', d.cancel); }); break; }
+      if (d.owed) demoOwed(d.u, d.owed);
+      if (S.plans[d.u]) { S.plans[d.u].end = addDays(today(), -1); delete S.plans[d.u].man; }
       if (cn) { const gone = []; S.classes.forEach(c => { const b = c.booked.find(x => x.u === d.u); if (b && !isPast(c)) { c.booked = c.booked.filter(x => x !== b); if (b.via === 'credit') refundCredit(b.from || d.u); gone.push(c.name + ' ' + fmtDate(c.date) + ' ' + fmtTime(c.time)); } });
         if (gone.length) notify(d.u, 'classmove', 'Coach Kwan cancelled your upcoming ' + (gone.length === 1 ? 'class' : 'classes') + ' because your plan ended: ' + gone.join(', ') + '.'); }
       DB.save(); render(); done(); break; }
@@ -3720,7 +3741,7 @@ async function hydrate(force) {
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     noteHomeScreen(); installNudge();
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl, ssl] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, owd, wel, lks, wlr, prm, lli, pur, tpl, ssl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
@@ -3737,6 +3758,7 @@ async function hydrate(force) {
       staff ? rpc('imported_member_sources').catch(() => null) : null,
       S.me === 'coach' || superReal() ? rpc('imported_membership_details').catch(() => null) : null,
       S.me === 'coach' ? rpc('imported_gift_list').catch(() => null) : null,
+      S.me === 'coach' || superReal() ? rpc('owed_members').catch(() => null) : null,
       staff ? rpc('welcome_status').catch(() => null) : null,
       rpc('my_credit_shares').catch(() => null),
       q('/waitlist?select=class_id,user_id&order=created_at.asc&limit=2000'),
@@ -3756,6 +3778,8 @@ async function hydrate(force) {
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
       if (Array.isArray(imp)) imp.forEach(m => S.users.push(Object.assign({id: 'imp:' + m.email, name: m.name || m.email.split('@')[0], email: m.email, role: 'client', imported: 'vagaro', src: (Array.isArray(impsrc) && (impsrc.find(z => z.email === m.email) || {}).source) || 'vagaro', importedAt: Date.parse(m.created_at) || 0, pending: true}, m.phone ? {phone: m.phone} : {}, m.gender ? {gender: m.gender} : {}, m.member_since ? {since: m.member_since} : {}, m.founder ? {founder: true} : {})));
       if (Array.isArray(impms)) impms.forEach(z => { const u = S.users.find(y => y.id === 'imp:' + z.email); if (u) { u.founder = true; if (z.due_now) u.memDue = true; else if (z.paid_through) u.memThrough = z.paid_through; if (z.disc_kind) u.disc = {kind: z.disc_kind, val: z.disc_kind === 'pct' ? z.disc_pct : z.disc_amount_cents / 100, n: z.disc_months || 0}; } });
+      S.owes = null;
+      if (Array.isArray(owd)) { S.owes = {}; owd.forEach(o => { const id = o.user_id ? idMap[o.user_id] : 'imp:' + o.email; if (!id) return; const x = S.owes[id] = S.owes[id] || {}; if (o.saved) x.saved = o.owed_date; else x.due = o.owed_date; }); }
       if (Array.isArray(gfl)) gfl.forEach(g => { const u = S.users.find(y => y.id === 'imp:' + g.email); if (u) (u.gifts = u.gifts || []).push({id: g.id, plan: g.plan_id, note: g.note || ''}); });
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
     } else idMap[x.uid] = self.id;
@@ -3900,21 +3924,24 @@ document.addEventListener('submit', e => {
     if (S.me !== 'coach') return toast('Only Coach Kwan can do that.');
     const uid = v.uid, due = !!v.due, through = String(v.through || ''), t = today();
     if (!due && (!through || through < t || through > addDays(t, 62))) return toast('Pick a paid-through date from today to 2 months out.');
+    const owed = due ? '' : String(v.owed || ''), skips = !due && skipsPay(uid, through);
+    if (skips && !owed) { owedAsk(true); return toast('Say what happened with the payment they still owe, or check Payment due now.'); }
+    const why = owed && !document.getElementById('am-owedw').hidden ? {p_resolution: owed} : {}, refused = (e, m) => { const x = (e && e.message) || m; if (/still owe/.test(x)) owedAsk(true); toast(x); };
     const dk = v.dk === 'pct' || v.dk === 'amt' ? v.dk : 'none', dv = parseFloat(v.dv), dm = v.dm ? parseInt(v.dm, 10) : null;
     if (dk !== 'none' && !(dv > 0)) return toast('Enter the discount amount.');
     if (dk === 'pct' && (dv < 1 || dv > 99 || dv !== Math.floor(dv))) return toast('Percent must be a whole number from 1 to 99.');
     if (dk === 'amt' && dv > priceOf('founder') - 1) return toast('Enter an amount below ' + money(priceOf('founder')) + '.');
     if (dm !== null && !(dm >= 1 && dm <= 24)) return toast('Months must be 1 to 24, or blank.');
     { const pu = S.users.find(x => x.id === uid && x.pending); if (pu) {
-      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: due ? 'due' : 'through', p_through: due ? null : through}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: dk, p_val: dk === 'none' ? null : dv, p_months: dk === 'none' ? null : dm, p_note: null})).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Saved. Payment is due when they first sign in.' : 'Saved. Founder through ' + fmtDate(through) + ' once they sign in.'); }).catch(e => toast((e && e.message) || 'Could not save.'));
-      else { pu.founder = true; pu.memDue = due; pu.memThrough = due ? '' : through; pu.disc = dk === 'none' ? null : {kind: dk, val: dv, n: dm || 0}; DB.save(); memberSheet(uid); toast('Saved.'); }
+      if (isLive()) rpc('set_imported_membership', {p_email: pu.email, p_kind: due ? 'due' : 'through', p_through: due ? null : through, ...why}).then(() => rpc('set_imported_discount', {p_email: pu.email, p_kind: dk, p_val: dk === 'none' ? null : dv, p_months: dk === 'none' ? null : dm, p_note: null})).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Saved. Payment is due when they first sign in.' : 'Saved. Founder through ' + fmtDate(through) + ' once they sign in.'); }).catch(e => refused(e, 'Could not save.'));
+      else { if (owed) demoOwed(uid, owed); pu.founder = true; pu.memDue = due; pu.memThrough = due ? '' : through; pu.disc = dk === 'none' ? null : {kind: dk, val: dv, n: dm || 0}; DB.save(); memberSheet(uid); toast('Saved.'); }
       return; } }
     const saveDisc = () => { if (dk === 'none') return Promise.resolve(); const u = S.users.find(y => y.id === uid), first = due ? t : through, until = dm ? addDays(addMonths(first, dm), -1) : NEVER, val = dk === 'pct' ? Math.round(dv) : Math.round(dv * 100) / 100, x = {kind: dk, val, n: dm || 0, until, note: '', at: Date.now()};
       if (!isLive()) { S.discounts = S.discounts || {}; S.discounts[uid] = x; return Promise.resolve(); }
       return sb.rest('/member_discounts', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify({user_id: u.uid, kind: dk, pct: dk === 'pct' ? val : null, amount_cents: dk === 'amt' ? Math.round(val * 100) : null, ends_on: until === NEVER ? null : until, months: dm || null, note: null})}); };
-    if (isLive() && isUuid(uid)) { rpc('coach_apply_membership', {p_user: uid, p_paid_through: due ? null : through, p_due_now: due}).then(() => saveDisc()).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Membership added. Payment is due.' : 'Membership added through ' + fmtDate(through) + '.'); }).catch(e => toast(e.message)); return; }
+    if (isLive() && isUuid(uid)) { rpc('coach_apply_membership', {p_user: uid, p_paid_through: due ? null : through, p_due_now: due, ...why}).then(() => saveDisc()).then(() => hydrate(true)).then(() => { memberSheet(uid); toast(due ? 'Membership added. Payment is due.' : 'Membership added through ' + fmtDate(through) + '.'); }).catch(e => refused(e, 'Could not save.')); return; }
     const cur = S.plans[uid]; if (cur && cur.id === 'founder' && cur.end >= t && cur.sub) return toast('They pay by recurring payment already. Cancel it in Stripe first.');
-    saveDisc();
+    saveDisc(); if (owed) demoOwed(uid, owed);
     S.plans[uid] = {id:'founder', start:t, end:due ? addDays(t, -1) : through, man:true};
     notify(uid, 'plan', due ? 'Coach Kwan set up your Founder Membership. Pay in the Shop to start booking classes.' : 'Coach Kwan set up your Founder Membership. You can book classes through ' + fmtDate(through) + '. Payment is due after that.');
     if (due) notify('coach', 'due', userName(uid) + ' needs to pay for their membership. They can\'t book until they do. Follow up with them.', {who:userName(uid)});
@@ -4367,7 +4394,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228060000';
+const APP_VERSION = '20261228183000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
