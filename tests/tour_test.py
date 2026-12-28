@@ -39,6 +39,7 @@ async def main():
         if i==3:
           await pg.click('[data-act=tourpush]'); await pg.wait_for_timeout(100); ck(t+' notifications turn on',await pg.locator('.tour .rw.ok').is_visible() and await pg.inner_text('.tour .ft .btn')=='Next' and await pg.evaluate('pushOn(S.me)')); await pg.screenshot(path=f'{SH}/p4on_{t}.png')
         if i<n-1: await pg.click('.tour .ft .btn'); await pg.wait_for_timeout(700)
+      b4=await pg.evaluate("[...document.querySelectorAll('.pg[data-k=bring] .rw')].map(e=>e.textContent)"); ck(t+' Good attitude is last',len(b4)==4 and b4[-1]=='Good attitude!',b4)
       ck(t+' icon stays put',h<561 or max(tops)-min(tops)<1.5,tops)
       end=await pg.evaluate("document.querySelector('.tour .ft .btn').dataset.end"); await pg.click('.tour .ft .btn'); await pg.wait_for_timeout(150)
       ck(t+' ends on the right tab',not await pg.evaluate(up) and await pg.evaluate('ui.tab')==end and not await pg.evaluate("document.getElementById('app').inert"))
