@@ -3019,11 +3019,12 @@ const TOUR_BRING = [['bottle', 'Water bottle'], ['towel', 'Towel'], ['shirt', 'W
 /* which pages this person needs now; none = no tour */
 function tourPages() {
   const u = me(); if (!u || u.role !== 'client' || viewingAs() || !signed(u.id)) return [];
-  const st = setupOf(u.id), app = isStandalone(), all = !!ui.tourGo || !!(st.fresh && !st.tour);   /* tourGo: the beta test button */
+  const st = setupOf(u.id), app = isStandalone(), all = !!ui.tourGo || !!(st.fresh && !st.tour)
+    || app && !st.done && Date.now() - signOf(u.id).waiver.at < 7 * 864e5;   /* a new member who left Safari at the first page to open the iPhone app, which can't see what Safari saved */   /* tourGo: the beta test button */
   /* Android shares its storage between the browser and the app: after a tour or reminder in the browser, the app asks once about notifications */
   const later = app && !st.app && (st.tour || nudgeSt().n);
   const setup = ui.tourGo || isTouchDev() && (!st.done || later);
-  return [...(all ? ['book', 'bring'] : []), ...(setup && !app ? ['home'] : []), ...(setup && (ui.tourGo || !pushOn(u.id)) ? ['push'] : []), ...(all ? ['set'] : [])];
+  return [...(setup && !app ? ['home'] : []), ...(setup && (ui.tourGo || !pushOn(u.id)) ? ['push'] : []), ...(all ? ['book', 'bring', 'set'] : [])];
 }
 const tourRow = (i, t, sub) => `<div class="rw"><span class="cico">${ico(i, 20)}</span><div><b>${t}</b>${sub ? `<span class="mut sm">${sub}</span>` : ''}</div></div>`;
 /* iPhones only allow notifications in the Home Screen app, so in Safari the page says what happens there */
@@ -4366,7 +4367,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228050000';
+const APP_VERSION = '20261228060000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
