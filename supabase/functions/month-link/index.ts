@@ -5,7 +5,7 @@
 import Stripe from 'npm:stripe@17';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { cors } from '../_shared/logic.ts';
-import { findLink, monthCents, sortSessions, type Discount } from '../_shared/monthlink.ts';
+import { findLink, sortSessions } from '../_shared/monthlink.ts';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -19,13 +19,9 @@ Deno.serve(async (req) => {
     if (!link) return json({ state: 'bad' });
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-    const [settings, account, disc] = await Promise.all([
-      admin.from('business_settings').select('prices').eq('id', 1).single(),
-      admin.auth.admin.getUserById(link.user),
-      admin.from('member_discounts').select('kind, pct, amount_cents, ends_on').eq('user_id', link.user).maybeSingle(),
-    ]);
+    const account = await admin.auth.admin.getUserById(link.user);
     const email = account.data?.user?.email;
-    if (settings.error || disc.error || !email) return json({ state: 'error' }, 500);
+    if (!email) return json({ state: 'error' }, 500);
 
     const stripe = new Stripe(Deno.env.get('STRIPE_KEY')!, { httpClient: Stripe.createFetchHttpClient() });
     const list = await stripe.checkout.sessions.list({ customer_details: { email }, limit: 100 });
@@ -39,15 +35,13 @@ Deno.serve(async (req) => {
     if (today > link.until) return json({ state: 'expired' });
     if (past.open) return json({ url: past.open.url });
 
-    const cents = monthCents((settings.data.prices || {}).founder, disc.data as Discount, today);
-    if (cents === null) return json({ state: 'error' }, 500);
     const page = (Deno.env.get('SITE_URL') || 'https://bettermefitness.app').replace(/\/$/, '') + '/pay/month/';
     const meta = { month_link: link.key };   // no "plan" here, so stripe-webhook leaves this payment alone
     const session = await stripe.checkout.sessions.create({
       mode: 'payment', customer_email: email, metadata: meta, payment_intent_data: { metadata: meta }, payment_method_types: ['card'],
-      line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: cents, product_data: { name: 'BetterMe Fitness \u00b7 ' + link.name } } }],
+      line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: link.cents, product_data: { name: 'BetterMe Fitness \u00b7 ' + link.name } } }],
       success_url: page + '?s=done#t=' + token, cancel_url: page + '?s=cancelled#t=' + token,
-    }, { idempotencyKey: 'month-' + link.key + '-' + past.count + '-' + cents });
+    }, { idempotencyKey: 'month-' + link.key + '-' + past.count + '-' + link.cents });
     return json({ url: session.url });
   } catch (e) {
     console.error('month-link', e);

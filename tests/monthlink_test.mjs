@@ -1,19 +1,16 @@
 // node --experimental-strip-types tests/monthlink_test.mjs
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
-import { LINKS, findLink, monthCents, sortSessions } from '../supabase/functions/_shared/monthlink.ts';
+import { LINKS, findLink, sortSessions } from '../supabase/functions/_shared/monthlink.ts';
 assert.equal(await findLink(''), null);
 assert.equal(await findLink('x'.repeat(32)), null);
 const T = 'a'.repeat(32);
-LINKS['3ba3f5f43b92602683c19aee62a20342b084dd5971ddd33808d81a328879a547'] = { key: 'k', user: 'u', name: 'n', until: '2027-01-26' };
+LINKS['3ba3f5f43b92602683c19aee62a20342b084dd5971ddd33808d81a328879a547'] = { key: 'k', user: 'u', name: 'n', cents: 100, until: '2027-01-26' };
 assert.equal((await findLink(T))?.key, 'k');
 if (process.env.TOKEN) assert.equal((await findLink(process.env.TOKEN))?.key, 'founder-2026-12-27-a');
-const d = (o) => ({ kind: 'pct', pct: null, amount_cents: null, ends_on: null, ...o });
-assert.equal(monthCents(10000, null, '2026-12-28'), 10000);
-assert.equal(monthCents(9999, d({ pct: 20 }), '2026-12-28'), 7999);
-assert.equal(monthCents(10000, d({ kind: 'amt', amount_cents: 2500 }), '2026-12-28'), 7500);
-assert.equal(monthCents(10000, d({ pct: 20, ends_on: '2026-12-27' }), '2026-12-28'), 10000);
-assert.equal(monthCents(10000, d({ pct: 100 }), '2026-12-28'), null);
-assert.equal(monthCents(undefined, null, '2026-12-28'), null);
+assert.equal(Object.values(LINKS)[0].cents, 12998);
+assert.ok(readFileSync(new URL('../pay/month/index.html', import.meta.url), 'utf8').includes('$129.98'));
+assert.ok(Object.values(LINKS).every((l) => Number.isInteger(l.cents) && l.cents >= 100));
 const s = (o) => ({ id: 'cs', status: 'open', payment_status: 'unpaid', url: 'https://checkout.stripe.com/x', amount_total: 1, metadata: { month_link: 'k' }, ...o });
 let r = sortSessions([s({ metadata: { plan: 'founder' }, payment_status: 'paid' }), s({ metadata: null })], 'k');
 assert.deepEqual([r.paid, r.open, r.count], [null, null, 0]);
