@@ -1396,7 +1396,7 @@ function cVideos() {
 }
 function socials() {
   return `<div class="follow"><div class="hd" style="font-size:27px;text-align:center;line-height:1.15">Follow Coach Kwan</div><div class="grid4" style="margin-top:12px">` +
-    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
+    [['ig', 'Instagram', '@betterme_fp', LINKS.ig], ['tt', 'TikTok', '@betterme_fp', LINKS.tt], ['play', 'YouTube', '@mr_betterme', LINKS.yt], ['fb', 'Facebook', '@bettermefp', LINKS.fb]].map(([k, l, hdl, url]) => `<a class="soc" href="${esc(url)}" target="_blank" rel="noopener"><span class="sic">${ico(k, 22)}</span><b style="font-weight:600">${l}</b><span class="mut" style="font-size:11.5px">${hdl}</span></a>`).join('') + '</div></div>';
 }
 const RULE_PREF = {weeklymail: ['weeklyEmail', 'Weekly summary email'], newbook: ['alertBook', 'New booking phone alerts'], cancelalert: ['alertCancel', 'Cancellation phone alerts']};   /* Kwan's own switches live in the business settings, where the server can see them */
 function toggles(list) {
@@ -2899,7 +2899,7 @@ function priceSheet(id) {
   openSheet(`<form id="editprice" class="stack" novalidate><input type="hidden" name="pid" value="${id}"><div class="hd" style="font-size:24px">Edit price</div>
     <div style="font-weight:600">${p.name}</div><div class="mut sm" style="margin-top:-6px">${esc(planDesc(p))}</div>
     <label class="f" for="ep-price">Price in dollars${p.per ? ' per month' : ''}<input id="ep-price" name="price" type="number" inputmode="decimal" min="1" max="5000" step="0.01" value="${priceOf(id)}" required></label>
-    <p class="mut sm" style="margin:0">${p.per ? 'Current members keep their price until their next renewal.' : 'Clients who already bought this keep what they paid for.'}</p>
+    <p class="mut sm" style="margin:0">${p.per ? 'Members who already pay monthly keep their old price. The new price is for anyone who sets up payment after this.' : 'Clients who already bought this keep what they paid for.'}</p>
     <button class="btn" type="submit">Save price</button><button class="btn o" type="button" data-act="close" style="border:0">Cancel</button></form>`);
 }
 const VCATS_EDIT = ['Strength', 'HIIT', 'Mobility', 'Core'];
@@ -3567,7 +3567,7 @@ async function hydrate(force) {
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     noteHomeScreen(); installNudge();
     const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
-    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl] = await Promise.all([
+    const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, wel, lks, wlr, prm, lli, pur, tpl, ssl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
       q('/bookings?select=class_id,user_id,via,guest_name,no_show_at,checked_in_at&limit=5000'),
@@ -3590,7 +3590,8 @@ async function hydrate(force) {
       self.role === 'coach' ? q('/promos?select=id,code,percent_off,amount_off_cents,credits_off,expires_on,max_uses,uses,active,months&order=created_at.desc') : null,
       staff ? rpc('member_last_logins').catch(() => null) : null,
       (self.role === 'coach' || self.super) ? q('/purchases?select=*&order=created_at.desc&limit=5000') : self.role === 'client' ? q('/purchases?select=*&user_id=eq.' + self.uid + '&order=created_at.desc&limit=500') : null,   /* a member only ever gets their own rows */   /* money: Kwan only. The webmaster never asks, and the database refuses him too */
-      staff ? q('/class_templates?select=id,dow,name,description,cap&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name,cap&active=eq.true&order=dow.asc')) : null
+      staff ? q('/class_templates?select=id,dow,name,description,cap&active=eq.true&order=dow.asc').then(r => r || q('/class_templates?select=id,dow,name,cap&active=eq.true&order=dow.asc')) : null,
+      q('/site_settings?select=links&id=eq.1')
     ]);
     if (Array.isArray(tpl) && tpl.length) S.std = tpl.map(t => ({id: t.id, dow: t.dow, name: t.name, desc: t.description || '', cap: t.cap || 40}));
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
@@ -3633,6 +3634,7 @@ async function hydrate(force) {
     if (np && np[0]) S.prefs[self.id] = Object.assign({}, S.prefs[self.id], {remind: !!np[0].remind, confirm: !!np[0].confirm, ...('checkin' in np[0] ? {checkin: !!np[0].checkin, low: !!np[0].low, renew: !!np[0].renew} : {})});
     if (sg) { const all = {}; sg.forEach(r => { const id = staff && r.user_id ? (idMap[r.user_id] || r.user_id) : self.id, o = all[id] = all[id] || {}; o[r.doc] = r.doc === 'waiver' ? {v: r.version, at: Date.parse(r.signed_at), name: r.signed_name || ''} : {v: r.version, at: Date.parse(r.signed_at)}; }); S.signs = Object.assign({}, S.signs, all); }
     if (bs && bs[0]) { if (bs[0].rules) S.rules = Object.assign({}, RULE0, bs[0].rules); if (bs[0].prices) S.prices = Object.fromEntries(Object.entries(bs[0].prices).map(([k, v]) => [k, v / 100])); }
+    if (ssl && ssl[0] && ssl[0].links) S.links = Object.fromEntries(Object.entries(ssl[0].links).filter(([k, u]) => /^https:\/\//.test(u)));
     try { await chLoad(self, idMap); } catch (e) {}
     try { await annLoad(); } catch (e) {}
     S.videos = vids && vids.length ? vids.map((v, i) => ({id: v.id, t: v.title, c: v.category, m: v.minutes, url: v.url, so: v.sort_order, at: 2 + i * 3})) : SETUP0.videos.map(v => ({...v}));
@@ -3767,7 +3769,12 @@ document.addEventListener('submit', e => {
   if (f.id === 'links') {
     const out = {};
     for (const k of ['ig', 'tt', 'fb', 'yt']) { const u = String(v[k] || '').trim(); if (u && !/^https:\/\//.test(u)) return toast('Links must start with https://'); if (u) out[k] = u; }
-    S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.');
+    const done = () => { S.links = out; DB.save(); render(); toast('Links saved. Clients see them on Home.'); };
+    if (!isLive()) return done();
+    /* an update the server refuses comes back as an empty list, so only say saved when a row came back */
+    const bt = f.querySelector('button[type=submit]'); bt.disabled = true;
+    return void sb.rest('/site_settings?id=eq.1', {method: 'PATCH', headers: {Prefer: 'return=representation'}, body: JSON.stringify({links: out, updated_at: new Date().toISOString()})})
+      .then(x => { if (!x || !x.length) throw 0; done(); }).catch(() => { bt.disabled = false; toast('Could not save the links. Check your connection and try again.'); });
   }
   if (f.id === 'addvid') {
     if (S.me !== 'coach' && S.me !== 'admin' && !superReal()) return;
@@ -4204,7 +4211,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261227235500';
+const APP_VERSION = '20261228002000';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
