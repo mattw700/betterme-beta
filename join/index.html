@@ -383,6 +383,15 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .day b{font-size:18px;color:var(--ink);font-weight:600}
 .day i{width:6px;height:6px;border-radius:3px;background:transparent}
 .day i.on{background:var(--red)}
+.ywn{display:flex;align-items:baseline;gap:8px;font-size:16px}
+.ywn b{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:26px;line-height:1.2;color:var(--red)}
+.ywd{display:grid;margin-top:12px}
+.ywx{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:2px 0;border:0;background:none;font-family:inherit;font-size:13px;color:var(--mut)}
+button.ywx{cursor:pointer}
+.ywx svg{stroke-width:3.5}.ywx i{width:32px;height:auto;aspect-ratio:1;max-width:calc(100% - 4px);border-radius:50%;border:2px solid #4A4A50;display:flex;align-items:center;justify-content:center;flex:none}
+.ywx.on{color:#fff}.ywx.on i{background:var(--red);border-color:var(--red);color:#0B0B0C}
+.ywx.now{color:#fff;font-weight:700}.ywx.off i{border-style:dashed;opacity:.6}
+.ywx:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:12px}
 .day[aria-pressed=true]{background:var(--red);color:#0B0B0C;font-weight:600}
 .day[aria-pressed=true] b{color:#0B0B0C}
 .day[aria-pressed=true] i.on{background:#0B0B0C}
@@ -706,9 +715,8 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
   .hcols>div:first-child .card>.row:last-child{max-width:560px}
   .hcols>div:last-child{display:block}
   .hcols>div:last-child>.sechd{margin-top:36px;margin-bottom:14px}
-  .hcols>div:last-child>.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;overflow:visible}
-  .hcols .day{width:auto;height:88px;font-size:14px}
-  .hcols .day b{font-size:24px}
+  .hcols>div:last-child>.yw{padding:20px 24px}
+  .ywn{font-size:18px}.ywx{font-size:15px}.ywx i{width:38px}
   .hcols>div:last-child>.lbl{margin-top:36px}
   .homefoot{margin:36px auto 0;padding-top:22px;border-top:1px solid #1E1E21;max-width:860px}
   .homefoot .follow{margin-top:0}
@@ -1176,6 +1184,21 @@ function grant(u, planId, method, amount, note) {
 }
 
 /* ---------- shared pieces ---------- */
+/* Home: the classes a member booked Monday to Friday, one circle a day. Saturday and Sunday only show when they have a class, and once the week's classes are over the weekend shows next week. */
+const weekMon = d => addDays(d, -((dow(d) + 6) % 7));
+function yourWeek(uid) {
+  const t = today(), all = (S.weekDone || []).concat(S.classes), hasCls = d => all.some(c => c.date === d);
+  let mon = weekMon(t), next = false;
+  if (dow(t) % 6 === 0 && !S.classes.some(c => c.date >= t && c.date <= addDays(mon, 6))) { mon = addDays(mon, 7); next = true; }
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mon, i)).filter((d, i) => i < 5 || hasCls(d));
+  const got = all.filter(c => days.includes(c.date) && c.booked.some(b => b.u === uid)), n = got.length, wk = next ? 'next week' : 'this week';
+  return `<div class="card yw"><div class="ywn">${n ? `<b>${n}</b><span>${n === 1 ? 'class' : 'classes'} booked ${wk}</span>` : `<span>No classes booked ${wk}</span>`}</div><div class="ywd" style="grid-template-columns:repeat(${days.length},minmax(0,1fr))">${days.map(d => {
+    const on = got.some(c => c.date === d), past = d < t, off = !past && !hasCls(d);
+    const cls = `ywx${on ? ' on' : ''}${d === t ? ' now' : ''}${off ? ' off' : ''}`, say = fmtDate(d) + (d === t ? ', today' : '') + (on ? ', booked' : off ? ', no class' : ', not booked');
+    const inn = `<i>${on ? ico('check', 18) : ''}</i>${DN[dow(d)]}`;
+    return past ? `<div class="${cls}" role="img" aria-label="${say}">${inn}</div>` : `<button class="${cls}" data-act="day" data-d="${d}" aria-label="${say}">${inn}</button>`;
+  }).join('')}</div></div>`;
+}
 function dayStrip(n, marks) {
   const t = today();
   let h = '<div class="days" role="group" aria-label="Choose a day">';
@@ -1308,7 +1331,7 @@ function cHome() {
     h += `<div class="card stack"><div class="hd" style="font-size:24px">No class booked yet</div><div class="mut sm">Classes run Monday to Friday. Pick one that fits your day.</div><button class="btn" data-act="tab" data-t="classes">Book a class</button></div>`;
   }
   h += '</div><div>';
-  h += `<div class="sechd"><div class="lbl sec">This week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + dayStrip(7, d => mine.some(c => c.date === d));
+  h += `<div class="sechd"><div class="lbl sec">Your week</div>${mine.length ? `<button class="btn s" data-act="mybook">My bookings (${mine.length})</button>` : ''}</div>` + yourWeek(u.id);
   h += annHome();
   const open = (S.challenges || []).filter(ch => chStatus(ch) !== 'past' && !ch.entries[u.id]);
   if (open.length) { const ch = open[0], st = chStatus(ch); h += `<div class="lbl sec">Challenges</div><button class="chcard${st === 'active' ? ' live' : ''}" data-act="chopen" data-id="${esc(ch.id)}">${ch.photo ? `<img class="chphoto" src="${esc(ch.photo)}" alt="" loading="lazy">` : ''}<div class="row"><span class="chicon">${ico(CTYPES[ch.type].icon, 22)}</span><div class="sp"><div class="hd" style="font-size:19px">${esc(ch.title)}</div><div class="mut sm">${st === 'active' ? chLeft(ch) + ' · tap to join' : 'Starts ' + fmtDate(ch.start) + ' · tap to join'}</div></div></div></button>`; }
@@ -3589,7 +3612,7 @@ async function finishLogin(email) {
   const u = {id: liveId(x.uid, role, sup), uid: x.uid, name: (p && p.name) || (pend && pend.name) || email.split('@')[0], email: x.email || email, role, live: true}; if (sup) u.super = true;
   if (p && p.phone) u.phone = p.phone; if (p) { if (p.avatar) { u.photo = p.avatar; delete u.avatarOff; } else delete u.photo; } if (p) { u.gender = p.gender || ''; const sn = joinISO(p); if (sn) u.since = sn; }
   /* a real account starts clean: nothing from the demo carries over */
-  S.users = [u]; S.classes = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.anns = []; ui.camps = null; ui.camp = null; ui.campN = null; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
+  S.users = [u]; S.classes = []; S.weekDone = []; S.sales = []; S.gifts = []; S.discounts = {}; S.notices = []; S.anns = []; ui.camps = null; ui.camp = null; ui.campN = null; S.challenges = []; S.plans = {}; S.signs = {}; S.removed = []; S.setup = S.setup && S.setup[u.id] ? {[u.id]: S.setup[u.id]} : {};
   ui.pendingSignup = null; closeSheet(); S.me = u.id; ui.signAsked = false; ui.day = today();
   ui.tab = role === 'coach' ? 'today' : role === 'admin' ? 'schedule' : 'home';
   DB.save();
@@ -3744,7 +3767,7 @@ async function hydrate(force) {
     const au = await sb.authed('/auth/v1/user').catch(() => null);
     if (au && au.id === x.uid) { if (au.email && au.email !== x.email) sb.keep(Object.assign({}, sb.sess(), {email: au.email})); ui.pendingEmail = au.new_email || ''; }
     noteHomeScreen(); installNudge();
-    const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), since = new Date(Date.now() - 864e5).toISOString();
+    const staff = self.role !== 'client', q = p => sb.rest(p).catch(() => null), dayAgo = Date.now() - 864e5, since = new Date(Math.min(dayAgo, parse(weekMon(today())).getTime())).toISOString();   /* back to Monday, for Your week on Home */
     const [cls, locs, bks, pls, cnt, prof, vids, nts, np, sg, bs, dsc, imp, impsrc, impms, gfl, owd, wel, lks, wlr, prm, lli, pur, tpl, ssl] = await Promise.all([
       q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note,description&order=starts_at.asc&limit=500').then(r => r || q('/classes?cancelled_at=is.null&starts_at=gte.' + since + '&select=id,starts_at,name,cap,location_id,note&order=starts_at.asc&limit=500')),
       q('/locations?select=id,name,address,lat,lng,is_main'),
@@ -3797,8 +3820,9 @@ async function hydrate(force) {
       S.classes = cls.map(c => {
         const t = chi(c.starts_at), vis = (byC[c.id] || []).filter(b => idMap[b.user_id] || !staff).map(b => Object.assign({u: idMap[b.user_id] || S.me, via: b.via}, b.guest_name ? {guest: b.guest_name} : {}, b.no_show_at ? {ns: b.no_show_at} : {}, b.checked_in_at ? {ci: b.checked_in_at} : {}));
         const seen = vis.length + vis.filter(b => b.guest).length;
-        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', desc: c.description || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen)};
+        return {id: c.id, key: null, loc: locOf(c.location_id), note: c.note || '', desc: c.description || '', date: t.date, time: t.time, name: c.name, cap: c.cap, booked: vis, wait: (wlBy[c.id] || []).filter(w => idMap[w.user_id] || !staff).map(w => ({u: idMap[w.user_id] || S.me})), extra: Math.max(0, (cm[c.id] || 0) - seen), at: Date.parse(c.starts_at)};
       });
+      S.weekDone = S.classes.filter(c => c.at < dayAgo); S.classes = S.classes.filter(c => c.at >= dayAgo);   /* the older ones are only for Your week */
     }
     if (pls) {
       const t = today(), best = {};
@@ -4398,7 +4422,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228214000';
+const APP_VERSION = '20261228215100';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
