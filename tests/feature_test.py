@@ -62,8 +62,8 @@ async def main():
         await pg.tap('label[for=sg-t] > input'); await pg.tap('#sign button[type=submit]'); await pg.wait_for_timeout(300)
         st = await pg.evaluate("JSON.stringify(S.signs[S.me])")
         check('signature saved with version and name', '"v":"1.0"' in st and 'Pat Adult' in st, st)
-        check('setup pop up follows signing', 'Set up your app' in await pg.inner_text('#sheetIn'))
-        await pg.tap('[data-act=setuphome]'); await pg.tap('[data-act=setuppush]'); await pg.tap('[data-act=setupgo]'); await pg.wait_for_timeout(250)
+        check('welcome tour follows signing', await pg.locator('#tour').count() == 1)
+        await pg.tap('.tour .skip'); await pg.wait_for_timeout(250)
         # profile legal section
         await pg.tap('nav [data-t=profile]'); await pg.wait_for_timeout(150)
         txt = await pg.inner_text('#main')

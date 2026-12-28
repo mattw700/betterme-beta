@@ -16,7 +16,7 @@ async def run(b,w,h,want):
     await pg.goto('http://localhost:8793/join/index.html'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(400)
     await pg.evaluate("document.getElementById('boot')&&document.getElementById('boot').remove()")
     await pg.evaluate("S.guideSeen={coach:true,admin:true,u1:true}; S.setup={}; S.me='u1'; render()"); await pg.wait_for_timeout(500)
-    shown = await pg.evaluate("sheet.classList.contains('on') && ui.sheetKind==='setup'")
+    shown = await pg.evaluate("!!document.querySelector('.tour .pg[data-k=home]')")
     t=f'{w}x{h}: '
     check(t+('gate shows' if want else 'gate hidden'), shown==want, shown)
     check(t+'no errors', not pg.errs, pg.errs)

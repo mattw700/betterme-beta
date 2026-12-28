@@ -28,9 +28,6 @@ async def main():
             await pg.evaluate("rulesSheet()"); await pg.wait_for_timeout(150)
             check(tag+'X does not overlap the title', await pg.evaluate("(()=>{const x=document.querySelector('#sheetIn .xbtn').getBoundingClientRect(), t=document.querySelector('#sheetIn .hd'); const r=document.createRange(); r.selectNodeContents(t); const tr=r.getBoundingClientRect(); return tr.right<=x.left+2 || tr.bottom<=x.top || tr.top>=x.bottom})()"))
             await pg.evaluate("closeSheet()")
-            # setup sheet stays un-dismissable
-            await pg.evaluate("S.me='u4'; S.setup={}; ui.tab='home'; setupSheet()"); await pg.wait_for_timeout(200)
-            check(tag+'first-login setup has no X', await pg.locator('#sheetIn .xbtn').count()==0)
             check(tag+'no errors', not errs, errs); await pg.close()
         await b.close()
     print('RESULT','PASS' if all(res) else 'FAIL',f'{sum(res)}/{len(res)}')

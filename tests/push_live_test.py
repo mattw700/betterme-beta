@@ -21,7 +21,7 @@ async def main():
     await pg.add_init_script(STUB)
     await pg.goto('http://localhost:8773/join/index.html'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
     U='55555555-5555-5555-5555-555555555555'
-    live=f"""S.users=[{{id:'{U}',uid:'{U}',name:'Pat',email:'p@x.com',role:'client',live:true}}]; S.me='{U}'; S.setup={{'{U}':{{home:true}}}}; S.signs={{'{U}':{{waiver:{{at:1}},terms:{{at:1}},privacy:{{at:1}}}}}};
+    live=f"""S.users=[{{id:'{U}',uid:'{U}',name:'Pat',email:'p@x.com',role:'client',live:true}}]; S.me='{U}'; S.setup={{'{U}':{{home:true,done:true}}}}; S.signs={{'{U}':{{waiver:{{at:1}},terms:{{at:1}},privacy:{{at:1}}}}}};
       sb.keep({{at:'a',rt:'r',exp:Date.now()+3e6,uid:'{U}',email:'p@x.com'}}); closeSheet(); render()"""
     await pg.evaluate('PUSH_LIVE = true'); await pg.evaluate(live); await pg.wait_for_timeout(300); calls.clear()
     # 1 enable
