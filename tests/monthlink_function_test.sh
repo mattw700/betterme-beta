@@ -7,7 +7,8 @@ sed -i "s#npm:stripe@17#../../stripe.mjs#;s#npm:@supabase/supabase-js@2#../../su
 cat > stripe.mjs <<'J'
 export default class { static createFetchHttpClient(){} checkout={sessions:{list:async()=>{if(G.down)throw Error('down');return{data:G.s}},create:async(p,o)=>{G.made.push([p,o]);const x={id:'cs'+G.s.length,status:'open',payment_status:'unpaid',url:'https://checkout.stripe.com/'+G.s.length,amount_total:p.line_items[0].price_data.unit_amount,metadata:p.metadata};G.s.push(x);return x},expire:async id=>{if(G.busy)throw Error('busy');G.s.find(z=>z.id===id).status='expired';G.exp=id}}};
  subscriptions={retrieve:async()=>({customer:{id:'cus',invoice_settings:{}},default_payment_method:G.nocard?null:'pm'})};
- paymentIntents={list:async()=>({data:G.pi}),create:async(p,o)=>{G.chg.push([p,o]);if(G.decline)throw{type:'StripeCardError',code:'card_declined',decline_code:'insufficient_funds'};const x={id:'pi1',status:'succeeded',amount_received:p.amount,metadata:p.metadata};G.pi.push(x);return x}} }
+ paymentMethods={retrieve:async()=>({type:'link'})};
+ paymentIntents={list:async()=>({data:G.pi}),create:async(p,o)=>{G.chg.push([p,o]);if(G.decline)throw{type:'StripeCardError',code:'card_declined',decline_code:'insufficient_funds',message:'no funds'};const x={id:'pi1',status:'succeeded',amount_received:p.amount,metadata:p.metadata};G.pi.push(x);return x}} }
 J
 cat > supa.mjs <<'J'
 export const createClient=()=>({auth:{admin:{getUserById:async()=>({data:{user:{email:'m@x.com'}}})}},from:t=>{const q={select:()=>q,eq:()=>q,not:()=>q,order:()=>q,limit:()=>q,maybeSingle:async()=>({data:{stripe_subscription_id:'sub',name:'Pat Lee'}}),upsert:(r,o)=>({select:async()=>{const n=!G.p.some(x=>x.stripe_ref===r.stripe_ref);if(n)G.p.push(r);return{data:n?[{id:1}]:[],error:null}}})};return q}});
@@ -34,10 +35,10 @@ L.charge=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder
 assert.deepEqual(await c({t,charge:t}),{state:'bad'});assert.deepEqual(await c({t,charge:''}),{state:'bad'});assert.deepEqual(await c({t,charge:true}),{state:'bad'});assert.equal(G.chg.length,0);
 await c({t});G.busy=1;assert.deepEqual(await c({t,charge:code}),{state:'error'});assert.equal(G.chg.length,0);G.busy=0;
 G.nocard=1;assert.deepEqual(await c({t,charge:code}),{state:'nocard'});G.nocard=0;
-G.decline=1;assert.deepEqual(await c({t,charge:code}),{state:'failed',why:'insufficient_funds'});assert.equal(G.p.length,0);G.decline=0;G.chg.length=0;
+G.decline=1;assert.deepEqual(await c({t,charge:code}),{state:'failed',why:'insufficient_funds',detail:'no funds'});assert.equal(G.p.length,0);G.decline=0;G.chg.length=0;
 assert.match((await c({t})).url,/checkout/);
 assert.deepEqual(await c({t,charge:code}),{state:'paid',now:true});assert.equal(G.s.filter(x=>x.status==='open').length,0);
-const [cp,co]=G.chg[0];assert.equal(cp.amount,12998);assert.equal(cp.customer,'cus');assert.equal(cp.payment_method,'pm');assert.ok(cp.off_session&&cp.confirm&&co.idempotencyKey);
+const [cp,co]=G.chg[0];assert.equal(cp.amount,12998);assert.equal(cp.customer,'cus');assert.equal(cp.payment_method,'pm');assert.deepEqual(cp.payment_method_types,['link']);assert.ok(cp.off_session&&cp.confirm&&co.idempotencyKey);
 const made=G.made.length;assert.deepEqual(await c({t,charge:code}),{state:'paid'});assert.deepEqual(await c({t}),{state:'paid'});assert.equal(G.chg.length,1);assert.equal(G.made.length,made);assert.equal(G.p.length,1);assert.equal(G.p[0].stripe_ref,'pi1');assert.deepEqual(G.mail.map(m=>m.to[0]),['coach@x.com','m@x.com']);
 G.pi.length=0;G.s.push({id:'x',status:'complete',payment_status:'paid',amount_total:12998,metadata:{month_link:'k'}});assert.deepEqual(await c({t,charge:code}),{state:'paid'});assert.equal(G.chg.length,1);
 console.log('month-link function: all passed');

@@ -54,17 +54,18 @@ Deno.serve(async (req) => {
       const ref = (v: string | { id: string } | null | undefined) => typeof v === 'string' ? v : v?.id;
       const card = ref(sub?.default_payment_method) ?? ref(customer?.invoice_settings?.default_payment_method);
       if (!customer || !card) return json({ state: 'nocard' });
+      const kind = (await stripe.paymentMethods.retrieve(card)).type;   // a card saved through Link is type 'link', not 'card'
       if (past.open) await stripe.checkout.sessions.expire(past.open.id);   // throws if they are paying right now, and then nothing is charged here
       try {
-        const pi = await stripe.paymentIntents.create({ amount: link.cents, currency: 'usd', customer: customer.id, payment_method: card, payment_method_types: ['card'], off_session: true, confirm: true,
-          description: 'BetterMe Fitness \u00b7 ' + link.name, metadata: { month_link: link.key } }, { idempotencyKey: 'charge-' + link.key });
+        const pi = await stripe.paymentIntents.create({ amount: link.cents, currency: 'usd', customer: customer.id, payment_method: card, payment_method_types: [kind], off_session: true, confirm: true,
+          description: 'BetterMe Fitness \u00b7 ' + link.name, metadata: { month_link: link.key } }, { idempotencyKey: 'charge-' + link.key + '-' + kind });
         if (pi.status !== 'succeeded') return json({ state: 'failed', why: pi.status });
         await save(pi.id, pi.amount_received);
         return json({ state: 'paid', now: true });
       } catch (e) {
-        const x = e as { type?: string; code?: string; decline_code?: string };
-        console.error('month-link charge', x.type, x.code, x.decline_code);
-        return json({ state: 'failed', why: x.decline_code || x.code || x.type || 'error' });
+        const x = e as { type?: string; code?: string; decline_code?: string; message?: string };
+        console.error('month-link charge', x.type, x.code, x.decline_code, x.message);
+        return json({ state: 'failed', why: x.decline_code || x.code || x.type || 'error', detail: x.message });
       }
     }
     if (past.open) return json({ url: past.open.url });
