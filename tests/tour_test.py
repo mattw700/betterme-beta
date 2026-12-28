@@ -31,13 +31,13 @@ async def main():
       ctx,pg=await page(w,h,q='?as=u1&tour=1'); t=f'{w}x{h}'
       ck(t+' beta link opens the tour',await pg.evaluate(up)); ck(t+' address tidied','tour' not in pg.url,pg.url)
       tops=[]
-      keys=await pg.evaluate(KEYS); n=len(keys); ck(t+' pages',keys==['book','bring','home','push','set'],keys)
+      keys=await pg.evaluate(KEYS); n=len(keys); ck(t+' pages',keys==['home','push','book','bring','set'],keys)
       for i in range(n):
         f=await pg.evaluate(FIT); ck(f'{t} page {i+1} fits',all(f.values()),f); tops.append(await pg.evaluate("i=>document.querySelectorAll('.tour .big')[i].getBoundingClientRect().top",i))
         await pg.screenshot(path=f'{SH}/p{i+1}_{t}.png')
-        ck(f'{t} page {i+1} button',await pg.inner_text('.tour .ft .btn')==['Next','Next','Next','Not now','Book a class'][i])
-        if i==3:
-          await pg.click('[data-act=tourpush]'); await pg.wait_for_timeout(100); ck(t+' notifications turn on',await pg.locator('.tour .rw.ok').is_visible() and await pg.inner_text('.tour .ft .btn')=='Next' and await pg.evaluate('pushOn(S.me)')); await pg.screenshot(path=f'{SH}/p4on_{t}.png')
+        ck(f'{t} page {i+1} button',await pg.inner_text('.tour .ft .btn')==['Next','Not now','Next','Next','Book a class'][i])
+        if i==1:
+          await pg.click('[data-act=tourpush]'); await pg.wait_for_timeout(100); ck(t+' notifications turn on',await pg.locator('.tour .rw.ok').is_visible() and await pg.inner_text('.tour .ft .btn')=='Next' and await pg.evaluate('pushOn(S.me)')); await pg.screenshot(path=f'{SH}/p2on_{t}.png')
         if i<n-1: await pg.click('.tour .ft .btn'); await pg.wait_for_timeout(700)
       b4=await pg.evaluate("[...document.querySelectorAll('.pg[data-k=bring] .rw')].map(e=>e.textContent)"); ck(t+' Good attitude is last',len(b4)==4 and b4[-1]=='Good attitude!',b4)
       ck(t+' icon stays put',h<561 or max(tops)-min(tops)<1.5,tops)
@@ -48,9 +48,9 @@ async def main():
     APP="Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true})"
     # a new member in iPhone Safari: waiver, then straight into the tour, no setup pop up
     ctx,pg=await page(390,844,IPH); await pg.evaluate(NEW); ck('waiver first',await pg.evaluate("ui.sheetKind")=='sign' and not await pg.evaluate(up))
-    await pg.evaluate(SIGN); await pg.wait_for_timeout(200); k=await pg.evaluate(KEYS); ck('then the tour with both setup pages',k==['book','bring','home','push','set'] and not await pg.evaluate("sheet.classList.contains('on')"),k)
+    await pg.evaluate(SIGN); await pg.wait_for_timeout(200); k=await pg.evaluate(KEYS); ck('then the tour with both setup pages',k==['home','push','book','bring','set'] and not await pg.evaluate("sheet.classList.contains('on')"),k)
     txt=await pg.evaluate("document.querySelector('.tour').textContent"); ck('Safari: real steps, no dead button','Share' in txt and 'Add to Home Screen' in txt and await pg.locator('[data-act=tourpush]').count()==0)
-    for i in (2,3): await pg.evaluate("i=>{const t=document.querySelector('.tour .track');t.scrollTo({left:i*t.clientWidth,behavior:'instant'})}",i); await pg.wait_for_timeout(400); f=await pg.evaluate(FIT); ck(f'iPhone page {i+1} fits',all(f.values()),f); await pg.screenshot(path=f'{SH}/iphone_p{i+1}.png')
+    for i in (0,1): await pg.evaluate("i=>{const t=document.querySelector('.tour .track');t.scrollTo({left:i*t.clientWidth,behavior:'instant'})}",i); await pg.wait_for_timeout(400); f=await pg.evaluate(FIT); ck(f'iPhone page {i+1} fits',all(f.values()),f); await pg.screenshot(path=f'{SH}/iphone_p{i+1}.png')
     await pg.evaluate("document.querySelector('.tour .track').scrollLeft=9999"); await pg.wait_for_timeout(500); ck('swiping moves dots and button',await pg.evaluate("ui.tourI")==4 and await pg.inner_text('.tour .skip')=='Close')
     await pg.set_viewport_size({'width':844,'height':390}); await pg.wait_for_timeout(400); f=await pg.evaluate(FIT); ck('turning the phone keeps the page',f['snap'] and await pg.evaluate("ui.tourI")==4,f)
     await pg.click('.tour .skip'); ck('close stays on Home',not await pg.evaluate(up) and await pg.evaluate("ui.tab")=='home' and await pg.evaluate("!!S.setup.u1.tour&&S.setup.u1.done&&Date.now()-S.setup.u1.at<9000"))
@@ -58,13 +58,16 @@ async def main():
     # iPhone pages on every phone size
     async def ios(w,h):
       ctx,pg=await page(w,h,IPH,'?as=u1&tour=1')
-      for i in (2,3): await pg.evaluate("i=>{const t=document.querySelector('.tour .track');t.scrollTo({left:i*t.clientWidth,behavior:'instant'})}",i); await pg.wait_for_timeout(400); f=await pg.evaluate(FIT); ck(f'iPhone {w}x{h} page {i+1} fits',all(f.values()),f); await pg.screenshot(path=f'{SH}/ios{i+1}_{w}x{h}.png')
+      for i in (0,1): await pg.evaluate("i=>{const t=document.querySelector('.tour .track');t.scrollTo({left:i*t.clientWidth,behavior:'instant'})}",i); await pg.wait_for_timeout(400); f=await pg.evaluate(FIT); ck(f'iPhone {w}x{h} page {i+1} fits',all(f.values()),f); await pg.screenshot(path=f'{SH}/ios{i+1}_{w}x{h}.png')
       await ctx.close()
     for i in range(0,9,3): await asyncio.gather(*(ios(*s) for s in SIZES[i:i+3]))
     # the Home Screen app's first opening (its own storage, waiver already signed): only notifications
     ctx,pg=await page(390,844,IPH); await pg.evaluate(APP); await pg.evaluate("S.me='u1';S.setup={};S.pushOk={};render()"); k=await pg.evaluate(KEYS); ck('Home Screen app: only the notifications page',k==['push'],k)
     await pg.screenshot(path=f'{SH}/app_push.png'); f=await pg.evaluate(FIT); ck('one page fits',all(f.values()),f)
     await pg.click('[data-act=tourpush]'); await pg.wait_for_timeout(100); ck('then Done',await pg.inner_text('.tour .ft .btn')=='Done'); await pg.click('.tour .ft .btn'); await pg.evaluate('render()'); ck('and it is finished',not await pg.evaluate(up) and await pg.evaluate("ui.tab")=='home'); await ctx.close()
+    # a new member who went straight from page 1 to the Home Screen app still gets the rest
+    ctx,pg=await page(390,844,IPH); await pg.evaluate(APP); await pg.evaluate("S.me='u1';S.setup={};S.pushOk={};S.signs.u1.waiver.at=Date.now()-6e5;render()"); k=await pg.evaluate(KEYS); ck('new member in the Home Screen app: notifications, then the rest',k==['push','book','bring','set'],k)
+    await pg.click('.tour .skip'); await pg.evaluate('render()'); ck('and only once',not await pg.evaluate(up)); await ctx.close()
     # computer: no setup pages; Escape closes
     ctx,pg=await page(1280,800); await pg.evaluate(NEW); await pg.evaluate(SIGN); await pg.wait_for_timeout(200); k=await pg.evaluate(KEYS); ck('computer: no phone setup pages',k==['book','bring','set'],k); await pg.keyboard.press('Escape'); ck('Escape closes',not await pg.evaluate(up)); await ctx.close()
     # everyone else
@@ -76,7 +79,7 @@ async def main():
     ctx,pg=await page(412,915,AND); await pg.evaluate("S.me='u1';S.setup={u1:{done:true,tour:1,at:1}};S.pushOk={};render()"); ck('Android browser: tour stays away',not await pg.evaluate(up))
     await pg.evaluate(APP); await pg.evaluate("render()"); k=await pg.evaluate(KEYS); ck('Android app: asks about notifications',k==['push'],k); await pg.click('.tour .ft .btn'); await pg.evaluate('render()'); ck('Android app: asks once',not await pg.evaluate(up)); await ctx.close()
     # no plan: says Shop first and ends there
-    ctx,pg=await page(390,844); await pg.evaluate("S.me='u1';S.plans={};S.setup={u1:{fresh:true}};S.pushOk={};render()"); t=await pg.inner_text('.tour .pg'); ck('no plan: Shop first','Shop' in t,t); await pg.screenshot(path=f'{SH}/noplan_390x844.png')
+    ctx,pg=await page(390,844); await pg.evaluate("S.me='u1';S.plans={};S.setup={u1:{fresh:true}};S.pushOk={};render()"); t=await pg.inner_text('.tour .pg[data-k=book]'); ck('no plan: Shop first','Shop' in t,t); await pg.screenshot(path=f'{SH}/noplan_390x844.png')
     for _ in range(4): await pg.click('.tour .ft .btn'); await pg.wait_for_timeout(700)
     ck('no plan: See plans',await pg.inner_text('.tour .ft .btn')=='See plans'); await pg.click('.tour .ft .btn'); ck('no plan: opens the Shop',await pg.evaluate("ui.tab")=='shop'); await ctx.close()
     # the button on the homepage
