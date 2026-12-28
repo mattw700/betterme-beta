@@ -3816,11 +3816,12 @@ async function resume(buy, code) {
 /* on opening: tidy the address, then open the account this browser is signed in to */
 function enter(linked) {
   let u; try { u = new URL(location.href); } catch (e) { return; }
+  const from = location.search;
   const q = u.searchParams, app = q.get('app'), as = q.get('as'), tour = q.has('tour'), q0 = q.get('tour'), buy = q.get('buy'), code = (q.get('promo') || '').slice(0, 20);
   if (['app', 'as', 'tour', 'buy', 'promo', 'email'].filter(k => q.has(k)).map(k => q.delete(k)).length) history.replaceState(history.state, '', u.pathname + u.search + u.hash);
   if (GW_TOK || OPT_TOK || LEGAL_PG || linked) return;
   if (TESTING && ['coach', 'admin', 'u1'].includes(as)) {   /* sample logins in the beta homepage's sign-in pop-up */
-    S.me = as; ui.signAsked = false; ui.tourGo = tour && as === 'u1' && q0 !== 'reminder'; ui.nudgeGo = as === 'u1' && q0 === 'reminder'; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', new URL(document.baseURI).pathname); return;
+    ui.sample = from; S.me = as; ui.signAsked = false; ui.tourGo = tour && as === 'u1' && q0 !== 'reminder'; ui.nudgeGo = as === 'u1' && q0 === 'reminder'; ui.tab = as === 'coach' ? 'today' : as === 'admin' ? 'schedule' : 'home'; ui.day = today(); history.replaceState(history.state, '', new URL(document.baseURI).pathname); return;
   }
   if (sb.sess() && (app === 'resume' || !S.me)) resume(buy, code);
   else if (!S.me && !STAY) goHome('?app=join');   /* only if the script at the top of the file could not tell */
@@ -4375,6 +4376,10 @@ async function checkUpdate() {
     const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
     if (!r.ok) return;
     const j = await r.json();
+    if (j.v && j.v !== APP_VERSION && ui.sample) {   /* beta test links: open the same link again, not the homepage. Once only, in case the new version isn't out everywhere yet */
+      if (ui.sample.indexOf('v=' + j.v) < 0) location.replace(new URL('join/index.html' + ui.sample.replace(/&v=\d+/, '') + '&v=' + j.v, document.baseURI).href);
+      return;
+    }
     if (j.v && j.v !== APP_VERSION) location.replace(location.pathname + '?v=' + encodeURIComponent(j.v) + location.hash);
   } catch (e) {}
 }
