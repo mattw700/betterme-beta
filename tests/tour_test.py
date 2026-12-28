@@ -81,6 +81,14 @@ async def main():
     ck('no plan: See plans',await pg.inner_text('.tour .ft .btn')=='See plans'); await pg.click('.tour .ft .btn'); ck('no plan: opens the Shop',await pg.evaluate("ui.tab")=='shop'); await ctx.close()
     # the button on the homepage
     ctx,pg=await page(320,640); await pg.goto('http://localhost:8773/index.html?app=signin'); await pg.wait_for_timeout(500); await pg.screenshot(path=f'{SH}/signin_320.png'); await pg.click('#testbox a[href*="tour=1"]'); await pg.wait_for_timeout(700); ck('test button opens the tour',await pg.locator('#tour').count()==1); await ctx.close()
+    # a phone that still holds an older copy: the update check must bring the same test link back, not the homepage
+    for q,sel in (('?as=u1&tour=1','#tour'),('?as=u1&tour=reminder','#sheet.on .remsteps')):
+      ctx=await b.new_context(viewport={'width':390,'height':844},user_agent=IPH); pg=await ctx.new_page(); hits=[]
+      async def old(r):
+        hits.append(r.request.url); raw=open(ROOT+'/join/index.html',encoding='utf-8').read()
+        await r.fulfill(body=raw if 'v=' in r.request.url else __import__('re').sub(r"const APP_VERSION = '\d+'","const APP_VERSION = '20260101000000'",raw),content_type='text/html')
+      await pg.route('**/join/index.html*',old); await pg.route('**/*.supabase.co/**',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'))
+      await pg.goto('http://localhost:8773/join/index.html'+q); await pg.wait_for_timeout(2500); ck('older copy on the phone '+q,await pg.locator(sel).count()==1 and len(hits)==2,hits); await ctx.close()
     for w,h in SIZES[:9]:
       ctx,pg=await page(w,h,IPH,'?as=u1&tour=reminder'); t=await pg.inner_text('#sheetIn'); ck(f'{w} reminder: both instructions','Add to Home Screen' in t and 'Turn on notifications' in t and not await pg.evaluate(up),t)
       ck(f'{w} reminder fits',await pg.evaluate("sheetIn.scrollHeight<=sheetIn.clientHeight+1&&document.documentElement.scrollWidth<=innerWidth"),await pg.evaluate("[sheetIn.scrollHeight,sheetIn.clientHeight]")); await pg.screenshot(path=f'{SH}/rem_{w}x{h}.png'); await ctx.close()
