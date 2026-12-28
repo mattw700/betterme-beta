@@ -1,4 +1,4 @@
--- Undo patch 047: put back the versions from patches 037 and 032. owed_resolutions is kept as a record.
+-- Undo patch 047: put back the versions from patches 037, 032 and 010 and the live link_pending_to_account. Saved debts are removed with the table.
 create or replace function public.coach_apply_membership(p_user uuid, p_paid_through date, p_due_now boolean default false) returns json
 language plpgsql security definer set search_path = public as $$
 declare today date := (now() at time zone 'America/Chicago')::date; e date; who text; pid uuid;
@@ -40,5 +40,65 @@ begin
   where email = v_e;
   if not found then raise exception 'member not found'; end if;
 end $$;
-drop function public.coach_apply_membership(uuid, date, boolean, text);
-drop function public.set_imported_membership(text, text, date, text);
+create or replace function public.coach_end_plan(p_user uuid, p_cancel_future boolean default false) returns int
+language plpgsql security definer set search_path = public as $$
+declare t date := (now() at time zone 'America/Chicago')::date; b record; n int := 0; names text := '';
+begin
+  if not is_coach() then perform fail('Only Coach Kwan can do that.'); end if;
+  update plans set ends_on = t - 1, billing = null where user_id = p_user and ends_on >= t;
+  update plans set billing = null where user_id = p_user and billing = 'manual';
+  if p_cancel_future then
+    for b in select bk.id, bk.via, bk.plan_row, c.name, c.starts_at from bookings bk join classes c on c.id = bk.class_id
+             where bk.user_id = p_user and c.starts_at > now() order by c.starts_at loop
+      delete from bookings where id = b.id;
+      if b.via = 'credit' and b.plan_row is not null then update plans set credits = credits + 1 where id = b.plan_row; end if;
+      names := names || case when n > 0 then ', ' else '' end || b.name || ' ' || to_char(b.starts_at at time zone 'America/Chicago', 'FMMon FMDD FMHH12:MI AM');
+      n := n + 1;
+    end loop;
+    if n > 0 then perform notify(p_user, 'classmove', 'Coach Kwan cancelled your upcoming ' || case when n = 1 then 'class' else 'classes' end || ' because your plan ended: ' || names || '.'); end if;
+  end if;
+  return n;
+end $$;
+create or replace function public.link_pending_to_account(p_email text, p_to uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare m imported_members; t date; since date; renew date; acct profiles; g imported_gifts;
+begin
+  if not public.is_staff() then raise exception 'not allowed'; end if;
+  select * into m from imported_members where email = lower(btrim(p_email));
+  if not found then raise exception 'waiting member not found'; end if;
+  select * into acct from profiles where id = p_to and role = 'client';
+  if not found then raise exception 'account not found'; end if;
+  update profiles set
+    name = case when btrim(name) = '' then m.name else name end,
+    phone = case when btrim(phone) = '' then m.phone else phone end,
+    gender = case when gender = '' then m.gender else gender end,
+    member_since = coalesce(member_since, m.member_since),
+    imported = coalesce(imported, case when m.source = 'added' then 'added' else 'vagaro' end),
+    imported_at = coalesce(imported_at, m.created_at)
+  where id = p_to;
+  t := (now() at time zone 'America/Chicago')::date;
+  if not exists (select 1 from plans where user_id = p_to and ends_on >= t) then
+    if m.paid_through is not null or m.due_now then
+      insert into plans (user_id, plan_id, starts_on, ends_on, credits, granted_by, billing, prompt_from)
+      values (p_to, 'founder', t, case when m.due_now then t - 1 else greatest(m.paid_through, t) end, null, 'coach', 'manual', t);
+    elsif m.founder then
+      since := coalesce(m.member_since, t);
+      renew := since + 30 * greatest(1, ceil((t - since) / 30.0)::int);
+      insert into plans (user_id, plan_id, starts_on, ends_on, granted_by) values (p_to, 'founder', renew - 30, renew, 'vagaro-import');
+    end if;
+  end if;
+  if m.disc_kind is not null then
+    insert into member_discounts (user_id, kind, pct, amount_cents, ends_on, months, note)
+    values (p_to, m.disc_kind, m.disc_pct, m.disc_amount_cents, null, m.disc_months, m.disc_note)
+    on conflict (user_id) do nothing;
+  end if;
+  for g in select * from imported_gifts where email = m.email order by created_at loop
+    perform grant_plan(p_to, g.plan_id, 'Coach', 0, null, null, null, g.note);
+  end loop;
+  delete from imported_members where email = m.email;
+end $$;
+drop trigger owed_paid_t on public.purchases; drop trigger a_owed_claim_t on public.profiles; drop trigger owed_merge_t on public.merge_log;
+drop function public.owed_paid(), public.owed_claim(), public.owed_merge(), public.owed_members(), public.coach_settle_owed(uuid, text, text), public.settle_owed(uuid, text, date, text, date);
+drop function public.coach_apply_membership(uuid, date, boolean, text), public.set_imported_membership(text, text, date, text), public.coach_end_plan(uuid, boolean, text);
+drop function public.founder_owed(uuid), public.paid_since(plans);
+drop table public.owed_payments; alter table public.plans drop column ended_due; alter table public.imported_members drop column ended_due;

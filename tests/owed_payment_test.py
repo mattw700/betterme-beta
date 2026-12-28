@@ -20,6 +20,7 @@ async def main():
         if 'rest/v1/plans' in path and r.request.method == 'GET': body = json.dumps(pstore + [{'user_id': M, 'plan_id': 'founder', 'starts_on': start, 'ends_on': end, 'credits': None, 'billing': 'manual'}])
         if 'rest/v1/member_discounts' in path and r.request.method == 'POST': dstore[:] = [dict(json.loads(post), created_at='2026-12-15T00:00:00Z')]
         if 'rest/v1/member_discounts' in path and r.request.method == 'GET': body = json.dumps(dstore)
+        if 'rpc/owed_members' in path: body = json.dumps([] if pstore else [{'user_id': M, 'email': None, 'owed_date': end, 'saved': False}])
         if 'rpc/coach_apply_membership' in path:
           a = json.loads(post); pstore[:] = [{'user_id': M, 'plan_id': 'founder', 'starts_on': start, 'ends_on': a['p_paid_through'], 'credits': None, 'billing': 'manual'}]; body = '{"ok":true}'
         if 'profiles' in path: body = json.dumps([{'id': C, 'name': 'Kwan', 'email': 'k@x.com', 'phone': '', 'role': 'coach', 'avatar': None}, {'id': M, 'name': 'Member One', 'email': 'one@x.com', 'phone': '', 'role': 'client', 'avatar': None, 'imported': 'vagaro'}])
