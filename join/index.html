@@ -284,6 +284,26 @@ nav .dot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:
 .title h1{font-size:28px;text-wrap:balance}
 .ccard{padding:4px 8px}
 .crow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;color:var(--ink);text-decoration:none;border-radius:12px;-webkit-tap-highlight-color:transparent}
+/* Help and FAQ page */
+.hq{display:flex;align-items:center;gap:10px;background:#151517;border:1px solid #3A3A3F;border-radius:14px;padding:0 14px;color:var(--mut);margin:0 0 4px}
+.hq input{all:unset;box-sizing:border-box;flex:1;min-width:0;padding:13px 0;color:var(--ink);font-size:16px}
+.hq input::placeholder{color:var(--mut)}
+.hback{all:unset;display:inline-flex;align-items:center;gap:2px;color:var(--mut);font-size:15px;cursor:pointer;padding:6px 8px 6px 0;margin:0 0 4px -2px;-webkit-tap-highlight-color:transparent}
+.hback:focus-visible{box-shadow:0 0 0 3px rgba(230,55,60,.45);border-radius:8px}
+.hwrap{max-width:760px}
+.hgrp{padding:0 16px}
+.faq{border-bottom:1px solid #202023}.faq:last-child{border-bottom:0}
+.faq summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 0;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:48px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary span{flex:1;min-width:0}
+.faq summary svg{flex:none;color:var(--mut);transition:transform .15s}
+.faq[open] summary svg{transform:rotate(90deg);color:var(--red)}
+.faq summary:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(230,55,60,.45);border-radius:8px}
+.faq .fa{padding:0 0 16px;color:#d6d6da;font-size:15px;line-height:1.5}
+.faq .fa p{margin:0 0 8px}.faq .fa p:last-child{margin:0}.faq .fa b{color:var(--ink)}
+.fsteps{list-style:none;margin:6px 0 8px;padding:0}.fsteps li{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.fsteps .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px;color:#fff}
+.hhelp{border-color:var(--red);margin-top:18px}
 .crow+.crow{border-top:1px solid #202023}
 .crow:focus{outline:none}
 .crow:focus-visible{box-shadow:0 0 0 3px rgba(230,55,60,.45),0 0 14px rgba(230,55,60,.5)}
@@ -912,6 +932,7 @@ const ICON = {
   down:'<path d="M6 9l6 6 6-6"/>',
   doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.6 2.6 0 1 1 5 .8c0 1.6-2.5 2-2.5 3.7M12 17.5v.01"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
@@ -1468,7 +1489,7 @@ function cProfile() {
   h += '<div class="lbl sec">Legal</div><div class="card" style="padding:4px 16px">' + ['waiver', 'terms', 'privacy'].map(k => { const x = signOf(u.id), dn = x && x[k];
     return `<button class="li" data-act="legal" data-k="${k}" style="all:unset;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202023;width:100%;cursor:pointer"><span style="color:var(--red)">${ico(k === 'privacy' ? 'user' : 'doc', 20)}</span><div class="sp"><div style="font-weight:600">${LEGAL[k].title}</div><div class="mut sm">${k === 'privacy' ? 'How your information is used' : dn ? 'Signed ' + fmtDate(ymd(new Date(dn.at))) + (dn.v !== LEGAL[k].v ? ' · <span class="warn">update needs signing</span>' : '') : '<span class="warn">Not signed yet</span>'}</div></div>${ico('chev', 18)}</button>`; }).join('') + '</div>';
   if (!signed(u.id)) h += '<button class="btn full" data-act="sign" style="margin-top:10px">Review and sign</button>';
-  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
+  h += `<div class="lbl sec">Questions?</div><div class="card ccard"><button class="crow" data-act="help" type="button" style="all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;width:100%;cursor:pointer"><span class="cico">${ico('help', 20)}</span><span class="ctx"><span class="cl">Help &amp; FAQ</span><span class="cv">Booking, credits and guests</span></span>${ico('chev', 18)}</button><a class="crow" href="mailto:${esc(contactEmail())}">${'<span class="cico">' + ico('mail', 20) + '</span>'}<span class="ctx"><span class="cl">Email us</span><span class="cv">${esc(contactEmail()).replace('@', '<wbr>@')}</span></span></a></div>`;
   return h + '<button class="btn o full" data-act="signout" style="margin-top:16px">Sign out</button></div></div>';
 }
 
@@ -3099,7 +3120,47 @@ const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop'
 function shopPreview() {
   return `<div class="card row" style="border-color:var(--red);margin-bottom:12px"><div class="sp"><div style="font-weight:600">Preview: this is what members see</div><div class="mut sm">Buttons are turned off here. Change prices in Sales.</div></div><button class="btn o s" data-act="tab" data-t="sales">Back</button></div>` + cShop();
 }
-const VIEWS = {shopprev:shopPreview, home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
+
+/* ---------- Help and FAQ (members) ---------- */
+function helpData() {
+  const cut = R('cutoff'), cr = R('credit'), ah = R('ahead'), fo = founderOff(), P = x => '<p>' + x + '</p>';
+  const cancelA = cut ? P('Yes. Open the class and tap <b>Cancel booking</b> up to ' + cut + (cut === 1 ? ' hour' : ' hours') + ' before it starts, and your class credit comes back. After that, or if you miss class, it counts as used.') : P('Yes. Open the class and tap <b>Cancel booking</b> any time before it starts. There is no late fee, and your class credit comes back.');
+  const credA = P('Class packages come with 8 or 12 classes, and a drop-in is 1 class. Each class you book uses one credit.') + P(cr === 'never' ? 'Credits never expire.' : 'Credits are good for ' + (cr === 'vagaro' ? '1 month' : cr + ' days') + ' from purchase.') + P('Your credits left are on <b>Profile</b>.');
+  const hs = '<ol class="fsteps"><li><span class="n">1</span><span>Open ' + esc(location.host.indexOf('github.io') > -1 ? 'the app' : 'bettermefitness.app') + ' in <b>Safari</b></span></li><li><span class="n">2</span><span>Tap the <b>Share</b> button</span></li><li><span class="n">3</span><span>Tap <b>Add to Home Screen</b></span></li><li><span class="n">4</span><span>Open <b>BetterMe</b> from your Home Screen</span></li></ol><p class="mut sm">On Android, open the browser menu and tap <b>Add to Home screen</b> or <b>Install app</b>.</p>';
+  return [
+    ['Booking and classes', [
+      ['How do I book a class', P('Open <b>Classes</b>, tap a time, then tap <b>Book</b>. You can book up to ' + ah + ' days ahead, and you get a reminder before class.')],
+      ['Can I cancel a class', cancelA],
+      ['What if a class is full', P('Tap <b>Waitlist</b>. If a spot opens, we book you in and let you know.')],
+      ['Where are classes held', P('Open any class in <b>Classes</b> to see the address and directions.')]]],
+    ['Plans and credits', [
+      ['How do class credits work', credA],
+      ['What does Founder Membership include', P('Unlimited classes Monday to Friday, 1 free guest pass every month' + (fo ? ', and ' + fo + '% off challenge entry' : '') + '. No contract.')],
+      ['How do I change or cancel my membership', P('Contact Coach Kwan at <b>' + esc(contactEmail()) + '</b> and he will take care of it.')],
+      ['When am I charged', P('Founder renews on the date shown on <b>Profile</b>. Your card is charged on that date, never before.')]]],
+    ['Guests and friends', [
+      ['How do I bring a guest', P('Founders get 1 free guest pass each month. Open a class you booked, enter your guest\'s name and email under <b>Bring a guest</b>, and tap <b>Add guest</b>. They sign a waiver from an emailed link.')],
+      ['Can I share my classes with a friend', P('Yes. On <b>Profile</b>, enter their email under <b>Share my classes</b>. They need a BetterMe account and a signed waiver before they can book.')]]],
+    ['Using the app', [
+      ['How do I add BetterMe to my Home Screen', hs],
+      ['How do I get reminders', P('Turn on <b>Phone notifications</b> and your reminders on <b>Profile</b>. On iPhone, add BetterMe to your Home Screen first, then open it from there.')],
+      ['I can\'t sign in', P('BetterMe emails you a 6-digit code, so there is no password. Check your spam folder if it does not show up, or email us.')]]]
+  ];
+}
+function cHelp() {
+  let h = `<div class="hwrap"><button class="hback" data-act="helpback" type="button">${ico('chev', 18).replace('<svg ', '<svg style="transform:rotate(180deg)" ')}Profile</button>` + titleBlock('', 'Help &amp; FAQ');
+  h += `<div class="hq">${ico('search', 18)}<input id="hq" type="search" placeholder="Search questions" autocomplete="off" autocapitalize="none" aria-label="Search questions" enterkeyhint="search"></div>`;
+  h += '<div id="hlist">' + helpData().map(([g, qs]) => `<div class="hgrp-w"><div class="lbl sec">${g}</div><div class="card hgrp">${qs.map(([q, a]) => `<details class="faq"><summary><span>${q}</span>${ico('chev', 18)}</summary><div class="fa">${a}</div></details>`).join('')}</div></div>`).join('') + '</div>';
+  h += '<p id="hnone" class="mut sm" style="text-align:center;padding:18px 8px" hidden>Nothing matches that. Email us and we will help.</p>';
+  h += `<div class="card hhelp"><div class="hd" style="font-size:20px">Still need help?</div><div class="mut sm" style="margin:4px 0 12px">Email us and Coach Kwan will get back to you.</div><a class="btn full" href="mailto:${esc(contactEmail())}">Email ${esc(contactEmail())}</a></div></div>`;
+  return h;
+}
+function helpFind() {
+  const q = (ui.hq || '').trim().toLowerCase(); let any = false;
+  document.querySelectorAll('#hlist .hgrp-w').forEach(g => { let n = 0; g.querySelectorAll('.faq').forEach(f => { const m = !q || f.textContent.toLowerCase().includes(q); f.hidden = !m; if (q && m) f.open = true; if (m) n++; }); g.hidden = !n; if (n) any = true; });
+  const e = document.getElementById('hnone'); if (e) e.hidden = any;
+}
+const VIEWS = {help:cHelp, shopprev:shopPreview, home:cHome, classes:cClasses, shop:cShop, videos:cVideos, profile:cProfile, today:kToday, schedule:kSchedule, members:kMembers, kvideos:kVideos, sales:kSales, site:kSite, alerts:kAlerts, chal:kChallenges, kchal:kChallenges};
 /* one-line email: shrink font down to 11px, then middle ellipsis (full address stays in title) */
 function fitMail() {
   document.querySelectorAll('.phmail[data-full]').forEach(el => {
@@ -3129,8 +3190,8 @@ function render0() {
   const tabs = TABS[u.role];
   /* a reload (app update, iPhone freeing the page while idle) must not send people back to the first tab: restore the last tab and day for the same account */
   if (!uiRestored) { uiRestored = true; try { const r = JSON.parse(localStorage.getItem('betterme-ui-v1') || 'null'); if (r && r.u === S.me && Date.now() - r.t < 864e5 && tabs.some(t => t[0] === r.tab)) { ui.tab = r.tab; } } catch (e) {} }
-  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab))) ui.tab = tabs[0][0];
-  const navTab = ui.tab;
+  if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab)) && !(u.role === 'client' && ui.tab === 'help')) ui.tab = tabs[0][0];
+  const navTab = ui.tab === 'help' ? 'profile' : ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
   hdr.innerHTML = `<span class="logo"><img src="logo.png?v=3" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
   nav.hidden = false;
@@ -3211,6 +3272,8 @@ document.addEventListener('click', e => {
     case 'setuprestore': { let o; try { o = JSON.parse(document.getElementById('setupin').value); } catch (e) {} if (!o || o.app !== 'betterme-setup') { toast("That isn't a saved setup"); break; } SETUP_KEYS.forEach(k => { if (o[k] !== undefined) S[k] = o[k]; }); DB.save(); closeSheet(); render(); toast('Setup restored'); break; }
     case 'sview': ui.sview = d.v === 'member' ? 'member' : 'manage'; render(); break;
     case 'kview': ui.kview = d.v === 'money' ? 'money' : 'profile'; render(); mainEl.scrollTop = 0; break;
+    case 'help': ui.tab = 'help'; ui.hq = ''; render(); mainEl.scrollTop = 0; scrollTo(0, 0); break;
+    case 'helpback': ui.tab = 'profile'; render(); mainEl.scrollTop = 0; scrollTo(0, 0); break;
     case 'tab': ui.tab = d.t; ui.mqq = ''; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
@@ -4219,6 +4282,7 @@ function endSwipe(e) {
 document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'hq') { ui.hq = e.target.value; helpFind(); return; }
   if (e.target && e.target.id === 'mq') { ui.mqq = e.target.value; memFind(); return; }
   if (e.target.form && e.target.form.id === 'annform') annPrev();
   if (e.target.form && e.target.form.id === 'campform' && e.target.type !== 'file') campInput(e.target);
@@ -4291,7 +4355,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228023500';
+const APP_VERSION = '20261228031500';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
