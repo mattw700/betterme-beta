@@ -114,7 +114,15 @@ body[data-bg="1"]{--bg:linear-gradient(180deg,#2b1318,rgba(43,19,24,0) 240px),li
 /* Home Screen app: keep clear of the clock and the camera cut-out */
 @media(display-mode:standalone){nav{padding-top:calc(18px + env(safe-area-inset-top,0px))}.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}h1{font-size:min(44px,calc((100vw - max(20px,env(safe-area-inset-left,0px)) - max(20px,env(safe-area-inset-right,0px)))/22))}}
 
-.tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}</style></head><body data-bg="1">
+.tsbox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999}</style><script>/* Simple visit counter: one anonymous row per visit (random browser id, which page, phone/tablet/desktop, referring site). No IP, no name. Only counts on the real site. */
+(function(){try{var l=location;if(!/(^|\.)bettermefitness\.app$/.test(l.hostname)&&!/[?&]track=1/.test(l.search))return;
+var app=/\/join\//.test(l.pathname);if(app&&!localStorage.getItem("betterme-auth-v1"))return;
+var sk="bm-pv-"+(app?"app":"home"),n=Date.now(),t=+sessionStorage.getItem(sk)||0;if(n-t<18e5)return;sessionStorage.setItem(sk,n);
+var v=localStorage.getItem("bm-vid");if(!v){v=Math.random().toString(36).slice(2,12)+n.toString(36);localStorage.setItem("bm-vid",v)}
+var w=Math.min(screen.width,screen.height),tc=navigator.maxTouchPoints>1,ua=navigator.userAgent,d=/iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(tc&&w>=600&&w<1100)?"tablet":(/iPhone|Mobi/i.test(ua)||(tc&&w<600)?"phone":"desktop");
+var r="";try{if(document.referrer){var h=new URL(document.referrer).hostname.replace(/^www\./,"");if(h!==l.hostname)r=h}}catch(e){}
+fetch("https://bxgukawnchpgbauiofmc.supabase.co/rest/v1/rpc/track_view",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf","Content-Type":"application/json"},body:JSON.stringify({p_visitor:v,p_page:app?"app":"home",p_standalone:!!(navigator.standalone||matchMedia("(display-mode:standalone)").matches),p_device:d,p_ref:r||null})}).catch(function(){})}catch(e){}})();</script>
+</head><body data-bg="1">
 <div class="art">
 <!-- dumbbell -->
 <svg style="top:70px;right:-40px;width:300px;transform:rotate(-18deg)" viewBox="0 0 120 50"><rect x="6" y="14" width="10" height="22" rx="3"/><rect x="16" y="8" width="10" height="34" rx="3"/><rect x="26" y="22" width="68" height="6" rx="3"/><rect x="94" y="8" width="10" height="34" rx="3"/><rect x="104" y="14" width="10" height="22" rx="3"/></svg>
