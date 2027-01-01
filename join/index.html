@@ -3196,11 +3196,27 @@ const mainEl = document.getElementById('main'), nav = document.getElementById('n
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['chal','Challenges','trophy'],['profile','Profile','user']],
   coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['kvideos','Workouts','play'],['chal','Challenges','trophy'],['site','Site','gear']]};
-/* Kwan's how-to guide inside the app: the ? beside the initials opens it on the help for the screen he is on.
-   BETA ONLY for now. Before it goes to the live site it needs a private lock (a database change Matt has to approve first).
-   The pages in guide/ are built from the guide's own sources: never edit them by hand. */
-const GUIDE_ON = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const guideBtn = (u, av) => GUIDE_ON && (u.role === 'coach' || u.role === 'admin') ? `<span class="hright"><button class="helpq" data-act="guide" aria-label="How to use the app">?</button>${av}</span>` : av;
+/* Kwan's how-to guide inside the app: the ? beside the initials opens it on its main screen.
+   On the live site the guide is stored scrambled: guide/body.bin and guide/p/*.bin. The key sits in the guide_key table, which only the coach and the webmaster can read.
+   The beta copy is plain (sample logins have no account to read a key with). guide/ is built from the guide's own sources: never edit it by hand. */
+const guideBtn = (u, av) => u.role === 'coach' || u.role === 'admin' ? `<span class="hright"><button class="helpq" data-act="guide" aria-label="How to use the app">?</button>${av}</span>` : av;
+let guideK = null, guideKwho = '';
+function guideKey() {
+  const who = (sb.sess() || {}).uid || '';
+  if (!guideK || guideKwho !== who) {
+    guideKwho = who;
+    guideK = sb.rest('/guide_key?select=k').then(r => crypto.subtle.digest('SHA-256', new TextEncoder().encode(r[0].k))).then(h => crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']));
+    guideK.catch(() => { guideK = null; });
+  }
+  return guideK;
+}
+/* the scrambled guide page (guide/index.html) asks for its words ('body') and pictures ('p/name.webp') */
+window.guideFile = async name => {
+  if (!/^(body|p\/[0-9a-f]+\.webp)$/.test(name)) throw new Error('No such guide file.');
+  const url = 'guide/' + name.replace('.webp', '') + '.bin' + (name === 'body' ? '?v=' + APP_VERSION : '');
+  const [key, buf] = await Promise.all([guideKey(), fetch(url).then(r => { if (!r.ok) throw new Error('Missing guide file.'); return r.arrayBuffer(); })]);
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, key, buf.slice(12));
+};
 function guidePage(id) { if (window.bmEv) bmEv('guide', id); } // runs when the guide opens and on every page change inside it
 function openGuide() {
   if (document.getElementById('guide')) return;
@@ -4461,7 +4477,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20270101214359';
+const APP_VERSION = '20270101214536';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
