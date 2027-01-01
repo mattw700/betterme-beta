@@ -1,14 +1,14 @@
-# The ? beside Kwan's initials: opens the how-to guide on the help for the current screen, and closes again. SHOTS=dir saves pictures.
+# The ? beside Kwan's initials: opens the how-to guide on its main screen, and closes again. SHOTS=dir saves pictures.
 # Serve the repo first: python3 -m http.server 8773
 import asyncio, os
 from playwright.async_api import async_playwright
 SH=os.environ.get('SHOTS','/tmp/guide'); os.makedirs(SH,exist_ok=True)
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES=[(320,568),(360,740),(375,667),(390,844),(430,932),(667,375),(844,390),(932,430),(820,1180),(1024,768),(1280,800),(1440,900),(1920,1080)]
-# where the app is -> the guide page that must open
+# wherever the ? is tapped, the guide opens on its main screen
 SPOTS=[('coach',"ui.tab='today'",'today'),('coach',"ui.tab='alerts';ui.atab='alerts'",'alerts'),('coach',"ui.tab='alerts';ui.atab='reports'",'reports'),
- ('coach',"ui.tab='schedule'",'classes'),('coach',"ui.tab='members'",'members'),('coach',"ui.tab='kvideos'",'workouts'),('coach',"ui.tab='kchal'",'challenges'),
- ('coach',"ui.tab='sales';ui.kview='profile'",'start'),('coach',"ui.tab='sales';ui.kview='money'",'sales'),('admin',"ui.tab='site'",'home')]
+ ('coach',"ui.tab='schedule'",'schedule'),('coach',"ui.tab='members'",'members'),('coach',"ui.tab='kvideos'",'workouts'),('coach',"ui.tab='kchal'",'challenges'),
+ ('coach',"ui.tab='sales';ui.kview='profile'",'profile'),('coach',"ui.tab='sales';ui.kview='money'",'sales'),('admin',"ui.tab='site'",'site')]
 async def main():
   res=[]
   async with async_playwright() as p:
@@ -36,7 +36,7 @@ async def main():
         await pg.click('#hdr .helpq'); await pg.wait_for_function("document.querySelector('#guide.ready')",timeout=8000); await pg.wait_for_timeout(400)
         fr=await (await pg.query_selector('#guide iframe')).content_frame()
         st=await fr.evaluate("""()=>({view:document.querySelector('.view.on').id,dark:document.documentElement.dataset.theme,x:[...document.querySelectorAll('.appx')].filter(b=>b.getBoundingClientRect().width>0).map(b=>{const r=b.getBoundingClientRect();return [r.left,r.top,r.right,innerWidth,document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('.appx')===b]}),side:document.documentElement.scrollWidth-innerWidth})""")
-        ck(want+' opens there',st['view']==want,st)
+        ck(want+' opens the main screen',st['view']=='home',st)
         ck(want+' dark, one close button, on screen',st['dark']=='dark' and len(st['x'])==1 and st['x'][0][0]>=0 and st['x'][0][2]<=st['x'][0][3] and st['x'][0][1]>=0 and st['x'][0][4],st)
         ck(want+' no sideways scroll',st['side']<=1,st['side'])
         ck(want+' app behind is switched off',await pg.evaluate("document.getElementById('app').inert"))
@@ -48,13 +48,14 @@ async def main():
         await pg.evaluate("window.seen=[];const f=guidePage;guidePage=id=>seen.push(id);0")
         await app('coach',"ui.tab='kchal'"); await pg.click('#hdr .helpq'); await pg.wait_for_function("document.querySelector('#guide.ready')"); await pg.wait_for_timeout(300)
         fr=await (await pg.query_selector('#guide iframe')).content_frame()
+        await fr.click('.view.on a.feat[href="#challenges"]'); await pg.wait_for_timeout(300)
         await fr.click('.view.on a[href="#post-challenge"]'); await pg.wait_for_timeout(300)
         ck('tap into a task',await fr.evaluate("document.querySelector('.view.on').id")=='post-challenge')
         await fr.click('#up'); await pg.wait_for_timeout(200); await fr.click('#up'); await pg.wait_for_timeout(200)
         ck('back to all topics',await fr.evaluate("document.querySelector('.view.on').id")=='home')
         x=await fr.evaluate("[...document.querySelectorAll('.appx')].filter(b=>b.getBoundingClientRect().width>0).length"); ck('close button on the front page',x==1,x)
         await fr.fill('#q','refund'); await pg.wait_for_timeout(300); ck('search works',await fr.evaluate("document.querySelector('.view.on').id")=='results')
-        ck('page hook',await pg.evaluate("seen.join()")=='challenges,post-challenge,challenges,home',await pg.evaluate("seen.join()"))
+        ck('page hook',await pg.evaluate("seen.join()")=='home,challenges,post-challenge,challenges,home',await pg.evaluate("seen.join()"))
         await pg.screenshot(path=f'{SH}/search_{w}x{h}.png')
         await fr.evaluate("document.activeElement.blur()"); await fr.press('body','Escape'); await pg.wait_for_timeout(150); ck('Escape inside the guide closes',await pg.evaluate("!document.getElementById('guide')"))
         # Escape from the app closes it too
