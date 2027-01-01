@@ -47,6 +47,14 @@ async def main():
       check(pre + ' remove clears it on the server', server['avatar'] is None and calls[-1] == {'avatar': None}, calls[-1:])
       pg3, errs3 = await boot(True)
       check(pre + ' third phone has no photo', await pg3.evaluate("!me().photo"))
+      # a photo that only lived on this phone (picked before the fix) is sent up, not dropped, when the app opens
+      fail['on'] = False; server['avatar'] = None; calls.clear()
+      pg4, errs4 = await boot(True)
+      await pg4.evaluate("(() => { const u = me(); u.photo = 'data:image/jpeg;base64,/9j/AAAA'; DB.save(); })()")
+      await pg4.evaluate("hydrate(true)"); await pg4.wait_for_timeout(800)
+      check(pre + ' local-only photo kept after relaunch load', await pg4.evaluate("!!me().photo"))
+      check(pre + ' local-only photo uploaded to the account', server['avatar'] == 'data:image/jpeg;base64,/9j/AAAA', server)
+      server['avatar'] = None
       # failure: not saved, not shown
       fail['on'] = True
       await pg3.set_input_files('#av-file', {'name': 'a.jpg', 'mimeType': 'image/jpeg', 'buffer': JPG}); await pg3.wait_for_timeout(800)
