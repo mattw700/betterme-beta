@@ -3201,18 +3201,13 @@ const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop'
    The pages in guide/ are built from the guide's own sources: never edit them by hand. */
 const GUIDE_ON = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const guideBtn = (u, av) => GUIDE_ON && (u.role === 'coach' || u.role === 'admin') ? `<span class="hright"><button class="helpq" data-act="guide" aria-label="How to use the app">?</button>${av}</span>` : av;
-function guideSpot() {
-  if (ui.tab === 'alerts') return ui.atab === 'reports' && canReports() ? 'reports' : 'alerts';
-  if (ui.tab === 'sales') return ui.kview === 'money' ? 'sales' : 'start';
-  return {today:'today', schedule:'classes', members:'members', kvideos:'workouts', kchal:'challenges', chal:'challenges', shop:'sales', shopprev:'sales'}[ui.tab] || 'home';
-}
 function guidePage(id) { if (window.bmEv) bmEv('guide', id); } // runs when the guide opens and on every page change inside it
 function openGuide() {
   if (document.getElementById('guide')) return;
   const box = document.createElement('div'), f = document.createElement('iframe');
   box.id = 'guide'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'How to use the app'); f.title = 'How to use the app';
   f.addEventListener('load', () => { box.classList.add('ready'); try { const w = f.contentWindow, seen = () => guidePage(w.location.hash.slice(1) || 'home'); w.addEventListener('hashchange', seen); seen(); } catch (e) {} });
-  f.src = 'guide/index.html#' + guideSpot();
+  f.src = 'guide/index.html'; // always the main guide screen (Matt, Jan 1)
   box.appendChild(f); document.body.appendChild(box); appEl.inert = true;
 }
 function closeGuide() {
@@ -4466,7 +4461,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20270101205113';
+const APP_VERSION = '20270101212755';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
