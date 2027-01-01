@@ -104,6 +104,23 @@ button.mgrid:hover{background:#18181B}.mgrid.sel{box-shadow:inset 0 0 0 2px var(
 @media (max-width:1599px){.mgrid{grid-template-columns:minmax(90px,1.1fr) minmax(100px,1.2fr) 130px 96px}.mgrid .mwv,.mhead span:nth-child(4){display:none}}
 @media (max-width:1279px){.mgrid{grid-template-columns:minmax(70px,1fr) 88px 66px;gap:8px;padding:12px 8px}.mgrid .pill{padding-left:8px;padding-right:8px;font-size:12px}.mgrid .mpl,.mhead span:nth-child(2){display:none}}
 </style>
+<script>/* Simple usage counter: visits, screens and taps, with a random browser id. No names, typed text, amounts or IP addresses. Only counts on the real site. */
+(function(){try{var l=location;if(!/(^|\.)bettermefitness\.app$/.test(l.hostname)&&!/[?&]track=1/.test(l.search))return;
+var app=/\/join\//.test(l.pathname),w=Math.min(screen.width,screen.height),tc=navigator.maxTouchPoints>1,ua=navigator.userAgent,
+d=/iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(tc&&w>=600&&w<1100)?"tablet":(/iPhone|Mobi/i.test(ua)||(tc&&w<600)?"phone":"desktop");
+var sa=function(){return !!(navigator.standalone||matchMedia("(display-mode:standalone)").matches)};
+var v=localStorage.getItem("bm-vid");if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem("bm-vid",v)}
+var send=function(fn,body){try{var h={apikey:"sb_publishable_01kG-sBpnyFbNy3EYujytA_-iVvgCWf","Content-Type":"application/json"},a=null;try{a=JSON.parse(localStorage.getItem("betterme-auth-v1"))}catch(e){}
+if(a&&a.at&&a.exp>Date.now()+5000)h.Authorization="Bearer "+a.at;
+fetch("https://bxgukawnchpgbauiofmc.supabase.co/rest/v1/rpc/"+fn,{method:"POST",keepalive:true,headers:h,body:JSON.stringify(body)}).catch(function(){})}catch(e){}};
+var ev=function(k,n){send("track_event",{p_visitor:v,p_kind:k,p_name:String(n).replace(/[^A-Za-z0-9_:#.\/-]/g,"").slice(0,60),p_standalone:sa(),p_device:d})};
+var view=function(){if(app&&!localStorage.getItem("betterme-auth-v1"))return;var sk="bm-pv-"+(app?"app":"home"),n=Date.now(),t=+sessionStorage.getItem(sk)||0;if(n-t<18e5)return;sessionStorage.setItem(sk,n);
+var r="";try{if(document.referrer){var x=new URL(document.referrer).hostname.replace(/^www\./,"");if(x!==l.hostname)r=x}}catch(e){}
+send("track_view",{p_visitor:v,p_page:app?"app":"home",p_standalone:sa(),p_device:d,p_ref:r||null})};
+var last="";window.bmScreen=function(n){if(n&&n!==last){last=n;ev("screen",n)}};window.bmEv=ev;
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-act],[data-buy],[data-join],#open-si,a.btn,a.pill2");if(!t)return;var s=t.dataset;
+ev("tap",s.act?s.act+(s.t?":"+s.t:""):s.buy?"buy:"+s.buy:s.join!==undefined?"join":t.id||t.getAttribute("href")&&t.getAttribute("href").replace(/^https?:\/\/(www\.)?/,"").split(/[\/?]/)[0]||"link")},true);
+view();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")view()})}catch(e){}})();</script>
 </head>
 <body>
 <script>/* Home Screen app only: the iPhone shows a picture of the logo while the app opens, and this keeps it up until the app is drawn. A browser goes straight to the app */
@@ -901,7 +918,7 @@ function legalText(kind) {
     P('14. Texas law and contact.', `Texas law governs these terms. Questions: ${mail}.`);
   return draft +
     `<p>${B} collects only what it needs to run your bookings, memberships and challenges. It never sells your information.</p>` +
-    P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; and basic technical data for security.') +
+    P('1. What we collect.', 'Your name and email; bookings, plans and purchase history (card details stay with Stripe); your waiver and terms signatures; challenge entries (shown to others only as results, never your weight); notification settings; basic technical data for security; and usage counts without your name (which screens and buttons are used, your type of device and the site that sent you) to improve the app.') +
     P('2. Who can see it.', 'Coach Kwan sees everything above. The app\'s webmaster sees names, emails, bookings and the schedule to maintain the app, but never payments or finances. Other members see only your name and results on challenges you join. Stripe, Supabase, Resend and GitHub Pages run parts of the app and use your information only to do that. Workout videos play from YouTube, which may set its own cookies.') +
     P('3. What we never do.', 'Sell your personal information, share it for advertising, or build ad profiles.') +
     P('4. How long we keep it.', 'While your account is open. After you close it, we delete it within 90 days, except payment records and signed waivers kept for legal reasons. Alerts clear automatically after 30 to 90 days.') +
@@ -3184,7 +3201,7 @@ const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop'
    The pages in guide/ are built from the guide's own sources: never edit them by hand. */
 const GUIDE_ON = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const guideBtn = (u, av) => GUIDE_ON && (u.role === 'coach' || u.role === 'admin') ? `<span class="hright"><button class="helpq" data-act="guide" aria-label="How to use the app">?</button>${av}</span>` : av;
-function guidePage(id) {} // runs when the guide opens and on every page change inside it: the place for visit counting
+function guidePage(id) { if (window.bmEv) bmEv('guide', id); } // runs when the guide opens and on every page change inside it
 function openGuide() {
   if (document.getElementById('guide')) return;
   const box = document.createElement('div'), f = document.createElement('iframe');
@@ -3260,7 +3277,7 @@ window.addEventListener('resize', fitMail);
 try { document.fonts && document.fonts.ready.then(fitMail); } catch (e) {}
 let uiRestored = false;
 function saveUi() { try { if (S && S.me) localStorage.setItem('betterme-ui-v1', JSON.stringify({u: S.me, tab: ui.tab, day: ui.day, wk: ui.wk || 0, wd: ui.wd || 0, t: Date.now()})); } catch (e) {} }
-function render() { try { return render0(); } finally { saveUi(); } }
+function render() { try { return render0(); } finally { saveUi(); if (window.bmScreen && me()) bmScreen(ui.tab); } }
 function render0() {
   if (OPT_TOK) return optPage();
   if (GW_TOK) return gwPage();
@@ -4444,7 +4461,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20270101212755';
+const APP_VERSION = '20270101214359';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
