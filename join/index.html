@@ -257,10 +257,13 @@ header{background-image:linear-gradient(90deg,transparent,rgba(230,55,60,.55) 50
 .search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:16px;outline:none;height:100%}
 .search:focus-within{outline:2px solid var(--red);outline-offset:1px}
 .back{all:unset;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--mut);font-size:15px;cursor:pointer;margin-top:10px}
-.bell{margin-left:auto;position:relative;width:40px;height:40px;flex:none;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;color:#fff;cursor:pointer;margin-right:10px;padding:0}
-.bell:focus-visible,.av:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bell,.helpq{margin-left:auto;position:relative;width:40px;height:40px;flex:none;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;color:#fff;cursor:pointer;margin-right:10px;padding:0}
+.bell:focus-visible,.helpq:focus-visible,.av:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bell .nbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .av{width:40px;height:40px;border-radius:20px;background:var(--card2);border:1.5px solid var(--red);display:grid;place-items:center;font-size:14px;font-weight:600;cursor:pointer}
+.hright{display:flex;align-items:center;margin-left:auto}.helpq{font:700 19px/1 Inter,system-ui,sans-serif}
+#guide{position:fixed;inset:0;z-index:8;background:#0B0B0C;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#guide iframe{display:block;width:100%;height:100%;border:0;visibility:hidden}#guide.ready iframe{visibility:visible}
 .betabar{display:flex;align-items:center;gap:10px;margin:6px 0 0;padding:10px 12px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 0 16px rgba(230,55,60,.45)}
 .betabar b{font-family:'Russo One',Inter,sans-serif;font-weight:400;font-size:15px;letter-spacing:.04em;white-space:nowrap}
 .betabar span{flex:1;font-size:12.5px;line-height:1.3}
@@ -787,7 +790,7 @@ input[type=file]::file-selector-button{min-height:40px;border:0;border-radius:12
   .logo,.logo img{height:42px}
   .quote{font-size:14px}
   .av{width:36px;height:36px;font-size:13px}
-  .bell{width:36px;height:36px}
+  .bell,.helpq{width:36px;height:36px}
   main{grid-column:2;grid-row:2;padding:0 max(18px, env(safe-area-inset-right,0px)) 24px 18px}
   main>*{max-width:760px;margin-left:auto;margin-right:auto}
   main>.betabar{margin-top:2px;padding:6px 10px}
@@ -3176,6 +3179,29 @@ const mainEl = document.getElementById('main'), nav = document.getElementById('n
 const TABS = {client:[['home','Home','home'],['classes','Classes','cal'],['shop','Shop','pass'],['videos','Workouts','play'],['chal','Challenges','trophy'],['profile','Profile','user']],
   coach:[['today','Today','home'],['alerts','Alerts','bell'],['schedule','Schedule','cal'],['members','Members','users'],['kvideos','Workouts','play'],['kchal','Challenges','trophy']],
   admin:[['schedule','Schedule','cal'],['members','Members','users'],['shop','Shop','pass'],['kvideos','Workouts','play'],['chal','Challenges','trophy'],['site','Site','gear']]};
+/* Kwan's how-to guide inside the app: the ? beside the initials opens it on the help for the screen he is on.
+   BETA ONLY for now. Before it goes to the live site it needs a private lock (a database change Matt has to approve first).
+   The pages in guide/ are built from the guide's own sources: never edit them by hand. */
+const GUIDE_ON = /(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const guideBtn = (u, av) => GUIDE_ON && (u.role === 'coach' || u.role === 'admin') ? `<span class="hright"><button class="helpq" data-act="guide" aria-label="How to use the app">?</button>${av}</span>` : av;
+function guideSpot() {
+  if (ui.tab === 'alerts') return ui.atab === 'reports' && canReports() ? 'reports' : 'alerts';
+  if (ui.tab === 'sales') return ui.kview === 'money' ? 'sales' : 'start';
+  return {today:'today', schedule:'classes', members:'members', kvideos:'workouts', kchal:'challenges', chal:'challenges', shop:'sales', shopprev:'sales'}[ui.tab] || 'home';
+}
+function guidePage(id) {} // runs when the guide opens and on every page change inside it: the place for visit counting
+function openGuide() {
+  if (document.getElementById('guide')) return;
+  const box = document.createElement('div'), f = document.createElement('iframe');
+  box.id = 'guide'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'How to use the app'); f.title = 'How to use the app';
+  f.addEventListener('load', () => { box.classList.add('ready'); try { const w = f.contentWindow, seen = () => guidePage(w.location.hash.slice(1) || 'home'); w.addEventListener('hashchange', seen); seen(); } catch (e) {} });
+  f.src = 'guide/index.html#' + guideSpot();
+  box.appendChild(f); document.body.appendChild(box); appEl.inert = true;
+}
+function closeGuide() {
+  const box = document.getElementById('guide'); if (!box) return false;
+  box.remove(); appEl.inert = false; const b = document.querySelector('#hdr .helpq'); if (b) b.focus({preventScroll: true}); return true;
+}
 function shopPreview() {
   return `<div class="card row" style="border-color:var(--red);margin-bottom:12px"><div class="sp"><div style="font-weight:600">Preview: this is what members see</div><div class="mut sm">Buttons are turned off here. Change prices in Sales.</div></div><button class="btn o s" data-act="tab" data-t="sales">Back</button></div>` + cShop();
 }
@@ -3252,7 +3278,7 @@ function render0() {
   if (!tabs.some(t => t[0] === ui.tab) && !(u.role === 'coach' && ['sales', 'shopprev'].includes(ui.tab)) && !(u.role === 'client' && ui.tab === 'help')) ui.tab = tabs[0][0];
   const navTab = ui.tab === 'help' ? 'profile' : ui.tab;
   const unreadCoach = u.role === 'coach' ? S.notices.filter(n => n.to === 'coach' && !n.read).length : 0;
-  hdr.innerHTML = `<span class="logo"><img src="logo.png?v=3" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`;
+  hdr.innerHTML = `<span class="logo"><img src="logo.png?v=3" width="834" height="355" decoding="sync" fetchpriority="high" alt="BetterMe Fitness and Performance"></span><span class="quote">Become a better<br>version of yourself</span>${superReal() ? '<button class="hbeta vasbtn" data-act="vasheet" aria-label="View as another role">View as</button>' : ''}${u.role === 'client' ? bellBtn(u.id) : ''}${guideBtn(u, `<button class="av" data-act="tab" data-t="${u.role === 'coach' ? 'sales' : u.role === 'admin' ? 'site' : 'profile'}" aria-label="Account">${esc(initials(u.name))}</button>`)}`;
   nav.hidden = false;
   nav.innerHTML = tabs.map(([k, l, i]) => `<button data-act="tab" data-t="${k}" ${navTab === k ? 'aria-current="page"' : ''}><span class="ic">${ico(i)}${k === 'alerts' && unreadCoach ? `<span class="nbadge">${unreadCoach > 99 ? '99+' : unreadCoach}</span>` : ''}</span>${l}</button>`).join('');
   const fa = document.activeElement, typing = fa && fa.id === 'mq' ? fa.selectionStart : null;
@@ -3333,6 +3359,7 @@ document.addEventListener('click', e => {
     case 'kview': ui.kview = d.v === 'money' ? 'money' : 'profile'; render(); mainEl.scrollTop = 0; break;
     case 'help': ui.tab = 'help'; ui.hq = ''; render(); mainEl.scrollTop = 0; scrollTo(0, 0); break;
     case 'helpback': ui.tab = 'profile'; render(); mainEl.scrollTop = 0; scrollTo(0, 0); break;
+    case 'guide': openGuide(); break;
     case 'tab': ui.tab = d.t; ui.mqq = ''; if (d.t === 'classes' || d.t === 'schedule') ui.day = ui.day < today() ? today() : ui.day; render(); mainEl.scrollTop = 0; break;
     case 'mcm': ui.cm = (ui.cm||0) + Number(d.n); if (sheet.classList.contains('on')) mcPop(); else render(); break;
     case 'mcpop': ui.cm = 0; mcPop(); break;
@@ -4407,7 +4434,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (annZoomClose() || tourClose()) return; if (sheet.classList.contains('on') && !sheetLocked()) closeSheet(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (closeGuide() || annZoomClose() || tourClose()) return; if (sheet.classList.contains('on') && !sheetLocked()) closeSheet(); } });
 document.addEventListener('click', e => { const b = document.getElementById('annbox'); if (b && e.target === b && DOWN_T === b) annZoomClose(); });
 
 function versionLabel() { const v = APP_VERSION, h = +v.slice(8, 10); return 'Version ' + (+v.slice(4, 6)) + '/' + (+v.slice(6, 8)) + ' ' + (h % 12 || 12) + ':' + v.slice(10, 12) + (h >= 12 ? ' PM' : ' AM'); }
@@ -4422,7 +4449,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228215100';
+const APP_VERSION = '20270101205113';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
