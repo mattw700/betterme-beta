@@ -3799,7 +3799,7 @@ async function hydrate(force) {
     if (Array.isArray(wel)) S.welcome = Object.fromEntries(wel.map(w => [w.email, Date.parse(w.sent_at) || 0]));
     const idMap = {}, old = Object.fromEntries(S.users.map(u => [u.id, u]));
     if (prof) {
-      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, {photo: p.avatar || undefined}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
+      S.users = prof.map(p => { const id = liveId(p.id, p.role, p.super_user); idMap[p.id] = id; const prev = old[id] || {}; return Object.assign({}, prev, {id, uid: p.id, name: p.name || p.email.split('@')[0], email: p.email, role: p.role, live: true}, p.super_user ? {super: true} : {}, p.phone ? {phone: p.phone} : {}, {photo: p.avatar || ((p.id === x.uid && /^data:image\/(jpeg|png|webp);base64,/.test(prev.photo || '') && (prev.photo || '').length <= 120000) ? prev.photo : undefined)}, {gender: p.gender || ''}, p.imported ? {imported: p.imported} : {imported: undefined}, (p.imported_at || p.created_at) ? {importedAt: Date.parse(p.imported_at || p.created_at)} : {}, (p.member_since || p.created_at) ? {since: joinISO(p)} : {}); });
       if (Array.isArray(lli)) { const lm = Object.fromEntries(lli.map(r => [r.user_id, r.last_sign_in_at])); S.users.forEach(u => { if (u.uid) u.lastLogin = lm[u.uid] ? Date.parse(lm[u.uid]) : 0; }); }
       if (!S.users.some(u => u.id === S.me)) S.users.push(self);
       /* imported clients who have not signed in yet: saved in the database, no account, no email sent */
@@ -3809,6 +3809,7 @@ async function hydrate(force) {
       if (Array.isArray(owd)) { S.owes = {}; owd.forEach(o => { const id = o.user_id ? idMap[o.user_id] : 'imp:' + o.email; if (!id) return; const x = S.owes[id] = S.owes[id] || {}; if (o.saved) x.saved = o.owed_date; else x.due = o.owed_date; }); }
       if (Array.isArray(gfl)) gfl.forEach(g => { const u = S.users.find(y => y.id === 'imp:' + g.email); if (u) (u.gifts = u.gifts || []).push({id: g.id, plan: g.plan_id, note: g.note || ''}); });
       if (au && au.email) S.users.forEach(u => { if (u.uid === x.uid) u.email = au.email; });
+      { const sf = S.users.find(u => u.uid === x.uid), sp = prof.find(r => r.id === x.uid); if (sf && sf.photo && sp && !sp.avatar && /^data:image\//.test(sf.photo)) sb.rest('/profiles?id=eq.' + x.uid, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({avatar: sf.photo})}).catch(() => {}); }   /* a photo picked before photos were saved to the account: send it up instead of dropping it */
     } else idMap[x.uid] = self.id;
     if (locs) S.locations = locs.map(l => ({id: l.is_main ? 'main' : l.id, uid: l.id, name: l.name, address: l.address || '', lat: l.lat, lng: l.lng}));
     const locOf = id => { const l = (locs || []).find(z => z.id === id); return !l || l.is_main ? 'main' : l.id; };
@@ -4422,7 +4423,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20261228215100';
+const APP_VERSION = '20270101025750';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
