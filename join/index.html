@@ -106,7 +106,7 @@ button.mgrid:hover{background:#18181B}.mgrid.sel{box-shadow:inset 0 0 0 2px var(
 </style>
 <script>/* Simple usage counter: visits, screens and taps, with a random browser id. No names, typed text, amounts or IP addresses. Only counts on the real site. */
 (function(){try{var l=location;if(!/(^|\.)bettermefitness\.app$/.test(l.hostname)&&!/[?&]track=1/.test(l.search))return;
-var app=/\/join\//.test(l.pathname),w=Math.min(screen.width,screen.height),tc=navigator.maxTouchPoints>1,ua=navigator.userAgent,
+var app=true,/* this file is the app, even when the Home Screen opens it at the site root */w=Math.min(screen.width,screen.height),tc=navigator.maxTouchPoints>1,ua=navigator.userAgent,
 d=/iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(tc&&w>=600&&w<1100)?"tablet":(/iPhone|Mobi/i.test(ua)||(tc&&w<600)?"phone":"desktop");
 var sa=function(){return !!(navigator.standalone||matchMedia("(display-mode:standalone)").matches)};
 var v=localStorage.getItem("bm-vid");if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem("bm-vid",v)}
@@ -4477,7 +4477,7 @@ function coGo() { clearTimeout(coTimer); coTimer = setTimeout(coReset, 6000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') coReset(); });
 window.addEventListener('pageshow', coReset);
 window.addEventListener('focus', coReset);
-const APP_VERSION = '20270101214536';
+const APP_VERSION = '20270102001949';
 /* the cache-busting ?v= only needs to exist for the reload; tidy the address afterward (keeps path, other params and hash) */
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
 /* show the plain site address (bettermefitness.app), not /join/, so Add to Home Screen lists it; the app file stays in join/ and opening the plain address brings signed-in people back here */
